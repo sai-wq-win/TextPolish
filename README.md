@@ -27,10 +27,6 @@ TextPolish currently includes 18 tools:
 
 See the [tool guide](docs/TOOL-GUIDE.md) for supported inputs, what each tool does, and important limitations.
 
-## Screenshots
-
-Screenshots of the current public release will be added here after a fresh desktop and mobile capture. We don't use mockups or outdated screenshots as product evidence.
-
 ## Get started
 
 1. Open the [TextPolish workspace](https://sai-wq-win.github.io/TextPolish/app/).
