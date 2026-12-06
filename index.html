@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'"
+  />
+  <title>TextPolish — Privacy-First Document Tools in Your Browser</title>
+  <meta name="description" content="Free, offline-capable PDF, Word, Markdown, and citation tools for students, teachers, and researchers. Everything runs in your browser. 0 bytes uploaded." />
+  <link rel="canonical" href="https://textpolish.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TextPolish — Privacy-First Document Tools" />
+  <meta property="og:description" content="Merge PDFs, format citations, check limits, clean text, and strip metadata locally in your browser. Nothing is ever uploaded." />
+  <meta property="og:url" content="https://textpolish.pages.dev/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="TextPolish — Privacy-First Document Tools" />
+  <meta name="twitter:description" content="100% client-side document tools for students, teachers, and researchers. 0 bytes uploaded." />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "TextPolish",
+        "url": "https://textpolish.pages.dev/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Privacy-first, fully client-side document tools for students, teachers, and researchers."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do my files ever leave my device?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. All processing runs inside your browser tab and our Content-Security-Policy blocks outbound connections with connect-src 'none'." }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the file size limits?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Files over 50 MB trigger a slow-processing warning, and files over 200 MB are refused so your browser tab does not run out of memory." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does TextPolish support scanned PDFs (OCR)?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. PDF to text extracts embedded text layers only and warns you when a PDF appears to be scanned." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use TextPolish offline?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. After your first visit, the service worker caches the app shell and tool engines so you can use it in airplane mode." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <noscript>
+    <div class="noscript-banner">TextPolish runs all document tools locally using JavaScript. Please enable JavaScript to open the workspace.</div>
+  </noscript>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="/">
+        <span class="logo" aria-hidden="true">T</span>
+        <span>TextPolish</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#tools">Tools</a>
+        <a href="#privacy-proof">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn-primary" href="/app/">Open workspace</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main">
+    <section class="hero" aria-labelledby="hero-heading">
+      <span class="badge"><span class="dot" aria-hidden="true"></span>0 bytes uploaded</span>
+      <h1 id="hero-heading">Document tools that never upload your files.</h1>
+      <p>Clean drafts, format citations, check limits, and edit PDFs directly in your browser. Built for students, teachers, and researchers.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/app/">Open workspace</a>
+        <a class="btn-secondary" href="#how-it-works">How it works</a>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="section-title">How it works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <h3>1. Add files</h3>
+          <p class="section-sub">Drop PDFs, Word docs, Markdown, plain text, images, or BibTeX files into your browser tab. Nothing leaves your computer.</p>
+        </div>
+        <div class="step-card">
+          <h3>2. Pick a task</h3>
+          <p class="section-sub">Matching tools enable automatically. Heavy engines load locally only when you click a tool that needs them.</p>
+        </div>
+        <div class="step-card">
+          <h3>3. Export</h3>
+          <p class="section-sub">Preview the result, adjust options, and download the output directly from your browser's memory.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="section" aria-labelledby="tools-heading">
+      <h2 id="tools-heading" class="section-title">What you can do</h2>
+      <p class="section-sub">Every tool below runs 100% locally. Click any tool to read how it works or launch it in the workspace.</p>
+      <div id="landing-tools-root" class="section"></div>
+    </section>
+
+    <section id="privacy-proof" class="section" aria-labelledby="proof-heading">
+      <h2 id="proof-heading" class="section-title">Proof of privacy</h2>
+      <div class="proof-box">
+        <p>You do not have to take our word for it. TextPolish ships with a strict Content-Security-Policy header that sets <code>connect-src 'none'</code>, instructing your browser to block all outbound requests.</p>
+        <p><strong>Verify in DevTools:</strong> Open the workspace, press <code>F12</code>, open the <strong>Network</strong> tab, add a private file, and run any tool. You will see zero uploads.</p>
+        <p><strong>Airplane mode test:</strong> Load <a href="/app/">/app/</a> once, turn on Airplane Mode (or disconnect Wi-Fi), and run your tools. Everything keeps working locally.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Which file formats are supported?</summary>
+          <p>PDF (.pdf), plain text (.txt), Markdown (.md), Word (.docx), JPEG/PNG images (.jpg, .jpeg, .png), and BibTeX (.bib).</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are there file size limits?</summary>
+          <p>Yes. Because everything runs in your browser's RAM, TextPolish warns you above 50 MB and refuses files over 200 MB to prevent tab crashes.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can TextPolish read scanned PDFs (OCR)?</summary>
+          <p>No. PDF to text extracts embedded text layers only. If a PDF is made of scanned images, TextPolish will tell you clearly instead of guessing.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does it work completely offline?</summary>
+          <p>Yes. Once you visit the production site, a local service worker caches the pages and tool engines so you can work without internet access.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are my files saved anywhere on my device?</summary>
+          <p>No. Files exist only in temporary tab memory and vanish when you close the tab. Only your theme, writing goals, and the last 10 tool names/file names are saved locally in your browser.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I trust the citation formatter blindly?</summary>
+          <p>No. It uses locally bundled CSL styles via citeproc-js, but edge cases happen. Always check formatted references against your department or journal style guide.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How is TextPolish funded?</summary>
+          <p>TextPolish is a free, static, open-source project hosted on static infrastructure with no ads, no tracking, and no user accounts.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Who runs TextPolish?</summary>
+          <p>It is maintained as a small independent project for students, teachers, and researchers. Read more on the <a href="/about.html">About</a> page.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>TextPolish — Local-only document tools.</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/about.html">About</a>
+        <a href="/changelog.html">Changelog</a>
+        <a href="/contact.html">Contact</a>
+        <a href="https://github.com/your-org/textpolish" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/landing.ts"></script>
+</body>
+</html>

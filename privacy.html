@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
+  <title>Privacy Policy — TextPolish</title>
+  <meta name="description" content="TextPolish processes all files locally in your browser. Zero bytes uploaded, zero analytics." />
+  <link rel="canonical" href="https://textpolish.pages.dev/privacy.html" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="/"><span class="logo" aria-hidden="true">T</span><span>TextPolish</span></a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="/">Home</a>
+        <a class="btn-primary" href="/app/">Open workspace</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="site-main">
+    <article class="prose">
+      <span class="badge"><span class="dot" aria-hidden="true"></span>0 bytes uploaded</span>
+      <h1>Privacy Policy</h1>
+      <p>TextPolish runs every document tool locally inside your web browser. Your files, text, and citations are never transmitted to any server.</p>
+      <h2>How we enforce this</h2>
+      <ul>
+        <li>Our Content-Security-Policy sets <code>connect-src 'none'</code>, so your browser blocks outbound fetch/XHR requests.</li>
+        <li>There are no analytics scripts, no ads, no third-party CDNs, and no external fonts.</li>
+        <li>Once loaded, an offline Service Worker caches the app shell so every tool runs even in airplane mode.</li>
+      </ul>
+      <h2>What stays on your device</h2>
+      <ul>
+        <li><strong>localStorage:</strong> Your selected theme, writing goals, and whether you dismissed the first-run guide.</li>
+        <li><strong>IndexedDB:</strong> The last 10 tool names, file names, and timestamps (never file contents). Clear this anytime in Settings.</li>
+      </ul>
+      <h2>Reporting a problem</h2>
+      <p>The "Report a problem" button opens your local email client via a <code>mailto:</code> link pre-filled only with the tool name, app version, and browser user agent—never file names or file contents.</p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>TextPolish</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/about.html">About</a>
+        <a href="/changelog.html">Changelog</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+    </div>
+  </footer>
+  <script type="module" src="/src/site.ts"></script>
+</body>
+</html>
