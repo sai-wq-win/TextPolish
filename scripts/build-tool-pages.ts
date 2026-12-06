@@ -124,6 +124,7 @@ function renderToolPage(tool: ToolMeta): string {
       <span>TextPolish — Local-only document tools.</span>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="/privacy.html">Privacy</a>
+        <a href="https://github.com/sai-wq-win/TextPolish/blob/main/docs/TOOL-GUIDE.md" rel="noopener noreferrer">Tool guide</a>
         <a href="/terms.html">Terms</a>
         <a href="/about.html">About</a>
         <a href="/changelog.html">Changelog</a>
