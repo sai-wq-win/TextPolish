@@ -19,6 +19,17 @@ export async function loadPdfLib(onProgress?: (message: string) => void) {
   return import('pdf-lib');
 }
 
+export function stripPdfMetadata(doc: PDFDocument): void {
+  doc.setTitle('');
+  doc.setAuthor('');
+  doc.setSubject('');
+  doc.setKeywords([]);
+  doc.setCreator('');
+  doc.setProducer('');
+  doc.setCreationDate(new Date(0));
+  doc.setModificationDate(new Date(0));
+}
+
 export async function loadPdfSafely(
   file: File,
   onProgress?: (message: string) => void

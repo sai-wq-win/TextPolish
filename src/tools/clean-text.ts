@@ -1,18 +1,5 @@
-import { readTextFromFile } from '../utils/format';
+import { cleanPlainText, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
-
-function cleanString(raw: string): string {
-  return raw
-    .replace(/\r\n?/g, '\n')
-    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
-    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
-    .replace(/\u00A0/g, ' ')
-    .split('\n')
-    .map(line => line.replace(/[ \t]+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
 
 export const cleanTextTool: Tool = {
   id: 'clean-text',
@@ -41,7 +28,7 @@ export const cleanTextTool: Tool = {
 
     for (const file of files) {
       const raw = await readTextFromFile(file, options.onProgress);
-      const cleaned = cleanString(raw);
+      const cleaned = cleanPlainText(raw);
       beforeParts.push(files.length > 1 ? `--- ${file.name} ---\n${raw}` : raw);
       afterParts.push(files.length > 1 ? `--- ${file.name} ---\n${cleaned}` : cleaned);
     }

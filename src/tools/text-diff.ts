@@ -1,4 +1,4 @@
-import { readTextFromFile } from '../utils/format';
+import { escapeHtml, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
 interface DiffLine {
@@ -55,19 +55,6 @@ function computeLineDiff(aLines: string[], bLines: string[]): DiffLine[] {
   while (j < n) result.push({ kind: 'add', text: bLines[j++] });
 
   return result;
-}
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, char => {
-    switch (char) {
-      case '&': return '&amp;';
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '"': return '&quot;';
-      case "'": return '&#39;';
-      default: return char;
-    }
-  });
 }
 
 function renderWordDiff(before: string, after: string): string {

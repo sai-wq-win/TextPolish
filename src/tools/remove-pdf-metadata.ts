@@ -1,4 +1,4 @@
-import { loadPdfSafely, yieldToUI } from '../utils/pdf-utils';
+import { loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 function formatMetaValue(value: string | undefined): string {
@@ -44,14 +44,7 @@ export const removePdfMetadataTool: Tool = {
         ''
       );
 
-      doc.setTitle('');
-      doc.setAuthor('');
-      doc.setSubject('');
-      doc.setKeywords([]);
-      doc.setCreator('');
-      doc.setProducer('');
-      doc.setCreationDate(new Date(0));
-      doc.setModificationDate(new Date(0));
+      stripPdfMetadata(doc);
 
       const cleanedBytes = await doc.save();
       const baseName = file.name.replace(/\.pdf$/i, '');

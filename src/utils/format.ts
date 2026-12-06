@@ -53,6 +53,19 @@ export function countWordsInString(text: string): number {
   return trimmed.split(/\s+/).length;
 }
 
+export function cleanPlainText(raw: string): string {
+  return raw
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/\u00A0/g, ' ')
+    .split('\n')
+    .map(line => line.replace(/[ \t]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 export async function readTextFromFile(
   file: File,
   onProgress?: (message: string) => void

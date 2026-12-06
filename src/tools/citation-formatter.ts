@@ -191,9 +191,9 @@ export const citationFormatterTool: Tool = {
     const combined = parts.join('\n\n').trim();
     if (!combined) {
       return {
-        summary: 'Select a .bib file or paste references above to format.',
+        summary: 'Select a .bib file or paste references below to format.',
         previewText:
-          'Paste BibTeX entries or one reference per line in the box above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
+          'Paste BibTeX entries or one reference per line in the configuration field above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
         outputs: []
       };
     }
@@ -236,7 +236,8 @@ export const citationFormatterTool: Tool = {
       'NOTE: Automated citation output may miss edge cases. Always check your references against your institution\'s official style guide.';
 
     const bodyText = formattedLines.join('\n\n');
-    const previewText = `${notice}\n\n=== ${styleDef.label} (${formattedLines.length} references) ===\n\n${bodyText}`;
+    const refUnit = formattedLines.length === 1 ? 'reference' : 'references';
+    const previewText = `${notice}\n\n=== ${styleDef.label} (${formattedLines.length} ${refUnit}) ===\n\n${bodyText}`;
 
     let blob: Blob;
     let outName: string;

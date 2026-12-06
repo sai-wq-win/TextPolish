@@ -1,18 +1,15 @@
-import { extOf, readTextFromFile } from '../utils/format';
-import { loadPdfLib, loadPdfSafely, yieldToUI } from '../utils/pdf-utils';
+import { cleanPlainText, extOf, readTextFromFile } from '../utils/format';
+import { loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
-function cleanPlainText(raw: string): string {
-  return raw
-    .replace(/\r\n?/g, '\n')
-    .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
-    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
-    .replace(/\u00A0/g, ' ')
-    .split('\n')
-    .map(l => l.replace(/[ \t]+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
+  if (!(desired in entries)) return desired;
+  const dot = desired.lastIndexOf('.');
+  const stem = dot > 0 ? desired.slice(0, dot) : desired;
+  const ext = dot > 0 ? desired.slice(dot) : '';
+  let n = 2;
+  while (`${stem}-${n}${ext}` in entries) n++;
+  return `${stem}-${n}${ext}`;
 }
 
 export const submissionPackTool: Tool = {
@@ -50,7 +47,7 @@ export const submissionPackTool: Tool = {
         const raw = await readTextFromFile(file, options.onProgress);
         const cleaned = cleanPlainText(raw);
         const base = file.name.replace(/\.[^.]+$/, '');
-        const outName = `${base}-cleaned.txt`;
+        const outName = uniqueZipName(zipEntries, `${base}-cleaned.txt`);
         zipEntries[outName] = strToU8(cleaned + '\n');
         log.push(`- Cleaned text: ${outName}`);
       }
@@ -69,17 +66,13 @@ export const submissionPackTool: Tool = {
           await yieldToUI();
         }
         if (doStrip) {
-          merged.setTitle('');
-          merged.setAuthor('');
-          merged.setSubject('');
-          merged.setKeywords([]);
-          merged.setCreator('');
-          merged.setProducer('');
-          merged.setCreationDate(new Date(0));
-          merged.setModificationDate(new Date(0));
+          stripPdfMetadata(merged);
         }
         const bytes = await merged.save();
-        const outName = doStrip ? 'submission-merged-clean.pdf' : 'submission-merged.pdf';
+        const outName = uniqueZipName(
+          zipEntries,
+          doStrip ? 'submission-merged-clean.pdf' : 'submission-merged.pdf'
+        );
         zipEntries[outName] = bytes;
         log.push(`- ${doStrip ? 'Merged & stripped metadata' : 'Merged PDFs'}: ${outName} (${merged.getPageCount()} pages)`);
       } else {
@@ -87,18 +80,11 @@ export const submissionPackTool: Tool = {
           options.onProgress?.(`Processing ${file.name}…`);
           const doc = await loadPdfSafely(file, options.onProgress);
           if (doStrip) {
-            doc.setTitle('');
-            doc.setAuthor('');
-            doc.setSubject('');
-            doc.setKeywords([]);
-            doc.setCreator('');
-            doc.setProducer('');
-            doc.setCreationDate(new Date(0));
-            doc.setModificationDate(new Date(0));
+            stripPdfMetadata(doc);
           }
           const bytes = await doc.save();
           const base = file.name.replace(/\.pdf$/i, '');
-          const outName = doStrip ? `${base}-clean.pdf` : file.name;
+          const outName = uniqueZipName(zipEntries, doStrip ? `${base}-clean.pdf` : file.name);
           zipEntries[outName] = bytes;
           log.push(`- ${doStrip ? 'Stripped metadata' : 'Included PDF'}: ${outName}`);
           await yieldToUI();
