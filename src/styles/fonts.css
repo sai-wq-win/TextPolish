@@ -1,0 +1,22 @@
+/*
+ * Font Loading Slot (Self-Hosted Only — CSP font-src 'self')
+ *
+ * Place .woff2 files in public/fonts/ and uncomment the rules below.
+ * Then set --font-body and --font-heading in src/styles/tokens.css.
+ *
+ * @font-face {
+ *   font-family: "YourBodyFont";
+ *   src: url("/fonts/body-regular.woff2") format("woff2");
+ *   font-weight: 400;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ *
+ * @font-face {
+ *   font-family: "YourHeadingFont";
+ *   src: url("/fonts/heading-bold.woff2") format("woff2");
+ *   font-weight: 700;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ */

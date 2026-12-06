@@ -1,0 +1,86 @@
+import { t } from '../i18n/en';
+import { categoryOf, extOf } from '../utils/format';
+import { bibtexCleanerTool } from './bibtex-cleaner';
+import { citationFormatterTool } from './citation-formatter';
+import { cleanTextTool } from './clean-text';
+import { countWordsTool } from './count-words';
+import { extractPagesTool } from './extract-pages';
+import { imagesToPdfTool } from './images-to-pdf';
+import { limitCheckerTool } from './limit-checker';
+import { mergePdfsTool } from './merge-pdfs';
+import { pdfToTextTool } from './pdf-to-text';
+import { readabilityTool } from './readability';
+import { redactHelperTool } from './redact-helper';
+import { referenceSorterTool } from './reference-sorter';
+import { removePdfMetadataTool } from './remove-pdf-metadata';
+import { reorderPagesTool } from './reorder-pages';
+import { rotateDeletePagesTool } from './rotate-delete-pages';
+import { splitPdfTool } from './split-pdf';
+import { submissionPackTool } from './submission-pack';
+import { textDiffTool } from './text-diff';
+import type { Tool } from './types';
+
+export const TOOLS: Tool[] = [
+  countWordsTool,
+  cleanTextTool,
+  limitCheckerTool,
+  readabilityTool,
+  textDiffTool,
+  redactHelperTool,
+  mergePdfsTool,
+  extractPagesTool,
+  splitPdfTool,
+  rotateDeletePagesTool,
+  reorderPagesTool,
+  imagesToPdfTool,
+  pdfToTextTool,
+  removePdfMetadataTool,
+  bibtexCleanerTool,
+  citationFormatterTool,
+  referenceSorterTool,
+  submissionPackTool
+];
+
+export function getToolById(id: string): Tool | undefined {
+  return TOOLS.find(tool => tool.id === id);
+}
+
+export function toolEnabled(tool: Tool, selectedFiles: File[]): boolean {
+  if (selectedFiles.length === 0) {
+    return Boolean(tool.allowEmptyFiles);
+  }
+  if (selectedFiles.length < tool.needs) {
+    return false;
+  }
+  if (typeof tool.maxFiles === 'number' && selectedFiles.length > tool.maxFiles) {
+    return false;
+  }
+  if (tool.accepts.includes('*')) {
+    return true;
+  }
+  return selectedFiles.every(file => tool.accepts.includes(extOf(file.name)));
+}
+
+export function getToolsStatusHint(selectedFiles: File[]): { text: string; isWarning: boolean } {
+  if (selectedFiles.length === 0) {
+    return { text: t('tools.selectPrompt'), isWarning: false };
+  }
+
+  const enabledCount = TOOLS.filter(tool => toolEnabled(tool, selectedFiles)).length;
+  if (enabledCount > 0) {
+    return {
+      text: t('tools.readyCount', {
+        count: enabledCount,
+        unit: enabledCount === 1 ? 'tool' : 'tools'
+      }),
+      isWarning: false
+    };
+  }
+
+  const categories = new Set(selectedFiles.map(f => categoryOf(f.name)));
+  if (categories.size > 1) {
+    return { text: t('tools.mixedWarning'), isWarning: true };
+  }
+
+  return { text: t('tools.noMatch'), isWarning: true };
+}

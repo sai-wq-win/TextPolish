@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { formatBibEntry, normaliseBibTitle, parseBibTeX } from './bibtex-parser';
+
+describe('bibtex-parser', () => {
+  it('parses multiple BibTeX entries and ignores @comment blocks', () => {
+    const raw = `
+      @comment{This should be skipped}
+      @ARTICLE{smith2024,
+        Title = {Local-First {PDF} Tools},
+        Author = {Smith, Jane and Doe, John},
+        Year = {2024},
+        DOI = {10.1000/xyz}
+      }
+      @book{jones2021,
+        author = "Jones, Alex",
+        title = "Privacy by Design",
+        year = 2021
+      }
+    `;
+
+    const entries = parseBibTeX(raw);
+    expect(entries).toHaveLength(2);
+    expect(entries[0].type).toBe('article');
+    expect(entries[0].key).toBe('smith2024');
+    expect(entries[0].fields.get('title')).toBe('Local-First {PDF} Tools');
+    expect(entries[1].fields.get('year')).toBe('2021');
+  });
+
+  it('formats entries with consistent field order', () => {
+    const [entry] = parseBibTeX(`@article{k1, year={2024}, title={Demo}, author={Lee, Kim}}`);
+    const formatted = formatBibEntry(entry);
+    const authorPos = formatted.indexOf('author =');
+    const titlePos = formatted.indexOf('title =');
+    const yearPos = formatted.indexOf('year =');
+    expect(authorPos).toBeLessThan(titlePos);
+    expect(titlePos).toBeLessThan(yearPos);
+  });
+
+  it('normalises titles for duplicate comparison', () => {
+    expect(normaliseBibTitle('{A} Study: Local-First!')).toBe('a study local first');
+  });
+});

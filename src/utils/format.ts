@@ -1,0 +1,87 @@
+export type FileCategory = 'pdf' | 'text' | 'word' | 'image' | 'bib' | 'other';
+
+export function formatBytes(bytes: number): string {
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / Math.pow(1024, idx);
+  return `${value.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+}
+
+export function extOf(filename: string): string {
+  const dot = filename.lastIndexOf('.');
+  return dot > 0 ? filename.slice(dot).toLowerCase() : '';
+}
+
+export function categoryOf(filename: string): FileCategory {
+  const ext = extOf(filename);
+  if (ext === '.pdf') return 'pdf';
+  if (ext === '.txt' || ext === '.md') return 'text';
+  if (ext === '.docx') return 'word';
+  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png') return 'image';
+  if (ext === '.bib') return 'bib';
+  return 'other';
+}
+
+export function escapeHtml(input: string): string {
+  return input.replace(/[&<>"']/g, ch => {
+    switch (ch) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      case "'": return '&#39;';
+      default: return ch;
+    }
+  });
+}
+
+export function relativeTime(timestamp: number): string {
+  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+export function countWordsInString(text: string): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+export async function readTextFromFile(
+  file: File,
+  onProgress?: (message: string) => void
+): Promise<string> {
+  const ext = extOf(file.name);
+  if (ext === '.txt' || ext === '.md' || ext === '.bib') {
+    return file.text();
+  }
+  if (ext === '.docx') {
+    onProgress?.('Loading Word engine…');
+    const mammoth = await import('mammoth');
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      return result.value;
+    } catch {
+      throw new Error(`Could not read "${file.name}". It may be corrupted or not a valid .docx file.`);
+    }
+  }
+  throw new Error(`Unsupported text file format: ${file.name}`);
+}
+
+export function downloadBlob(name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}

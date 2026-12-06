@@ -1,0 +1,107 @@
+import type { PDFDocument } from 'pdf-lib';
+
+export class FieldValidationError extends Error {
+  readonly fieldKey: string;
+
+  constructor(fieldKey: string, message: string) {
+    super(message);
+    this.name = 'FieldValidationError';
+    this.fieldKey = fieldKey;
+  }
+}
+
+export function yieldToUI(): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+export async function loadPdfLib(onProgress?: (message: string) => void) {
+  onProgress?.('Loading PDF engine…');
+  return import('pdf-lib');
+}
+
+export async function loadPdfSafely(
+  file: File,
+  onProgress?: (message: string) => void
+): Promise<PDFDocument> {
+  const { PDFDocument } = await loadPdfLib(onProgress);
+  try {
+    const bytes = await file.arrayBuffer();
+    return await PDFDocument.load(bytes, { ignoreEncryption: false });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message.toLowerCase() : '';
+    if (msg.includes('encrypt') || msg.includes('password')) {
+      throw new Error(`"${file.name}" is password-protected. Please unlock it first.`);
+    }
+    throw new Error(`"${file.name}" appears to be corrupted or is not a valid PDF.`);
+  }
+}
+
+export function parsePageRange(
+  input: string,
+  maxPages: number,
+  options: { allowEmpty?: boolean; fieldKey?: string } = {}
+): number[] {
+  const { allowEmpty = false, fieldKey = 'pageRange' } = options;
+  const cleaned = input.trim();
+
+  if (!cleaned) {
+    if (allowEmpty) return [];
+    throw new FieldValidationError(
+      fieldKey,
+      'Please enter a page range (for example: 1-3, 5).'
+    );
+  }
+
+  const pages: number[] = [];
+  const parts = cleaned.split(',');
+
+  for (const rawPart of parts) {
+    const part = rawPart.trim();
+    if (!part) continue;
+
+    if (part.includes('-')) {
+      const bounds = part.split('-').map(s => s.trim());
+      if (bounds.length !== 2 || !/^\d+$/.test(bounds[0]) || !/^\d+$/.test(bounds[1])) {
+        throw new FieldValidationError(
+          fieldKey,
+          `Invalid range "${part}". Use numbers like "1-3".`
+        );
+      }
+      const start = Number(bounds[0]);
+      const end = Number(bounds[1]);
+      if (start < 1 || end < 1 || start > maxPages || end > maxPages) {
+        throw new FieldValidationError(
+          fieldKey,
+          `Range "${part}" is out of bounds. This PDF has ${maxPages} page${maxPages === 1 ? '' : 's'}.`
+        );
+      }
+      if (start > end) {
+        throw new FieldValidationError(
+          fieldKey,
+          `Range "${part}" is reversed. Start page must be less than or equal to end page.`
+        );
+      }
+      for (let p = start; p <= end; p++) {
+        pages.push(p - 1);
+      }
+    } else {
+      if (!/^\d+$/.test(part)) {
+        throw new FieldValidationError(fieldKey, `Invalid page number "${part}".`);
+      }
+      const pageNum = Number(part);
+      if (pageNum < 1 || pageNum > maxPages) {
+        throw new FieldValidationError(
+          fieldKey,
+          `Page ${pageNum} does not exist. This PDF has ${maxPages} page${maxPages === 1 ? '' : 's'}.`
+        );
+      }
+      pages.push(pageNum - 1);
+    }
+  }
+
+  if (!pages.length && !allowEmpty) {
+    throw new FieldValidationError(fieldKey, 'No valid pages were found in that range.');
+  }
+
+  return pages;
+}

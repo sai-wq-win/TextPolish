@@ -1,0 +1,68 @@
+export interface ToolOutput {
+  name: string;
+  blob: Blob;
+}
+
+export interface ToolResult {
+  summary: string;
+  previewText: string;
+  /** Optional trusted, tool-generated HTML for rich previews; callers must escape user content. */
+  previewHtml?: string;
+  outputs: ToolOutput[];
+}
+
+export type ToolOptionField =
+  | {
+      type: 'text';
+      key: string;
+      label: string;
+      defaultValue: string;
+      placeholder?: string;
+    }
+  | {
+      type: 'textarea';
+      key: string;
+      label: string;
+      defaultValue: string;
+      placeholder?: string;
+    }
+  | {
+      type: 'number';
+      key: string;
+      label: string;
+      defaultValue: string;
+      placeholder?: string;
+      min?: number;
+    }
+  | {
+      type: 'select';
+      key: string;
+      label: string;
+      defaultValue: string;
+      choices: Array<{ value: string; label: string }>;
+    }
+  | {
+      type: 'checkbox';
+      key: string;
+      label: string;
+      defaultValue: boolean;
+    };
+
+export interface ToolRunOptions {
+  values: Record<string, string | boolean>;
+  onProgress?: (message: string) => void;
+}
+
+export interface Tool {
+  id: string;
+  name: string;
+  accepts: string[];
+  needs: number;
+  maxFiles?: number;
+  allowEmptyFiles?: boolean;
+  desc: string;
+  icon: string;
+  allowReorder?: boolean;
+  optionFields?: ToolOptionField[];
+  run(files: File[], options: ToolRunOptions): Promise<ToolResult>;
+}

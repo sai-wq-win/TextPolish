@@ -1,0 +1,440 @@
+export type ToolAudience = 'students' | 'teachers' | 'researchers';
+
+export interface ToolFaq {
+  q: string;
+  a: string;
+}
+
+export interface ToolMeta {
+  id: string;
+  slug: string;
+  name: string;
+  audience: ToolAudience;
+  shortDesc: string;
+  metaDescription: string;
+  explanation: string[];
+  steps: string[];
+  faqs: ToolFaq[];
+  relatedIds: string[];
+}
+
+export const TOOL_METADATA: ToolMeta[] = [
+  {
+    id: 'count-words',
+    slug: 'count-words',
+    name: 'Count words',
+    audience: 'students',
+    shortDesc: 'Words, characters, sentences, Markdown sections, and limit checks.',
+    metaDescription: 'Count words, characters, sentences, reading time, and Markdown sections locally in your browser with zero uploads.',
+    explanation: [
+      'Count words analyses plain text (.txt), Markdown (.md), and Word (.docx) files directly inside your browser.',
+      'It calculates total words, characters with and without spaces, sentence counts, and estimated reading time.',
+      'For Markdown essays, it also breaks down word counts under every # heading so you can balance sections easily.'
+    ],
+    steps: [
+      'Open the workspace and drop one or more .txt, .md, or .docx files.',
+      'Select Count words and optionally enter a word limit.',
+      'Review the breakdown and export the report as a .txt file.'
+    ],
+    faqs: [
+      { q: 'Does it work on Word (.docx) files?', a: 'Yes. TextPolish reads .docx files locally using a bundled browser parser.' },
+      { q: 'Are my essays uploaded anywhere?', a: 'No. Everything runs in your browser tab with connect-src set to none.' }
+    ],
+    relatedIds: ['limit-checker', 'readability', 'clean-text']
+  },
+  {
+    id: 'clean-text',
+    slug: 'clean-text',
+    name: 'Clean text',
+    audience: 'students',
+    shortDesc: 'Trim lines, collapse extra spaces, and convert smart quotes.',
+    metaDescription: 'Clean messy pasted text by removing extra spaces, blank lines, and smart quotes locally in your browser.',
+    explanation: [
+      'Clean text fixes formatting issues that happen when copying from PDFs, web pages, or word processors.',
+      'It trims leading and trailing spaces, collapses repeated spaces and blank lines, and converts curly smart quotes to straight quotes.',
+      'You see a before-and-after excerpt before exporting a clean .txt or .md copy.'
+    ],
+    steps: [
+      'Add one or more .txt, .md, or .docx files in the workspace.',
+      'Click Clean text and choose .txt or .md as your output format.',
+      'Check the before/after preview and click Export.'
+    ],
+    faqs: [
+      { q: 'Does Clean text overwrite my original file?', a: 'No. Your browser always downloads a new cleaned copy.' },
+      { q: 'Can I clean multiple files at once?', a: 'Yes. Selected files are cleaned and combined in order.' }
+    ],
+    relatedIds: ['count-words', 'text-diff', 'redact-helper']
+  },
+  {
+    id: 'images-to-pdf',
+    slug: 'images-to-pdf',
+    name: 'Images to PDF',
+    audience: 'students',
+    shortDesc: 'Combine JPG and PNG scans or photos into one PDF.',
+    metaDescription: 'Convert JPG and PNG images into a single PDF locally in your browser with A4, Letter, or fit-to-image sizing.',
+    explanation: [
+      'Images to PDF bundles handwritten notes, lab photos, or scanned worksheets into a single submission-ready PDF.',
+      'You can reorder images with up/down buttons, choose A4, US Letter, or Fit to image, and pick a clean page margin.',
+      'All image embedding happens on your device with no upload size queues.'
+    ],
+    steps: [
+      'Add one or more .jpg, .jpeg, or .png files.',
+      'Open Images to PDF, adjust the order, page size, and margin.',
+      'Click Export to save images.pdf to your device.'
+    ],
+    faqs: [
+      { q: 'Which image formats are supported?', a: 'JPEG (.jpg, .jpeg) and PNG (.png).' },
+      { q: 'What is the maximum file size?', a: 'Files over 50 MB show a warning; files over 200 MB are refused to keep your browser stable.' }
+    ],
+    relatedIds: ['merge-pdfs', 'submission-pack', 'remove-pdf-metadata']
+  },
+  {
+    id: 'pdf-to-text',
+    slug: 'pdf-to-text',
+    name: 'PDF to text',
+    audience: 'students',
+    shortDesc: 'Extract selectable text from a PDF page by page.',
+    metaDescription: 'Extract plain text or Markdown from text-based PDFs page by page inside your browser, fully offline.',
+    explanation: [
+      'PDF to text reads the embedded text layer of a PDF and formats it page by page as plain text or Markdown.',
+      'It is ideal for pulling quotes, lecture slides, or reading notes without uploading confidential course packets.',
+      'If a PDF contains only scanned images with no text layer, TextPolish tells you clearly rather than producing gibberish.'
+    ],
+    steps: [
+      'Add a single PDF file to the workspace.',
+      'Click PDF to text and choose .txt or .md output.',
+      'Review the extracted text and click Export.'
+    ],
+    faqs: [
+      { q: 'Does PDF to text perform OCR on scanned PDFs?', a: 'No. It extracts embedded text only and warns you if a PDF appears to be scanned.' },
+      { q: 'Does it work offline?', a: 'Yes. The PDF text engine and worker are bundled locally.' }
+    ],
+    relatedIds: ['extract-pages', 'count-words', 'readability']
+  },
+  {
+    id: 'limit-checker',
+    slug: 'word-and-page-limit-checker',
+    name: 'Word & page limit checker',
+    audience: 'students',
+    shortDesc: 'Check over/under word limits (TXT/MD/DOCX) or page limits (PDF).',
+    metaDescription: 'Check whether your essay or PDF meets a word limit or page limit locally in your browser.',
+    explanation: [
+      'Word & page limit checker helps you verify assignment limits right before submitting.',
+      'Enter a maximum word count for .txt, .md, and .docx files, or a maximum page count for .pdf files.',
+      'You immediately see whether each file is under, over, or right on the limit, and can export a summary report.'
+    ],
+    steps: [
+      'Select one or more text, Word, or PDF files.',
+      'Open Word & page limit checker and enter your word or page limit.',
+      'Review the over/under status and optionally export the report.'
+    ],
+    faqs: [
+      { q: 'Can it count words inside a PDF?', a: 'For PDFs it checks page counts. To count words in a PDF, run PDF to text first.' },
+      { q: 'Can I check multiple files together?', a: 'Yes. It reports both per-file counts and the combined total.' }
+    ],
+    relatedIds: ['count-words', 'readability', 'submission-pack']
+  },
+  {
+    id: 'readability',
+    slug: 'readability-checker',
+    name: 'Readability (English)',
+    audience: 'students',
+    shortDesc: 'Flesch Reading Ease, Flesch-Kincaid grade, sentence length & passive voice.',
+    metaDescription: 'Measure Flesch Reading Ease, Flesch-Kincaid grade level, sentence length, and passive voice in English text locally.',
+    explanation: [
+      'Readability analyses English .txt, .md, and .docx drafts to help you write clearer essays and reports.',
+      'It computes Flesch Reading Ease, Flesch-Kincaid Grade Level, average sentence length, and an estimate of passive-voice clauses.',
+      'This tool is designed for English text only; scores for other languages are not reliable.'
+    ],
+    steps: [
+      'Select one or more English .txt, .md, or .docx files.',
+      'Click Readability (English) to view the scores.',
+      'Export the full readability report as a .txt file.'
+    ],
+    faqs: [
+      { q: 'Why is it labelled English only?', a: 'Syllable counting and Flesch formulas are calibrated specifically for English words.' },
+      { q: 'Is passive voice detection 100% exact?', a: 'It uses a fast local pattern matcher to flag likely passive constructions for you to review.' }
+    ],
+    relatedIds: ['count-words', 'clean-text', 'text-diff']
+  },
+  {
+    id: 'merge-pdfs',
+    slug: 'merge-pdfs',
+    name: 'Merge PDFs',
+    audience: 'teachers',
+    shortDesc: 'Combine 2 or more PDFs into one document in order.',
+    metaDescription: 'Merge multiple PDF files into a single document locally in your browser without uploading.',
+    explanation: [
+      'Merge PDFs combines handouts, cover sheets, and chapters into a single PDF file.',
+      'Files are merged in the order shown in your file list, and all pages keep their original resolution and layout.',
+      'Password-protected or corrupted PDFs are detected safely with a clear message.'
+    ],
+    steps: [
+      'Add 2 or more PDF files and make sure they are selected.',
+      'Click Merge PDFs in Quick tools.',
+      'Verify the page count and click Export to save merged.pdf.'
+    ],
+    faqs: [
+      { q: 'How many PDFs can I merge?', a: 'Any number that fits comfortably in your browser memory (keep individual files under 200 MB).' },
+      { q: 'Do links or text stay intact?', a: 'Yes. Pages are copied directly using pdf-lib.' }
+    ],
+    relatedIds: ['split-pdf', 'extract-pages', 'submission-pack']
+  },
+  {
+    id: 'extract-pages',
+    slug: 'extract-pdf-pages',
+    name: 'Extract pages',
+    audience: 'teachers',
+    shortDesc: 'Pull out specific pages or ranges like 1-3, 5, 8-10.',
+    metaDescription: 'Extract specific pages from a PDF using ranges like 1-3, 5, 8-10 locally in your browser.',
+    explanation: [
+      'Extract pages lets you pull a single chapter, worksheet, or reading excerpt out of a larger PDF.',
+      'Type any combination of single pages and ranges such as 1-3, 5, 8-10.',
+      'Invalid or out-of-bounds page numbers are flagged immediately under the input box before you export.'
+    ],
+    steps: [
+      'Select 1 PDF file in the workspace.',
+      'Open Extract pages and enter the page range you want to keep.',
+      'Click Export to download the new PDF.'
+    ],
+    faqs: [
+      { q: 'Can I extract non-consecutive pages?', a: 'Yes. Separate individual pages and ranges with commas, like 1, 4-6, 9.' },
+      { q: 'Will my original PDF be changed?', a: 'No. TextPolish always creates a new extracted PDF.' }
+    ],
+    relatedIds: ['split-pdf', 'rotate-delete-pages', 'reorder-pages']
+  },
+  {
+    id: 'split-pdf',
+    slug: 'split-pdf',
+    name: 'Split PDF',
+    audience: 'teachers',
+    shortDesc: 'Split every page of a PDF into its own file inside a ZIP.',
+    metaDescription: 'Split every page of a PDF into separate single-page PDFs bundled in a ZIP archive locally.',
+    explanation: [
+      'Split PDF separates a multi-page PDF into individual single-page PDF files.',
+      'All resulting pages are numbered neatly and packaged into a single .zip archive for one-click download.',
+      'The browser yields between pages so large packets stay responsive.'
+    ],
+    steps: [
+      'Select 1 PDF file.',
+      'Click Split PDF and wait for the local progress counter to finish.',
+      'Click Export to download the .zip archive.'
+    ],
+    faqs: [
+      { q: 'Why does Split PDF export a ZIP?', a: 'Bundling all pages into one ZIP avoids triggering dozens of browser download prompts.' },
+      { q: 'Does it work offline?', a: 'Yes. Both the PDF engine and ZIP engine run locally.' }
+    ],
+    relatedIds: ['extract-pages', 'merge-pdfs', 'rotate-delete-pages']
+  },
+  {
+    id: 'rotate-delete-pages',
+    slug: 'rotate-and-delete-pdf-pages',
+    name: 'Rotate & delete pages',
+    audience: 'teachers',
+    shortDesc: 'Rotate pages 90°/180°/270° and delete unwanted pages.',
+    metaDescription: 'Rotate PDF pages by 90, 180, or 270 degrees and delete specific page ranges locally in your browser.',
+    explanation: [
+      'Rotate & delete pages fixes sideways scans and removes blank or cover pages in one step.',
+      'Pick a clockwise rotation angle (0°, 90°, 180°, or 270°) and optionally enter pages to delete using the standard range format.',
+      'Inline validation ensures you never accidentally delete every page.'
+    ],
+    steps: [
+      'Select 1 PDF file.',
+      'Open Rotate & delete pages, choose a rotation, and optionally list pages to remove.',
+      'Check the preview summary and click Export.'
+    ],
+    faqs: [
+      { q: 'Can I delete pages without rotating?', a: 'Yes. Choose No rotation (0°) and enter the pages to delete.' },
+      { q: 'Does it work on password-protected PDFs?', a: 'No. Unlock password-protected PDFs before editing.' }
+    ],
+    relatedIds: ['reorder-pages', 'extract-pages', 'remove-pdf-metadata']
+  },
+  {
+    id: 'reorder-pages',
+    slug: 'reorder-pdf-pages',
+    name: 'Reorder pages',
+    audience: 'teachers',
+    shortDesc: 'Rearrange PDF pages with a list like 3, 1, 2, 4-6.',
+    metaDescription: 'Reorder PDF pages in any sequence locally in your browser without uploading files.',
+    explanation: [
+      'Reorder pages lets you fix out-of-order scans or rearrange slides by typing the desired page sequence.',
+      'By default, TextPolish checks that every page appears exactly once so nothing gets lost.',
+      'You can also check "Keep only listed pages" if you want to reorder and trim at the same time.'
+    ],
+    steps: [
+      'Select 1 PDF file.',
+      'Open Reorder pages and type the new order (for example: 3, 1, 2, 4-6).',
+      'Click Export to save the reordered PDF.'
+    ],
+    faqs: [
+      { q: 'What happens if I miss a page number?', a: 'An inline error tells you which page numbers are missing unless you enable "Keep only listed pages".' },
+      { q: 'Can I use ranges in the order?', a: 'Yes. Ranges like 4-6 expand automatically in order.' }
+    ],
+    relatedIds: ['rotate-delete-pages', 'extract-pages', 'merge-pdfs']
+  },
+  {
+    id: 'text-diff',
+    slug: 'text-diff',
+    name: 'Text diff',
+    audience: 'teachers',
+    shortDesc: 'Compare two TXT, MD, or DOCX drafts and export a Markdown diff.',
+    metaDescription: 'Compare two text, Markdown, or Word drafts side by side locally in your browser and export a Markdown diff.',
+    explanation: [
+      'Text diff compares two versions of a draft (.txt, .md, or .docx) and highlights added and removed lines inline.',
+      'It is useful for checking student revisions, comparing manuscript versions, or reviewing edits offline.',
+      'Export the full comparison as a clean Markdown (.md) report.'
+    ],
+    steps: [
+      'Select exactly 2 .txt, .md, or .docx files.',
+      'Click Text diff to compare file 1 (original) against file 2 (revised).',
+      'Inspect the inline +/- lines and export the .md report.'
+    ],
+    faqs: [
+      { q: 'Can I compare a .docx file with a .txt file?', a: 'Yes. TextPolish extracts plain text from both before comparing.' },
+      { q: 'Does it track formatting changes like bold text?', a: 'No. It compares text content line by line.' }
+    ],
+    relatedIds: ['clean-text', 'count-words', 'redact-helper']
+  },
+  {
+    id: 'redact-helper',
+    slug: 'redact-helper',
+    name: 'Redact helper',
+    audience: 'teachers',
+    shortDesc: 'Find emails, phone numbers & ID-like patterns and export a masked copy.',
+    metaDescription: 'Detect and mask emails, phone numbers, and ID-like patterns in text files locally in your browser.',
+    explanation: [
+      'Redact helper scans .txt, .md, and .docx files for common personal identifiers such as email addresses, phone numbers, and numeric ID patterns.',
+      'It lists every match found in the preview and exports a masked copy with those patterns replaced.',
+      'Always read the exported file manually—automated pattern matching does not catch names or unusual IDs.'
+    ],
+    steps: [
+      'Select one or more .txt, .md, or .docx files.',
+      'Click Redact helper and choose which pattern categories to mask.',
+      'Review the matches and export the masked text file.'
+    ],
+    faqs: [
+      { q: 'Does Redact helper catch everything?', a: 'No. It catches common email, phone, and ID patterns only. Always proofread before sharing.' },
+      { q: 'Does it redact PDFs?', a: 'No. For PDFs, use Remove PDF metadata for file properties and a dedicated PDF editor for visual redaction.' }
+    ],
+    relatedIds: ['remove-pdf-metadata', 'clean-text', 'text-diff']
+  },
+  {
+    id: 'remove-pdf-metadata',
+    slug: 'remove-pdf-metadata',
+    name: 'Remove PDF metadata',
+    audience: 'researchers',
+    shortDesc: 'Inspect and strip author, title, creator & dates for blind review.',
+    metaDescription: 'View and remove identifying PDF metadata fields locally in your browser for double-blind peer review.',
+    explanation: [
+      'Remove PDF metadata inspects your PDF properties—including title, author, subject, keywords, creator, producer, and timestamps—and displays them clearly.',
+      'It then writes a clean copy with all text metadata blanked and timestamps reset.',
+      'Useful for blind peer review, though you should still check the document body and figures for author names.'
+    ],
+    steps: [
+      'Select one or more PDF files.',
+      'Click Remove PDF metadata to inspect the properties found.',
+      'Click Export to download the cleaned PDF (or a ZIP for multiple PDFs).'
+    ],
+    faqs: [
+      { q: 'Does this remove my name from the paper text?', a: 'No. It clears PDF file metadata only; check the manuscript body separately.' },
+      { q: 'Can I clean several PDFs at once?', a: 'Yes. Multiple cleaned PDFs are downloaded together in one ZIP.' }
+    ],
+    relatedIds: ['submission-pack', 'redact-helper', 'merge-pdfs']
+  },
+  {
+    id: 'bibtex-cleaner',
+    slug: 'bibtex-cleaner',
+    name: 'BibTeX cleaner',
+    audience: 'researchers',
+    shortDesc: 'Tidy, sort, and deduplicate .bib reference files.',
+    metaDescription: 'Clean, sort, and deduplicate BibTeX (.bib) files locally in your browser with zero uploads.',
+    explanation: [
+      'BibTeX cleaner parses your .bib files with a fast local parser, normalises whitespace and lowercase entry types, and orders fields consistently.',
+      'It automatically removes duplicate entries that share the same DOI or normalised title, then sorts all citation keys alphabetically.',
+      'The preview reports entries found, duplicates removed, and any entries missing author, title, or year.'
+    ],
+    steps: [
+      'Add one or more .bib files in the workspace.',
+      'Click BibTeX cleaner to review counts and missing-field warnings.',
+      'Click Export to download the cleaned .bib file.'
+    ],
+    faqs: [
+      { q: 'How are duplicates detected?', a: 'Entries with the same DOI or the same normalised title are treated as duplicates; the first entry is kept.' },
+      { q: 'Does it require an internet connection?', a: 'No. Parsing and formatting happen 100% locally.' }
+    ],
+    relatedIds: ['citation-formatter', 'reference-sorter', 'remove-pdf-metadata']
+  },
+  {
+    id: 'citation-formatter',
+    slug: 'citation-formatter',
+    name: 'Citation formatter',
+    audience: 'researchers',
+    shortDesc: 'Format .bib or pasted references in APA 7, MLA 9, Harvard, IEEE & Chicago.',
+    metaDescription: 'Format BibTeX or pasted references into APA 7, MLA 9, Harvard, IEEE, or Chicago author-date locally offline.',
+    explanation: [
+      'Citation formatter converts a .bib file or pasted list of references into formatted bibliographies using locally bundled CSL styles.',
+      'Supported styles include APA 7, MLA 9, Harvard, IEEE, and Chicago (author-date), all powered offline by citeproc-js.',
+      'Export your formatted list as .txt, .md, or .docx, and always double-check punctuation against your institution guide.'
+    ],
+    steps: [
+      'Select a .bib file (or open Citation formatter directly and paste references).',
+      'Pick your citation style (APA 7, MLA 9, Harvard, IEEE, or Chicago) and output format.',
+      'Review the formatted references and click Export.'
+    ],
+    faqs: [
+      { q: 'Should I double-check the citations?', a: 'Yes. Automated formatters can miss edge cases—always check against your institution style guide.' },
+      { q: 'Can I export to Word (.docx)?', a: 'Yes. TextPolish generates a clean .docx file locally in your browser.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'reference-sorter', 'count-words']
+  },
+  {
+    id: 'reference-sorter',
+    slug: 'reference-list-sorter',
+    name: 'Reference list sorter',
+    audience: 'researchers',
+    shortDesc: 'Sort reference lists alphabetically and flag near-duplicates.',
+    metaDescription: 'Sort a reference list alphabetically and detect near-duplicate citations locally in your browser.',
+    explanation: [
+      'Reference list sorter takes a plain-text bibliography, Markdown list, Word document, or .bib file and sorts every entry alphabetically.',
+      'It also compares normalised entries to flag exact and near-duplicate references so you can clean up accidental repeats.',
+      'Export the sorted list as .txt or .md.'
+    ],
+    steps: [
+      'Select a .txt, .md, .docx, or .bib file containing your references.',
+      'Open Reference list sorter to view the sorted list and duplicate flags.',
+      'Click Export to save the sorted bibliography.'
+    ],
+    faqs: [
+      { q: 'How are near-duplicates detected?', a: 'It compares normalised words and titles between entries and flags high-overlap pairs for review.' },
+      { q: 'Does it delete near-duplicates automatically?', a: 'Exact duplicates are removed optionally; near-duplicates are flagged so you decide which to keep.' }
+    ],
+    relatedIds: ['citation-formatter', 'bibtex-cleaner', 'clean-text']
+  },
+  {
+    id: 'submission-pack',
+    slug: 'submission-pack',
+    name: 'Submission pack',
+    audience: 'researchers',
+    shortDesc: 'Chain Clean text, Merge PDFs & Strip metadata into one ZIP.',
+    metaDescription: 'Prepare a clean coursework or journal submission pack by chaining text cleaning, PDF merging, and metadata removal locally.',
+    explanation: [
+      'Submission pack combines multiple preparation steps in a single panel so you can bundle files for grading or peer review.',
+      'Choose which steps to run with checkboxes: clean selected text/Word files, merge selected PDFs, and strip identifying PDF metadata.',
+      'Everything is packaged locally into one submission-pack.zip file.'
+    ],
+    steps: [
+      'Select any mix of PDF, TXT, MD, or DOCX files.',
+      'Open Submission pack and tick the steps you want to include.',
+      'Click Export to download submission-pack.zip.'
+    ],
+    faqs: [
+      { q: 'Can I select both PDFs and text files at once?', a: 'Yes. Submission pack accepts mixed file types and applies each step to its matching files.' },
+      { q: 'What is inside the ZIP?', a: 'Cleaned text files, your merged or metadata-stripped PDFs, and a short manifest.txt summary.' }
+    ],
+    relatedIds: ['remove-pdf-metadata', 'merge-pdfs', 'clean-text']
+  }
+];
+
+export function getToolMetaById(id: string): ToolMeta | undefined {
+  return TOOL_METADATA.find(t => t.id === id);
+}
