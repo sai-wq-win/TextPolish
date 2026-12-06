@@ -69,8 +69,13 @@ export function countWordsInString(text: string): number {
 export function countSentencesInString(text: string): number {
   const trimmed = text.replace(/^\uFEFF/, '').trim();
   if (!trimmed) return 0;
-  const sentenceMatches = trimmed.match(/[^.!?。！？؟]+[.!?。！？؟]+/g);
-  return sentenceMatches ? sentenceMatches.length : 1;
+  const matcher = /[^.!?。！？؟]+[.!?。！？؟]+/g;
+  const sentenceMatches = trimmed.match(matcher);
+  if (!sentenceMatches) return 1;
+  const consumed = sentenceMatches.join('').length;
+  const trailing = trimmed.slice(consumed).trim();
+  const hasTrailingSentence = /[\p{L}\p{N}]/u.test(trailing);
+  return sentenceMatches.length + (hasTrailingSentence ? 1 : 0);
 }
 
 export function cleanPlainText(raw: string): string {
@@ -105,7 +110,11 @@ export async function readTextFromFile(
       if (arrayBuffer.byteLength === 0) {
         throw new Error('Empty file');
       }
-      const result = await mammoth.extractRawText({ arrayBuffer });
+      const mammothInput =
+        typeof Buffer !== 'undefined'
+          ? ({ arrayBuffer, buffer: Buffer.from(arrayBuffer) } as unknown as { arrayBuffer: ArrayBuffer })
+          : { arrayBuffer };
+      const result = await mammoth.extractRawText(mammothInput);
       return result.value.replace(/^\uFEFF/, '');
     } catch {
       throw new Error(t('err.docxRead', { name: file.name }));
@@ -114,14 +123,33 @@ export async function readTextFromFile(
   throw new Error(t('err.unsupportedText', { name: file.name }));
 }
 
+export function sanitizeZipEntryName(rawName: string): string {
+  const normalized = rawName.replace(/[\u0000-\u001F\\]+/g, '/').split('/').pop() ?? 'file';
+  const safe = normalized.replace(/^\.+/, '').trim();
+  return safe || 'file';
+}
+
 export function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
-  if (!(desired in entries)) return desired;
-  const dot = desired.lastIndexOf('.');
-  const stem = dot > 0 ? desired.slice(0, dot) : desired;
-  const ext = dot > 0 ? desired.slice(dot) : '';
+  const safeDesired = sanitizeZipEntryName(desired);
+  if (!(safeDesired in entries)) return safeDesired;
+  const dot = safeDesired.lastIndexOf('.');
+  const stem = dot > 0 ? safeDesired.slice(0, dot) : safeDesired;
+  const ext = dot > 0 ? safeDesired.slice(dot) : '';
   let n = 2;
   while (`${stem}-${n}${ext}` in entries) n++;
   return `${stem}-${n}${ext}`;
+}
+
+export function uint8ToBlob(bytes: Uint8Array, type: string): Blob {
+  if (
+    typeof ArrayBuffer !== 'undefined' &&
+    bytes.buffer instanceof ArrayBuffer &&
+    bytes.byteOffset === 0 &&
+    bytes.byteLength === bytes.buffer.byteLength
+  ) {
+    return new Blob([bytes.buffer], { type });
+  }
+  return new Blob([bytes.slice().buffer], { type });
 }
 
 export function downloadBlob(name: string, blob: Blob): void {
@@ -132,5 +160,5 @@ export function downloadBlob(name: string, blob: Blob): void {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

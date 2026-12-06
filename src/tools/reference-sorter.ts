@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { parseBibTeX } from '../utils/bibtex-parser';
 import { extOf, readTextFromFile } from '../utils/format';
+import { throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 function normaliseTokens(line: string): Set<string> {
@@ -21,7 +22,7 @@ function normaliseTokens(line: string): Set<string> {
           tokens.add(word.slice(i, i + 2));
         }
       }
-    } else if (word.length > 2) {
+    } else if (word.length > 2 || (word.length >= 2 && /[\p{Script=Hangul}]/u.test(word))) {
       tokens.add(word);
     }
   }
@@ -115,7 +116,7 @@ export const referenceSorterTool: Tool = {
     let exactRemoved = 0;
 
     for (const entry of rawEntries) {
-      const norm = entry.toLowerCase().replace(/\s+/g, ' ').trim();
+      const norm = entry.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
       if (seenExact.has(norm)) {
         if (removeExact) {
           exactRemoved++;
@@ -132,6 +133,7 @@ export const referenceSorterTool: Tool = {
     const nearDuplicates: string[] = [];
     const scanLimit = Math.min(kept.length, 1500);
     for (let i = 0; i < scanLimit; i++) {
+      throwIfAborted(options.signal);
       for (let j = i + 1; j < scanLimit; j++) {
         const sim = jaccardSimilarity(tokenSets[i], tokenSets[j]);
         if (sim >= 0.72) {
@@ -139,6 +141,9 @@ export const referenceSorterTool: Tool = {
             `- [${Math.round(sim * 100)}% similar]\n    A: ${kept[i]}\n    B: ${kept[j]}`
           );
         }
+      }
+      if ((i + 1) % 100 === 0) {
+        await yieldToUI();
       }
     }
 

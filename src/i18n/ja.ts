@@ -501,5 +501,35 @@ export const ja: TranslationDict = {
   'changelog.lead': 'TextPolish の主な変更点。',
 
   'notfound.title': 'ページが見つかりません',
-  'notfound.lead': '指定されたページはこのサイトに存在しません。'
+  'notfound.lead': '指定されたページはこのサイトに存在しません。',
+
+  'err.pdfSplitLimit':
+    'この PDF は {total} ページあり、ブラウザ一括分割の上限（{max} ページ）を超えています。「ページ抽出」で範囲を指定してください。',
+  'sum.countWordsOver': '上限を {diff} 超過',
+  'sum.countWordsUnder': '上限まで残り {diff}',
+  'sum.countWordsExact': '上限と一致',
+  'prog.extracting': '{count} ページを抽出しています…',
+  'prog.merging': '{total} 件中 {current} 件目を結合しています: {name}…',
+  'prog.splitting': '{total} ページ中 {current} ページ目を分割しています…',
+  'prog.updating': '{count} ページを更新しています…',
+  'prog.reordering': '{count} ページを並び替えています…',
+  'prog.addingImage': '{total} 枚中 {current} 枚目の画像を追加しています: {name}…',
+  'prog.savingPdf': 'PDF を保存しています…',
+  'prog.readingPage': '{total} ページ中 {current} ページ目を読み込んでいます…',
+  'prog.inspectingMeta': '{total} 件中 {current} 件目を確認・削除しています: {name}…',
+  'prog.cleaningFile': '{name} を整形しています…',
+  'prog.processingFile': '{name} を処理しています…',
+  'note.scannedPdfPreview':
+    'この PDF からテキストが見つかりませんでした。\n\n画像のみのスキャン PDF の可能性があります。TextPolish は埋め込みテキストのみを抽出し、OCR 処理は行いません。',
+  'note.citationEmptyPrompt':
+    '上の設定欄に BibTeX または 1 行 1 件の参考文献を貼り付けてください。\n\n注意: 出力結果は所属機関のスタイルガイドと照合してください。',
+  'note.citationNotice':
+    '注意: 自動フォーマットでは例外に対応できない場合があります。提出前に必ず公式スタイルガイドで確認してください。',
+  'note.redactDisclaimer':
+    '注意: パターン検出は定型メール・電話番号・一般的 ID のみを対象とし、人名・住所・PDF 自体はマスクしません。必ず出力ファイルを手動で確認してください。',
+  'note.redactDocxPlain':
+    '注意: Word（.docx）入力はプレーンテキストを抽出して書式なしの .txt として書き出されます。',
+  'note.removeMetaDisclaimer':
+    '査読向けに Info 辞書、XMP ストリーム、PieceInfo、埋め込み添付ファイル、注釈の作成者・日時を削除します。本文や図内の著者情報も別途ご確認ください。',
+  'toolpage.faqTitle': 'よくある質問'
 };

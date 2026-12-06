@@ -27,10 +27,23 @@ describe('redactText', () => {
   });
 
   it('masks international phone numbers without lookbehind crashes', () => {
-    const input = 'Call +81-3-1234-5678 or +44 20 7946 0958 for info.';
+    const input = 'Call +81-3-1234-5678, +44 20 7946 0958, +91 98765 43210, +33 1 42 68 55 00, or +49 30 1234567.';
     const result = redactText(input, { emails: false, phones: true, ids: false });
-    expect(result.phoneCount).toBe(2);
+    expect(result.phoneCount).toBe(5);
     expect(result.maskedText).not.toContain('1234-5678');
-    expect(result.maskedText).not.toContain('7946 0958');
+    expect(result.maskedText).not.toContain('98765 43210');
+    expect(result.maskedText).not.toContain('42 68 55 00');
+  });
+
+  it('preserves academic ORCIDs and DOIs and masks raw PII inside preview samples', () => {
+    const input =
+      'Author: jane@uni.edu, SSN: 123-45-6789, ORCID: 0000-0002-1825-0097, DOI: https://doi.org/10.1000/12345678';
+    const result = redactText(input, { emails: true, phones: true, ids: true });
+    expect(result.maskedText).toContain('0000-0002-1825-0097');
+    expect(result.maskedText).toContain('10.1000/12345678');
+    expect(result.maskedText).not.toContain('jane@uni.edu');
+    expect(result.maskedText).not.toContain('123-45-6789');
+    expect(result.samples.join('\n')).not.toContain('jane@uni.edu');
+    expect(result.samples.join('\n')).not.toContain('123-45-6789');
   });
 });

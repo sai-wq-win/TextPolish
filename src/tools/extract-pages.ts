@@ -1,5 +1,6 @@
 import { t } from '../i18n';
-import { copyPagesSafely, loadPdfLib, loadPdfSafely, parsePageRange } from '../utils/pdf-utils';
+import { uint8ToBlob } from '../utils/format';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, parsePageRange, throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const extractPagesTool: Tool = {
@@ -30,14 +31,15 @@ export const extractPagesTool: Tool = {
     const rangeInput = String(options.values.pageRange ?? '');
     const indices = parsePageRange(rangeInput, totalPages, { fieldKey: 'pageRange' });
 
-    options.onProgress?.(`Extracting ${indices.length} page${indices.length === 1 ? '' : 's'}…`);
+    throwIfAborted(options.signal);
+    options.onProgress?.(t('prog.extracting', { count: indices.length }));
     const { PDFDocument } = await loadPdfLib(options.onProgress);
     const out = await PDFDocument.create();
     const copied = await copyPagesSafely(out, src, indices, file.name);
     copied.forEach(page => out.addPage(page));
 
     const outBytes = await out.save();
-    const baseName = file.name.replace(/\.pdf$/i, '');
+    const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
 
     return {
       summary: t('sum.extractPages', { count: indices.length, name: file.name, total: totalPages }),
@@ -50,7 +52,7 @@ export const extractPagesTool: Tool = {
       outputs: [
         {
           name: `${baseName}-extracted.pdf`,
-          blob: new Blob([outBytes.slice().buffer], { type: 'application/pdf' })
+          blob: uint8ToBlob(outBytes, 'application/pdf')
         }
       ]
     };

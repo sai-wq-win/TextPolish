@@ -496,5 +496,35 @@ export const zhCN: TranslationDict = {
   'changelog.lead': 'TextPolish 的重要版本更新记录。',
 
   'notfound.title': '未找到页面',
-  'notfound.lead': '您请求的页面在此站点上不存在。'
+  'notfound.lead': '您请求的页面在此站点上不存在。',
+
+  'err.pdfSplitLimit':
+    '此 PDF 共 {total} 页，超出浏览器逐页拆分的 {max} 页上限。请使用“提取页面”分批处理。',
+  'sum.countWordsOver': '超出上限 {diff}',
+  'sum.countWordsUnder': '低于上限 {diff}',
+  'sum.countWordsExact': '恰好符合上限',
+  'prog.extracting': '正在提取 {count} 页…',
+  'prog.merging': '正在合并第 {current}/{total} 个文件：{name}…',
+  'prog.splitting': '正在拆分第 {current}/{total} 页…',
+  'prog.updating': '正在更新 {count} 页…',
+  'prog.reordering': '正在重排 {count} 页…',
+  'prog.addingImage': '正在添加第 {current}/{total} 张图片：{name}…',
+  'prog.savingPdf': '正在保存 PDF…',
+  'prog.readingPage': '正在读取第 {current}/{total} 页…',
+  'prog.inspectingMeta': '正在检查并清理第 {current}/{total} 个：{name}…',
+  'prog.cleaningFile': '正在清理 {name}…',
+  'prog.processingFile': '正在处理 {name}…',
+  'note.scannedPdfPreview':
+    '未在此 PDF 中找到文本。\n\n这可能是纯图片扫描版 PDF。TextPolish 仅提取内嵌文本层，不会执行 OCR 识别。',
+  'note.citationEmptyPrompt':
+    '请在上方配置框中粘贴 BibTeX 条目或每行一条参考文献。\n\n提示：请务必对照所在机构的引用格式指南核对输出结果。',
+  'note.citationNotice':
+    '注意：自动格式化可能遗漏少数格式细节，请在提交前对照官方格式指南复核参考文献。',
+  'note.redactDisclaimer':
+    '注意：规则匹配仅检测结构化邮箱、电话与常见编号，不会遮蔽人名、地址或处理 PDF 文件。请务必人工复核导出文本。',
+  'note.redactDocxPlain':
+    '注意：Word（.docx）文件会提取为纯文本并导出为不含排版的 .txt 文件。',
+  'note.removeMetaDisclaimer':
+    '为双盲评审移除 Info 字典、XMP 元数据流、私有 PieceInfo、内嵌附件及批注作者/时间字段。仍请自行检查正文与图表内容。',
+  'toolpage.faqTitle': '常见问题'
 };

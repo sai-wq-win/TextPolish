@@ -1,6 +1,6 @@
 import { t } from '../i18n';
-import { extOf } from '../utils/format';
-import { loadPdfLib, yieldToUI } from '../utils/pdf-utils';
+import { extOf, uint8ToBlob } from '../utils/format';
+import { loadPdfLib, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 const PAGE_SIZES: Record<string, [number, number]> = {
@@ -64,8 +64,11 @@ export const imagesToPdfTool: Tool = {
     const summaryLines: string[] = [];
 
     for (let i = 0; i < files.length; i++) {
+      throwIfAborted(options.signal);
       const file = files[i];
-      options.onProgress?.(`Adding image ${i + 1} of ${files.length}: ${file.name}…`);
+      options.onProgress?.(
+        t('prog.addingImage', { current: i + 1, total: files.length, name: file.name })
+      );
 
       const bytes = await file.arrayBuffer();
       if (bytes.byteLength === 0) {
@@ -119,7 +122,8 @@ export const imagesToPdfTool: Tool = {
       await yieldToUI();
     }
 
-    options.onProgress?.('Saving PDF…');
+    throwIfAborted(options.signal);
+    options.onProgress?.(t('prog.savingPdf'));
     const pdfBytes = await pdf.save();
 
     return {
@@ -132,7 +136,7 @@ export const imagesToPdfTool: Tool = {
       outputs: [
         {
           name: 'images.pdf',
-          blob: new Blob([pdfBytes.slice().buffer], { type: 'application/pdf' })
+          blob: uint8ToBlob(pdfBytes, 'application/pdf')
         }
       ]
     };

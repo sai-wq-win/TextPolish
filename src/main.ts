@@ -151,23 +151,33 @@ onboardingDismissBtn.addEventListener('click', () => {
 
 /* ===== KEYBOARD SHORTCUTS DIALOG (?) ===== */
 let lastFocusedBeforeShortcuts: HTMLElement | null = null;
+let shortcutsOpenRaf = 0;
 
 function openShortcutsDialog(): void {
+  window.cancelAnimationFrame(shortcutsOpenRaf);
   lastFocusedBeforeShortcuts =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;
   shortcutsBackdropEl.hidden = false;
-  requestAnimationFrame(() => {
+  shortcutsOpenRaf = window.requestAnimationFrame(() => {
+    shortcutsOpenRaf = 0;
     shortcutsBackdropEl.classList.add('open');
     shortcutsCloseBtn.focus();
   });
 }
 
 function closeShortcutsDialog(): void {
+  window.cancelAnimationFrame(shortcutsOpenRaf);
+  shortcutsOpenRaf = 0;
   if (shortcutsBackdropEl.hidden) return;
   shortcutsBackdropEl.classList.remove('open');
+  if (shortcutsDialogEl.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+  if (lastFocusedBeforeShortcuts?.isConnected) {
+    lastFocusedBeforeShortcuts.focus();
+  }
   window.setTimeout(() => {
     shortcutsBackdropEl.hidden = true;
-    lastFocusedBeforeShortcuts?.focus();
   }, 150);
 }
 
@@ -343,22 +353,35 @@ function saveGoals(goals: GoalsData): void {
   }
 }
 
+const wordCountCache = new Map<number, number>();
+let goalCalcSeq = 0;
+
 async function recalcSelectedGoalWords(): Promise<void> {
-  const selected = getSelectedFiles();
+  const mySeq = ++goalCalcSeq;
+  const selectedEntries = entries.filter(e => selectedIds.has(e.id));
   let total = 0;
 
-  for (const file of selected) {
-    const ext = extOf(file.name);
+  for (const entry of selectedEntries) {
+    const ext = extOf(entry.file.name);
     if (ext === '.txt' || ext === '.md') {
+      const cached = wordCountCache.get(entry.id);
+      if (cached !== undefined) {
+        total += cached;
+        continue;
+      }
       try {
-        const text = await file.text();
-        total += countWordsInString(text);
+        const text = await entry.file.text();
+        if (mySeq !== goalCalcSeq) return;
+        const words = countWordsInString(text);
+        wordCountCache.set(entry.id, words);
+        total += words;
       } catch {
         // Skip unreadable files
       }
     }
   }
 
+  if (mySeq !== goalCalcSeq) return;
   selectedTextWords = total;
   renderGoals();
 }
@@ -958,6 +981,7 @@ function renderAllFileState(): void {
       onRemove(id) {
         entries = entries.filter(e => e.id !== id);
         selectedIds.delete(id);
+        wordCountCache.delete(id);
         renderAllFileState();
       }
     }
@@ -1086,6 +1110,7 @@ clearSelBtn.addEventListener('click', () => {
 
 removeSelBtn.addEventListener('click', () => {
   const count = selectedIds.size;
+  for (const id of selectedIds) wordCountCache.delete(id);
   entries = entries.filter(e => !selectedIds.has(e.id));
   selectedIds.clear();
   renderAllFileState();

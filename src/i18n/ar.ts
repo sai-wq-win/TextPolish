@@ -496,5 +496,35 @@ export const ar: TranslationDict = {
   'changelog.lead': 'أبرز التحديثات في TextPolish.',
 
   'notfound.title': 'الصفحة غير موجودة',
-  'notfound.lead': 'الصفحة التي طلبتها غير موجودة في هذا الموقع.'
+  'notfound.lead': 'الصفحة التي طلبتها غير موجودة في هذا الموقع.',
+
+  'err.pdfSplitLimit':
+    'يحتوي هذا الملف على {total} صفحة، وهو يتجاوز حد المتصفح للتقسيم ({max} صفحة). استخدم أداة استخراج الصفحات لتحديد نطاقات أصغر.',
+  'sum.countWordsOver': 'تجاوز الحد بمقدار {diff}',
+  'sum.countWordsUnder': 'أقل من الحد بمقدار {diff}',
+  'sum.countWordsExact': 'مطابق للحد تماماً',
+  'prog.extracting': 'جارٍ استخراج {count} صفحة…',
+  'prog.merging': 'جارٍ دمج الملف {current} من {total}: {name}…',
+  'prog.splitting': 'جارٍ تقسيم الصفحة {current} من {total}…',
+  'prog.updating': 'جارٍ تحديث {count} صفحة…',
+  'prog.reordering': 'جارٍ إعادة ترتيب {count} صفحة…',
+  'prog.addingImage': 'جارٍ إضافة الصورة {current} من {total}: {name}…',
+  'prog.savingPdf': 'جارٍ حفظ PDF…',
+  'prog.readingPage': 'جارٍ قراءة الصفحة {current} من {total}…',
+  'prog.inspectingMeta': 'جارٍ فحص وتنظيف {current} من {total}: {name}…',
+  'prog.cleaningFile': 'جارٍ تنظيف {name}…',
+  'prog.processingFile': 'جارٍ معالجة {name}…',
+  'note.scannedPdfPreview':
+    'لم يُعثر على نص داخل ملف PDF هذا.\n\nقد يكون ملفاً ممسوحاً ضوئياً مكوّناً من صور فقط. يستخرج TextPolish النص المدمج فقط ولا يجري OCR.',
+  'note.citationEmptyPrompt':
+    'الصق مدخلات BibTeX أو مرجعاً واحداً في كل سطر داخل حقل الإعداد أعلاه.\n\nتذكير: راجع المراجع المنسقة دائماً وفق دليل الأسلوب الرسمي لمؤسستك.',
+  'note.citationNotice':
+    'ملاحظة: قد يفوت التنسيق الآلي بعض الحالات الخاصة. راجع مراجعك دائماً وفق دليل الأسلوب الرسمي لمؤسستك.',
+  'note.redactDisclaimer':
+    'ملاحظة: تكتشف الأداة أنماط البريد الإلكتروني والهواتف والمعرفات القياسية فقط، ولا تخفي الأسماء أو العناوين ولا تعالج ملفات PDF. راجع النسخة المُصدَّرة يدوياً دائماً.',
+  'note.redactDocxPlain':
+    'ملاحظة: تُستخرج ملفات Word (.docx) كنص عادي وتُصدَّر بصيغة ‎.txt دون تنسيق.',
+  'note.removeMetaDisclaimer':
+    'يزيل حقول Info وتيارات XMP وبيانات PieceInfo الخاصة والمرفقات المدمجة واسم/تاريخ مؤلف التعليقات للمراجعة المجهولة. راجع متن الورقة والرسوم يدوياً أيضاً.',
+  'toolpage.faqTitle': 'الأسئلة الشائعة'
 };

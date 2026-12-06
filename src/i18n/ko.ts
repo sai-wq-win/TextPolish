@@ -501,5 +501,35 @@ export const ko: TranslationDict = {
   'changelog.lead': 'TextPolish의 주요 업데이트 내역입니다.',
 
   'notfound.title': '페이지를 찾을 수 없습니다',
-  'notfound.lead': '요청하신 페이지가 이 사이트에 존재하지 않습니다.'
+  'notfound.lead': '요청하신 페이지가 이 사이트에 존재하지 않습니다.',
+
+  'err.pdfSplitLimit':
+    '이 PDF는 {total}페이지로 브라우저 분할 상한({max}페이지)을 초과합니다. "페이지 추출" 도구로 범위를 나누어 처리하세요.',
+  'sum.countWordsOver': '제한보다 {diff} 초과',
+  'sum.countWordsUnder': '제한보다 {diff} 여유',
+  'sum.countWordsExact': '제한과 정확히 일치',
+  'prog.extracting': '{count}페이지 추출 중…',
+  'prog.merging': '{total}개 중 {current}번째 병합 중: {name}…',
+  'prog.splitting': '{total}페이지 중 {current}페이지 분할 중…',
+  'prog.updating': '{count}페이지 업데이트 중…',
+  'prog.reordering': '{count}페이지 순서 재정렬 중…',
+  'prog.addingImage': '{total}개 중 {current}번째 이미지 추가 중: {name}…',
+  'prog.savingPdf': 'PDF 저장 중…',
+  'prog.readingPage': '{total}페이지 중 {current}페이지 읽는 중…',
+  'prog.inspectingMeta': '{total}개 중 {current}번째 검사·정리 중: {name}…',
+  'prog.cleaningFile': '{name} 정리 중…',
+  'prog.processingFile': '{name} 처리 중…',
+  'note.scannedPdfPreview':
+    '이 PDF에서 텍스트를 찾지 못했습니다.\n\n이미지로 구성된 스캔 PDF일 수 있습니다. TextPolish는 내장된 텍스트 레이어만 추출하며 OCR을 실행하지 않습니다.',
+  'note.citationEmptyPrompt':
+    '위 설정란에 BibTeX 항목 또는 한 줄당 하나의 참고문헌을 붙여넣으세요.\n\n참고: 생성된 인용문은 항상 소속 기관의 공식 스타일 가이드로 검토하세요.',
+  'note.citationNotice':
+    '참고: 자동 인용 생성은 예외 사례를 놓칠 수 있습니다. 제출 전 공식 스타일 가이드로 다시 확인하세요.',
+  'note.redactDisclaimer':
+    '참고: 패턴 감지는 정형 이메일, 전화번호, 일반 ID만 찾으며 이름, 주소, PDF 문서는 가리지 않습니다. 내보낸 사본을 반드시 직접 검토하세요.',
+  'note.redactDocxPlain':
+    '참고: Word(.docx) 파일은 일반 텍스트만 추출되어 서식 없는 .txt로 내보내집니다.',
+  'note.removeMetaDisclaimer':
+    '블라인드 심사를 위해 Info 사전, XMP 스트림, PieceInfo, 첨부 파일, 주석 작성자·날짜 메타데이터를 제거합니다. 본문과 그림 내 이름도 별도로 확인하세요.',
+  'toolpage.faqTitle': '자주 묻는 질문'
 };

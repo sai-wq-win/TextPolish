@@ -2,7 +2,12 @@ export type CitationStyleId = 'apa' | 'mla' | 'harvard' | 'ieee' | 'chicago';
 
 export const EN_US_LOCALE_XML = `<?xml version="1.0" encoding="utf-8"?>
 <locale xmlns="http://purl.org/net/xbiblio/csl" version="1.0" xml:lang="en-US">
+  <style-options punctuation-in-quote="false"/>
   <terms>
+    <term name="open-quote">“</term>
+    <term name="close-quote">”</term>
+    <term name="open-inner-quote">‘</term>
+    <term name="close-inner-quote">’</term>
     <term name="and">and</term>
     <term name="and" form="symbol">&amp;</term>
     <term name="et-al">et al.</term>
@@ -35,20 +40,22 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
   <citation><layout prefix="(" suffix=")" delimiter="; "><text macro="author"/><text macro="issued"/></layout></citation>
   <bibliography hanging-indent="true">
     <sort><key macro="author"/><key variable="issued"/></sort>
-    <layout suffix=".">
+    <layout>
       <group delimiter=" ">
-        <text macro="author" suffix="."/>
-        <text macro="issued" suffix="."/>
-        <text variable="title" suffix="."/>
-        <group delimiter=", ">
-          <text variable="container-title" font-style="italic"/>
-          <group>
-            <text variable="volume" font-style="italic"/>
-            <text variable="issue" prefix="(" suffix=")"/>
+        <group delimiter=" " suffix=".">
+          <text macro="author" suffix="."/>
+          <text macro="issued" suffix="."/>
+          <text variable="title" suffix="."/>
+          <group delimiter=", ">
+            <text variable="container-title" font-style="italic"/>
+            <group>
+              <text variable="volume" font-style="italic"/>
+              <text variable="issue" prefix="(" suffix=")"/>
+            </group>
+            <text variable="page"/>
           </group>
-          <text variable="page"/>
+          <text variable="publisher"/>
         </group>
-        <text variable="publisher"/>
         <text variable="DOI" prefix="https://doi.org/"/>
       </group>
     </layout>
@@ -111,8 +118,8 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
           <group><text variable="volume"/><text variable="issue" prefix="(" suffix=")"/></group>
           <text variable="page" prefix="pp. "/>
           <text variable="publisher"/>
+          <text variable="DOI" prefix="doi:"/>
         </group>
-        <text variable="DOI" prefix="doi:"/>
       </group>
     </layout>
   </bibliography>
@@ -169,9 +176,11 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
         <text variable="title" quotes="true"/>
         <group delimiter=" ">
           <text variable="container-title" font-style="italic"/>
-          <text variable="volume"/>
-          <text variable="issue" prefix="(" suffix=")"/>
-          <text variable="page" prefix=": "/>
+          <group>
+            <text variable="volume"/>
+            <text variable="issue" prefix=" (" suffix=")"/>
+            <text variable="page" prefix=": "/>
+          </group>
         </group>
         <text variable="publisher"/>
         <text variable="DOI" prefix="https://doi.org/"/>

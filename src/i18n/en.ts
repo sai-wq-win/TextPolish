@@ -521,7 +521,38 @@ export const en = {
   'changelog.lead': 'Notable updates to TextPolish.',
 
   'notfound.title': 'Page not found',
-  'notfound.lead': 'The page you requested does not exist on this site.'
+  'notfound.lead': 'The page you requested does not exist on this site.',
+
+  // Tool progress, warnings, and extended summaries
+  'err.pdfSplitLimit':
+    'This PDF has {total} pages, exceeding the browser split limit of {max} pages. Use Extract pages to save specific ranges.',
+  'sum.countWordsOver': 'Over limit by {diff}',
+  'sum.countWordsUnder': '{diff} under limit',
+  'sum.countWordsExact': 'Exact limit match',
+  'prog.extracting': 'Extracting {count} page(s)…',
+  'prog.merging': 'Merging file {current} of {total}: {name}…',
+  'prog.splitting': 'Splitting page {current} of {total}…',
+  'prog.updating': 'Updating {count} page(s)…',
+  'prog.reordering': 'Reordering {count} page(s)…',
+  'prog.addingImage': 'Adding image {current} of {total}: {name}…',
+  'prog.savingPdf': 'Saving PDF…',
+  'prog.readingPage': 'Reading page {current} of {total}…',
+  'prog.inspectingMeta': 'Inspecting & cleaning {current} of {total}: {name}…',
+  'prog.cleaningFile': 'Cleaning {name}…',
+  'prog.processingFile': 'Processing {name}…',
+  'note.scannedPdfPreview':
+    'No text was found in this PDF.\n\nIt may be a scanned PDF (made of images). TextPolish extracts embedded text only and does not run OCR.',
+  'note.citationEmptyPrompt':
+    'Paste BibTeX entries or one reference per line in the configuration field above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
+  'note.citationNotice':
+    'NOTE: Automated citation output may miss edge cases. Always check your references against your institution\'s official style guide.',
+  'note.redactDisclaimer':
+    'NOTE: Pattern matching only detects structured emails, phone formats, and common IDs. It does NOT redact personal names, addresses, or PDFs. Always review the exported copy manually.',
+  'note.redactDocxPlain':
+    'NOTE: Word (.docx) inputs are extracted to plain text and exported as .txt without formatting.',
+  'note.removeMetaDisclaimer':
+    'Removes Info dictionary entries, XMP streams, private PieceInfo, embedded attachments, and annotation author/date fields for blind review. Still inspect the document body and figures manually.',
+  'toolpage.faqTitle': 'Frequently asked questions'
 } as const;
 
 export type MessageKey = keyof typeof en;

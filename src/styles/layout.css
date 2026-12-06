@@ -1834,6 +1834,7 @@ img, svg {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  unicode-bidi: plaintext;
 }
 
 .file-meta {
@@ -2247,6 +2248,7 @@ img, svg {
   line-height: 1.55;
   color: var(--text-2);
   white-space: pre-wrap;
+  unicode-bidi: plaintext;
   max-height: 240px;
   overflow-y: auto;
 }

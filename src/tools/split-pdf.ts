@@ -1,6 +1,9 @@
 import { t } from '../i18n';
-import { copyPagesSafely, loadPdfLib, loadPdfSafely, yieldToUI } from '../utils/pdf-utils';
+import { uint8ToBlob, uniqueZipName } from '../utils/format';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
+
+export const MAX_SPLIT_PAGES = 500;
 
 export const splitPdfTool: Tool = {
   id: 'split-pdf',
@@ -20,26 +23,32 @@ export const splitPdfTool: Tool = {
     if (totalPages === 0) {
       throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
+    if (totalPages > MAX_SPLIT_PAGES) {
+      throw new Error(t('err.pdfSplitLimit', { max: MAX_SPLIT_PAGES, total: totalPages }));
+    }
+
     const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
     const zipEntries: Record<string, Uint8Array> = {};
     const entryNames: string[] = [];
     const padWidth = String(totalPages).length;
 
     for (let i = 0; i < totalPages; i++) {
-      options.onProgress?.(`Splitting page ${i + 1} of ${totalPages}…`);
+      throwIfAborted(options.signal);
+      options.onProgress?.(t('prog.splitting', { current: i + 1, total: totalPages }));
       const single = await PDFDocument.create();
       const [copied] = await copyPagesSafely(single, src, [i], file.name);
       single.addPage(copied);
       const pageBytes = await single.save();
       const pageNum = String(i + 1).padStart(padWidth, '0');
-      const entryName = `${baseName}-page-${pageNum}.pdf`;
+      const entryName = uniqueZipName(zipEntries, `${baseName}-page-${pageNum}.pdf`);
       zipEntries[entryName] = pageBytes;
       entryNames.push(`- ${entryName}`);
-      if ((i + 1) % 5 === 0) {
+      if ((i + 1) % 2 === 0) {
         await yieldToUI();
       }
     }
 
+    throwIfAborted(options.signal);
     options.onProgress?.(t('engine.zip'));
     const { zipSync } = await import('fflate');
     const zipped = zipSync(zipEntries, { level: 6 });
@@ -55,7 +64,7 @@ export const splitPdfTool: Tool = {
       outputs: [
         {
           name: `${baseName}-pages.zip`,
-          blob: new Blob([zipped.slice().buffer], { type: 'application/zip' })
+          blob: uint8ToBlob(zipped, 'application/zip')
         }
       ]
     };

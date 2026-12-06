@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseReferenceInputToCslItems } from './citation-formatter';
+import { citationFormatterTool, parseReferenceInputToCslItems } from './citation-formatter';
 
 describe('citation-formatter parsing', () => {
   it('converts BibTeX input into CSL items', () => {
@@ -58,5 +58,45 @@ describe('citation-formatter parsing', () => {
     expect(items[0].author).toEqual([{ literal: 'World Health Organization' }]);
     expect(items[0].title).toBe('Guidelines');
     expect(items[0].id).not.toBe(items[1].id);
+  });
+
+  it('preserves 3-author APA plain text, BibTeX corporate & names, suffixes, and renders all 5 CSL styles cleanly', async () => {
+    const apaThree =
+      'Smith, J. A., Lee, K., & Doe, R. (2023). Privacy Tools in Practice. Journal of Testing, 4(1), 1-9.';
+    const parsedApa = parseReferenceInputToCslItems(apaThree);
+    expect(parsedApa[0].author).toHaveLength(3);
+    expect(parsedApa[0].author?.[1]).toEqual({ family: 'Lee', given: 'K.' });
+
+    const bib = new File(
+      [
+        `@article{corp2024,
+          author = {{Procter & Gamble} and Smith, Jane, Jr.},
+          title = {Local Citations},
+          journal = {J. Tests},
+          year = {2024},
+          volume = {5},
+          number = {2},
+          pages = {10--20},
+          doi = {10.1000/abc}
+        }`
+      ],
+      'refs.bib'
+    );
+
+    const corpItems = parseReferenceInputToCslItems(await bib.text());
+    expect(corpItems[0].author).toEqual([
+      { literal: 'Procter & Gamble' },
+      { family: 'Smith', given: 'Jane', suffix: 'Jr.' }
+    ]);
+
+    for (const style of ['apa', 'mla', 'harvard', 'ieee', 'chicago']) {
+      const res = await citationFormatterTool.run([bib], {
+        values: { style, format: 'txt', pastedRefs: '' }
+      });
+      const text = await res.outputs[0].blob.text();
+      expect(text).not.toContain('undefined');
+      expect(text).not.toContain('&#38;');
+      expect(text).toContain('Local Citations');
+    }
   });
 });
