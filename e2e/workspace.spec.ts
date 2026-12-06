@@ -1,19 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
-async function buildTextPdfBuffer(lines: string[]): Promise<Buffer> {
-  const doc = await PDFDocument.create();
-  const font = await doc.embedFont(StandardFonts.Helvetica);
-  const page = doc.addPage([400, 500]);
-  let y = 450;
-  for (const line of lines) {
-    page.drawText(line, { x: 40, y, size: 14, font });
-    y -= 28;
-  }
-  const bytes = await doc.save();
-  return Buffer.from(bytes);
-}
-
 async function buildBlankPdfBuffer(): Promise<Buffer> {
   const doc = await PDFDocument.create();
   doc.addPage([300, 400]);
@@ -78,11 +65,12 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#view-title')).toHaveText('الرئيسية');
 
-  // Verify static tool guide page also renders in Arabic RTL cleanly.
+  // Verify static tool guide page also renders in Arabic RTL cleanly, including FAQ heading.
   await page.goto('tools/count-words/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('h1')).toHaveText('عدّ الكلمات');
+  await expect(page.locator('#tool-faq-heading')).toHaveText('الأسئلة الشائعة');
 
   // Reset to English so subsequent specs aren't affected within same context.
   await page.locator('header select[data-lang-select]').selectOption('en');
@@ -127,8 +115,15 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
   await expect(page.locator('#panel-preview')).toContainText('Smith, J.');
   await page.locator('#panel-close').click();
 
-  // Extract selectable text lines from PDF
-  const pdfBuf = await buildTextPdfBuffer(['First line of paper', 'Second line of paper']);
+  // Extract selectable text lines from PDF including inline superscript
+  const docSuper = await PDFDocument.create();
+  const fontSuper = await docSuper.embedFont(StandardFonts.Helvetica);
+  const pageSuper = docSuper.addPage([400, 500]);
+  pageSuper.drawText('First line of paper', { x: 40, y: 450, size: 12, font: fontSuper });
+  pageSuper.drawText('Second line', { x: 40, y: 420, size: 12, font: fontSuper });
+  pageSuper.drawText('1', { x: 108, y: 424, size: 8, font: fontSuper });
+  pageSuper.drawText('continues.', { x: 115, y: 420, size: 12, font: fontSuper });
+  const pdfBuf = Buffer.from(await docSuper.save());
   await page.locator('#file-input').setInputFiles({
     name: 'text-sample.pdf',
     mimeType: 'application/pdf',
@@ -138,7 +133,8 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
   const pdfToTextBtn = page.locator('button[data-tool-id="pdf-to-text"]');
   await expect(pdfToTextBtn).toBeEnabled();
   await pdfToTextBtn.click();
-  await expect(page.locator('#panel-preview')).toContainText('First line of paper\nSecond line of paper');
+  await expect(page.locator('#panel-preview')).toContainText('First line of paper\nSecond line');
+  await expect(page.locator('#panel-preview')).toContainText('continues.');
   await page.locator('#panel-close').click();
 
   // Blank/scanned PDF warns honestly with zero outputs

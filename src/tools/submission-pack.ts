@@ -1,6 +1,6 @@
 import { t } from '../i18n';
-import { cleanPlainText, extOf, readTextFromFile, uniqueZipName } from '../utils/format';
-import { copyPagesSafely, loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
+import { cleanPlainText, extOf, readTextFromFile, uint8ToBlob, uniqueZipName } from '../utils/format';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, stripPdfMetadata, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const submissionPackTool: Tool = {
@@ -35,10 +35,11 @@ export const submissionPackTool: Tool = {
 
     if (doClean && textFiles.length > 0) {
       for (const file of textFiles) {
-        options.onProgress?.(`Cleaning ${file.name}…`);
+        throwIfAborted(options.signal);
+        options.onProgress?.(t('prog.cleaningFile', { name: file.name }));
         const raw = await readTextFromFile(file, options.onProgress);
         const cleaned = cleanPlainText(raw);
-        const base = file.name.replace(/\.[^.]+$/, '');
+        const base = file.name.replace(/\.[^.]+$/, '') || 'document';
         const outName = uniqueZipName(zipEntries, `${base}-cleaned.txt`);
         zipEntries[outName] = strToU8(cleaned + '\n');
         log.push(`- Cleaned text: ${outName}`);
@@ -51,11 +52,17 @@ export const submissionPackTool: Tool = {
       if (doMerge && pdfFiles.length >= 2) {
         const merged = await PDFDocument.create();
         for (let i = 0; i < pdfFiles.length; i++) {
-          options.onProgress?.(`Merging PDF ${i + 1} of ${pdfFiles.length}…`);
+          throwIfAborted(options.signal);
+          options.onProgress?.(
+            t('prog.merging', { current: i + 1, total: pdfFiles.length, name: pdfFiles[i].name })
+          );
           const src = await loadPdfSafely(pdfFiles[i], options.onProgress);
           const copied = await copyPagesSafely(merged, src, src.getPageIndices(), pdfFiles[i].name);
           copied.forEach(p => merged.addPage(p));
           await yieldToUI();
+        }
+        if (merged.getPageCount() === 0) {
+          throw new Error(t('err.pdfZeroPages', { name: pdfFiles.map(f => f.name).join(', ') }));
         }
         if (doStrip) {
           stripPdfMetadata(merged);
@@ -69,13 +76,14 @@ export const submissionPackTool: Tool = {
         log.push(`- ${doStrip ? 'Merged & stripped metadata' : 'Merged PDFs'}: ${outName} (${merged.getPageCount()} pages)`);
       } else {
         for (const file of pdfFiles) {
-          options.onProgress?.(`Processing ${file.name}…`);
+          throwIfAborted(options.signal);
+          options.onProgress?.(t('prog.processingFile', { name: file.name }));
           const doc = await loadPdfSafely(file, options.onProgress);
           if (doStrip) {
             stripPdfMetadata(doc);
           }
           const bytes = await doc.save();
-          const base = file.name.replace(/\.pdf$/i, '');
+          const base = file.name.replace(/\.pdf$/i, '') || 'document';
           const outName = uniqueZipName(zipEntries, doStrip ? `${base}-clean.pdf` : file.name);
           zipEntries[outName] = bytes;
           log.push(`- ${doStrip ? 'Stripped metadata' : 'Included PDF'}: ${outName}`);
@@ -106,7 +114,7 @@ export const submissionPackTool: Tool = {
       outputs: [
         {
           name: 'submission-pack.zip',
-          blob: new Blob([zipped.slice().buffer], { type: 'application/zip' })
+          blob: uint8ToBlob(zipped, 'application/zip')
         }
       ]
     };

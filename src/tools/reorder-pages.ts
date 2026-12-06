@@ -1,5 +1,6 @@
 import { t } from '../i18n';
-import { copyPagesSafely, FieldValidationError, loadPdfLib, loadPdfSafely, parsePageRange } from '../utils/pdf-utils';
+import { uint8ToBlob } from '../utils/format';
+import { copyPagesSafely, FieldValidationError, loadPdfLib, loadPdfSafely, parsePageRange, throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const reorderPagesTool: Tool = {
@@ -67,14 +68,15 @@ export const reorderPagesTool: Tool = {
       }
     }
 
-    options.onProgress?.(`Reordering ${indices.length} page${indices.length === 1 ? '' : 's'}…`);
+    throwIfAborted(options.signal);
+    options.onProgress?.(t('prog.reordering', { count: indices.length }));
     const { PDFDocument } = await loadPdfLib(options.onProgress);
     const out = await PDFDocument.create();
     const copied = await copyPagesSafely(out, src, indices, file.name);
     copied.forEach(page => out.addPage(page));
 
     const outBytes = await out.save();
-    const baseName = file.name.replace(/\.pdf$/i, '');
+    const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
 
     return {
       summary: t('sum.reorder', { name: file.name, count: indices.length }),
@@ -86,7 +88,7 @@ export const reorderPagesTool: Tool = {
       outputs: [
         {
           name: `${baseName}-reordered.pdf`,
-          blob: new Blob([outBytes.slice().buffer], { type: 'application/pdf' })
+          blob: uint8ToBlob(outBytes, 'application/pdf')
         }
       ]
     };

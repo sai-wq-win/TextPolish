@@ -498,5 +498,35 @@ export const es: TranslationDict = {
   'changelog.lead': 'Actualizaciones destacadas de TextPolish.',
 
   'notfound.title': 'Página no encontrada',
-  'notfound.lead': 'La página solicitada no existe en este sitio.'
+  'notfound.lead': 'La página solicitada no existe en este sitio.',
+
+  'err.pdfSplitLimit':
+    'Este PDF tiene {total} páginas y supera el límite del navegador de {max} páginas. Use «Extraer páginas» por rangos más cortos.',
+  'sum.countWordsOver': 'Supera el límite en {diff}',
+  'sum.countWordsUnder': '{diff} por debajo del límite',
+  'sum.countWordsExact': 'Coincidencia exacta con el límite',
+  'prog.extracting': 'Extrayendo {count} página(s)…',
+  'prog.merging': 'Combinando archivo {current} de {total}: {name}…',
+  'prog.splitting': 'Dividiendo página {current} de {total}…',
+  'prog.updating': 'Actualizando {count} página(s)…',
+  'prog.reordering': 'Reordenando {count} página(s)…',
+  'prog.addingImage': 'Añadiendo imagen {current} de {total}: {name}…',
+  'prog.savingPdf': 'Guardando PDF…',
+  'prog.readingPage': 'Leyendo página {current} de {total}…',
+  'prog.inspectingMeta': 'Inspeccionando y limpiando {current} de {total}: {name}…',
+  'prog.cleaningFile': 'Limpiando {name}…',
+  'prog.processingFile': 'Procesando {name}…',
+  'note.scannedPdfPreview':
+    'No se encontró texto en este PDF.\n\nPuede ser un PDF escaneado (solo imágenes). TextPolish extrae únicamente texto incrustado y no aplica OCR.',
+  'note.citationEmptyPrompt':
+    'Pegue entradas BibTeX o una referencia por línea en el campo superior.\n\nRecuerde comprobar siempre las citas frente a la guía oficial de su institución.',
+  'note.citationNotice':
+    'NOTA: El formato automático puede omitir casos especiales. Verifique siempre sus referencias con la guía de estilo oficial.',
+  'note.redactDisclaimer':
+    'NOTA: La búsqueda por patrones solo detecta correos, teléfonos e identificadores estructurados; NO oculta nombres, direcciones ni archivos PDF. Revise siempre la copia exportada.',
+  'note.redactDocxPlain':
+    'NOTA: Los archivos Word (.docx) se extraen como texto sin formato y se exportan en .txt.',
+  'note.removeMetaDisclaimer':
+    'Elimina el diccionario Info, flujos XMP, PieceInfo, archivos adjuntos incrustados y autor/fechas de anotaciones para revisión ciega. Revise también el cuerpo y las figuras.',
+  'toolpage.faqTitle': 'Preguntas frecuentes'
 };

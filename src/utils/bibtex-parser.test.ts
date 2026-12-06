@@ -49,4 +49,23 @@ describe('bibtex-parser', () => {
     expect(entries[0].fields.get('title')).toBe('Set \\{A\\} & \\{B\\}');
     expect(formatBibEntry(entries[1])).toBe('@misc{empty2024}');
   });
+
+  it('expands @string macros, # concatenation, % comments with @, and braces containing quotes', () => {
+    const raw = `
+      % contact user@example.org about {macros}
+      @string{icml = "International Conference on Machine Learning"}
+      @inproceedings{kim2024,
+        author = {Kim, Min},
+        title = "The {"Quoted"} Study on \\{Trees\\}",
+        booktitle = icml,
+        month = jan # " 2024",
+        year = 2024
+      }
+    `;
+    const entries = parseBibTeX(raw);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].fields.get('title')).toBe('The {"Quoted"} Study on \\{Trees\\}');
+    expect(entries[0].fields.get('booktitle')).toBe('International Conference on Machine Learning');
+    expect(entries[0].fields.get('month')).toBe('January 2024');
+  });
 });

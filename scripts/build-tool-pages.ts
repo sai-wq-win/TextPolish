@@ -135,7 +135,7 @@ function renderToolPage(tool: ToolMeta): string {
     </section>
 
     <section class="detail-section" aria-labelledby="tool-faq-heading">
-      <h2 id="tool-faq-heading" class="section-title">Questions about ${esc(tool.name)}</h2>
+      <h2 id="tool-faq-heading" class="section-title" data-i18n="toolpage.faqTitle">Frequently asked questions</h2>
       <div class="faq-list">
         ${tool.faqs
           .map(

@@ -1,3 +1,4 @@
+import { zipSync, strToU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   categoryOf,
@@ -6,22 +7,29 @@ import {
   countWordsInString,
   escapeHtml,
   extOf,
-  formatBytes
+  formatBytes,
+  readTextFromFile,
+  sanitizeZipEntryName
 } from './format';
 
 describe('format utilities', () => {
-  it('counts words accurately across extra whitespace, newlines, BOM, and CJK', () => {
+  it('counts words accurately across extra whitespace, newlines, BOM, and all 7 script families', () => {
     expect(countWordsInString('')).toBe(0);
     expect(countWordsInString('   \n\t  ')).toBe(0);
     expect(countWordsInString('\uFEFFHello   world\nfrom  TextPolish.')).toBe(4);
     expect(countWordsInString('Hello — world')).toBe(2);
     expect(countWordsInString('日本語のテスト')).toBe(7);
     expect(countWordsInString('中文测试 123')).toBe(5);
+    expect(countWordsInString('한국어 논문 작성 도구')).toBe(4);
+    expect(countWordsInString('مرحبا بكم في اختبار النص العربي ، شكراً')).toBe(7);
+    expect(countWordsInString("L'analyse scientifique aujourd'hui.")).toBe(3);
+    expect(countWordsInString('Revisión rápida del manuscrito.')).toBe(4);
   });
 
-  it('counts sentences for Latin, CJK, and Arabic punctuation', () => {
+  it('counts sentences for Latin, trailing unpunctuated clauses, CJK, and Arabic punctuation', () => {
     expect(countSentencesInString('')).toBe(0);
     expect(countSentencesInString('First sentence. Second sentence!')).toBe(2);
+    expect(countSentencesInString('One. Two')).toBe(2);
     expect(countSentencesInString('最初の文。次の文！')).toBe(2);
     expect(countSentencesInString('هل هذا واضح؟ نعم.')).toBe(2);
   });
@@ -51,5 +59,31 @@ describe('format utilities', () => {
     expect(escapeHtml('<script>"alert&\'1\'"</script>')).toBe(
       '&lt;script&gt;&quot;alert&amp;&#39;1&#39;&quot;&lt;/script&gt;'
     );
+  });
+
+  it('extracts DOCX paragraphs and table cells via readTextFromFile and sanitizes ZIP entry names', async () => {
+    const docXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+      '<w:p><w:r><w:t>Body Paragraph</w:t></w:r></w:p>' +
+      '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>CellOne</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>CellTwo</w:t></w:r></w:p></w:tc></w:tr></w:tbl>' +
+      '</w:body></w:document>';
+    const ctXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    const relsXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    const bytes = zipSync({
+      '[Content_Types].xml': strToU8(ctXml),
+      '_rels/.rels': strToU8(relsXml),
+      'word/document.xml': strToU8(docXml)
+    });
+    const docx = new File([bytes.slice().buffer], 'table.docx');
+    const extracted = await readTextFromFile(docx);
+    expect(extracted).toContain('Body Paragraph');
+    expect(extracted).toContain('CellOne');
+    expect(extracted).toContain('CellTwo');
+
+    expect(sanitizeZipEntryName('../../evil\\secret.pdf')).toBe('secret.pdf');
+    expect(sanitizeZipEntryName('..')).toBe('file');
   });
 });

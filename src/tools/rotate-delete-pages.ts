@@ -1,10 +1,12 @@
 import { t } from '../i18n';
+import { uint8ToBlob } from '../utils/format';
 import {
   copyPagesSafely,
   FieldValidationError,
   loadPdfLib,
   loadPdfSafely,
   parsePageRange,
+  throwIfAborted,
   yieldToUI
 } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -64,11 +66,13 @@ export const rotateDeletePagesTool: Tool = {
       throw new FieldValidationError('deleteRange', t('val.deleteAllPages'));
     }
 
-    options.onProgress?.(`Updating ${keepIndices.length} page${keepIndices.length === 1 ? '' : 's'}…`);
+    throwIfAborted(options.signal);
+    options.onProgress?.(t('prog.updating', { count: keepIndices.length }));
     const out = await PDFDocument.create();
     const copied = await copyPagesSafely(out, src, keepIndices, file.name);
 
     for (let i = 0; i < copied.length; i++) {
+      throwIfAborted(options.signal);
       const page = copied[i];
       if (rotation !== 0) {
         const current = page.getRotation().angle;
@@ -82,7 +86,7 @@ export const rotateDeletePagesTool: Tool = {
     }
 
     const outBytes = await out.save();
-    const baseName = file.name.replace(/\.pdf$/i, '');
+    const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
 
     return {
       summary: t('sum.rotateDelete', { kept: keepIndices.length, total: totalPages, rotation }),
@@ -95,7 +99,7 @@ export const rotateDeletePagesTool: Tool = {
       outputs: [
         {
           name: `${baseName}-edited.pdf`,
-          blob: new Blob([outBytes.slice().buffer], { type: 'application/pdf' })
+          blob: uint8ToBlob(outBytes, 'application/pdf')
         }
       ]
     };

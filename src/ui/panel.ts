@@ -42,6 +42,9 @@ export function initResultPanel(
   let optionValues: Record<string, string | boolean> = {};
   let closeTimer: number | undefined;
   let debounceTimer: number | undefined;
+  let openRaf = 0;
+  let activeController: AbortController | null = null;
+  let rejectPendingAbort: (() => void) | null = null;
   let lastFocused: HTMLElement | null = null;
   let runSeq = 0;
 
@@ -256,6 +259,9 @@ export function initResultPanel(
   async function executeTool(): Promise<void> {
     if (!activeTool) return;
     const mySeq = ++runSeq;
+    activeController?.abort();
+    const controller = new AbortController();
+    activeController = controller;
 
     clearFieldErrors();
     errorEl.hidden = true;
@@ -268,25 +274,28 @@ export function initResultPanel(
     try {
       const result = await activeTool.run(activeFiles, {
         values: { ...optionValues },
+        signal: controller.signal,
         onProgress(message) {
-          if (mySeq === runSeq) {
+          if (mySeq === runSeq && !controller.signal.aborted) {
             summaryEl.textContent = message;
           }
         }
       });
 
-      if (mySeq !== runSeq) return;
+      if (mySeq !== runSeq || controller.signal.aborted) return;
       activeResult = result;
       summaryEl.textContent = result.summary;
       if (result.previewHtml !== undefined) {
+        previewEl.setAttribute('dir', 'ltr');
         previewEl.innerHTML = result.previewHtml;
       } else {
+        previewEl.setAttribute('dir', 'auto');
         previewEl.textContent = result.previewText;
       }
       exportBtn.disabled = result.outputs.length === 0;
       updateStageButton();
     } catch (err) {
-      if (mySeq !== runSeq) return;
+      if (mySeq !== runSeq || controller.signal.aborted) return;
       activeResult = null;
       exportBtn.disabled = true;
       updateStageButton();
@@ -332,11 +341,23 @@ export function initResultPanel(
   });
 
   function close(): void {
+    window.cancelAnimationFrame(openRaf);
+    openRaf = 0;
+    activeController?.abort();
+    activeController = null;
+    rejectPendingAbort?.();
+    rejectPendingAbort = null;
     if (panel.hidden && !panel.classList.contains('open')) return;
     runSeq++;
     window.clearTimeout(debounceTimer);
     panel.classList.remove('open');
     backdrop.classList.remove('open');
+    if (panel.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    if (lastFocused?.isConnected) {
+      lastFocused.focus();
+    }
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       panel.hidden = true;
@@ -344,7 +365,6 @@ export function initResultPanel(
       activeTool = null;
       activeFiles = [];
       activeResult = null;
-      lastFocused?.focus();
     }, 170);
   }
 
@@ -356,6 +376,7 @@ export function initResultPanel(
 
   return {
     async openForTool(tool: Tool, files: File[]): Promise<void> {
+      window.cancelAnimationFrame(openRaf);
       window.clearTimeout(closeTimer);
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       activeTool = tool;
@@ -372,20 +393,32 @@ export function initResultPanel(
 
       backdrop.hidden = false;
       panel.hidden = false;
-      requestAnimationFrame(() => {
+      openRaf = window.requestAnimationFrame(() => {
+        openRaf = 0;
         backdrop.classList.add('open');
         panel.classList.add('open');
         if (firstInput) firstInput.focus();
         else closeBtn.focus();
       });
 
-      await executeTool();
+      await new Promise<void>(resolve => {
+        let settled = false;
+        const done = () => {
+          if (!settled) {
+            settled = true;
+            rejectPendingAbort = null;
+            resolve();
+          }
+        };
+        rejectPendingAbort = done;
+        void executeTool().finally(done);
+      });
     },
 
     close,
 
     isOpen(): boolean {
-      return !panel.hidden;
+      return !panel.hidden && panel.classList.contains('open');
     }
   };
 }

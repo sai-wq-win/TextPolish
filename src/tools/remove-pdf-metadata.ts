@@ -1,6 +1,13 @@
 import { t } from '../i18n';
-import { uniqueZipName } from '../utils/format';
-import { hasXmpMetadata, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
+import { uint8ToBlob, uniqueZipName } from '../utils/format';
+import {
+  countEmbeddedAttachments,
+  hasXmpMetadata,
+  loadPdfSafely,
+  stripPdfMetadata,
+  throwIfAborted,
+  yieldToUI
+} from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 function formatMetaValue(value: string | undefined): string {
@@ -23,34 +30,50 @@ export const removePdfMetadataTool: Tool = {
 
   async run(files, options) {
     const previewBlocks: string[] = [
-      'Useful for blind peer review. Check the document text for names too.',
+      t('note.removeMetaDisclaimer'),
       '----------------------------------------'
     ];
     const cleanOutputs: Array<{ name: string; bytes: Uint8Array }> = [];
 
     for (let i = 0; i < files.length; i++) {
+      throwIfAborted(options.signal);
       const file = files[i];
-      options.onProgress?.(`Inspecting & cleaning ${i + 1} of ${files.length}: ${file.name}…`);
-      const doc = await loadPdfSafely(file, options.onProgress);
+      options.onProgress?.(
+        t('prog.inspectingMeta', { current: i + 1, total: files.length, name: file.name })
+      );
+      const doc = await loadPdfSafely(file, options.onProgress, { updateMetadata: false });
+      const hadXmp = hasXmpMetadata(doc);
+      const attachmentsFound = countEmbeddedAttachments(doc);
+      const title = doc.getTitle();
+      const author = doc.getAuthor();
+      const subject = doc.getSubject();
+      const keywords = doc.getKeywords();
+      const creator = doc.getCreator();
+      const producer = doc.getProducer();
+      const created = doc.getCreationDate();
+      const modified = doc.getModificationDate();
+
+      const stripped = stripPdfMetadata(doc);
 
       previewBlocks.push(
         `File: ${file.name}`,
-        `  Title:    ${formatMetaValue(doc.getTitle())}`,
-        `  Author:   ${formatMetaValue(doc.getAuthor())}`,
-        `  Subject:  ${formatMetaValue(doc.getSubject())}`,
-        `  Keywords: ${formatMetaValue(doc.getKeywords())}`,
-        `  Creator:  ${formatMetaValue(doc.getCreator())}`,
-        `  Producer: ${formatMetaValue(doc.getProducer())}`,
-        `  Created:  ${formatMetaDate(doc.getCreationDate())}`,
-        `  Modified: ${formatMetaDate(doc.getModificationDate())}`,
-        `  XMP stream: ${hasXmpMetadata(doc) ? 'present (removed)' : '(none)'}`,
+        `  Title:    ${formatMetaValue(title)}`,
+        `  Author:   ${formatMetaValue(author)}`,
+        `  Subject:  ${formatMetaValue(subject)}`,
+        `  Keywords: ${formatMetaValue(keywords)}`,
+        `  Creator:  ${formatMetaValue(creator)}`,
+        `  Producer: ${formatMetaValue(producer)}`,
+        `  Created:  ${formatMetaDate(created)}`,
+        `  Modified: ${formatMetaDate(modified)}`,
+        `  XMP streams:      ${hadXmp ? `${stripped.xmpStreamsRemoved} (removed)` : '(none)'}`,
+        `  Private PieceInfo:${stripped.pieceInfoRemoved > 0 ? ` ${stripped.pieceInfoRemoved} (removed)` : ' (none)'}`,
+        `  Attachments:      ${attachmentsFound > 0 ? `${stripped.attachmentsRemoved} (removed)` : '(none)'}`,
+        `  Annot author/date:${stripped.annotationMetaRemoved > 0 ? ` ${stripped.annotationMetaRemoved} (stripped)` : ' (none)'}`,
         ''
       );
 
-      stripPdfMetadata(doc);
-
       const cleanedBytes = await doc.save();
-      const baseName = file.name.replace(/\.pdf$/i, '');
+      const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
       cleanOutputs.push({ name: `${baseName}-clean.pdf`, bytes: cleanedBytes });
       await yieldToUI();
     }
@@ -62,7 +85,7 @@ export const removePdfMetadataTool: Tool = {
         outputs: [
           {
             name: cleanOutputs[0].name,
-            blob: new Blob([cleanOutputs[0].bytes.slice().buffer], { type: 'application/pdf' })
+            blob: uint8ToBlob(cleanOutputs[0].bytes, 'application/pdf')
           }
         ]
       };
@@ -83,7 +106,7 @@ export const removePdfMetadataTool: Tool = {
       outputs: [
         {
           name: 'cleaned-pdfs.zip',
-          blob: new Blob([zipped.slice().buffer], { type: 'application/zip' })
+          blob: uint8ToBlob(zipped, 'application/zip')
         }
       ]
     };

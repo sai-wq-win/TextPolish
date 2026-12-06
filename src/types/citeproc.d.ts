@@ -2,6 +2,7 @@ declare module 'citeproc' {
   export interface CslName {
     family?: string;
     given?: string;
+    suffix?: string;
     literal?: string;
   }
 

@@ -55,8 +55,57 @@ async function makePdfFile(name: string, pageCount: number, withMeta = false): P
     );
     const xmpRef = doc.context.register(xmpStream);
     doc.catalog.set(PDFName.of('Metadata'), xmpRef);
+
+    // Add catalog PieceInfo, Form XObject XMP stream, attachment, and comment annotation author
+    doc.catalog.set(
+      PDFName.of('PieceInfo'),
+      doc.context.obj({ Word: doc.context.obj({ Private: PDFString.of('WordMacSecretUser') }) })
+    );
+    const xobjMeta = PDFRawStream.of(
+      doc.context.obj({ Type: 'Metadata', Subtype: 'XML' }),
+      new TextEncoder().encode('<x:xmpmeta>IllustratorSecretByAlice</x:xmpmeta>')
+    );
+    const xobjMetaRef = doc.context.register(xobjMeta);
+    const formXObj = doc.context.formXObject([], { Metadata: xobjMetaRef });
+    const formRef = doc.context.register(formXObj);
+    const page0 = doc.getPage(0);
+    const resDict = page0.node.Resources();
+    if (resDict) {
+      resDict.set(PDFName.of('XObject'), doc.context.obj({ Fig1: formRef }));
+    }
+    await doc.attach(new TextEncoder().encode('Secret attachment body'), 'alice-private-attachment.txt');
+    const textAnnotRef = doc.context.register(
+      doc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Text',
+        Rect: [10, 10, 30, 30],
+        Contents: PDFString.of('Check section 2'),
+        T: PDFString.of('Alice ReviewerName'),
+        RC: PDFString.of('<?xml version="1.0"?><body><p>Note by AuthorBob</p></body>'),
+        CreationDate: PDFString.of('D:20250101120000Z'),
+        M: PDFString.of('D:20250102120000Z')
+      })
+    );
+    const widgetAnnotRef = doc.context.register(
+      doc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Widget',
+        FT: PDFName.of('Tx'),
+        T: PDFString.of('form_field_email'),
+        Rect: [15, 40, 90, 60]
+      })
+    );
+    const linkAnnotRef = doc.context.register(
+      doc.context.obj({
+        Type: 'Annot',
+        Subtype: 'Link',
+        Rect: [40, 40, 100, 60],
+        A: doc.context.obj({ Type: 'Action', S: 'URI', URI: PDFString.of('https://example.org') })
+      })
+    );
+    page0.node.set(PDFName.of('Annots'), doc.context.obj([textAnnotRef, widgetAnnotRef, linkAnnotRef]));
   }
-  const bytes = await doc.save();
+  const bytes = await doc.save({ useObjectStreams: false });
   return new File([bytes.slice().buffer], name, { type: 'application/pdf' });
 }
 
@@ -89,12 +138,16 @@ afterEach(() => {
 });
 
 describe('tool audit regression tests', () => {
-  it('strips Info dictionary (incl. custom keys), timestamps, and XMP stream with zero residue', async () => {
+  it('strips Info dictionary (incl. custom keys), timestamps, XMP streams, PieceInfo, attachments, and annotation /RC while preserving /Link & /Widget /T', async () => {
     const pdfA = await makePdfFile('paper.pdf', 1, true);
     const pdfB = await makePdfFile('paper.pdf', 2, true);
 
     const result = await removePdfMetadataTool.run([pdfA, pdfB], { values: {} });
-    expect(result.previewText).toContain('XMP stream: present (removed)');
+    expect(result.previewText).toContain('Producer: Acrobat Distiller');
+    expect(result.previewText).toMatch(/XMP streams:\s+[2-9]\d* \(removed\)/);
+    expect(result.previewText).toContain('Private PieceInfo: 1 (removed)');
+    expect(result.previewText).toContain('Attachments:');
+    expect(result.previewText).toContain('Annot author/date: 1 (stripped)');
     expect(result.outputs[0].name).toBe('cleaned-pdfs.zip');
 
     const zipBytes = new Uint8Array(await result.outputs[0].blob.arrayBuffer());
@@ -106,6 +159,8 @@ describe('tool audit regression tests', () => {
     // Assert trailer Info and XMP stream are absent BEFORE calling getters (pdf-lib's getInfoDict lazily registers an empty Info dict).
     expect(cleanedDoc.context.trailerInfo.Info).toBeUndefined();
     expect(cleanedDoc.catalog.has(PDFName.of('Metadata'))).toBe(false);
+    expect(cleanedDoc.catalog.has(PDFName.of('PieceInfo'))).toBe(false);
+    expect(cleanedDoc.catalog.has(PDFName.of('Names'))).toBe(false);
     expect(cleanedDoc.getAuthor()).toBeUndefined();
     expect(cleanedDoc.getTitle()).toBeUndefined();
     expect(cleanedDoc.getSubject()).toBeUndefined();
@@ -115,28 +170,52 @@ describe('tool audit regression tests', () => {
     expect(cleanedDoc.getCreationDate()).toBeUndefined();
     expect(cleanedDoc.getModificationDate()).toBeUndefined();
 
+    // Link URL and Widget /T stay intact while comment author/dates/RC are stripped
+    const serializedObjects = cleanedDoc.context
+      .enumerateIndirectObjects()
+      .map(([ref, obj]) => `${ref}: ${obj.toString()}`)
+      .join('\n');
+    expect(serializedObjects).toContain('https://example.org');
+    expect(serializedObjects).toContain('form_field_email');
+    expect(serializedObjects).not.toContain('Alice ReviewerName');
+    expect(serializedObjects).not.toContain('AuthorBob');
+    expect(serializedObjects).not.toContain('D:20250101');
+    expect(serializedObjects).not.toContain('alice-private-attachment');
+    expect(serializedObjects).not.toContain('WordMacSecretUser');
+
     const rawText = new TextDecoder('latin1').decode(cleanedBytes);
+    expect(rawText).not.toContain('AuthorBob');
     expect(rawText).not.toContain('Jane Researcher');
     expect(rawText).not.toContain('Secret Draft Title');
     expect(rawText).not.toContain('Secret University Lab');
     expect(rawText).not.toContain('Company');
     expect(rawText).not.toContain('x:xmpmeta');
+    expect(rawText).not.toContain('IllustratorSecretByAlice');
+    expect(rawText).not.toContain('alice-private-attachment');
+    expect(rawText).not.toContain('WordMacSecretUser');
+    expect(rawText).not.toContain('Alice ReviewerName');
   });
 
-  it('rejects 0-page PDFs cleanly across page manipulation tools', async () => {
+  it('rejects 0-page PDFs cleanly across page manipulation tools and zero-page merges', async () => {
     const emptyPdf = await makeZeroPagePdfFile('empty.pdf');
+    const emptyPdf2 = await makeZeroPagePdfFile('empty2.pdf');
 
     await expect(extractPagesTool.run([emptyPdf], { values: { pageRange: '1' } })).rejects.toThrow(/0 pages/i);
     await expect(splitPdfTool.run([emptyPdf], { values: {} })).rejects.toThrow(/0 pages/i);
+    await expect(mergePdfsTool.run([emptyPdf, emptyPdf2], { values: {} })).rejects.toThrow(/0 pages/i);
     await expect(rotateDeletePagesTool.run([emptyPdf], { values: { rotation: '90', deleteRange: '' } })).rejects.toThrow(/0 pages/i);
     await expect(reorderPagesTool.run([emptyPdf], { values: { orderRange: '1', allowSubset: false } })).rejects.toThrow(/0 pages/i);
   });
 
-  it('rejects malformed or 0-byte PDFs safely', async () => {
+  it('rejects malformed, 0-byte, and oversized page-count PDFs safely', async () => {
     const bad = new File([new Uint8Array([1, 2, 3])], 'broken.pdf', { type: 'application/pdf' });
     const zero = new File([], 'zero.pdf', { type: 'application/pdf' });
 
     await expect(mergePdfsTool.run([bad, zero], { values: {} })).rejects.toThrow(/corrupted or is not a valid PDF/i);
+    await expect(mergePdfsTool.run([zero, bad], { values: {} })).rejects.toThrow(/empty \(0 bytes\)/i);
+
+    const bigPdf = await makePdfFile('huge-501.pdf', 501);
+    await expect(splitPdfTool.run([bigPdf], { values: {} })).rejects.toThrow(/500/);
   });
 
   it('executes merge, extract, split, rotate-delete, and reorder PDF tools accurately', async () => {
@@ -290,5 +369,37 @@ describe('tool audit regression tests', () => {
     const cleanedDoc = await PDFDocument.load(zipEntries['paper-clean.pdf'], { updateMetadata: false });
     expect(cleanedDoc.context.trailerInfo.Info).toBeUndefined();
     expect(cleanedDoc.catalog.has(PDFName.of('Metadata'))).toBe(false);
+  });
+
+  it('disambiguates colliding BibTeX keys across distinct entries, strips invalid DOCX XML control chars, and localizes countWords limit summary', async () => {
+    const bib = new File(
+      [
+        `@article{dup2024, author={A}, title={First Paper}, year={2024}}
+         @article{dup2024, author={B}, title={Second Distinct Paper}, year={2025}}`
+      ],
+      'dupkeys.bib'
+    );
+    const cleaned = await bibtexCleanerTool.run([bib], { values: {} });
+    const outBib = await cleaned.outputs[0].blob.text();
+    expect(outBib).toContain('@article{dup2024,');
+    expect(outBib).toContain('@article{dup2024-2,');
+
+    const dirtyCslBib = new File(
+      ['@article{ctrl2024, author={Lee, Min}, title={Safe\u0000Title}, journal={Privacy}, year={2024}}'],
+      'ctrl.bib'
+    );
+    const docxOut = await citationFormatterTool.run([dirtyCslBib], {
+      values: { style: 'apa', format: 'docx', pastedRefs: '' }
+    });
+    const parsedDocx = await mammoth.extractRawText({
+      buffer: Buffer.from(await docxOut.outputs[0].blob.arrayBuffer())
+    });
+    expect(parsedDocx.value).toContain('SafeTitle');
+    expect(parsedDocx.value).not.toContain('\u0000');
+
+    setLocale('ja');
+    const wcJa = await countWordsTool.run([new File(['one two'], 'w.txt')], { values: { wordLimit: '1' } });
+    expect(wcJa.summary).toContain('上限を');
+    expect(wcJa.summary).not.toContain('Over limit by');
   });
 });

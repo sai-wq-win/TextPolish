@@ -5,25 +5,80 @@ import { createSimpleDocxBlob } from '../utils/docx-writer';
 import type { CitationStyleId } from './csl/styles';
 import type { Tool } from './types';
 
-function parseAuthorList(raw: string): CslName[] {
-  return raw
-    .split(/\s+(?:and|&)\s+/i)
-    .map(part => part.trim())
-    .filter(Boolean)
-    .map(name => {
-      if (/^\{.+\}$/.test(name)) {
-        return { literal: name.slice(1, -1).trim() };
+const NAME_SUFFIX_RE = /^(?:Jr\.?|Sr\.?|II|III|IV|V|Ph\.?D\.?)$/i;
+
+function splitBibTopLevelAnd(raw: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '{') depth++;
+    else if (ch === '}' && depth > 0) depth--;
+    else if (depth === 0) {
+      const rest = raw.slice(i);
+      const match = rest.match(/^\s+and\s+/i);
+      if (match && (i === 0 || !/[A-Za-z0-9]/.test(raw[i - 1]) || /^\s/.test(rest))) {
+        parts.push(raw.slice(start, i));
+        i += match[0].length - 1;
+        start = i + 1;
       }
-      if (name.includes(',')) {
-        const [family, given] = name.split(',').map(s => s.replace(/[{}]/g, '').trim());
-        return { family, given };
+    }
+  }
+  parts.push(raw.slice(start));
+  return parts.map(s => s.trim()).filter(Boolean);
+}
+
+function splitPlainAuthorList(raw: string): string[] {
+  // First split explicit " & " / " and " / "; " connectors
+  const chunks = raw
+    .split(/\s*;\s*|\s*,\s*&\s+|\s+(?:and|&)\s+/i)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  // Within each chunk, detect repeated APA "Surname, Initials., Surname2, Initials2." pairs
+  const expanded: string[] = [];
+  for (const chunk of chunks) {
+    const apaMulti = chunk.match(/(?:[^,]+,\s*(?:[A-Z]\.(?:\s*[A-Z]\.)*|[^,]+))/g);
+    if (apaMulti && apaMulti.length > 1 && apaMulti.join('').replace(/[\s,]+/g, '').length >= chunk.replace(/[\s,]+/g, '').length * 0.85) {
+      for (const item of apaMulti) {
+        const cleaned = item.replace(/^[,\s]+|[,\s]+$/g, '');
+        if (cleaned) expanded.push(cleaned);
       }
-      const cleanName = name.replace(/[{}]/g, '').trim();
-      const tokens = cleanName.split(/\s+/);
-      if (tokens.length === 1) return { family: tokens[0] };
-      const family = tokens.pop()!;
-      return { family, given: tokens.join(' ') };
-    });
+    } else {
+      expanded.push(chunk.replace(/,+$/, '').trim());
+    }
+  }
+  return expanded.filter(Boolean);
+}
+
+function parseSingleCslName(name: string): CslName {
+  if (/^\{.+\}$/.test(name)) {
+    return { literal: name.slice(1, -1).trim() };
+  }
+  if (name.includes(',')) {
+    const parts = name.split(',').map(s => s.replace(/[{}]/g, '').trim()).filter(Boolean);
+    if (parts.length >= 3) {
+      // Handle both BibTeX "Last, Jr., First" and colloquial "Last, First, Jr."
+      if (NAME_SUFFIX_RE.test(parts[1])) {
+        return { family: parts[0], suffix: parts[1], given: parts.slice(2).join(' ') };
+      }
+      if (NAME_SUFFIX_RE.test(parts[parts.length - 1])) {
+        return { family: parts[0], given: parts.slice(1, -1).join(' '), suffix: parts[parts.length - 1] };
+      }
+    }
+    return { family: parts[0] ?? '', given: parts[1] ?? '' };
+  }
+  const cleanName = name.replace(/[{}]/g, '').trim();
+  const tokens = cleanName.split(/\s+/);
+  if (tokens.length === 1) return { family: tokens[0] };
+  const family = tokens.pop()!;
+  return { family, given: tokens.join(' ') };
+}
+
+function parseAuthorList(raw: string, isBibTeX = false): CslName[] {
+  const parts = isBibTeX ? splitBibTopLevelAnd(raw) : splitPlainAuthorList(raw);
+  return parts.map(parseSingleCslName);
 }
 
 export function bibEntryToCslItem(entry: BibEntry, uniqueId?: string): CslItem {
@@ -47,8 +102,8 @@ export function bibEntryToCslItem(entry: BibEntry, uniqueId?: string): CslItem {
     title: (f.get('title') ?? '').replace(/[{}]/g, '').replace(/\.+$/, '').trim()
   };
 
-  if (f.get('author')) item.author = parseAuthorList(f.get('author')!);
-  if (f.get('editor')) item.editor = parseAuthorList(f.get('editor')!);
+  if (f.get('author')) item.author = parseAuthorList(f.get('author')!, true);
+  if (f.get('editor')) item.editor = parseAuthorList(f.get('editor')!, true);
   if (yearMatch) item.issued = { 'date-parts': [[Number(yearMatch[0])]] };
   if (f.get('journal') || f.get('booktitle')) {
     item['container-title'] = f.get('journal') ?? f.get('booktitle');
@@ -67,7 +122,7 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
   const trimmed = raw.trim();
   if (!trimmed) return [];
 
-  if (trimmed.includes('@') && trimmed.includes('{')) {
+  if (/@[A-Za-z0-9_-]+\s*[{(]/.test(trimmed)) {
     const bibEntries = parseBibTeX(trimmed);
     if (bibEntries.length > 0) {
       const seenIds = new Set<string>();
@@ -140,14 +195,32 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
 }
 
 function stripHtml(html: string): string {
+  const named: Record<string, string> = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: ' ',
+    ndash: '–',
+    mdash: '—',
+    lsquo: '‘',
+    rsquo: '’',
+    ldquo: '“',
+    rdquo: '”'
+  };
   return html
     .replace(/<\/?(div|p|br)[^>]*>/gi, '')
     .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_m, hex: string) => {
+      const code = Number.parseInt(hex, 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&#(\d+);/g, (_m, dec: string) => {
+      const code = Number.parseInt(dec, 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&([a-zA-Z]+);/g, (full, name: string) => named[name.toLowerCase()] ?? full)
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -206,8 +279,7 @@ export const citationFormatterTool: Tool = {
     if (!combined) {
       return {
         summary: t('sum.citationPrompt'),
-        previewText:
-          'Paste BibTeX entries or one reference per line in the configuration field above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
+        previewText: t('note.citationEmptyPrompt'),
         outputs: []
       };
     }
@@ -246,8 +318,7 @@ export const citationFormatterTool: Tool = {
       throw new Error(t('err.noBibGenerated'));
     }
 
-    const notice =
-      'NOTE: Automated citation output may miss edge cases. Always check your references against your institution\'s official style guide.';
+    const notice = t('note.citationNotice');
 
     const bodyText = formattedLines.join('\n\n');
     const refUnit = formattedLines.length === 1 ? 'reference' : 'references';

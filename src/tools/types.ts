@@ -51,6 +51,7 @@ export type ToolOptionField =
 export interface ToolRunOptions {
   values: Record<string, string | boolean>;
   onProgress?: (message: string) => void;
+  signal?: AbortSignal;
 }
 
 export interface Tool {

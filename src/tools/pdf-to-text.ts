@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { yieldToUI } from '../utils/pdf-utils';
+import { throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 let pdfjsReady = false;
@@ -45,13 +45,17 @@ export const pdfToTextTool: Tool = {
     try {
       const data = new Uint8Array(await file.arrayBuffer());
       if (data.byteLength === 0) {
-        throw new Error('Empty PDF');
+        throw new Error('EMPTY_PDF');
       }
-      const task = pdfjs.getDocument({ data });
+      const task = pdfjs.getDocument({ data, isEvalSupported: false });
       doc = await task.promise;
     } catch (err) {
+      if (err instanceof Error && err.message === 'EMPTY_PDF') {
+        throw new Error(t('err.emptyFile', { name: file.name }));
+      }
+      const name = err instanceof Error ? err.name : '';
       const msg = err instanceof Error ? err.message.toLowerCase() : '';
-      if (msg.includes('password')) {
+      if (name === 'PasswordException' || msg.includes('password') || msg.includes('encrypt')) {
         throw new Error(t('err.pdfEncrypted', { name: file.name }));
       }
       throw new Error(t('err.pdfInvalid', { name: file.name }));
@@ -71,13 +75,14 @@ export const pdfToTextTool: Tool = {
 
     try {
       for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-        options.onProgress?.(`Reading page ${pageNum} of ${totalPages}…`);
+        throwIfAborted(options.signal);
+        options.onProgress?.(t('prog.readingPage', { current: pageNum, total: totalPages }));
         const page = await doc.getPage(pageNum);
         const content = await page.getTextContent();
 
         const lines: string[] = [];
         let currentLine = '';
-        let prevY: number | null = null;
+        let baselineY: number | null = null;
         let prevEndX: number | null = null;
 
         for (const item of content.items) {
@@ -86,11 +91,19 @@ export const pdfToTextTool: Tool = {
           const x = tr && typeof tr[4] === 'number' ? tr[4] : null;
           const y = tr && typeof tr[5] === 'number' ? tr[5] : null;
           const itemWidth = 'width' in item && typeof item.width === 'number' ? item.width : 0;
+          const itemHeight =
+            'height' in item && typeof item.height === 'number' && item.height > 0 ? item.height : 10;
 
-          if (prevY !== null && y !== null && Math.abs(y - prevY) > 2 && currentLine.trim()) {
-            lines.push(currentLine.replace(/[ \t]{2,}/g, ' ').trim());
-            currentLine = '';
-            prevEndX = null;
+          if (baselineY !== null && y !== null && currentLine.trim()) {
+            const dy = Math.abs(y - baselineY);
+            const movedLeft = x !== null && prevEndX !== null && x < prevEndX - 10;
+            // Keep inline superscripts/subscripts (small y shift while advancing left-to-right) on the same line.
+            if (dy > Math.max(5.5, itemHeight * 0.55) || (movedLeft && dy > 2)) {
+              lines.push(currentLine.replace(/[ \t]{2,}/g, ' ').trim());
+              currentLine = '';
+              baselineY = y;
+              prevEndX = null;
+            }
           }
 
           const piece = item.str;
@@ -107,9 +120,9 @@ export const pdfToTextTool: Tool = {
 
             if (needsSpace) currentLine += ' ';
             currentLine += piece;
+            if (baselineY === null && y !== null) baselineY = y;
           }
 
-          if (y !== null) prevY = y;
           if (x !== null) prevEndX = x + itemWidth;
 
           if ('hasEOL' in item && item.hasEOL) {
@@ -117,7 +130,7 @@ export const pdfToTextTool: Tool = {
               lines.push(currentLine.replace(/[ \t]{2,}/g, ' ').trim());
             }
             currentLine = '';
-            prevY = null;
+            baselineY = null;
             prevEndX = null;
           }
         }
@@ -143,8 +156,7 @@ export const pdfToTextTool: Tool = {
     if (extractedCharCount === 0) {
       return {
         summary: t('sum.pdfToTextEmpty', { name: file.name, total: totalPages }),
-        previewText:
-          'No text was found in this PDF.\n\nIt may be a scanned PDF (made of images). TextPolish extracts embedded text only and does not run OCR.',
+        previewText: t('note.scannedPdfPreview'),
         outputs: []
       };
     }

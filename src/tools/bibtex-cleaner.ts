@@ -28,8 +28,10 @@ export const bibtexCleanerTool: Tool = {
 
     const seenDois = new Set<string>();
     const seenTitles = new Set<string>();
+    const seenKeys = new Set<string>();
     const unique: BibEntry[] = [];
     let duplicatesRemoved = 0;
+    let renamedKeys = 0;
 
     for (const entry of parsed) {
       const doi = entry.fields.get('doi')?.toLowerCase().trim() ?? '';
@@ -42,7 +44,18 @@ export const bibtexCleanerTool: Tool = {
 
       if (doi) seenDois.add(doi);
       if (titleNorm) seenTitles.add(titleNorm);
-      unique.push(entry);
+
+      let uniqueKey = entry.key;
+      if (seenKeys.has(uniqueKey.toLowerCase())) {
+        let suffix = 2;
+        while (seenKeys.has(`${entry.key}-${suffix}`.toLowerCase())) {
+          suffix += 1;
+        }
+        uniqueKey = `${entry.key}-${suffix}`;
+        renamedKeys += 1;
+      }
+      seenKeys.add(uniqueKey.toLowerCase());
+      unique.push(uniqueKey === entry.key ? entry : { ...entry, key: uniqueKey });
     }
 
     unique.sort((a, b) => a.key.localeCompare(b.key, undefined, { sensitivity: 'base' }));
@@ -57,6 +70,7 @@ export const bibtexCleanerTool: Tool = {
     const preview = [
       `Entries found:              ${parsed.length}`,
       `Duplicates removed:         ${duplicatesRemoved}`,
+      `Duplicate keys renamed:     ${renamedKeys}`,
       `Unique entries kept:        ${unique.length}`,
       `Missing author/title/year:  ${missingKeyFields.length}`,
       ...(missingKeyFields.length > 0

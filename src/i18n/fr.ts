@@ -498,5 +498,35 @@ export const fr: TranslationDict = {
   'changelog.lead': 'Principales évolutions de TextPolish.',
 
   'notfound.title': 'Page introuvable',
-  'notfound.lead': 'La page demandée n’existe pas sur ce site.'
+  'notfound.lead': 'La page demandée n’existe pas sur ce site.',
+
+  'err.pdfSplitLimit':
+    'Ce PDF contient {total} pages, au-delà de la limite de découpage navigateur de {max} pages. Utilisez « Extraire des pages » pour des plages ciblées.',
+  'sum.countWordsOver': 'Dépasse la limite de {diff}',
+  'sum.countWordsUnder': '{diff} sous la limite',
+  'sum.countWordsExact': 'Correspond exactement à la limite',
+  'prog.extracting': 'Extraction de {count} page(s)…',
+  'prog.merging': 'Fusion du fichier {current} sur {total} : {name}…',
+  'prog.splitting': 'Découpage de la page {current} sur {total}…',
+  'prog.updating': 'Mise à jour de {count} page(s)…',
+  'prog.reordering': 'Réorganisation de {count} page(s)…',
+  'prog.addingImage': 'Ajout de l’image {current} sur {total} : {name}…',
+  'prog.savingPdf': 'Enregistrement du PDF…',
+  'prog.readingPage': 'Lecture de la page {current} sur {total}…',
+  'prog.inspectingMeta': 'Analyse et nettoyage {current} sur {total} : {name}…',
+  'prog.cleaningFile': 'Nettoyage de {name}…',
+  'prog.processingFile': 'Traitement de {name}…',
+  'note.scannedPdfPreview':
+    'Aucun texte trouvé dans ce PDF.\n\nIl s’agit peut-être d’un PDF scanné (images uniquement). TextPolish extrait uniquement le texte intégré et n’effectue pas d’OCR.',
+  'note.citationEmptyPrompt':
+    'Collez des entrées BibTeX ou une référence par ligne dans le champ ci-dessus.\n\nRappel : vérifiez toujours vos citations selon le guide officiel de votre établissement.',
+  'note.citationNotice':
+    'REMARQUE : Le formatage automatique peut manquer certains cas particuliers. Vérifiez toujours vos références selon le guide officiel.',
+  'note.redactDisclaimer':
+    'REMARQUE : La détection par motifs cible uniquement les e-mails, téléphones et identifiants structurés. Elle ne masque pas les noms, adresses ou PDF. Relisez toujours le fichier exporté.',
+  'note.redactDocxPlain':
+    'REMARQUE : Les fichiers Word (.docx) sont convertis en texte brut et exportés en .txt sans mise en forme.',
+  'note.removeMetaDisclaimer':
+    'Supprime les champs Info, flux XMP, données PieceInfo, pièces jointes intégrées et auteur/dates des annotations pour l’évaluation anonyme. Vérifiez aussi le corps du texte.',
+  'toolpage.faqTitle': 'Questions fréquentes'
 };

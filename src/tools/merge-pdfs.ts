@@ -1,5 +1,6 @@
 import { t } from '../i18n';
-import { copyPagesSafely, loadPdfLib, loadPdfSafely, yieldToUI } from '../utils/pdf-utils';
+import { uint8ToBlob } from '../utils/format';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const mergePdfsTool: Tool = {
@@ -18,8 +19,11 @@ export const mergePdfsTool: Tool = {
     let totalPages = 0;
 
     for (let i = 0; i < files.length; i++) {
+      throwIfAborted(options.signal);
       const file = files[i];
-      options.onProgress?.(`Merging file ${i + 1} of ${files.length}: ${file.name}…`);
+      options.onProgress?.(
+        t('prog.merging', { current: i + 1, total: files.length, name: file.name })
+      );
       const src = await loadPdfSafely(file, options.onProgress);
       const indices = src.getPageIndices();
       const copied = await copyPagesSafely(merged, src, indices, file.name);
@@ -29,7 +33,12 @@ export const mergePdfsTool: Tool = {
       await yieldToUI();
     }
 
-    options.onProgress?.('Saving merged PDF…');
+    if (totalPages === 0) {
+      throw new Error(t('err.pdfZeroPages', { name: files.map(f => f.name).join(', ') }));
+    }
+
+    throwIfAborted(options.signal);
+    options.onProgress?.(t('prog.savingPdf'));
     const pdfBytes = await merged.save();
 
     return {
@@ -42,7 +51,7 @@ export const mergePdfsTool: Tool = {
       outputs: [
         {
           name: 'merged.pdf',
-          blob: new Blob([pdfBytes.slice().buffer], { type: 'application/pdf' })
+          blob: uint8ToBlob(pdfBytes, 'application/pdf')
         }
       ]
     };

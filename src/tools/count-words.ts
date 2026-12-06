@@ -97,13 +97,13 @@ export const countWordsTool: Tool = {
       const diff = totalWords - limitNum;
       if (diff > 0) {
         limitLine = `Limit check:       OVER by ${diff.toLocaleString()} words (limit: ${limitNum.toLocaleString()})`;
-        summaryLimit = ` · Over limit by ${diff.toLocaleString()}`;
+        summaryLimit = t('sum.countWordsOver', { diff: diff.toLocaleString() });
       } else if (diff < 0) {
         limitLine = `Limit check:       UNDER by ${Math.abs(diff).toLocaleString()} words (limit: ${limitNum.toLocaleString()})`;
-        summaryLimit = ` · ${Math.abs(diff).toLocaleString()} under limit`;
+        summaryLimit = t('sum.countWordsUnder', { diff: Math.abs(diff).toLocaleString() });
       } else {
         limitLine = `Limit check:       EXACT match (${limitNum.toLocaleString()} words)`;
-        summaryLimit = ` · Exact limit match`;
+        summaryLimit = t('sum.countWordsExact');
       }
     }
 
@@ -127,7 +127,7 @@ export const countWordsTool: Tool = {
         words: totalWords.toLocaleString(),
         files: files.length,
         minutes: readingMinutes
-      }) + (summaryLimit ? ` (${summaryLimit.replace(/^\s*·\s*/, '')})` : ''),
+      }) + (summaryLimit ? ` (${summaryLimit})` : ''),
       previewText: report,
       outputs: [
         {
