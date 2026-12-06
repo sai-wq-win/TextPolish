@@ -7,8 +7,17 @@ import './styles/themes/midnight.css';
 import './styles/themes/high-contrast.css';
 import './styles/layout.css';
 
-import { t } from './i18n/en';
-import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID } from './tools/categories';
+import {
+  formatRelativeTime,
+  initLanguageSwitcher,
+  onLocaleChange,
+  t,
+  translateDocument,
+  type MessageKey
+} from './i18n';
+import { getToolDesc, getToolName } from './i18n/tool-i18n';
+import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID, type ToolCategoryId } from './tools/categories';
+import { getToolMetaById, type ToolAudience } from './tools/metadata';
 import { TOOLS, getToolById, getToolsStatusHint, toolEnabled } from './tools/registry';
 import type { Tool } from './tools/types';
 import { initDropzone } from './ui/dropzone';
@@ -20,18 +29,26 @@ import { initThemeToggle } from './ui/theme-toggle';
 import {
   categoryOf,
   countWordsInString,
-  escapeHtml,
   extOf,
-  relativeTime,
   type FileCategory
 } from './utils/format';
+import {
+  readFavourites,
+  readRecentToolIds,
+  recordRecentToolId,
+  toggleFavouriteTool
+} from './utils/storage';
+import { GUIDED_WORKFLOWS, getWorkflowById, type GuidedWorkflow } from './workflows/workflows';
 
 /* ===== TYPES & CONSTANTS ===== */
 type ViewId = 'home' | 'files' | 'tools' | 'recent' | 'settings';
 type FilterChip = 'all' | 'pdf' | 'text' | 'word' | 'image' | 'bib';
+type AudienceFilter = 'all' | ToolAudience;
+type CategoryFilter = 'all' | ToolCategoryId;
 
 interface RecentItem {
   id?: number;
+  toolId?: string;
   toolName: string;
   fileNames: string[];
   time: number;
@@ -50,13 +67,14 @@ interface BeforeInstallPromptEvent extends Event {
 const SUPPORTED_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.jpg', '.jpeg', '.png', '.bib']);
 const GOALS_KEY = 'textpolish-goals';
 const ONBOARDING_KEY = 'textpolish-onboarding-dismissed';
+const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
 
-const VIEWS: Record<ViewId, { title: string; sub: string }> = {
-  home:     { title: t('view.home.title'),     sub: t('view.home.sub') },
-  files:    { title: t('view.files.title'),    sub: t('view.files.sub') },
-  tools:    { title: t('view.tools.title'),    sub: t('view.tools.sub') },
-  recent:   { title: t('view.recent.title'),   sub: t('view.recent.sub') },
-  settings: { title: t('view.settings.title'), sub: t('view.settings.sub') }
+const VIEW_KEYS: Record<ViewId, { title: MessageKey; sub: MessageKey }> = {
+  home: { title: 'view.home.title', sub: 'view.home.sub' },
+  files: { title: 'view.files.title', sub: 'view.files.sub' },
+  tools: { title: 'view.tools.title', sub: 'view.tools.sub' },
+  recent: { title: 'view.recent.title', sub: 'view.recent.sub' },
+  settings: { title: 'view.settings.title', sub: 'view.settings.sub' }
 };
 
 /* ===== DOM REFERENCES ===== */
@@ -72,6 +90,7 @@ const viewSubEl = getEl<HTMLElement>('view-sub');
 const settingsCardEl = getEl<HTMLElement>('settings-card');
 const onboardingBannerEl = getEl<HTMLElement>('onboarding-banner');
 const onboardingDismissBtn = getEl<HTMLButtonElement>('onboarding-dismiss');
+const workflowBarEl = getEl<HTMLElement>('workflow-bar');
 const fileListEl = getEl<HTMLUListElement>('file-list');
 const filterChipsEl = getEl<HTMLElement>('filter-chips');
 const selectedCountEl = getEl<HTMLElement>('selected-count');
@@ -168,6 +187,13 @@ const selectedIds = new Set<number>();
 let selectedTextWords = 0;
 let runningToolId: string | null = null;
 let highlightedToolId: string | null = null;
+let currentView: ViewId = 'home';
+let activeAudience: AudienceFilter = 'all';
+let activeCategory: CategoryFilter = 'all';
+let showAllTools = false;
+let activeWorkflow: GuidedWorkflow | null = null;
+const completedWorkflowSteps = new Set<string>();
+let offlineReady = false;
 
 function getSelectedFiles(): File[] {
   return entries.filter(e => selectedIds.has(e.id)).map(e => e.file);
@@ -213,13 +239,15 @@ async function getRecentItems(): Promise<RecentItem[]> {
   }
 }
 
-async function addRecentItem(toolName: string, files: File[]): Promise<void> {
+async function addRecentItem(tool: Tool, files: File[]): Promise<void> {
+  recordRecentToolId(tool.id);
   try {
     const db = await openDB();
     const tx = db.transaction('recent', 'readwrite');
     tx.objectStore('recent').add({
-      toolName,
-      fileNames: files.length > 0 ? files.map(f => f.name) : ['pasted text'],
+      toolId: tool.id,
+      toolName: tool.name,
+      fileNames: files.length > 0 ? files.map(f => f.name) : [t('recent.pastedText')],
       time: Date.now()
     } satisfies RecentItem);
     await new Promise<void>(resolve => {
@@ -273,7 +301,8 @@ async function renderRecent(): Promise<void> {
   for (const item of items.slice(0, 10)) {
     const li = document.createElement('li');
     li.className = 'recent-item';
-    const label = `${item.toolName}: ${item.fileNames.join(', ')}`;
+    const localizedName = item.toolId ? getToolName(item.toolId, item.toolName) : item.toolName;
+    const label = `${localizedName}: ${item.fileNames.join(', ')}`;
 
     const textSpan = document.createElement('span');
     textSpan.className = 'recent-text';
@@ -282,7 +311,7 @@ async function renderRecent(): Promise<void> {
 
     const timeSpan = document.createElement('span');
     timeSpan.className = 'recent-time';
-    timeSpan.textContent = relativeTime(item.time);
+    timeSpan.textContent = formatRelativeTime(item.time);
 
     li.append(textSpan, timeSpan);
     recentListEl.appendChild(li);
@@ -370,13 +399,18 @@ function renderGoals(): void {
 }
 
 /* ===== VIEW SWITCHING ===== */
+function refreshViewHeader(): void {
+  viewTitleEl.textContent = t(VIEW_KEYS[currentView].title);
+  viewSubEl.textContent = t(VIEW_KEYS[currentView].sub);
+}
+
 function setView(view: ViewId): void {
+  currentView = view;
   mainEl.dataset.view = view;
   mainEl.classList.remove('view-entering');
   void mainEl.offsetWidth;
   mainEl.classList.add('view-entering');
-  viewTitleEl.textContent = VIEWS[view].title;
-  viewSubEl.textContent = VIEWS[view].sub;
+  refreshViewHeader();
   settingsCardEl.toggleAttribute('hidden', view !== 'settings');
   if (view !== 'tools') highlightedToolId = null;
 
@@ -395,17 +429,122 @@ function setView(view: ViewId): void {
 document.querySelectorAll<HTMLButtonElement>('.nav-item, .tabbar button').forEach(btn => {
   btn.addEventListener('click', () => {
     const view = btn.dataset.view as ViewId | undefined;
-    if (view && view in VIEWS) {
+    if (view && view in VIEW_KEYS) {
       setView(view);
     }
   });
 });
 
+/* ===== GUIDED WORKFLOWS ===== */
+function renderWorkflowBar(): void {
+  if (!activeWorkflow) {
+    workflowBarEl.hidden = true;
+    workflowBarEl.innerHTML = '';
+    return;
+  }
+
+  workflowBarEl.hidden = false;
+  workflowBarEl.innerHTML = '';
+
+  const head = document.createElement('div');
+  head.className = 'workflow-bar-head';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'workflow-bar-title';
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = t('workflow.label');
+  const title = document.createElement('strong');
+  title.textContent = t(activeWorkflow.titleKey);
+  titleWrap.append(badge, title);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-secondary btn-sm';
+  closeBtn.textContent = t('workflow.close');
+  closeBtn.addEventListener('click', () => {
+    activeWorkflow = null;
+    completedWorkflowSteps.clear();
+    renderWorkflowBar();
+  });
+  head.append(titleWrap, closeBtn);
+
+  const grid = document.createElement('div');
+  grid.className = 'workflow-steps-grid';
+
+  const selected = getSelectedFiles();
+
+  activeWorkflow.steps.forEach((step, idx) => {
+    const tool = getToolById(step.toolId);
+    if (!tool) return;
+    const isDone = completedWorkflowSteps.has(step.toolId);
+    const enabled = toolEnabled(tool, selected);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = isDone ? 'workflow-step-btn is-done' : 'workflow-step-btn';
+
+    const meta = document.createElement('div');
+    meta.className = 'workflow-step-meta';
+    const stepLabel = document.createElement('span');
+    stepLabel.textContent = t('workflow.stepPrefix', { num: idx + 1 });
+    const statusLabel = document.createElement('span');
+    statusLabel.textContent = isDone
+      ? `✓ ${t('workflow.doneMark')}`
+      : enabled
+        ? t('tools.statusReady')
+        : (TOOL_FORMATS_BY_ID[tool.id] ?? []).slice(0, 3).join(', ');
+    meta.append(stepLabel, statusLabel);
+
+    const name = document.createElement('strong');
+    name.textContent = getToolName(tool.id, tool.name);
+
+    const desc = document.createElement('span');
+    desc.className = 'tool-desc';
+    desc.textContent = t(step.labelKey);
+
+    btn.append(meta, name, desc);
+    btn.addEventListener('click', () => {
+      if (toolEnabled(tool, getSelectedFiles())) {
+        void runToolById(tool.id);
+      } else {
+        highlightedToolId = tool.id;
+        renderTools();
+        toolsHintEl.textContent = t('tools.addFileToStart');
+        showToast(t('tools.preselected', { name: getToolName(tool.id, tool.name) }));
+      }
+    });
+
+    grid.appendChild(btn);
+  });
+
+  workflowBarEl.append(head, grid);
+}
+
 /* ===== RESULT PANEL & TOOL RUNNER ===== */
-const panel = initResultPanel((tool, files) => {
-  void addRecentItem(tool.name, files);
-  showToast(t('panel.exported', { name: tool.name }));
-});
+const panel = initResultPanel(
+  (tool, files) => {
+    void addRecentItem(tool, files);
+    if (activeWorkflow?.steps.some(s => s.toolId === tool.id)) {
+      completedWorkflowSteps.add(tool.id);
+      renderWorkflowBar();
+    }
+    renderTools();
+    showToast(t('panel.exported', { name: getToolName(tool.id, tool.name) }));
+  },
+  (file, tool) => {
+    const entry: FileEntry = { id: nextFileId++, file };
+    entries.push(entry);
+    selectedIds.clear();
+    selectedIds.add(entry.id);
+    if (activeWorkflow?.steps.some(s => s.toolId === tool.id)) {
+      completedWorkflowSteps.add(tool.id);
+      renderWorkflowBar();
+    }
+    renderAllFileState();
+    showToast(t('files.stagedFromExport', { name: file.name }));
+  }
+);
 
 async function runToolById(toolId: string): Promise<void> {
   if (runningToolId) return;
@@ -414,6 +553,7 @@ async function runToolById(toolId: string): Promise<void> {
   if (!tool || !toolEnabled(tool, selected)) return;
 
   runningToolId = toolId;
+  recordRecentToolId(toolId);
   renderTools();
 
   try {
@@ -481,81 +621,317 @@ filterChipsEl.querySelectorAll<HTMLButtonElement>('button[data-filter]').forEach
     syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
     updateFilterChips();
     renderTools();
+    renderWorkflowBar();
     void recalcSelectedGoalWords();
   });
 });
 
-/* ===== RENDERING FILES & TOOLS ===== */
+/* ===== RENDERING TOOLS WITH PROGRESSIVE DISCOVERY ===== */
+function buildToolCard(tool: Tool, selected: File[], favSet: Set<string>): HTMLElement {
+  const enabled = toolEnabled(tool, selected);
+  const isRunning = runningToolId === tool.id;
+  const isHighlighted = highlightedToolId === tool.id;
+  const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).slice(0, 3).join(', ');
+  const localizedName = getToolName(tool.id, tool.name);
+  const localizedDesc = getToolDesc(tool.id, tool.desc);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'tool-btn-wrap';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.dataset.toolId = tool.id;
+  btn.className = [
+    'tool-btn',
+    enabled ? 'is-ready' : 'locked',
+    isHighlighted ? 'is-highlighted' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
+  btn.disabled = !enabled || isRunning;
+
+  const statusText = isRunning
+    ? t('tools.statusLoading')
+    : enabled
+      ? t('tools.statusReady')
+      : t('tools.statusDisabled');
+  btn.setAttribute('aria-label', `${localizedName} — ${statusText}`);
+
+  const top = document.createElement('span');
+  top.className = 'tool-btn-top';
+
+  const iconSpan = document.createElement('span');
+  iconSpan.className = 'tool-icon';
+  iconSpan.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tool.icon}</svg>`;
+
+  const rightMeta = document.createElement('span');
+  rightMeta.className = 'tool-btn-head-right';
+  if (formats) {
+    const fmtSpan = document.createElement('span');
+    fmtSpan.className = 'tool-fmt';
+    fmtSpan.textContent = formats;
+    rightMeta.appendChild(fmtSpan);
+  }
+
+  top.append(iconSpan, rightMeta);
+
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'tool-name';
+  nameSpan.textContent = isRunning ? t('tools.loadingEngine') : localizedName;
+
+  const descSpan = document.createElement('span');
+  descSpan.className = 'tool-desc';
+  descSpan.textContent = localizedDesc;
+
+  btn.append(top, nameSpan, descSpan);
+  btn.addEventListener('click', () => {
+    highlightedToolId = null;
+    void runToolById(tool.id);
+  });
+
+  // Favourite toggle placed cleanly outside the main button so screen readers & clicks never collide
+  const isFav = favSet.has(tool.id);
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = 'fav-btn';
+  favBtn.style.position = 'absolute';
+  favBtn.style.top = '10px';
+  favBtn.style.insetInlineEnd = '10px';
+  favBtn.textContent = isFav ? '★' : '☆';
+  favBtn.setAttribute('aria-pressed', String(isFav));
+  favBtn.setAttribute(
+    'aria-label',
+    t(isFav ? 'tools.favouriteRemove' : 'tools.favouriteAdd', { name: localizedName })
+  );
+  favBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    toggleFavouriteTool(tool.id);
+    renderTools();
+  });
+
+  wrap.append(btn, favBtn);
+  return wrap;
+}
+
 function renderTools(): void {
   const selected = getSelectedFiles();
+  const favList = readFavourites();
+  const favSet = new Set(favList);
+  const recentIds = readRecentToolIds();
+
   toolsGridEl.innerHTML = '';
 
-  let readyCount = 0;
+  const readyTools = TOOLS.filter(tool => toolEnabled(tool, selected));
+  const readyCount = readyTools.length;
 
+  // Audience & Task discovery controls inside workbench
+  const controls = document.createElement('div');
+  controls.className = 'workbench-controls';
+
+  const audStrip = document.createElement('div');
+  audStrip.className = 'pill-strip';
+  audStrip.setAttribute('role', 'group');
+  audStrip.setAttribute('aria-label', t('landing.entry.byAudience'));
+
+  const audChoices: Array<{ id: AudienceFilter; key: MessageKey }> = [
+    { id: 'all', key: 'audience.all' },
+    { id: 'academic', key: 'audience.academic' },
+    { id: 'researchers', key: 'audience.researchers' },
+    { id: 'scholars', key: 'audience.scholars' },
+    { id: 'writers', key: 'audience.writers' }
+  ];
+
+  for (const aud of audChoices) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = activeAudience === aud.id ? 'pill-btn active' : 'pill-btn';
+    b.textContent = t(aud.key);
+    b.setAttribute('aria-pressed', String(activeAudience === aud.id));
+    b.addEventListener('click', () => {
+      activeAudience = aud.id;
+      renderTools();
+    });
+    audStrip.appendChild(b);
+  }
+
+  const taskSelect = document.createElement('select');
+  taskSelect.className = 'lang-select';
+  taskSelect.style.maxWidth = '220px';
+  taskSelect.setAttribute('aria-label', t('landing.entry.byTask'));
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = t('cat.all', { count: TOOLS.length });
+  if (activeCategory === 'all') allOpt.selected = true;
+  taskSelect.appendChild(allOpt);
   for (const cat of TOOL_CATEGORIES) {
-    const categoryTools = cat.toolIds
-      .map(id => getToolById(id))
-      .filter((tool): tool is Tool => Boolean(tool));
-    if (categoryTools.length === 0) continue;
+    const opt = document.createElement('option');
+    opt.value = cat.id;
+    opt.textContent = t(cat.labelKey);
+    if (activeCategory === cat.id) opt.selected = true;
+    taskSelect.appendChild(opt);
+  }
+  taskSelect.addEventListener('change', () => {
+    activeCategory = taskSelect.value as CategoryFilter;
+    renderTools();
+  });
 
-    const groupEl = document.createElement('div');
-    groupEl.className = 'tool-group';
+  controls.append(audStrip, taskSelect);
+  toolsGridEl.appendChild(controls);
 
-    const groupHead = document.createElement('div');
-    groupHead.className = 'tool-group-label';
-    groupHead.textContent = cat.label;
-
-    const groupGrid = document.createElement('div');
-    groupGrid.className = 'tool-group-grid';
-
-    for (const tool of categoryTools) {
-      const enabled = toolEnabled(tool, selected);
-      if (enabled) readyCount += 1;
-      const isRunning = runningToolId === tool.id;
-      const isHighlighted = highlightedToolId === tool.id;
-      const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).slice(0, 3).join(', ');
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.toolId = tool.id;
-      btn.className = [
-        'tool-btn',
-        enabled ? 'is-ready' : '',
-        isHighlighted ? 'is-highlighted' : ''
-      ]
-        .filter(Boolean)
-        .join(' ');
-      btn.disabled = !enabled || isRunning;
-      btn.setAttribute(
-        'aria-label',
-        `${tool.name} — ${isRunning ? 'loading' : enabled ? 'ready' : 'disabled'}`
-      );
-      btn.innerHTML = `
-        <span class="tool-btn-top">
-          <span class="tool-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tool.icon}</svg>
-          </span>
-          ${formats ? `<span class="tool-fmt">${escapeHtml(formats)}</span>` : ''}
-        </span>
-        <span class="tool-name">${escapeHtml(isRunning ? t('tools.loadingEngine') : tool.name)}</span>
-        <span class="tool-desc">${escapeHtml(tool.desc)}</span>
-      `;
-      btn.addEventListener('click', () => {
-        highlightedToolId = null;
-        void runToolById(tool.id);
-      });
-      groupGrid.appendChild(btn);
+  // 1. If files are selected, surface ready tools immediately (plus any deep-linked tool)
+  if (selected.length > 0 && readyTools.length > 0) {
+    const visibleReady = [...readyTools];
+    if (highlightedToolId && !visibleReady.some(x => x.id === highlightedToolId)) {
+      const hl = getToolById(highlightedToolId);
+      if (hl) visibleReady.unshift(hl);
+    }
+    const readyGroup = document.createElement('div');
+    readyGroup.className = 'tool-group';
+    const head = document.createElement('div');
+    head.className = 'tool-group-label';
+    head.textContent = t('tools.readySection');
+    const grid = document.createElement('div');
+    grid.className = 'tool-group-grid';
+    for (const tool of visibleReady) {
+      grid.appendChild(buildToolCard(tool, selected, favSet));
+    }
+    readyGroup.append(head, grid);
+    toolsGridEl.appendChild(readyGroup);
+  } else {
+    // 2. When no files are selected, keep the surface calm: show favourites, recent, and contextual suggestions
+    if (favList.length > 0 && activeAudience === 'all' && activeCategory === 'all') {
+      const favTools = favList
+        .map(id => getToolById(id))
+        .filter((tool): tool is Tool => Boolean(tool));
+      if (favTools.length > 0) {
+        const grp = document.createElement('div');
+        grp.className = 'tool-group';
+        const head = document.createElement('div');
+        head.className = 'tool-group-label';
+        head.textContent = t('tools.favouritesSection');
+        const grid = document.createElement('div');
+        grid.className = 'tool-group-grid';
+        for (const tool of favTools) {
+          grid.appendChild(buildToolCard(tool, selected, favSet));
+        }
+        grp.append(head, grid);
+        toolsGridEl.appendChild(grp);
+      }
     }
 
-    groupEl.append(groupHead, groupGrid);
-    toolsGridEl.appendChild(groupEl);
+    if (recentIds.length > 0 && activeAudience === 'all' && activeCategory === 'all' && !showAllTools) {
+      const recTools = recentIds
+        .slice(0, 3)
+        .map(id => getToolById(id))
+        .filter((tool): tool is Tool => Boolean(tool));
+      if (recTools.length > 0) {
+        const grp = document.createElement('div');
+        grp.className = 'tool-group';
+        const head = document.createElement('div');
+        head.className = 'tool-group-label';
+        head.textContent = t('tools.recentSection');
+        const grid = document.createElement('div');
+        grid.className = 'tool-group-grid';
+        for (const tool of recTools) {
+          grid.appendChild(buildToolCard(tool, selected, favSet));
+        }
+        grp.append(head, grid);
+        toolsGridEl.appendChild(grp);
+      }
+    }
+
+    // Contextual suggestions (plus any highlighted deep-linked tool)
+    let suggested = TOOLS.filter(tool => {
+      const meta = getToolMetaById(tool.id);
+      if (activeCategory !== 'all') {
+        const cat = TOOL_CATEGORIES.find(c => c.id === activeCategory);
+        if (cat && !cat.toolIds.includes(tool.id)) return false;
+      }
+      if (activeAudience !== 'all') {
+        if (!meta?.audiences.includes(activeAudience)) return false;
+      }
+      if (activeAudience === 'all' && activeCategory === 'all') {
+        return STARTER_IDS.includes(tool.id) || tool.id === highlightedToolId;
+      }
+      return true;
+    });
+
+    if (highlightedToolId && !suggested.some(x => x.id === highlightedToolId)) {
+      const hl = getToolById(highlightedToolId);
+      if (hl) suggested = [hl, ...suggested];
+    }
+
+    if (!showAllTools) {
+      const grp = document.createElement('div');
+      grp.className = 'tool-group';
+      const head = document.createElement('div');
+      head.className = 'tool-group-label';
+      head.textContent = t('tools.suggestedSection');
+      const grid = document.createElement('div');
+      grid.className = 'tool-group-grid';
+      for (const tool of suggested) {
+        grid.appendChild(buildToolCard(tool, selected, favSet));
+      }
+      grp.append(head, grid);
+      toolsGridEl.appendChild(grp);
+    }
   }
+
+  // 3. Full 5-category directory when expanded (or if highlighted tool needs visibility when files are selected)
+  if (showAllTools) {
+    for (const cat of TOOL_CATEGORIES) {
+      if (activeCategory !== 'all' && cat.id !== activeCategory) continue;
+      const categoryTools = cat.toolIds
+        .map(id => getToolById(id))
+        .filter((tool): tool is Tool => Boolean(tool))
+        .filter(tool => {
+          if (activeAudience === 'all') return true;
+          return getToolMetaById(tool.id)?.audiences.includes(activeAudience) ?? true;
+        });
+      if (categoryTools.length === 0) continue;
+
+      const groupEl = document.createElement('div');
+      groupEl.className = 'tool-group';
+
+      const groupHead = document.createElement('div');
+      groupHead.className = 'tool-group-label';
+      groupHead.textContent = t(cat.labelKey);
+
+      const groupGrid = document.createElement('div');
+      groupGrid.className = 'tool-group-grid';
+
+      for (const tool of categoryTools) {
+        groupGrid.appendChild(buildToolCard(tool, selected, favSet));
+      }
+
+      groupEl.append(groupHead, groupGrid);
+      toolsGridEl.appendChild(groupEl);
+    }
+  }
+
+  // Disclosure toggle for all 18 tools
+  const disclosure = document.createElement('div');
+  disclosure.className = 'tools-disclosure';
+  const toggleAllBtn = document.createElement('button');
+  toggleAllBtn.type = 'button';
+  toggleAllBtn.id = 'toggle-all-tools';
+  toggleAllBtn.className = 'btn-secondary btn-sm';
+  toggleAllBtn.textContent = showAllTools
+    ? t('tools.hideAll')
+    : t('tools.showAll', { count: TOOLS.length });
+  toggleAllBtn.setAttribute('aria-expanded', String(showAllTools));
+  toggleAllBtn.addEventListener('click', () => {
+    showAllTools = !showAllTools;
+    renderTools();
+  });
+  disclosure.appendChild(toggleAllBtn);
+  toolsGridEl.appendChild(disclosure);
 
   if (navFilesCountEl) navFilesCountEl.textContent = String(entries.length);
   if (navToolsCountEl) navToolsCountEl.textContent = String(readyCount);
 
   toolsHintEl.textContent =
-    selected.length > 0 ? t('files.selectedCount', { count: selected.length }) : 'Select files';
+    selected.length > 0 ? t('files.selectedCount', { count: selected.length }) : t('tools.selectFiles');
   const hint = getToolsStatusHint(selected);
   toolsNoteEl.textContent = hint.text;
   toolsNoteEl.classList.toggle('is-warning', hint.isWarning);
@@ -576,6 +952,7 @@ function renderAllFileState(): void {
         syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
         updateFilterChips();
         renderTools();
+        renderWorkflowBar();
         void recalcSelectedGoalWords();
       },
       onRemove(id) {
@@ -587,11 +964,25 @@ function renderAllFileState(): void {
   );
   updateFilterChips();
   renderTools();
+  renderWorkflowBar();
   void recalcSelectedGoalWords();
 }
 
-/* ===== HASH DEEP-LINKING (/app/#tool=<id>) ===== */
-function applyToolHash(): void {
+/* ===== HASH DEEP-LINKING (/app/#tool=<id> and /app/#workflow=<id>) ===== */
+function applyLocationHash(): void {
+  const wfMatch = window.location.hash.match(/^#workflow=([a-z0-9-]+)$/i);
+  if (wfMatch) {
+    const wf = getWorkflowById(wfMatch[1]);
+    if (wf) {
+      activeWorkflow = wf;
+      completedWorkflowSteps.clear();
+      setView('home');
+      renderWorkflowBar();
+      renderTools();
+      return;
+    }
+  }
+
   const match = window.location.hash.match(/^#tool=([a-z0-9-]+)$/i);
   if (!match) return;
   const tool = getToolById(match[1]);
@@ -605,17 +996,29 @@ function applyToolHash(): void {
   if (!toolEnabled(tool, getSelectedFiles())) {
     toolsHintEl.textContent = t('tools.addFileToStart');
   }
-  showToast(t('tools.preselected', { name: tool.name }));
+  showToast(t('tools.preselected', { name: getToolName(tool.id, tool.name) }));
 
   if (tool.allowEmptyFiles) {
     void runToolById(tool.id);
   }
 }
 
-window.addEventListener('hashchange', applyToolHash);
+window.addEventListener('hashchange', applyLocationHash);
 
-/* ===== WIRE UP UI MODULES ===== */
+/* ===== WIRE UP UI MODULES & I18N ===== */
+initLanguageSwitcher(document);
+translateDocument(document);
 initThemeToggle(getEl<HTMLButtonElement>('theme-toggle'), getEl<HTMLElement>('theme-opts'));
+
+onLocaleChange(locale => {
+  translateDocument(document, locale);
+  refreshViewHeader();
+  renderAllFileState();
+  void renderRecent();
+  if (offlineReady) {
+    offlineSubEl.textContent = t('offline.readySub', undefined, locale);
+  }
+});
 
 initDropzone({
   dropzoneEl: getEl<HTMLElement>('dropzone'),
@@ -655,10 +1058,11 @@ initDropzone({
     if (addedEntries.length > 0) {
       const categories = new Set(addedEntries.map(e => categoryOf(e.file.name)));
       const mixedNote = categories.size > 1 ? t('files.mixedNote') : '';
-      const skipNote = skippedUnsupported > 0 ? ` (${skippedUnsupported} unsupported skipped)` : '';
+      const skipNote =
+        skippedUnsupported > 0 ? t('files.skipNote', { count: skippedUnsupported }) : '';
       const addedMessage = t('files.added', {
         count: addedEntries.length,
-        unit: addedEntries.length === 1 ? 'file' : 'files',
+        unit: addedEntries.length === 1 ? t('files.unitOne') : t('files.unitMany'),
         skipNote,
         mixedNote
       });
@@ -676,6 +1080,7 @@ clearSelBtn.addEventListener('click', () => {
   syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
   updateFilterChips();
   renderTools();
+  renderWorkflowBar();
   void recalcSelectedGoalWords();
 });
 
@@ -684,7 +1089,12 @@ removeSelBtn.addEventListener('click', () => {
   entries = entries.filter(e => !selectedIds.has(e.id));
   selectedIds.clear();
   renderAllFileState();
-  showToast(t('files.removed', { count, unit: count === 1 ? 'file' : 'files' }));
+  showToast(
+    t('files.removed', {
+      count,
+      unit: count === 1 ? t('files.unitOne') : t('files.unitMany')
+    })
+  );
 });
 
 getEl<HTMLButtonElement>('clear-recent').addEventListener('click', () => {
@@ -715,20 +1125,34 @@ const palette = initPalette(() => {
   const commands: PaletteCommand[] = [];
   const selected = getSelectedFiles();
 
-  (Object.keys(VIEWS) as ViewId[]).forEach(viewId => {
+  (Object.keys(VIEW_KEYS) as ViewId[]).forEach(viewId => {
     commands.push({
       id: `view:${viewId}`,
-      label: VIEWS[viewId].title,
-      hint: 'View',
+      label: t(VIEW_KEYS[viewId].title),
+      hint: t('palette.hintView'),
       run: () => setView(viewId)
+    });
+  });
+
+  GUIDED_WORKFLOWS.forEach(wf => {
+    commands.push({
+      id: `workflow:${wf.id}`,
+      label: t(wf.titleKey),
+      hint: t('palette.hintWorkflow'),
+      run: () => {
+        activeWorkflow = wf;
+        completedWorkflowSteps.clear();
+        setView('home');
+        renderWorkflowBar();
+      }
     });
   });
 
   TOOLS.filter((tool: Tool) => toolEnabled(tool, selected)).forEach(tool => {
     commands.push({
       id: `tool:${tool.id}`,
-      label: tool.name,
-      hint: 'Run tool',
+      label: getToolName(tool.id, tool.name),
+      hint: t('palette.hintTool'),
       run: () => {
         void runToolById(tool.id);
       }
@@ -786,6 +1210,7 @@ window.addEventListener('appinstalled', () => {
 });
 
 function markOfflineReady(): void {
+  offlineReady = true;
   offlineBadgeEl.hidden = false;
   offlineSubEl.textContent = t('offline.readySub');
 }
@@ -816,4 +1241,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 setView('home');
 renderAllFileState();
 void renderRecent();
-applyToolHash();
+applyLocationHash();

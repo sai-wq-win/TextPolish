@@ -36,7 +36,17 @@ describe('bibtex-parser', () => {
     expect(titlePos).toBeLessThan(yearPos);
   });
 
-  it('normalises titles for duplicate comparison', () => {
+  it('normalises titles for duplicate comparison including Unicode scripts', () => {
     expect(normaliseBibTitle('{A} Study: Local-First!')).toBe('a study local first');
+    expect(normaliseBibTitle('{Étude sur l’IA}')).toBe('étude sur l ia');
+    expect(normaliseBibTitle('{日本語の論文}')).toBe('日本語の論文');
+  });
+
+  it('handles escaped braces, UTF-8 BOM, and zero-field entries', () => {
+    const raw = '\uFEFF@article{esc2024, title={Set \\{A\\} & \\{B\\}}, year={2024}}\n@misc{empty2024,}';
+    const entries = parseBibTeX(raw);
+    expect(entries).toHaveLength(2);
+    expect(entries[0].fields.get('title')).toBe('Set \\{A\\} & \\{B\\}');
+    expect(formatBibEntry(entries[1])).toBe('@misc{empty2024}');
   });
 });

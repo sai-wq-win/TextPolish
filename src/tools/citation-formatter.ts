@@ -1,4 +1,5 @@
 import type { CslItem, CslName } from 'citeproc';
+import { t } from '../i18n';
 import { parseBibTeX, type BibEntry } from '../utils/bibtex-parser';
 import { createSimpleDocxBlob } from '../utils/docx-writer';
 import type { CitationStyleId } from './csl/styles';
@@ -10,18 +11,22 @@ function parseAuthorList(raw: string): CslName[] {
     .map(part => part.trim())
     .filter(Boolean)
     .map(name => {
+      if (/^\{.+\}$/.test(name)) {
+        return { literal: name.slice(1, -1).trim() };
+      }
       if (name.includes(',')) {
-        const [family, given] = name.split(',').map(s => s.trim());
+        const [family, given] = name.split(',').map(s => s.replace(/[{}]/g, '').trim());
         return { family, given };
       }
-      const tokens = name.split(/\s+/);
+      const cleanName = name.replace(/[{}]/g, '').trim();
+      const tokens = cleanName.split(/\s+/);
       if (tokens.length === 1) return { family: tokens[0] };
       const family = tokens.pop()!;
       return { family, given: tokens.join(' ') };
     });
 }
 
-export function bibEntryToCslItem(entry: BibEntry): CslItem {
+export function bibEntryToCslItem(entry: BibEntry, uniqueId?: string): CslItem {
   const f = entry.fields;
   const typeMap: Record<string, string> = {
     article: 'article-journal',
@@ -37,9 +42,9 @@ export function bibEntryToCslItem(entry: BibEntry): CslItem {
 
   const yearMatch = (f.get('year') ?? '').match(/\d{4}/);
   const item: CslItem = {
-    id: entry.key,
+    id: uniqueId ?? entry.key,
     type: typeMap[entry.type] ?? 'article',
-    title: (f.get('title') ?? '').replace(/[{}]/g, '')
+    title: (f.get('title') ?? '').replace(/[{}]/g, '').replace(/\.+$/, '').trim()
   };
 
   if (f.get('author')) item.author = parseAuthorList(f.get('author')!);
@@ -65,7 +70,16 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
   if (trimmed.includes('@') && trimmed.includes('{')) {
     const bibEntries = parseBibTeX(trimmed);
     if (bibEntries.length > 0) {
-      return bibEntries.map(bibEntryToCslItem);
+      const seenIds = new Set<string>();
+      return bibEntries.map(entry => {
+        let id = entry.key;
+        let suffix = 2;
+        while (seenIds.has(id)) {
+          id = `${entry.key}-${suffix++}`;
+        }
+        seenIds.add(id);
+        return bibEntryToCslItem(entry, id);
+      });
     }
   }
 
@@ -191,7 +205,7 @@ export const citationFormatterTool: Tool = {
     const combined = parts.join('\n\n').trim();
     if (!combined) {
       return {
-        summary: 'Select a .bib file or paste references below to format.',
+        summary: t('sum.citationPrompt'),
         previewText:
           'Paste BibTeX entries or one reference per line in the configuration field above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
         outputs: []
@@ -200,13 +214,13 @@ export const citationFormatterTool: Tool = {
 
     const items = parseReferenceInputToCslItems(combined);
     if (items.length === 0) {
-      throw new Error('No references could be parsed. Check your BibTeX or pasted lines.');
+      throw new Error(t('err.noRefsParsed'));
     }
 
     const styleKey = (String(options.values.style ?? 'apa') as CitationStyleId) || 'apa';
     const format = String(options.values.format ?? 'txt');
 
-    options.onProgress?.('Loading citation engine…');
+    options.onProgress?.(t('engine.citation'));
     const [{ default: CSL }, { CSL_STYLES, EN_US_LOCALE_XML }] = await Promise.all([
       import('citeproc'),
       import('./csl/styles')
@@ -229,7 +243,7 @@ export const citationFormatterTool: Tool = {
     const formattedLines = bibResult ? bibResult[1].map(stripHtml).filter(Boolean) : [];
 
     if (formattedLines.length === 0) {
-      throw new Error('Could not generate a bibliography from the provided input.');
+      throw new Error(t('err.noBibGenerated'));
     }
 
     const notice =
@@ -243,7 +257,7 @@ export const citationFormatterTool: Tool = {
     let outName: string;
 
     if (format === 'docx') {
-      options.onProgress?.('Building Word (.docx) file…');
+      options.onProgress?.(t('engine.docxBuild'));
       blob = await createSimpleDocxBlob(`References (${styleDef.label})`, formattedLines);
       outName = `references-${styleKey}.docx`;
     } else if (format === 'md') {
@@ -256,7 +270,7 @@ export const citationFormatterTool: Tool = {
     }
 
     return {
-      summary: `Formatted ${formattedLines.length} reference${formattedLines.length === 1 ? '' : 's'} in ${styleDef.label}.`,
+      summary: t('sum.citationFormatted', { count: formattedLines.length, style: styleDef.label }),
       previewText,
       outputs: [{ name: outName, blob }]
     };

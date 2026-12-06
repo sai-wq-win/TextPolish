@@ -1,4 +1,6 @@
-import { countWordsInString, extOf, readTextFromFile } from '../utils/format';
+import { t } from '../i18n';
+import { countSentencesInString, countWordsInString, extOf, readTextFromFile } from '../utils/format';
+import { FieldValidationError } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 function markdownSections(text: string): Array<{ heading: string; words: number }> {
@@ -47,6 +49,12 @@ export const countWordsTool: Tool = {
   ],
 
   async run(files, options) {
+    const rawLimit = String(options.values.wordLimit ?? '').trim();
+    const limitNum = rawLimit ? Number(rawLimit) : 0;
+    if (rawLimit && (!Number.isFinite(limitNum) || limitNum <= 0 || !Number.isInteger(limitNum))) {
+      throw new FieldValidationError('wordLimit', t('val.positiveInt'));
+    }
+
     let totalWords = 0;
     let totalChars = 0;
     let totalCharsNoSpaces = 0;
@@ -59,8 +67,7 @@ export const countWordsTool: Tool = {
       const words = countWordsInString(text);
       const chars = text.length;
       const charsNoSpaces = text.replace(/\s/g, '').length;
-      const sentenceMatches = text.trim().match(/[^.!?]+[.!?]+/g);
-      const sentences = text.trim() ? (sentenceMatches ? sentenceMatches.length : 1) : 0;
+      const sentences = countSentencesInString(text);
 
       totalWords += words;
       totalChars += chars;
@@ -83,8 +90,6 @@ export const countWordsTool: Tool = {
     }
 
     const readingMinutes = totalWords === 0 ? 0 : Math.max(1, Math.ceil(totalWords / 225));
-    const rawLimit = String(options.values.wordLimit ?? '').trim();
-    const limitNum = rawLimit ? Number(rawLimit) : 0;
 
     let limitLine = '';
     let summaryLimit = '';
@@ -118,7 +123,11 @@ export const countWordsTool: Tool = {
     ].join('\n');
 
     return {
-      summary: `${totalWords.toLocaleString()} words across ${files.length} file${files.length === 1 ? '' : 's'} (~${readingMinutes} min read)${summaryLimit}.`,
+      summary: t('sum.countWords', {
+        words: totalWords.toLocaleString(),
+        files: files.length,
+        minutes: readingMinutes
+      }) + (summaryLimit ? ` (${summaryLimit.replace(/^\s*·\s*/, '')})` : ''),
       previewText: report,
       outputs: [
         {

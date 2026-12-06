@@ -25,4 +25,12 @@ describe('redactText', () => {
     expect(result.maskedText).toContain('test@example.org');
     expect(result.maskedText).not.toContain('123456789');
   });
+
+  it('masks international phone numbers without lookbehind crashes', () => {
+    const input = 'Call +81-3-1234-5678 or +44 20 7946 0958 for info.';
+    const result = redactText(input, { emails: false, phones: true, ids: false });
+    expect(result.phoneCount).toBe(2);
+    expect(result.maskedText).not.toContain('1234-5678');
+    expect(result.maskedText).not.toContain('7946 0958');
+  });
 });

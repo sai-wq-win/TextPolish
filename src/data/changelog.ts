@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.1.0',
+    date: '2026-12-06',
+    summary: 'Audience and task discovery, guided workflows, 7 interface languages with Arabic RTL, and tool audit fixes.',
+    items: [
+      'Added audience entry points (Academic, Researchers, Scholars, Writers) and five task categories with progressive tool disclosure.',
+      'Added four guided workflows combining existing tools with one-click staging of exported files.',
+      'Added complete interface translations for English, Japanese, Korean, Simplified Chinese, Arabic (RTL), French, and Spanish.',
+      'Added locally stored favourites and recent tools.',
+      'Fixed PDF XMP metadata removal, pdf-to-text line breaks, BibTeX Unicode normalisation and escaped braces, reference-sorter .bib and CJK handling, and Safari regex compatibility.'
+    ]
+  },
+  {
     version: '2.0.0',
     date: '2026-12-06',
     summary: 'Coursework suite, public landing & static tool pages, and 5-theme design handoff system.',

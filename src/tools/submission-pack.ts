@@ -1,22 +1,14 @@
-import { cleanPlainText, extOf, readTextFromFile } from '../utils/format';
-import { loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
+import { t } from '../i18n';
+import { cleanPlainText, extOf, readTextFromFile, uniqueZipName } from '../utils/format';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
-
-function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
-  if (!(desired in entries)) return desired;
-  const dot = desired.lastIndexOf('.');
-  const stem = dot > 0 ? desired.slice(0, dot) : desired;
-  const ext = dot > 0 ? desired.slice(dot) : '';
-  let n = 2;
-  while (`${stem}-${n}${ext}` in entries) n++;
-  return `${stem}-${n}${ext}`;
-}
 
 export const submissionPackTool: Tool = {
   id: 'submission-pack',
   name: 'Submission pack',
   accepts: ['.pdf', '.txt', '.md', '.docx'],
   needs: 1,
+  allowReorder: true,
   desc: 'Clean text, merge PDFs & strip metadata into 1 ZIP',
   icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
   optionFields: [
@@ -31,7 +23,7 @@ export const submissionPackTool: Tool = {
     const doStrip = Boolean(options.values.stripMetadata);
 
     if (!doClean && !doMerge && !doStrip) {
-      throw new Error('Select at least one step to include in the submission pack.');
+      throw new Error(t('err.noSubmissionSteps'));
     }
 
     const textFiles = files.filter(f => ['.txt', '.md', '.docx'].includes(extOf(f.name)));
@@ -61,7 +53,7 @@ export const submissionPackTool: Tool = {
         for (let i = 0; i < pdfFiles.length; i++) {
           options.onProgress?.(`Merging PDF ${i + 1} of ${pdfFiles.length}…`);
           const src = await loadPdfSafely(pdfFiles[i], options.onProgress);
-          const copied = await merged.copyPages(src, src.getPageIndices());
+          const copied = await copyPagesSafely(merged, src, src.getPageIndices(), pdfFiles[i].name);
           copied.forEach(p => merged.addPage(p));
           await yieldToUI();
         }
@@ -93,7 +85,7 @@ export const submissionPackTool: Tool = {
     }
 
     if (log.length === 0) {
-      throw new Error('None of the selected files matched the checked steps.');
+      throw new Error(t('err.noSubmissionMatch'));
     }
 
     const manifest = [
@@ -105,11 +97,11 @@ export const submissionPackTool: Tool = {
     ].join('\n');
 
     zipEntries['manifest.txt'] = strToU8(manifest + '\n');
-    options.onProgress?.('Building submission-pack.zip…');
+    options.onProgress?.(t('engine.zip'));
     const zipped = zipSync(zipEntries, { level: 6 });
 
     return {
-      summary: `Packaged ${log.length} output${log.length === 1 ? '' : 's'} into submission-pack.zip.`,
+      summary: t('sum.submissionPack', { count: log.length }),
       previewText: manifest,
       outputs: [
         {

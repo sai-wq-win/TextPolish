@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { extOf } from '../utils/format';
 import { loadPdfLib, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -6,6 +7,19 @@ const PAGE_SIZES: Record<string, [number, number]> = {
   a4: [595.28, 841.89],
   letter: [612, 792]
 };
+
+const MAX_PDF_PAGE_PT = 14400;
+
+function detectImageType(bytes: ArrayBuffer, ext: string): 'png' | 'jpg' {
+  const view = new Uint8Array(bytes.slice(0, 8));
+  if (view.length >= 4 && view[0] === 0x89 && view[1] === 0x50 && view[2] === 0x4e && view[3] === 0x47) {
+    return 'png';
+  }
+  if (view.length >= 3 && view[0] === 0xff && view[1] === 0xd8 && view[2] === 0xff) {
+    return 'jpg';
+  }
+  return ext === '.png' ? 'png' : 'jpg';
+}
 
 export const imagesToPdfTool: Tool = {
   id: 'images-to-pdf',
@@ -54,13 +68,20 @@ export const imagesToPdfTool: Tool = {
       options.onProgress?.(`Adding image ${i + 1} of ${files.length}: ${file.name}…`);
 
       const bytes = await file.arrayBuffer();
+      if (bytes.byteLength === 0) {
+        throw new Error(t('err.emptyFile', { name: file.name }));
+      }
       const ext = extOf(file.name);
+      const imgType = detectImageType(bytes, ext);
       let image;
       try {
-        image = ext === '.png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+        image = imgType === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
       } catch {
         throw new Error(
-          `"${file.name}" could not be read as a valid ${ext.slice(1).toUpperCase()} image. It may be corrupted or saved in another format.`
+          t('err.invalidImage', {
+            name: file.name,
+            format: ext.slice(1).toUpperCase() || imgType.toUpperCase()
+          })
         );
       }
 
@@ -68,8 +89,19 @@ export const imagesToPdfTool: Tool = {
       const imgH = image.height;
 
       if (sizeKey === 'fit') {
-        const page = pdf.addPage([imgW + margin * 2, imgH + margin * 2]);
-        page.drawImage(image, { x: margin, y: margin, width: imgW, height: imgH });
+        const rawW = imgW + margin * 2;
+        const rawH = imgH + margin * 2;
+        const fitScale = Math.min(1, MAX_PDF_PAGE_PT / Math.max(rawW, rawH));
+        const pageW = rawW * fitScale;
+        const pageH = rawH * fitScale;
+        const scaledMargin = margin * fitScale;
+        const page = pdf.addPage([pageW, pageH]);
+        page.drawImage(image, {
+          x: scaledMargin,
+          y: scaledMargin,
+          width: imgW * fitScale,
+          height: imgH * fitScale
+        });
       } else {
         const [pageW, pageH] = PAGE_SIZES[sizeKey] ?? PAGE_SIZES.a4;
         const page = pdf.addPage([pageW, pageH]);
@@ -91,7 +123,7 @@ export const imagesToPdfTool: Tool = {
     const pdfBytes = await pdf.save();
 
     return {
-      summary: `Combined ${files.length} image${files.length === 1 ? '' : 's'} into 1 PDF.`,
+      summary: t('sum.imagesToPdf', { count: files.length }),
       previewText: [
         `Page size: ${sizeKey.toUpperCase()} · Margin: ${margin} pt`,
         `Order:`,

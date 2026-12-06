@@ -1,11 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { categoryOf, countWordsInString, escapeHtml, extOf, formatBytes } from './format';
+import {
+  categoryOf,
+  cleanPlainText,
+  countSentencesInString,
+  countWordsInString,
+  escapeHtml,
+  extOf,
+  formatBytes
+} from './format';
 
 describe('format utilities', () => {
-  it('counts words accurately across extra whitespace and newlines', () => {
+  it('counts words accurately across extra whitespace, newlines, BOM, and CJK', () => {
     expect(countWordsInString('')).toBe(0);
     expect(countWordsInString('   \n\t  ')).toBe(0);
-    expect(countWordsInString('Hello   world\nfrom  TextPolish.')).toBe(4);
+    expect(countWordsInString('\uFEFFHello   world\nfrom  TextPolish.')).toBe(4);
+    expect(countWordsInString('Hello — world')).toBe(2);
+    expect(countWordsInString('日本語のテスト')).toBe(7);
+    expect(countWordsInString('中文测试 123')).toBe(5);
+  });
+
+  it('counts sentences for Latin, CJK, and Arabic punctuation', () => {
+    expect(countSentencesInString('')).toBe(0);
+    expect(countSentencesInString('First sentence. Second sentence!')).toBe(2);
+    expect(countSentencesInString('最初の文。次の文！')).toBe(2);
+    expect(countSentencesInString('هل هذا واضح؟ نعم.')).toBe(2);
+  });
+
+  it('strips leading BOM and zero-width spaces when cleaning text', () => {
+    expect(cleanPlainText('\uFEFF  \u201CHello\u201D\u200B   world  ')).toBe('"Hello" world');
   });
 
   it('formats byte sizes cleanly', () => {

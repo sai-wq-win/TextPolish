@@ -47,7 +47,7 @@ function renderToolPage(tool: ToolMeta): string {
   };
 
   return `<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -66,21 +66,22 @@ function renderToolPage(tool: ToolMeta): string {
   <script type="application/ld+json">${safeJsonLd(faqJsonLd)}</script>
 </head>
 <body class="editorial-page">
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main-content" data-i18n="app.skipToContent">Skip to content</a>
   <noscript>
-    <div class="noscript-banner">TextPolish tools require JavaScript to run locally in your browser.</div>
+    <div class="noscript-banner" data-i18n="app.noscript">TextPolish runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/">
+      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
         <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="/">Home</a>
-        <a href="/#tools">All tools</a>
-        <a class="btn-primary" href="/app/#tool=${esc(tool.id)}">Open in workspace</a>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+      <nav class="site-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
+        <a href="/" data-i18n="nav.home">Home</a>
+        <a href="/#tools" data-i18n="nav.allTools">All tools</a>
+        <select class="lang-select" data-lang-select aria-label="Language"></select>
+        <a class="btn-primary" href="/app/#tool=${esc(tool.id)}" data-i18n="tools.openInWorkspace">Open in workspace</a>
+        <button id="theme-toggle" class="icon-btn" type="button" data-i18n-aria-label="theme.switch" aria-label="Switch theme">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
@@ -88,46 +89,46 @@ function renderToolPage(tool: ToolMeta): string {
     </div>
   </header>
   <main id="main-content" class="site-main">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
+    <nav class="breadcrumb" data-i18n-aria-label="nav.breadcrumbAria" aria-label="Breadcrumb">
+      <a href="/" data-i18n="nav.home">Home</a>
       <span aria-hidden="true">/</span>
-      <a href="/#tools">${esc(category.label)}</a>
+      <a href="/#tools" data-i18n="${esc(category.labelKey)}">${esc(category.label)}</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">${esc(tool.name)}</span>
+      <span aria-current="page" data-i18n="tool.${esc(tool.id)}.name">${esc(tool.name)}</span>
     </nav>
 
     <section class="tool-hero-split">
       <div class="tool-hero-copy">
-        <h1>${esc(tool.name)}</h1>
-        <p class="hero-lead">${esc(tool.shortDesc)}</p>
-        <span class="badge">0 bytes uploaded</span>
+        <h1 data-i18n="tool.${esc(tool.id)}.name">${esc(tool.name)}</h1>
+        <p class="hero-lead" data-i18n="tool.${esc(tool.id)}.desc">${esc(tool.shortDesc)}</p>
+        <span class="badge" data-i18n="app.badge.zeroBytes">0 bytes uploaded</span>
         <div class="tool-formats">
           ${formats.map(f => `<span class="format-pill">${esc(f)}</span>`).join('')}
         </div>
         <div class="hero-actions" style="justify-content: start;">
-          <a class="btn-primary" href="/app/#tool=${esc(tool.id)}">Open workspace</a>
-          <a class="btn-secondary" href="/#tools">Back to all tools</a>
+          <a class="btn-primary" href="/app/#tool=${esc(tool.id)}" data-i18n="app.openWorkspace">Open workspace</a>
+          <a class="btn-secondary" href="/#tools" data-i18n="nav.allTools">All tools</a>
         </div>
       </div>
 
-      <aside class="ledger-card" aria-label="Tool details">
+      <aside class="ledger-card" data-i18n-aria-label="toolpage.detailsAria" aria-label="Tool details">
         <div class="ledger-head">
-          <span>Instrument spec</span>
-          <span class="ledger-status">${esc(category.shortLabel)}</span>
+          <span data-i18n="toolpage.spec">Specification</span>
+          <span class="ledger-status" data-i18n="${esc(category.labelKey)}">${esc(category.shortLabel)}</span>
         </div>
         <dl class="ledger-rows">
-          <div class="ledger-row"><dt>Execution</dt><dd>100% browser-local</dd></div>
-          <div class="ledger-row"><dt>Inputs</dt><dd>${esc(formats.join(', ') || 'Local files')}</dd></div>
-          <div class="ledger-row"><dt>Network policy</dt><dd><code>connect-src 'none'</code></dd></div>
-          <div class="ledger-row"><dt>Offline ready</dt><dd>Yes (Service Worker)</dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.execution">Execution</dt><dd data-i18n="toolpage.executionVal">100% browser-local</dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.inputs">Inputs</dt><dd>${esc(formats.join(', ') || 'Local files')}</dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.network">Network policy</dt><dd><code>connect-src 'none'</code></dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.offline">Offline ready</dt><dd data-i18n="toolpage.offlineVal">Yes (Service Worker)</dd></div>
         </dl>
       </aside>
     </section>
 
     <section class="prose" aria-labelledby="about-tool-heading">
-      <h2 id="about-tool-heading">What it does</h2>
+      <h2 id="about-tool-heading" data-i18n="toolpage.whatItDoes">What it does</h2>
       ${tool.explanation.map(p => `<p>${esc(p)}</p>`).join('\n      ')}
-      <h2>How to use</h2>
+      <h2 data-i18n="toolpage.howToUse">How to use</h2>
       <ol>
         ${tool.steps.map(step => `<li>${esc(step)}</li>`).join('\n        ')}
       </ol>
@@ -147,11 +148,11 @@ function renderToolPage(tool: ToolMeta): string {
     ${
       related.length > 0
         ? `<section class="detail-section" aria-labelledby="related-heading">
-      <h2 id="related-heading" class="section-title">Related instruments</h2>
+      <h2 id="related-heading" class="section-title" data-i18n="toolpage.related">Related tools</h2>
       <div class="tool-link-grid">
         ${related
           .map(
-            r => `<div class="tool-link-card"><a class="tool-card-title" href="/tools/${esc(r.slug)}/">${esc(r.name)}</a><p>${esc(r.shortDesc)}</p><div class="tool-card-foot"><span class="tool-audience">${esc(getCategoryForToolId(r.id).shortLabel)}</span><a class="tool-launch" href="/app/#tool=${esc(r.id)}"><span>Open</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a></div></div>`
+            r => `<div class="tool-link-card"><a class="tool-card-title" href="/tools/${esc(r.slug)}/" data-i18n="tool.${esc(r.id)}.name">${esc(r.name)}</a><p data-i18n="tool.${esc(r.id)}.desc">${esc(r.shortDesc)}</p><div class="tool-card-foot"><span class="tool-audience" data-i18n="${esc(getCategoryForToolId(r.id).labelKey)}">${esc(getCategoryForToolId(r.id).shortLabel)}</span><a class="tool-launch" href="/app/#tool=${esc(r.id)}"><span data-i18n="tools.launch">Launch</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a></div></div>`
           )
           .join('\n        ')}
       </div>
@@ -163,15 +164,16 @@ function renderToolPage(tool: ToolMeta): string {
     <div class="site-footer-inner">
       <div class="footer-brand">
         <strong>TextPolish</strong>
-        <span>Local-only document toolkit, MIT Open Source</span>
+        <span data-i18n="landing.footer.tagline">Local-only academic document workspace · MIT Open Source</span>
       </div>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="/app/">Workspace</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/about.html">About</a>
-        <a href="/changelog.html">Changelog</a>
-        <a href="/contact.html">Contact</a>
+      <nav class="footer-links" data-i18n-aria-label="nav.footerAria" aria-label="Footer navigation">
+        <a href="/app/" data-i18n="nav.workspace">Workspace</a>
+        <a href="/privacy.html" data-i18n="nav.privacy">Privacy</a>
+        <a href="/terms.html" data-i18n="nav.terms">Terms</a>
+        <a href="/about.html" data-i18n="nav.about">About</a>
+        <a href="/changelog.html" data-i18n="nav.changelog">Changelog</a>
+        <a href="/contact.html" data-i18n="nav.contact">Contact</a>
+        <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
       </nav>
     </div>
   </footer>

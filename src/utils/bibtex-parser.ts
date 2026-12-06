@@ -29,10 +29,16 @@ export function cleanBibValue(raw: string): string {
 }
 
 export function normaliseBibTitle(value: string): string {
-  return value.toLowerCase().replace(/[{}]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[{}]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 }
 
-export function parseBibTeX(input: string): BibEntry[] {
+export function parseBibTeX(rawInput: string): BibEntry[] {
+  const input = rawInput.replace(/^\uFEFF/, '');
   const entries: BibEntry[] = [];
   let i = 0;
   const len = input.length;
@@ -100,8 +106,10 @@ export function parseBibTeX(input: string): BibEntry[] {
         let depth = 1;
         const valStart = i;
         while (i < len && depth > 0) {
-          if (input[i] === '{') depth++;
-          else if (input[i] === '}') depth--;
+          const ch = input[i];
+          const escaped = i > 0 && input[i - 1] === '\\';
+          if (!escaped && ch === '{') depth++;
+          else if (!escaped && ch === '}') depth--;
           if (depth > 0) i++;
         }
         value = input.slice(valStart, i);
@@ -147,5 +155,8 @@ export function formatBibEntry(entry: BibEntry): string {
   ];
 
   const fieldLines = orderedNames.map(name => `  ${name} = {${entry.fields.get(name) ?? ''}}`);
+  if (fieldLines.length === 0) {
+    return `@${entry.type}{${entry.key}}`;
+  }
   return `@${entry.type}{${entry.key},\n${fieldLines.join(',\n')}\n}`;
 }

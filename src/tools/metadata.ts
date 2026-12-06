@@ -1,4 +1,4 @@
-export type ToolAudience = 'students' | 'teachers' | 'researchers';
+export type ToolAudience = 'academic' | 'researchers' | 'scholars' | 'writers';
 
 export interface ToolFaq {
   q: string;
@@ -10,6 +10,7 @@ export interface ToolMeta {
   slug: string;
   name: string;
   audience: ToolAudience;
+  audiences: ToolAudience[];
   shortDesc: string;
   metaDescription: string;
   explanation: string[];
@@ -23,22 +24,23 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'count-words',
     slug: 'count-words',
     name: 'Count words',
-    audience: 'students',
+    audience: 'writers',
+    audiences: ['academic', 'writers', 'researchers', 'scholars'],
     shortDesc: 'Words, characters, sentences, Markdown sections, and limit checks.',
     metaDescription: 'Count words, characters, sentences, reading time, and Markdown sections locally in your browser with zero uploads.',
     explanation: [
       'Count words analyses plain text (.txt), Markdown (.md), and Word (.docx) files directly inside your browser.',
-      'It calculates total words, characters with and without spaces, sentence counts, and estimated reading time.',
-      'For Markdown essays, it also breaks down word counts under every # heading so you can balance sections easily.'
+      'It calculates total words, characters with and without spaces, sentence counts, and estimated reading time, with CJK character counting support.',
+      'For Markdown documents, it also breaks down word counts under every # heading so you can balance sections easily.'
     ],
     steps: [
-      'Open the workspace and drop one or more .txt, .md, or .docx files.',
+      'Open the workspace and add one or more .txt, .md, or .docx files.',
       'Select Count words and optionally enter a word limit.',
       'Review the breakdown and export the report as a .txt file.'
     ],
     faqs: [
       { q: 'Does it work on Word (.docx) files?', a: 'Yes. TextPolish reads .docx files locally using a bundled browser parser.' },
-      { q: 'Are my essays uploaded anywhere?', a: 'No. Everything runs in your browser tab with connect-src set to none.' }
+      { q: 'Are my files uploaded anywhere?', a: 'No. Everything runs in your browser tab with connect-src set to none.' }
     ],
     relatedIds: ['limit-checker', 'readability', 'clean-text']
   },
@@ -46,12 +48,13 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'clean-text',
     slug: 'clean-text',
     name: 'Clean text',
-    audience: 'students',
+    audience: 'writers',
+    audiences: ['writers', 'academic', 'scholars'],
     shortDesc: 'Trim lines, collapse extra spaces, and convert smart quotes.',
     metaDescription: 'Clean messy pasted text by removing extra spaces, blank lines, and smart quotes locally in your browser.',
     explanation: [
       'Clean text fixes formatting issues that happen when copying from PDFs, web pages, or word processors.',
-      'It trims leading and trailing spaces, collapses repeated spaces and blank lines, and converts curly smart quotes to straight quotes.',
+      'It trims leading and trailing spaces, strips byte-order marks, collapses repeated spaces and blank lines, and converts curly smart quotes to straight quotes.',
       'You see a before-and-after excerpt before exporting a clean .txt or .md copy.'
     ],
     steps: [
@@ -69,12 +72,13 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'images-to-pdf',
     slug: 'images-to-pdf',
     name: 'Images to PDF',
-    audience: 'students',
+    audience: 'academic',
+    audiences: ['academic', 'scholars', 'writers'],
     shortDesc: 'Combine JPG and PNG scans or photos into one PDF.',
     metaDescription: 'Convert JPG and PNG images into a single PDF locally in your browser with A4, Letter, or fit-to-image sizing.',
     explanation: [
-      'Images to PDF bundles handwritten notes, lab photos, or scanned worksheets into a single submission-ready PDF.',
-      'You can reorder images with up/down buttons, choose A4, US Letter, or Fit to image, and pick a clean page margin.',
+      'Images to PDF bundles handwritten notes, lab photos, or scanned pages into a single PDF.',
+      'You can reorder images with up/down buttons, choose A4, US Letter, or Fit to image, and pick a page margin.',
       'All image embedding happens on your device with no upload size queues.'
     ],
     steps: [
@@ -92,13 +96,14 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'pdf-to-text',
     slug: 'pdf-to-text',
     name: 'PDF to text',
-    audience: 'students',
-    shortDesc: 'Extract selectable text from a PDF page by page.',
+    audience: 'scholars',
+    audiences: ['scholars', 'researchers', 'academic'],
+    shortDesc: 'Extract selectable text from a PDF page by page (no OCR).',
     metaDescription: 'Extract plain text or Markdown from text-based PDFs page by page inside your browser, fully offline.',
     explanation: [
       'PDF to text reads the embedded text layer of a PDF and formats it page by page as plain text or Markdown.',
-      'It is ideal for pulling quotes, lecture slides, or reading notes without uploading confidential course packets.',
-      'If a PDF contains only scanned images with no text layer, TextPolish tells you clearly rather than producing gibberish.'
+      'It is helpful for pulling quotes, lecture slides, or reading notes without uploading confidential course packets or manuscripts.',
+      'If a PDF contains only scanned images with no text layer, TextPolish tells you clearly rather than running hidden OCR or producing gibberish.'
     ],
     steps: [
       'Add a single PDF file to the workspace.',
@@ -115,13 +120,14 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'limit-checker',
     slug: 'word-and-page-limit-checker',
     name: 'Word & page limit checker',
-    audience: 'students',
+    audience: 'academic',
+    audiences: ['academic', 'researchers', 'writers'],
     shortDesc: 'Check over/under word limits (TXT/MD/DOCX) or page limits (PDF).',
-    metaDescription: 'Check whether your essay or PDF meets a word limit or page limit locally in your browser.',
+    metaDescription: 'Check whether your paper or PDF meets a word limit or page limit locally in your browser.',
     explanation: [
-      'Word & page limit checker helps you verify assignment limits right before submitting.',
+      'Word & page limit checker helps you verify coursework or journal submission limits right before submitting.',
       'Enter a maximum word count for .txt, .md, and .docx files, or a maximum page count for .pdf files.',
-      'You immediately see whether each file is under, over, or right on the limit, and can export a summary report.'
+      'You see immediately whether each file is under, over, or right on the limit, and can export a summary report.'
     ],
     steps: [
       'Select one or more text, Word, or PDF files.',
@@ -137,23 +143,24 @@ export const TOOL_METADATA: ToolMeta[] = [
   {
     id: 'readability',
     slug: 'readability-checker',
-    name: 'Readability (English)',
-    audience: 'students',
-    shortDesc: 'Flesch Reading Ease, Flesch-Kincaid grade, sentence length & passive voice.',
+    name: 'Readability (English only)',
+    audience: 'writers',
+    audiences: ['writers', 'academic', 'researchers'],
+    shortDesc: 'Flesch Reading Ease, Flesch-Kincaid grade, sentence length, and passive voice for English text.',
     metaDescription: 'Measure Flesch Reading Ease, Flesch-Kincaid grade level, sentence length, and passive voice in English text locally.',
     explanation: [
-      'Readability analyses English .txt, .md, and .docx drafts to help you write clearer essays and reports.',
+      'Readability analyses English .txt, .md, and .docx drafts to help review sentence length and clarity.',
       'It computes Flesch Reading Ease, Flesch-Kincaid Grade Level, average sentence length, and an estimate of passive-voice clauses.',
-      'This tool is designed for English text only; scores for other languages are not reliable.'
+      'This tool is designed for English text only; scores for other languages are not valid.'
     ],
     steps: [
       'Select one or more English .txt, .md, or .docx files.',
-      'Click Readability (English) to view the scores.',
+      'Click Readability (English only) to view the scores.',
       'Export the full readability report as a .txt file.'
     ],
     faqs: [
       { q: 'Why is it labelled English only?', a: 'Syllable counting and Flesch formulas are calibrated specifically for English words.' },
-      { q: 'Is passive voice detection 100% exact?', a: 'It uses a fast local pattern matcher to flag likely passive constructions for you to review.' }
+      { q: 'Is passive voice detection exact?', a: 'It uses a local pattern matcher to flag likely passive constructions for you to review.' }
     ],
     relatedIds: ['count-words', 'clean-text', 'text-diff']
   },
@@ -161,21 +168,22 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'merge-pdfs',
     slug: 'merge-pdfs',
     name: 'Merge PDFs',
-    audience: 'teachers',
-    shortDesc: 'Combine 2 or more PDFs into one document in order.',
+    audience: 'academic',
+    audiences: ['academic', 'researchers', 'scholars'],
+    shortDesc: 'Combine two or more PDFs into one document in chosen order.',
     metaDescription: 'Merge multiple PDF files into a single document locally in your browser without uploading.',
     explanation: [
-      'Merge PDFs combines handouts, cover sheets, and chapters into a single PDF file.',
-      'Files are merged in the order shown in your file list, and all pages keep their original resolution and layout.',
+      'Merge PDFs combines handouts, cover sheets, manuscripts, and appendices into a single PDF file.',
+      'You can adjust the merge order in the tool panel, and all pages keep their original resolution and layout.',
       'Password-protected or corrupted PDFs are detected safely with a clear message.'
     ],
     steps: [
       'Add 2 or more PDF files and make sure they are selected.',
-      'Click Merge PDFs in Quick tools.',
+      'Click Merge PDFs and adjust file order if needed.',
       'Verify the page count and click Export to save merged.pdf.'
     ],
     faqs: [
-      { q: 'How many PDFs can I merge?', a: 'Any number that fits comfortably in your browser memory (keep individual files under 200 MB).' },
+      { q: 'How many PDFs can I merge?', a: 'Any number that fits comfortably in your browser memory (individual files up to 200 MB).' },
       { q: 'Do links or text stay intact?', a: 'Yes. Pages are copied directly using pdf-lib.' }
     ],
     relatedIds: ['split-pdf', 'extract-pages', 'submission-pack']
@@ -184,11 +192,12 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'extract-pages',
     slug: 'extract-pdf-pages',
     name: 'Extract pages',
-    audience: 'teachers',
+    audience: 'scholars',
+    audiences: ['scholars', 'academic', 'researchers'],
     shortDesc: 'Pull out specific pages or ranges like 1-3, 5, 8-10.',
     metaDescription: 'Extract specific pages from a PDF using ranges like 1-3, 5, 8-10 locally in your browser.',
     explanation: [
-      'Extract pages lets you pull a single chapter, worksheet, or reading excerpt out of a larger PDF.',
+      'Extract pages lets you pull a single chapter, article, or reading excerpt out of a larger PDF.',
       'Type any combination of single pages and ranges such as 1-3, 5, 8-10.',
       'Invalid or out-of-bounds page numbers are flagged immediately under the input box before you export.'
     ],
@@ -207,13 +216,14 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'split-pdf',
     slug: 'split-pdf',
     name: 'Split PDF',
-    audience: 'teachers',
-    shortDesc: 'Split every page of a PDF into its own file inside a ZIP.',
+    audience: 'scholars',
+    audiences: ['scholars', 'academic'],
+    shortDesc: 'Split every page of a PDF into its own file inside a ZIP archive.',
     metaDescription: 'Split every page of a PDF into separate single-page PDFs bundled in a ZIP archive locally.',
     explanation: [
       'Split PDF separates a multi-page PDF into individual single-page PDF files.',
-      'All resulting pages are numbered neatly and packaged into a single .zip archive for one-click download.',
-      'The browser yields between pages so large packets stay responsive.'
+      'All resulting pages are numbered and packaged into a single .zip archive for one download.',
+      'The browser yields between pages so larger documents stay responsive.'
     ],
     steps: [
       'Select 1 PDF file.',
@@ -230,7 +240,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'rotate-delete-pages',
     slug: 'rotate-and-delete-pdf-pages',
     name: 'Rotate & delete pages',
-    audience: 'teachers',
+    audience: 'scholars',
+    audiences: ['scholars', 'academic', 'researchers'],
     shortDesc: 'Rotate pages 90°/180°/270° and delete unwanted pages.',
     metaDescription: 'Rotate PDF pages by 90, 180, or 270 degrees and delete specific page ranges locally in your browser.',
     explanation: [
@@ -253,12 +264,13 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'reorder-pages',
     slug: 'reorder-pdf-pages',
     name: 'Reorder pages',
-    audience: 'teachers',
+    audience: 'scholars',
+    audiences: ['scholars', 'academic'],
     shortDesc: 'Rearrange PDF pages with a list like 3, 1, 2, 4-6.',
     metaDescription: 'Reorder PDF pages in any sequence locally in your browser without uploading files.',
     explanation: [
       'Reorder pages lets you fix out-of-order scans or rearrange slides by typing the desired page sequence.',
-      'By default, TextPolish checks that every page appears exactly once so nothing gets lost.',
+      'By default, TextPolish checks that every page appears once so no pages are dropped.',
       'You can also check "Keep only listed pages" if you want to reorder and trim at the same time.'
     ],
     steps: [
@@ -276,18 +288,19 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'text-diff',
     slug: 'text-diff',
     name: 'Text diff',
-    audience: 'teachers',
+    audience: 'writers',
+    audiences: ['writers', 'researchers', 'scholars'],
     shortDesc: 'Compare two TXT, MD, or DOCX drafts and export a Markdown diff.',
     metaDescription: 'Compare two text, Markdown, or Word drafts side by side locally in your browser and export a Markdown diff.',
     explanation: [
-      'Text diff compares two versions of a draft (.txt, .md, or .docx) and highlights added and removed lines inline.',
-      'It is useful for checking student revisions, comparing manuscript versions, or reviewing edits offline.',
-      'Export the full comparison as a clean Markdown (.md) report.'
+      'Text diff compares two versions of a draft (.txt, .md, or .docx) and highlights added and removed words inline.',
+      'It is useful for checking revisions, comparing manuscript versions, or reviewing edits offline.',
+      'Export the full comparison as a Markdown (.md) report.'
     ],
     steps: [
-      'Select exactly 2 .txt, .md, or .docx files.',
+      'Select 2 .txt, .md, or .docx files.',
       'Click Text diff to compare file 1 (original) against file 2 (revised).',
-      'Inspect the inline +/- lines and export the .md report.'
+      'Inspect the inline changes and export the .md report.'
     ],
     faqs: [
       { q: 'Can I compare a .docx file with a .txt file?', a: 'Yes. TextPolish extracts plain text from both before comparing.' },
@@ -299,13 +312,14 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'redact-helper',
     slug: 'redact-helper',
     name: 'Redact helper',
-    audience: 'teachers',
-    shortDesc: 'Find emails, phone numbers & ID-like patterns and export a masked copy.',
+    audience: 'researchers',
+    audiences: ['researchers', 'academic', 'writers'],
+    shortDesc: 'Find emails, phone numbers, and ID-like patterns and export a masked copy.',
     metaDescription: 'Detect and mask emails, phone numbers, and ID-like patterns in text files locally in your browser.',
     explanation: [
       'Redact helper scans .txt, .md, and .docx files for common personal identifiers such as email addresses, phone numbers, and numeric ID patterns.',
-      'It lists every match found in the preview and exports a masked copy with those patterns replaced.',
-      'Always read the exported file manually—automated pattern matching does not catch names or unusual IDs.'
+      'It lists sample matches found in the preview and exports a masked plain-text copy with those patterns replaced.',
+      'Always read the exported file manually—pattern matching does not catch names, addresses, or unusual IDs.'
     ],
     steps: [
       'Select one or more .txt, .md, or .docx files.',
@@ -323,12 +337,13 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'remove-pdf-metadata',
     name: 'Remove PDF metadata',
     audience: 'researchers',
-    shortDesc: 'Inspect and strip author, title, creator & dates for blind review.',
-    metaDescription: 'View and remove identifying PDF metadata fields locally in your browser for double-blind peer review.',
+    audiences: ['researchers', 'academic'],
+    shortDesc: 'Inspect and strip Info and XMP metadata fields for blind review.',
+    metaDescription: 'View and remove identifying PDF Info and XMP metadata fields locally in your browser for double-blind peer review.',
     explanation: [
-      'Remove PDF metadata inspects your PDF properties—including title, author, subject, keywords, creator, producer, and timestamps—and displays them clearly.',
-      'It then writes a clean copy with all text metadata blanked and timestamps reset.',
-      'Useful for blind peer review, though you should still check the document body and figures for author names.'
+      'Remove PDF metadata inspects your PDF properties—including title, author, subject, keywords, creator, producer, timestamps, and any embedded XMP metadata stream.',
+      'It writes a clean copy with text metadata blanked, timestamps reset, and the XMP /Metadata stream removed.',
+      'Useful for blind peer review, though you should still check the manuscript body and figures for author names.'
     ],
     steps: [
       'Select one or more PDF files.',
@@ -346,11 +361,12 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'bibtex-cleaner',
     name: 'BibTeX cleaner',
     audience: 'researchers',
+    audiences: ['researchers', 'scholars'],
     shortDesc: 'Tidy, sort, and deduplicate .bib reference files.',
     metaDescription: 'Clean, sort, and deduplicate BibTeX (.bib) files locally in your browser with zero uploads.',
     explanation: [
-      'BibTeX cleaner parses your .bib files with a fast local parser, normalises whitespace and lowercase entry types, and orders fields consistently.',
-      'It automatically removes duplicate entries that share the same DOI or normalised title, then sorts all citation keys alphabetically.',
+      'BibTeX cleaner parses your .bib files locally, normalises whitespace and lowercase entry types, and orders fields consistently.',
+      'It removes duplicate entries that share the same DOI or normalised Unicode title, then sorts all citation keys alphabetically.',
       'The preview reports entries found, duplicates removed, and any entries missing author, title, or year.'
     ],
     steps: [
@@ -360,7 +376,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     ],
     faqs: [
       { q: 'How are duplicates detected?', a: 'Entries with the same DOI or the same normalised title are treated as duplicates; the first entry is kept.' },
-      { q: 'Does it require an internet connection?', a: 'No. Parsing and formatting happen 100% locally.' }
+      { q: 'Does it require an internet connection?', a: 'No. Parsing and formatting happen locally.' }
     ],
     relatedIds: ['citation-formatter', 'reference-sorter', 'remove-pdf-metadata']
   },
@@ -369,12 +385,13 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'citation-formatter',
     name: 'Citation formatter',
     audience: 'researchers',
-    shortDesc: 'Format .bib or pasted references in APA 7, MLA 9, Harvard, IEEE & Chicago.',
+    audiences: ['researchers', 'scholars', 'academic'],
+    shortDesc: 'Format .bib or pasted references in APA 7, MLA 9, Harvard, IEEE, and Chicago (en-US CSL).',
     metaDescription: 'Format BibTeX or pasted references into APA 7, MLA 9, Harvard, IEEE, or Chicago author-date locally offline.',
     explanation: [
       'Citation formatter converts a .bib file or pasted list of references into formatted bibliographies using locally bundled CSL styles.',
-      'Supported styles include APA 7, MLA 9, Harvard, IEEE, and Chicago (author-date), all powered offline by citeproc-js.',
-      'Export your formatted list as .txt, .md, or .docx, and always double-check punctuation against your institution guide.'
+      'Supported styles include APA 7, MLA 9, Harvard, IEEE, and Chicago (author-date), rendered offline via citeproc-js with the bundled en-US CSL locale.',
+      'Export your formatted list as .txt, .md, or .docx, and check punctuation against your institution style guide.'
     ],
     steps: [
       'Select a .bib file (or open Citation formatter directly and paste references).',
@@ -383,7 +400,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     ],
     faqs: [
       { q: 'Should I double-check the citations?', a: 'Yes. Automated formatters can miss edge cases—always check against your institution style guide.' },
-      { q: 'Can I export to Word (.docx)?', a: 'Yes. TextPolish generates a clean .docx file locally in your browser.' }
+      { q: 'Can I export to Word (.docx)?', a: 'Yes. TextPolish generates a .docx file locally in your browser.' }
     ],
     relatedIds: ['bibtex-cleaner', 'reference-sorter', 'count-words']
   },
@@ -391,12 +408,13 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'reference-sorter',
     slug: 'reference-list-sorter',
     name: 'Reference list sorter',
-    audience: 'researchers',
+    audience: 'scholars',
+    audiences: ['scholars', 'researchers', 'academic'],
     shortDesc: 'Sort reference lists alphabetically and flag near-duplicates.',
     metaDescription: 'Sort a reference list alphabetically and detect near-duplicate citations locally in your browser.',
     explanation: [
       'Reference list sorter takes a plain-text bibliography, Markdown list, Word document, or .bib file and sorts every entry alphabetically.',
-      'It also compares normalised entries to flag exact and near-duplicate references so you can clean up accidental repeats.',
+      'It compares normalised tokens (including Unicode and CJK character bigrams) to flag exact and near-duplicate references.',
       'Export the sorted list as .txt or .md.'
     ],
     steps: [
@@ -405,8 +423,8 @@ export const TOOL_METADATA: ToolMeta[] = [
       'Click Export to save the sorted bibliography.'
     ],
     faqs: [
-      { q: 'How are near-duplicates detected?', a: 'It compares normalised words and titles between entries and flags high-overlap pairs for review.' },
-      { q: 'Does it delete near-duplicates automatically?', a: 'Exact duplicates are removed optionally; near-duplicates are flagged so you decide which to keep.' }
+      { q: 'How are near-duplicates detected?', a: 'It compares normalised words and CJK character bigrams between entries and flags high-overlap pairs for review.' },
+      { q: 'Does it delete near-duplicates automatically?', a: 'Exact duplicates can be removed automatically; near-duplicates are flagged so you decide which to keep.' }
     ],
     relatedIds: ['citation-formatter', 'bibtex-cleaner', 'clean-text']
   },
@@ -414,9 +432,10 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'submission-pack',
     slug: 'submission-pack',
     name: 'Submission pack',
-    audience: 'researchers',
-    shortDesc: 'Chain Clean text, Merge PDFs & Strip metadata into one ZIP.',
-    metaDescription: 'Prepare a clean coursework or journal submission pack by chaining text cleaning, PDF merging, and metadata removal locally.',
+    audience: 'academic',
+    audiences: ['academic', 'researchers'],
+    shortDesc: 'Clean text, merge PDFs, and strip metadata into one ZIP.',
+    metaDescription: 'Prepare a coursework or journal submission pack by chaining text cleaning, PDF merging, and metadata removal locally.',
     explanation: [
       'Submission pack combines multiple preparation steps in a single panel so you can bundle files for grading or peer review.',
       'Choose which steps to run with checkboxes: clean selected text/Word files, merge selected PDFs, and strip identifying PDF metadata.',

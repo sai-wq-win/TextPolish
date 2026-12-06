@@ -1,6 +1,8 @@
-import { APP_VERSION, CONTACT_EMAIL, t } from '../i18n/en';
+import { GITHUB_ISSUES_URL } from '../config/support';
+import { t } from '../i18n';
+import { getOptionChoiceLabel, getOptionLabel, getOptionPlaceholder, getToolName } from '../i18n/tool-i18n';
 import type { Tool, ToolResult } from '../tools/types';
-import { downloadBlob, escapeHtml } from '../utils/format';
+import { downloadBlob, escapeHtml, extOf } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
 import { trapModalFocus } from './focus-trap';
 
@@ -10,21 +12,17 @@ export interface PanelController {
   isOpen(): boolean;
 }
 
-function buildReportMailto(toolName: string): string {
-  const subject = encodeURIComponent(`TextPolish issue: ${toolName}`);
-  const body = encodeURIComponent(
-    [
-      `Tool: ${toolName}`,
-      `App version: ${APP_VERSION}`,
-      `Browser: ${navigator.userAgent}`,
-      '',
-      'Describe what happened (please do NOT include private file contents):'
-    ].join('\n')
-  );
-  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+const STAGEABLE_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.bib']);
+
+function buildReportUrl(toolName: string): string {
+  const title = encodeURIComponent(`[Tool issue] ${toolName}`);
+  return `${GITHUB_ISSUES_URL}/new?title=${title}`;
 }
 
-export function initResultPanel(onExported: (tool: Tool, files: File[]) => void): PanelController {
+export function initResultPanel(
+  onExported: (tool: Tool, files: File[]) => void,
+  onStageOutput?: (file: File, tool: Tool) => void
+): PanelController {
   const backdrop = document.getElementById('panel-backdrop') as HTMLElement;
   const panel = document.getElementById('panel') as HTMLElement;
   const titleEl = document.getElementById('panel-title') as HTMLElement;
@@ -35,6 +33,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
   const optionsBody = document.getElementById('panel-options-body') as HTMLElement;
   const previewEl = document.getElementById('panel-preview') as HTMLElement;
   const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
+  const stageBtn = document.getElementById('stage-output-btn') as HTMLButtonElement | null;
   const reportBtn = document.getElementById('report-problem-btn') as HTMLAnchorElement | null;
 
   let activeTool: Tool | null = null;
@@ -78,6 +77,17 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
     }, 220);
   }
 
+  function updateStageButton(): void {
+    if (!stageBtn) return;
+    const canStage =
+      Boolean(onStageOutput) &&
+      Boolean(activeResult) &&
+      activeResult!.outputs.length === 1 &&
+      STAGEABLE_EXTS.has(extOf(activeResult!.outputs[0].name));
+    stageBtn.hidden = !canStage;
+    stageBtn.disabled = !canStage;
+  }
+
   function renderReorderList(): void {
     const list = optionsBody.querySelector<HTMLUListElement>('.reorder-list');
     if (!list) return;
@@ -97,7 +107,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
       upBtn.className = 'reorder-btn';
       upBtn.textContent = '↑';
       upBtn.disabled = idx === 0;
-      upBtn.setAttribute('aria-label', `Move ${file.name} up`);
+      upBtn.setAttribute('aria-label', t('panel.moveUp', { name: file.name }));
       upBtn.addEventListener('click', () => {
         if (idx === 0) return;
         const copy = [...activeFiles];
@@ -112,7 +122,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
       downBtn.className = 'reorder-btn';
       downBtn.textContent = '↓';
       downBtn.disabled = idx === activeFiles.length - 1;
-      downBtn.setAttribute('aria-label', `Move ${file.name} down`);
+      downBtn.setAttribute('aria-label', t('panel.moveDown', { name: file.name }));
       downBtn.addEventListener('click', () => {
         if (idx >= activeFiles.length - 1) return;
         const copy = [...activeFiles];
@@ -138,6 +148,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
 
     for (const field of fields) {
       optionValues[field.key] = field.defaultValue;
+      const fieldLabel = getOptionLabel(field.key, field.label);
 
       if (field.type === 'checkbox') {
         const label = document.createElement('label');
@@ -151,7 +162,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
           void executeTool();
         });
         const span = document.createElement('span');
-        span.textContent = field.label;
+        span.textContent = fieldLabel;
         label.append(cb, span);
         optionsBody.appendChild(label);
         continue;
@@ -162,7 +173,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
       const id = `opt-${field.key}`;
       const label = document.createElement('label');
       label.htmlFor = id;
-      label.textContent = field.label;
+      label.textContent = fieldLabel;
 
       let control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -174,7 +185,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
         for (const choice of field.choices) {
           const opt = document.createElement('option');
           opt.value = choice.value;
-          opt.textContent = choice.label;
+          opt.textContent = getOptionChoiceLabel(field.key, choice.value, choice.label);
           if (choice.value === field.defaultValue) opt.selected = true;
           select.appendChild(opt);
         }
@@ -189,7 +200,8 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
         ta.className = 'textarea';
         ta.value = field.defaultValue;
         ta.dataset.fieldKey = field.key;
-        if (field.placeholder) ta.placeholder = field.placeholder;
+        const ph = getOptionPlaceholder(field.key, field.placeholder);
+        if (ph) ta.placeholder = ph;
         ta.addEventListener('input', () => {
           optionValues[field.key] = ta.value;
           scheduleRun();
@@ -203,7 +215,8 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
         input.type = field.type;
         input.value = field.defaultValue;
         input.dataset.fieldKey = field.key;
-        if (field.placeholder) input.placeholder = field.placeholder;
+        const ph = getOptionPlaceholder(field.key, field.placeholder);
+        if (ph) input.placeholder = ph;
         if (field.type === 'number' && typeof field.min === 'number') {
           input.min = String(field.min);
         }
@@ -228,8 +241,11 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
     if (showReorder) {
       const reorderWrap = document.createElement('div');
       reorderWrap.className = 'field';
-      const orderNoun = tool.id === 'images-to-pdf' ? 'Image order' : 'File order';
-      reorderWrap.innerHTML = `<label>${orderNoun} (${escapeHtml(String(activeFiles.length))} files)</label><ul class="reorder-list"></ul>`;
+      const orderHeading =
+        tool.id === 'images-to-pdf'
+          ? t('panel.imageOrder', { count: activeFiles.length })
+          : t('panel.fileOrder', { count: activeFiles.length });
+      reorderWrap.innerHTML = `<label>${escapeHtml(orderHeading)}</label><ul class="reorder-list"></ul>`;
       optionsBody.appendChild(reorderWrap);
       renderReorderList();
     }
@@ -246,6 +262,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
     errorEl.textContent = '';
     summaryEl.textContent = t('panel.processing');
     exportBtn.disabled = true;
+    if (stageBtn) stageBtn.hidden = true;
     activeResult = null;
 
     try {
@@ -267,10 +284,12 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
         previewEl.textContent = result.previewText;
       }
       exportBtn.disabled = result.outputs.length === 0;
+      updateStageButton();
     } catch (err) {
       if (mySeq !== runSeq) return;
       activeResult = null;
       exportBtn.disabled = true;
+      updateStageButton();
 
       if (err instanceof FieldValidationError) {
         const displayedInline = showFieldError(err.fieldKey, err.message);
@@ -279,7 +298,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
           errorEl.textContent = err.message;
           errorEl.hidden = false;
         }
-        previewEl.textContent = `Validation error: ${err.message}`;
+        previewEl.textContent = t('panel.validationErrorPrefix', { message: err.message });
       } else {
         const message = err instanceof Error ? err.message : t('panel.failed');
         summaryEl.textContent = t('panel.failed');
@@ -290,6 +309,7 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
     } finally {
       if (mySeq === runSeq && activeResult) {
         exportBtn.disabled = activeResult.outputs.length === 0;
+        updateStageButton();
       }
     }
   }
@@ -300,6 +320,14 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
       downloadBlob(out.name, out.blob);
     }
     onExported(activeTool, activeFiles);
+    close();
+  });
+
+  stageBtn?.addEventListener('click', () => {
+    if (!activeTool || !activeResult || activeResult.outputs.length !== 1 || !onStageOutput) return;
+    const out = activeResult.outputs[0];
+    const file = new File([out.blob], out.name, { type: out.blob.type || 'application/octet-stream' });
+    onStageOutput(file, activeTool);
     close();
   });
 
@@ -332,9 +360,12 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       activeTool = tool;
       activeFiles = [...files];
-      titleEl.textContent = tool.name;
+      const localizedName = getToolName(tool.id, tool.name);
+      titleEl.textContent = localizedName;
       if (reportBtn) {
-        reportBtn.href = buildReportMailto(tool.name);
+        reportBtn.href = buildReportUrl(tool.name);
+        reportBtn.target = '_blank';
+        reportBtn.rel = 'noopener noreferrer';
       }
 
       const firstInput = buildOptionsUI(tool);

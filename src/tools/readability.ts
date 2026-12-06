@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
@@ -25,7 +26,7 @@ const PASSIVE_REGEX =
   /\b(?:am|is|are|was|were|be|been|being)\s+(?:[a-z]+ly\s+)?(?:[a-z]+ed|built|chosen|done|drawn|driven|eaten|found|given|known|made|paid|put|read|run|said|seen|sent|set|shown|spoken|taken|taught|told|written)\b/gi;
 
 export function analyzeReadability(text: string): ReadabilityStats {
-  const wordMatches = text.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? [];
+  const wordMatches = text.match(/[A-Za-z]+(?:['\u2019][A-Za-z]+)?/g) ?? [];
   const words = wordMatches.length;
 
   const sentenceChunks = text
@@ -78,7 +79,7 @@ export const readabilityTool: Tool = {
     const combined = texts.join('\n\n');
     const stats = analyzeReadability(combined);
     if (stats.words === 0) {
-      throw new Error('No English words were found in the selected file(s).');
+      throw new Error(t('err.noEnglishWords'));
     }
 
     const report = [
@@ -96,7 +97,11 @@ export const readabilityTool: Tool = {
     ].join('\n');
 
     return {
-      summary: `English only · Grade ${stats.fleschKincaidGrade} · Flesch Ease ${stats.fleschReadingEase} · ${stats.passiveVoiceCount} passive match${stats.passiveVoiceCount === 1 ? '' : 'es'}.`,
+      summary: t('sum.readability', {
+        grade: stats.fleschKincaidGrade,
+        ease: stats.fleschReadingEase,
+        passive: stats.passiveVoiceCount
+      }),
       previewText: report,
       outputs: [
         {

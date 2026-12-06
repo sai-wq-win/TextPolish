@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { escapeHtml } from '../utils/format';
 import { trapModalFocus } from './focus-trap';
 
@@ -22,6 +23,7 @@ export function initPalette(getCommands: () => PaletteCommand[]): PaletteControl
 
   let filtered: PaletteCommand[] = [];
   let activeIndex = 0;
+  let openRaf = 0;
   let closeTimer: number | undefined;
   let lastFocused: HTMLElement | null = null;
 
@@ -40,7 +42,7 @@ export function initPalette(getCommands: () => PaletteCommand[]): PaletteControl
     if (filtered.length === 0) {
       const empty = document.createElement('li');
       empty.className = 'palette-empty';
-      empty.textContent = 'No matching views or enabled tools.';
+      empty.textContent = t('palette.empty');
       list.appendChild(empty);
       return;
     }
@@ -80,24 +82,33 @@ export function initPalette(getCommands: () => PaletteCommand[]): PaletteControl
   }
 
   function open(): void {
+    window.cancelAnimationFrame(openRaf);
     window.clearTimeout(closeTimer);
     lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     input.value = '';
     filterCommands('');
     backdrop.hidden = false;
-    requestAnimationFrame(() => {
+    openRaf = window.requestAnimationFrame(() => {
+      openRaf = 0;
       backdrop.classList.add('open');
       input.focus();
     });
   }
 
   function close(): void {
+    window.cancelAnimationFrame(openRaf);
+    openRaf = 0;
     if (backdrop.hidden && !backdrop.classList.contains('open')) return;
     backdrop.classList.remove('open');
+    if (dialog.contains(document.activeElement)) {
+      input.blur();
+      if (lastFocused?.isConnected) {
+        lastFocused.focus();
+      }
+    }
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       backdrop.hidden = true;
-      lastFocused?.focus();
     }, 170);
   }
 
@@ -139,6 +150,6 @@ export function initPalette(getCommands: () => PaletteCommand[]): PaletteControl
   return {
     open,
     close,
-    isOpen: () => !backdrop.hidden
+    isOpen: () => !backdrop.hidden && backdrop.classList.contains('open')
   };
 }

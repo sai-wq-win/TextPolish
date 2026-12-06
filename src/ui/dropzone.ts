@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 const FIFTY_MB = 50 * 1024 * 1024;
 const TWO_HUNDRED_MB = 200 * 1024 * 1024;
 
@@ -33,12 +35,18 @@ export function initDropzone(opts: DropzoneOptions): void {
     const warnings: string[] = [];
     if (refused.length > 0) {
       warnings.push(
-        `Refused ${refused.length} file${refused.length === 1 ? '' : 's'} over 200 MB; they cannot be processed safely in the browser.`
+        t('dropzone.refusedLarge', {
+          count: refused.length,
+          unit: refused.length === 1 ? t('files.unitOne') : t('files.unitMany')
+        })
       );
     }
     if (large.length > 0) {
       warnings.push(
-        `${large.length} file${large.length === 1 ? '' : 's'} over 50 MB may take a few seconds to process.`
+        t('dropzone.warnLarge', {
+          count: large.length,
+          unit: large.length === 1 ? t('files.unitOne') : t('files.unitMany')
+        })
       );
     }
 

@@ -1,4 +1,12 @@
-import { FieldValidationError, loadPdfLib, loadPdfSafely, parsePageRange, yieldToUI } from '../utils/pdf-utils';
+import { t } from '../i18n';
+import {
+  copyPagesSafely,
+  FieldValidationError,
+  loadPdfLib,
+  loadPdfSafely,
+  parsePageRange,
+  yieldToUI
+} from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const rotateDeletePagesTool: Tool = {
@@ -37,6 +45,9 @@ export const rotateDeletePagesTool: Tool = {
     const { PDFDocument, degrees } = await loadPdfLib(options.onProgress);
 
     const totalPages = src.getPageCount();
+    if (totalPages === 0) {
+      throw new Error(t('err.pdfZeroPages', { name: file.name }));
+    }
     const rotation = Number(options.values.rotation ?? 0) || 0;
     const deleteInput = String(options.values.deleteRange ?? '');
 
@@ -50,21 +61,19 @@ export const rotateDeletePagesTool: Tool = {
     }
 
     if (keepIndices.length === 0) {
-      throw new FieldValidationError(
-        'deleteRange',
-        'You cannot delete every page. Leave at least 1 page in the PDF.'
-      );
+      throw new FieldValidationError('deleteRange', t('val.deleteAllPages'));
     }
 
     options.onProgress?.(`Updating ${keepIndices.length} page${keepIndices.length === 1 ? '' : 's'}…`);
     const out = await PDFDocument.create();
-    const copied = await out.copyPages(src, keepIndices);
+    const copied = await copyPagesSafely(out, src, keepIndices, file.name);
 
     for (let i = 0; i < copied.length; i++) {
       const page = copied[i];
       if (rotation !== 0) {
         const current = page.getRotation().angle;
-        page.setRotation(degrees((current + rotation) % 360));
+        const normalized = (((current + rotation) % 360) + 360) % 360;
+        page.setRotation(degrees(normalized));
       }
       out.addPage(page);
       if ((i + 1) % 10 === 0) {
@@ -76,7 +85,7 @@ export const rotateDeletePagesTool: Tool = {
     const baseName = file.name.replace(/\.pdf$/i, '');
 
     return {
-      summary: `Kept ${keepIndices.length} of ${totalPages} pages${rotation ? ` (rotated ${rotation}°)` : ''}.`,
+      summary: t('sum.rotateDelete', { kept: keepIndices.length, total: totalPages, rotation }),
       previewText: [
         `Source:   ${file.name} (${totalPages} pages)`,
         `Rotation: ${rotation}°`,

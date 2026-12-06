@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { categoryOf, escapeHtml, extOf, formatBytes } from '../utils/format';
 
 export interface FileEntry {
@@ -30,7 +31,7 @@ export function syncFileSelectionInPlace(
     }
   });
 
-  countEl.textContent = `${selectedIds.size} selected`;
+  countEl.textContent = t('files.selectedCount', { count: selectedIds.size });
   clearBtn.disabled = selectedIds.size === 0;
   removeBtn.disabled = selectedIds.size === 0;
 }
@@ -56,7 +57,7 @@ export function renderFileList(
   if (entries.length === 0) {
     const empty = document.createElement('li');
     empty.className = 'empty-note';
-    empty.textContent = 'No files yet. Add files above to get started.';
+    empty.textContent = t('files.empty');
     listEl.appendChild(empty);
   } else {
     for (const entry of entries) {
@@ -74,7 +75,7 @@ export function renderFileList(
       checkbox.className = 'file-check';
       checkbox.dataset.fileId = String(entry.id);
       checkbox.checked = isSelected;
-      checkbox.setAttribute('aria-label', `Select ${entry.file.name}`);
+      checkbox.setAttribute('aria-label', t('files.selectLabel', { name: entry.file.name }));
       checkbox.addEventListener('change', () => {
         callbacks.onToggle(entry.id, checkbox.checked);
       });
@@ -94,7 +95,7 @@ export function renderFileList(
       removeButton.type = 'button';
       removeButton.className = 'file-remove';
       removeButton.innerHTML = REMOVE_ICON;
-      removeButton.setAttribute('aria-label', `Remove ${entry.file.name}`);
+      removeButton.setAttribute('aria-label', t('files.removeLabel', { name: entry.file.name }));
       removeButton.addEventListener('click', () => callbacks.onRemove(entry.id));
 
       li.append(checkbox, badge, info, removeButton);
@@ -102,7 +103,7 @@ export function renderFileList(
     }
   }
 
-  countEl.textContent = `${selectedIds.size} selected`;
+  countEl.textContent = t('files.selectedCount', { count: selectedIds.size });
   clearBtn.disabled = selectedIds.size === 0;
   removeBtn.disabled = selectedIds.size === 0;
 
