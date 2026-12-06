@@ -43,7 +43,7 @@ describe('citation-formatter parsing', () => {
     expect(items[0].title).toBe('Privacy-first document processing in browsers');
     expect(items[0].issued?.['date-parts']).toEqual([[2023]]);
     expect(items[0].author).toEqual([
-      { family: 'Smith', given: 'J. A., &' },
+      { family: 'Smith', given: 'J. A.' },
       { family: 'Doe', given: 'R.' }
     ]);
   });
