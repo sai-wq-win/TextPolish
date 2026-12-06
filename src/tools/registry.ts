@@ -1,4 +1,4 @@
-import { t } from '../i18n/en';
+import { t } from '../i18n';
 import { categoryOf, extOf } from '../utils/format';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { citationFormatterTool } from './citation-formatter';
@@ -71,7 +71,7 @@ export function getToolsStatusHint(selectedFiles: File[]): { text: string; isWar
     return {
       text: t('tools.readyCount', {
         count: enabledCount,
-        unit: enabledCount === 1 ? 'tool' : 'tools'
+        unit: enabledCount === 1 ? t('tools.unitOne') : t('tools.unitMany')
       }),
       isWarning: false
     };

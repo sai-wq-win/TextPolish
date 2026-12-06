@@ -40,6 +40,11 @@ describe('readability (English)', () => {
     });
   });
 
+  it('treats smart apostrophes as single contractions', () => {
+    const stats = analyzeReadability('It’s simple and we don’t fail.');
+    expect(stats.words).toBe(6);
+  });
+
   it('returns zero scores for empty or non-English-only input', () => {
     expect(analyzeReadability('   123 !!!')).toMatchObject({
       words: 0,

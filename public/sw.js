@@ -79,10 +79,10 @@ self.addEventListener('fetch', event => {
       } catch {
         if (request.mode === 'navigate') {
           if (url.pathname.startsWith(withBase('/app'))) {
-            const appFallback = await cache.match(withBase('/app/index.html'));
+            const appFallback = await cache.match(withBase('/app/index.html'), { ignoreVary: true });
             if (appFallback) return appFallback;
           }
-          const homeFallback = await cache.match(withBase('/index.html'));
+          const homeFallback = await cache.match(withBase('/index.html'), { ignoreVary: true });
           if (homeFallback) return homeFallback;
         }
         return new Response('Offline — this page is not cached yet.', {

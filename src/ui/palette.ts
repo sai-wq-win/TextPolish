@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { escapeHtml } from '../utils/format';
 import { trapModalFocus } from './focus-trap';
 
@@ -40,7 +41,7 @@ export function initPalette(getCommands: () => PaletteCommand[]): PaletteControl
     if (filtered.length === 0) {
       const empty = document.createElement('li');
       empty.className = 'palette-empty';
-      empty.textContent = 'No matching views or enabled tools.';
+      empty.textContent = t('palette.empty');
       list.appendChild(empty);
       return;
     }

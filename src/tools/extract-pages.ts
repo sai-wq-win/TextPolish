@@ -1,4 +1,4 @@
-import { loadPdfLib, loadPdfSafely, parsePageRange } from '../utils/pdf-utils';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, parsePageRange } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const extractPagesTool: Tool = {
@@ -23,13 +23,16 @@ export const extractPagesTool: Tool = {
     const file = files[0];
     const src = await loadPdfSafely(file, options.onProgress);
     const totalPages = src.getPageCount();
+    if (totalPages === 0) {
+      throw new Error(`"${file.name}" contains 0 pages.`);
+    }
     const rangeInput = String(options.values.pageRange ?? '');
     const indices = parsePageRange(rangeInput, totalPages, { fieldKey: 'pageRange' });
 
     options.onProgress?.(`Extracting ${indices.length} page${indices.length === 1 ? '' : 's'}…`);
     const { PDFDocument } = await loadPdfLib(options.onProgress);
     const out = await PDFDocument.create();
-    const copied = await out.copyPages(src, indices);
+    const copied = await copyPagesSafely(out, src, indices, file.name);
     copied.forEach(page => out.addPage(page));
 
     const outBytes = await out.save();

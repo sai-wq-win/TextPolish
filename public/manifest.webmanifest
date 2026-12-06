@@ -1,7 +1,7 @@
 {
   "name": "TextPolish — Local Document Tools",
   "short_name": "TextPolish",
-  "description": "Privacy-first, fully client-side document tools for students, teachers, and researchers.",
+  "description": "Privacy-first, browser-only academic document workspace.",
   "start_url": "./app/",
   "scope": "./",
   "display": "standalone",

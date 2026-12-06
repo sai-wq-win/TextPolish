@@ -16,7 +16,8 @@ export interface RedactResult {
 }
 
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
-const PHONE_RE = /(?<!\w)(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\d{2,4})[\s.-]\d{3,4}[\s.-]\d{3,4}(?!\w)/g;
+// Avoid lookbehind so Safari <16.4 never throws a parse-time SyntaxError.
+const PHONE_RE = /(^|[^\w])((?:\+?\d{1,3}[\s.-]?)?(?:\(\d{1,4}\)|\d{1,4})[\s.-]\d{3,4}[\s.-]\d{3,4})(?!\w)/g;
 const ID_RE = /\b(?:\d{3}-\d{2}-\d{4}|[A-Z]{2,4}[- ]?\d{5,10}|\d{8,12})\b/g;
 
 export function redactText(text: string, opts: RedactOptions): RedactResult {
@@ -35,10 +36,10 @@ export function redactText(text: string, opts: RedactOptions): RedactResult {
   }
 
   if (opts.phones) {
-    masked = masked.replace(PHONE_RE, match => {
+    masked = masked.replace(PHONE_RE, (_full, lead: string, match: string) => {
       phoneCount++;
       if (samples.length < 15) samples.push(`[PHONE] ${match}`);
-      return '[REDACTED-PHONE]';
+      return `${lead}[REDACTED-PHONE]`;
     });
   }
 
@@ -72,6 +73,9 @@ export const redactHelperTool: Tool = {
       phones: Boolean(options.values.phones),
       ids: Boolean(options.values.ids)
     };
+    if (!opts.emails && !opts.phones && !opts.ids) {
+      throw new Error('Select at least one pattern type to mask.');
+    }
 
     const parts: string[] = [];
     for (const file of files) {

@@ -1,14 +1,52 @@
-import { readTextFromFile } from '../utils/format';
+import { parseBibTeX } from '../utils/bibtex-parser';
+import { extOf, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
 function normaliseTokens(line: string): Set<string> {
-  return new Set(
-    line
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .split(/\s+/)
-      .filter(w => w.length > 2)
-  );
+  const normalized = line
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ');
+  const tokens = new Set<string>();
+
+  for (const word of normalized.split(/\s+/)) {
+    if (!word) continue;
+    // Generate character bigrams for CJK runs without spaces so near-duplicate detection works.
+    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(word)) {
+      if (word.length === 1) {
+        tokens.add(word);
+      } else {
+        for (let i = 0; i < word.length - 1; i++) {
+          tokens.add(word.slice(i, i + 2));
+        }
+      }
+    } else if (word.length > 2) {
+      tokens.add(word);
+    }
+  }
+
+  return tokens;
+}
+
+function formatBibEntryAsReferenceLine(entry: ReturnType<typeof parseBibTeX>[number]): string {
+  const author = entry.fields.get('author')?.replace(/[{}]/g, '').trim();
+  const year = entry.fields.get('year')?.replace(/[{}]/g, '').trim();
+  const title = entry.fields.get('title')?.replace(/[{}]/g, '').trim();
+  const container =
+    entry.fields.get('journal')?.replace(/[{}]/g, '').trim() ??
+    entry.fields.get('booktitle')?.replace(/[{}]/g, '').trim() ??
+    entry.fields.get('publisher')?.replace(/[{}]/g, '').trim();
+  const doi = entry.fields.get('doi')?.trim();
+
+  const parts = [
+    author,
+    year ? `(${year})` : undefined,
+    title,
+    container,
+    doi ? `https://doi.org/${doi}` : undefined
+  ].filter(Boolean);
+
+  return parts.length > 0 ? parts.join('. ') + '.' : `@${entry.type}{${entry.key}}`;
 }
 
 function jaccardSimilarity(a: Set<string>, b: Set<string>): number {
@@ -51,12 +89,17 @@ export const referenceSorterTool: Tool = {
     const rawEntries: string[] = [];
     for (const file of files) {
       const text = await readTextFromFile(file, options.onProgress);
-      const lines = text
-        .replace(/\r\n?/g, '\n')
-        .split('\n')
-        .map(l => l.trim())
-        .filter(Boolean);
-      rawEntries.push(...lines);
+      if (extOf(file.name) === '.bib') {
+        const bibEntries = parseBibTeX(text);
+        rawEntries.push(...bibEntries.map(formatBibEntryAsReferenceLine));
+      } else {
+        const lines = text
+          .replace(/\r\n?/g, '\n')
+          .split('\n')
+          .map(l => l.trim())
+          .filter(Boolean);
+        rawEntries.push(...lines);
+      }
     }
 
     if (rawEntries.length === 0) {
@@ -86,8 +129,9 @@ export const referenceSorterTool: Tool = {
 
     const tokenSets = kept.map(normaliseTokens);
     const nearDuplicates: string[] = [];
-    for (let i = 0; i < kept.length; i++) {
-      for (let j = i + 1; j < kept.length; j++) {
+    const scanLimit = Math.min(kept.length, 1500);
+    for (let i = 0; i < scanLimit; i++) {
+      for (let j = i + 1; j < scanLimit; j++) {
         const sim = jaccardSimilarity(tokenSets[i], tokenSets[j]);
         if (sim >= 0.72) {
           nearDuplicates.push(

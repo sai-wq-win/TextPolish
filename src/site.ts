@@ -8,10 +8,29 @@ import './styles/themes/high-contrast.css';
 import './styles/layout.css';
 
 import { CHANGELOG } from './data/changelog';
+import { SUPPORT_DONATION_LABEL, SUPPORT_DONATION_URL } from './config/support';
+import { initLanguageSwitcher, onLocaleChange, translateDocument } from './i18n';
 import { initThemeToggle } from './ui/theme-toggle';
 
 const toggleBtn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
 initThemeToggle(toggleBtn, null);
+initLanguageSwitcher(document);
+translateDocument(document);
+onLocaleChange(locale => translateDocument(document, locale));
+
+const aboutDonateLink = document.getElementById('about-donate-link') as HTMLAnchorElement | null;
+const aboutDonateNote = document.getElementById('about-donate-note');
+if (aboutDonateLink) {
+  if (SUPPORT_DONATION_URL.trim()) {
+    aboutDonateLink.href = SUPPORT_DONATION_URL.trim();
+    aboutDonateLink.textContent = SUPPORT_DONATION_LABEL || 'Support this project';
+    aboutDonateLink.hidden = false;
+    if (aboutDonateNote) aboutDonateNote.hidden = true;
+  } else {
+    aboutDonateLink.hidden = true;
+    if (aboutDonateNote) aboutDonateNote.hidden = false;
+  }
+}
 
 const changelogRoot = document.getElementById('changelog-root');
 if (changelogRoot) {

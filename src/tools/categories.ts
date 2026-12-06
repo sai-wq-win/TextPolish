@@ -1,7 +1,16 @@
-export type ToolCategoryId = 'writing' | 'pdf' | 'citations';
+import type { MessageKey } from '../i18n';
+
+export type ToolCategoryId =
+  | 'writing'
+  | 'research-citations'
+  | 'documents-pdfs'
+  | 'academic-submission'
+  | 'utilities';
 
 export interface ToolCategoryMeta {
   id: ToolCategoryId;
+  labelKey: MessageKey;
+  descKey: MessageKey;
   label: string;
   shortLabel: string;
   description: string;
@@ -11,45 +20,55 @@ export interface ToolCategoryMeta {
 export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
   {
     id: 'writing',
-    label: 'Writing & Analysis',
+    labelKey: 'cat.writing',
+    descKey: 'cat.writing.desc',
+    label: 'Writing',
     shortLabel: 'Writing',
-    description: 'Word counts, readability, cleaning, diffing, limit checks, and pattern redaction.',
-    toolIds: [
-      'count-words',
-      'clean-text',
-      'limit-checker',
-      'readability',
-      'text-diff',
-      'redact-helper'
-    ]
+    description: 'Word counts, text cleanup, draft comparison, and English readability.',
+    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff']
   },
   {
-    id: 'pdf',
-    label: 'PDF Studio',
-    shortLabel: 'PDF',
-    description: 'Merge, extract, split, rotate, reorder, extract text, and convert scans to PDF.',
+    id: 'research-citations',
+    labelKey: 'cat.researchCitations',
+    descKey: 'cat.researchCitations.desc',
+    label: 'Research & Citations',
+    shortLabel: 'Research & Citations',
+    description: 'BibTeX cleanup, reference formatting in five styles, and list sorting.',
+    toolIds: ['bibtex-cleaner', 'citation-formatter', 'reference-sorter']
+  },
+  {
+    id: 'documents-pdfs',
+    labelKey: 'cat.documentsPdfs',
+    descKey: 'cat.documentsPdfs.desc',
+    label: 'Documents & PDFs',
+    shortLabel: 'Documents & PDFs',
+    description: 'Merge, split, extract, rotate, reorder, and extract embedded PDF text.',
     toolIds: [
       'merge-pdfs',
       'extract-pages',
       'split-pdf',
       'rotate-delete-pages',
       'reorder-pages',
-      'images-to-pdf',
-      'pdf-to-text',
-      'remove-pdf-metadata'
+      'pdf-to-text'
     ]
   },
   {
-    id: 'citations',
-    label: 'Citations & Submission',
-    shortLabel: 'Citations',
-    description: 'Clean BibTeX, format references in 5 styles, sort lists, and package submissions.',
-    toolIds: [
-      'bibtex-cleaner',
-      'citation-formatter',
-      'reference-sorter',
-      'submission-pack'
-    ]
+    id: 'academic-submission',
+    labelKey: 'cat.academicSubmission',
+    descKey: 'cat.academicSubmission.desc',
+    label: 'Academic Submission',
+    shortLabel: 'Academic Submission',
+    description: 'Word and page limit checks, metadata stripping, and ZIP bundles.',
+    toolIds: ['limit-checker', 'remove-pdf-metadata', 'submission-pack']
+  },
+  {
+    id: 'utilities',
+    labelKey: 'cat.utilities',
+    descKey: 'cat.utilities.desc',
+    label: 'Utilities',
+    shortLabel: 'Utilities',
+    description: 'Image-to-PDF bundling and local pattern redaction.',
+    toolIds: ['images-to-pdf', 'redact-helper']
   }
 ];
 
@@ -75,7 +94,5 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {
-  return (
-    TOOL_CATEGORIES.find(cat => cat.toolIds.includes(toolId)) ?? TOOL_CATEGORIES[0]
-  );
+  return TOOL_CATEGORIES.find(cat => cat.toolIds.includes(toolId)) ?? TOOL_CATEGORIES[0];
 }

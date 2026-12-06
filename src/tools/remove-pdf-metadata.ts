@@ -1,5 +1,15 @@
-import { loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
+import { hasXmpMetadata, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
+
+function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
+  if (!(desired in entries)) return desired;
+  const dot = desired.lastIndexOf('.');
+  const stem = dot > 0 ? desired.slice(0, dot) : desired;
+  const ext = dot > 0 ? desired.slice(dot) : '';
+  let n = 2;
+  while (`${stem}-${n}${ext}` in entries) n++;
+  return `${stem}-${n}${ext}`;
+}
 
 function formatMetaValue(value: string | undefined): string {
   const trimmed = (value ?? '').trim();
@@ -41,6 +51,7 @@ export const removePdfMetadataTool: Tool = {
         `  Producer: ${formatMetaValue(doc.getProducer())}`,
         `  Created:  ${formatMetaDate(doc.getCreationDate())}`,
         `  Modified: ${formatMetaDate(doc.getModificationDate())}`,
+        `  XMP stream: ${hasXmpMetadata(doc) ? 'present (removed)' : '(none)'}`,
         ''
       );
 
@@ -69,7 +80,8 @@ export const removePdfMetadataTool: Tool = {
     const { zipSync } = await import('fflate');
     const zipEntries: Record<string, Uint8Array> = {};
     for (const item of cleanOutputs) {
-      zipEntries[item.name] = item.bytes;
+      const outName = uniqueZipName(zipEntries, item.name);
+      zipEntries[outName] = item.bytes;
     }
     const zipped = zipSync(zipEntries, { level: 6 });
 

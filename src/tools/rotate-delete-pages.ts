@@ -1,4 +1,11 @@
-import { FieldValidationError, loadPdfLib, loadPdfSafely, parsePageRange, yieldToUI } from '../utils/pdf-utils';
+import {
+  copyPagesSafely,
+  FieldValidationError,
+  loadPdfLib,
+  loadPdfSafely,
+  parsePageRange,
+  yieldToUI
+} from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const rotateDeletePagesTool: Tool = {
@@ -37,6 +44,9 @@ export const rotateDeletePagesTool: Tool = {
     const { PDFDocument, degrees } = await loadPdfLib(options.onProgress);
 
     const totalPages = src.getPageCount();
+    if (totalPages === 0) {
+      throw new Error(`"${file.name}" contains 0 pages.`);
+    }
     const rotation = Number(options.values.rotation ?? 0) || 0;
     const deleteInput = String(options.values.deleteRange ?? '');
 
@@ -58,13 +68,14 @@ export const rotateDeletePagesTool: Tool = {
 
     options.onProgress?.(`Updating ${keepIndices.length} page${keepIndices.length === 1 ? '' : 's'}…`);
     const out = await PDFDocument.create();
-    const copied = await out.copyPages(src, keepIndices);
+    const copied = await copyPagesSafely(out, src, keepIndices, file.name);
 
     for (let i = 0; i < copied.length; i++) {
       const page = copied[i];
       if (rotation !== 0) {
         const current = page.getRotation().angle;
-        page.setRotation(degrees((current + rotation) % 360));
+        const normalized = (((current + rotation) % 360) + 360) % 360;
+        page.setRotation(degrees(normalized));
       }
       out.addPage(page);
       if ((i + 1) % 10 === 0) {

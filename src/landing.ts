@@ -1,70 +1,29 @@
 import './site';
+import { SUPPORT_DONATION_LABEL, SUPPORT_DONATION_URL } from './config/support';
+import { onLocaleChange, t, type MessageKey } from './i18n';
+import { getToolDesc, getToolName } from './i18n/tool-i18n';
 import {
   TOOL_CATEGORIES,
   TOOL_FORMATS_BY_ID,
   getCategoryForToolId,
   type ToolCategoryId
 } from './tools/categories';
-import { TOOL_METADATA, type ToolAudience } from './tools/metadata';
+import { TOOL_METADATA, getToolMetaById, type ToolAudience } from './tools/metadata';
+import { readFavourites, readRecentToolIds, toggleFavouriteTool } from './utils/storage';
+import { GUIDED_WORKFLOWS } from './workflows/workflows';
 
 type CategoryFilter = 'all' | ToolCategoryId;
 type AudienceFilter = 'all' | ToolAudience;
-type SpecimenMode = 'writing' | 'pdf' | 'citations';
 
-const AUDIENCE_LABELS: Record<ToolAudience, string> = {
-  students: 'Students',
-  teachers: 'Teachers',
-  researchers: 'Researchers'
-};
+const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
 
-const SPECIMEN_VIEWS: Record<
-  SpecimenMode,
-  {
-    file: string;
-    rows: Array<{ num: string; name: string; status: string }>;
-    desc: string;
-    primaryLabel: string;
-    primaryHref: string;
-    guideHref: string;
-  }
-> = {
-  writing: {
-    file: 'Sample run: thesis-chapter-3.docx',
-    rows: [
-      { num: '01', name: 'Word and page limit checker', status: '2,480 / 2,500 words' },
-      { num: '02', name: 'Readability and sentence cadence', status: 'Grade 11.4, clear' },
-      { num: '03', name: 'Clean whitespace and punctuation', status: '14 fixes ready' }
-    ],
-    desc: 'Open any instrument directly with local IndexedDB history and zero cloud round-trips.',
-    primaryLabel: 'Run limit checker',
-    primaryHref: 'app/#tool=limit-checker',
-    guideHref: 'tools/count-words/'
-  },
-  pdf: {
-    file: 'Sample bench: lab-packets-merged.pdf',
-    rows: [
-      { num: '01', name: 'Merge and reorder PDF pages', status: '3 files combined' },
-      { num: '02', name: 'Strip embedded PDF metadata', status: 'Author cleared' },
-      { num: '03', name: 'Redact sensitive helper scan', status: '0 leaks found' }
-    ],
-    desc: 'Process multi-page PDFs inside worker chunks loaded locally when you launch a tool.',
-    primaryLabel: 'Open PDF merger',
-    primaryHref: 'app/#tool=merge-pdfs',
-    guideHref: 'tools/merge-pdfs/'
-  },
-  citations: {
-    file: 'Sample bibliography: sources.bib',
-    rows: [
-      { num: '01', name: 'Format APA 7, MLA 9, Harvard, IEEE', status: '42 entries styled' },
-      { num: '02', name: 'Reference list sorter and deduplicator', status: '2 duplicates merged' },
-      { num: '03', name: 'Submission ZIP pack export', status: 'Ready for upload' }
-    ],
-    desc: 'Export clean reference lists to Markdown, plain text, or Word DOCX without leaving the tab.',
-    primaryLabel: 'Format citations',
-    primaryHref: 'app/#tool=citation-formatter',
-    guideHref: 'tools/citation-formatter/'
-  }
-};
+const AUDIENCES: Array<{ id: AudienceFilter; labelKey: MessageKey; descKey?: MessageKey }> = [
+  { id: 'all', labelKey: 'audience.all' },
+  { id: 'academic', labelKey: 'audience.academic', descKey: 'audience.academic.desc' },
+  { id: 'researchers', labelKey: 'audience.researchers', descKey: 'audience.researchers.desc' },
+  { id: 'scholars', labelKey: 'audience.scholars', descKey: 'audience.scholars.desc' },
+  { id: 'writers', labelKey: 'audience.writers', descKey: 'audience.writers.desc' }
+];
 
 function getBasePath(): string {
   const base = import.meta.env.BASE_URL || '/';
@@ -91,270 +50,327 @@ function createChevronSvg(): SVGSVGElement {
   return svg;
 }
 
-function initHeroSpecimen(): void {
-  const container = document.getElementById('hero-specimen');
-  const content = document.getElementById('specimen-content');
-  if (!container || !content) return;
+function initSupportLink(): void {
+  const link = document.getElementById('support-donate-link') as HTMLAnchorElement | null;
+  const note = document.getElementById('support-donate-note');
+  if (!link) return;
+  if (SUPPORT_DONATION_URL.trim()) {
+    link.href = SUPPORT_DONATION_URL.trim();
+    link.textContent = SUPPORT_DONATION_LABEL || 'Support this project';
+    link.hidden = false;
+    if (note) note.hidden = true;
+  } else {
+    link.hidden = true;
+    if (note) note.hidden = false;
+  }
+}
 
-  const tabs = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-specimen-tab]'));
-  const render = (mode: SpecimenMode) => {
-    const view = SPECIMEN_VIEWS[mode];
-    tabs.forEach(tab => {
-      const selected = tab.dataset.specimenTab === mode;
-      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-    });
+function renderWorkflowsSection(): void {
+  const root = document.getElementById('landing-workflows-root');
+  if (!root) return;
+  root.innerHTML = '';
 
-    content.innerHTML = '';
+  const list = document.createElement('div');
+  list.className = 'workflow-list';
 
-    const left = document.createElement('div');
-    left.className = 'specimen-pane';
-    const title = document.createElement('strong');
-    title.textContent = view.file;
-    const rowsWrap = document.createElement('div');
-    rowsWrap.className = 'specimen-rows';
+  for (const wf of GUIDED_WORKFLOWS) {
+    const row = document.createElement('div');
+    row.className = 'workflow-item';
 
-    view.rows.forEach(r => {
-      const row = document.createElement('div');
-      row.className = 'specimen-row';
-      const n = document.createElement('span');
-      n.className = 'num';
-      n.textContent = r.num;
-      const name = document.createElement('strong');
-      name.textContent = r.name;
-      const st = document.createElement('span');
-      st.textContent = r.status;
-      row.append(n, name, st);
-      rowsWrap.appendChild(row);
-    });
-    left.append(title, rowsWrap);
+    const copy = document.createElement('div');
+    copy.className = 'workflow-item-copy';
 
-    const right = document.createElement('div');
-    right.className = 'specimen-pane specimen-pane--subtle';
-    const rightTitle = document.createElement('strong');
-    rightTitle.textContent = 'Direct launch in workspace';
-    const rightDesc = document.createElement('p');
-    rightDesc.style.fontSize = 'var(--text-sm)';
-    rightDesc.style.color = 'var(--text-2)';
-    rightDesc.textContent = view.desc;
+    const title = document.createElement('div');
+    title.className = 'workflow-item-title';
+    title.textContent = t(wf.titleKey);
 
-    const actions = document.createElement('div');
-    actions.className = 'hero-actions';
-    actions.style.justifyContent = 'start';
+    const desc = document.createElement('p');
+    desc.className = 'workflow-item-desc';
+    desc.textContent = t(wf.descKey);
 
-    const primary = document.createElement('a');
-    primary.className = 'btn-primary btn-sm';
-    primary.href = withBase(view.primaryHref);
-    primary.textContent = view.primaryLabel;
+    const stepsMeta = document.createElement('div');
+    stepsMeta.className = 'workflow-item-steps';
+    const stepNames = wf.steps.map(s => getToolName(s.toolId)).join(' → ');
+    stepsMeta.textContent = `${t('workflow.stepsCount', { count: wf.steps.length })} · ${stepNames}`;
 
-    const guide = document.createElement('a');
-    guide.className = 'btn-secondary btn-sm';
-    guide.href = withBase(view.guideHref);
-    guide.textContent = 'Read guide';
+    copy.append(title, desc, stepsMeta);
 
-    actions.append(primary, guide);
-    right.append(rightTitle, rightDesc, actions);
-    content.append(left, right);
-  };
+    const cta = document.createElement('a');
+    cta.className = 'btn-secondary btn-sm';
+    cta.href = withBase(`app/#workflow=${wf.id}`);
+    cta.textContent = t('landing.workflows.start');
 
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const mode = tab.dataset.specimenTab as SpecimenMode | undefined;
-      if (mode && SPECIMEN_VIEWS[mode]) {
-        render(mode);
-      }
-    });
-  });
+    row.append(copy, cta);
+    list.appendChild(row);
+  }
+
+  root.appendChild(list);
 }
 
 function initLandingDirectory(): void {
   const root = document.getElementById('landing-tools-root');
   if (!root) return;
 
-  let activeCategory: CategoryFilter = 'all';
   let activeAudience: AudienceFilter = 'all';
+  let activeCategory: CategoryFilter = 'all';
   let query = '';
+  let exploreAll = false;
 
-  const controls = document.createElement('div');
-  controls.className = 'directory-controls';
+  function render(): void {
+    if (!root) return;
+    root.innerHTML = '';
 
-  const catBar = document.createElement('div');
-  catBar.className = 'directory-tabs';
-  catBar.setAttribute('role', 'tablist');
-  catBar.setAttribute('aria-label', 'Filter tools by category');
+    const favourites = readFavourites();
+    const recentIds = readRecentToolIds();
 
-  const categoryOptions: Array<{ id: CategoryFilter; label: string }> = [
-    { id: 'all', label: `All ${TOOL_METADATA.length}` },
-    ...TOOL_CATEGORIES.map(c => ({ id: c.id as CategoryFilter, label: c.shortLabel }))
-  ];
+    const shell = document.createElement('div');
+    shell.className = 'entry-shell';
 
-  const tabButtons: HTMLButtonElement[] = [];
-  categoryOptions.forEach(item => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = item.id === 'all' ? 'dir-tab active' : 'dir-tab';
-    btn.textContent = item.label;
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', item.id === 'all' ? 'true' : 'false');
-    btn.addEventListener('click', () => {
-      activeCategory = item.id;
-      syncControls();
-      renderList();
-    });
-    tabButtons.push(btn);
-    catBar.appendChild(btn);
-  });
+    // Saved favourites & recent tools strip (only shown when user has local history)
+    if (favourites.length > 0 || recentIds.length > 0) {
+      const strip = document.createElement('div');
+      strip.className = 'entry-saved-strip';
 
-  const filterRight = document.createElement('div');
-  filterRight.className = 'directory-right';
-
-  const audienceSelect = document.createElement('select');
-  audienceSelect.className = 'dir-select';
-  audienceSelect.setAttribute('aria-label', 'Filter by role');
-  (
-    [
-      { value: 'all', label: 'All roles' },
-      { value: 'students', label: 'Students' },
-      { value: 'researchers', label: 'Researchers' },
-      { value: 'teachers', label: 'Teachers' }
-    ] as const
-  ).forEach(opt => {
-    const o = document.createElement('option');
-    o.value = opt.value;
-    o.textContent = opt.label;
-    audienceSelect.appendChild(o);
-  });
-  audienceSelect.addEventListener('change', () => {
-    activeAudience = audienceSelect.value as AudienceFilter;
-    renderList();
-  });
-
-  const searchInput = document.createElement('input');
-  searchInput.type = 'search';
-  searchInput.className = 'dir-search';
-  searchInput.placeholder = 'Filter tools or formats';
-  searchInput.setAttribute('aria-label', 'Search tools by name or format');
-  searchInput.addEventListener('input', () => {
-    query = searchInput.value.trim().toLowerCase();
-    renderList();
-  });
-
-  filterRight.append(audienceSelect, searchInput);
-  controls.append(catBar, filterRight);
-
-  const listWrap = document.createElement('div');
-  listWrap.className = 'directory-groups';
-
-  root.innerHTML = '';
-  root.append(controls, listWrap);
-
-  function syncControls(): void {
-    tabButtons.forEach((btn, idx) => {
-      const isActive = categoryOptions[idx].id === activeCategory;
-      btn.classList.toggle('active', isActive);
-      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    });
-  }
-
-  function renderList(): void {
-    listWrap.innerHTML = '';
-
-    const visibleTools = TOOL_METADATA.filter(tool => {
-      if (activeCategory !== 'all' && getCategoryForToolId(tool.id).id !== activeCategory) {
-        return false;
+      if (favourites.length > 0) {
+        const favCluster = document.createElement('div');
+        favCluster.className = 'saved-cluster';
+        const label = document.createElement('span');
+        label.className = 'saved-cluster-label';
+        label.textContent = t('landing.entry.favouritesTitle');
+        favCluster.appendChild(label);
+        for (const id of favourites.slice(0, 5)) {
+          const meta = getToolMetaById(id);
+          if (!meta) continue;
+          const a = document.createElement('a');
+          a.className = 'saved-chip';
+          a.href = withBase(`app/#tool=${meta.id}`);
+          a.textContent = getToolName(meta.id, meta.name);
+          favCluster.appendChild(a);
+        }
+        strip.appendChild(favCluster);
       }
-      if (activeAudience !== 'all' && tool.audience !== activeAudience) {
-        return false;
-      }
-      if (query) {
-        const formats = TOOL_FORMATS_BY_ID[tool.id] ?? [];
-        const haystack = [
-          tool.name,
-          tool.shortDesc,
-          AUDIENCE_LABELS[tool.audience],
-          ...formats
-        ]
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(query);
-      }
-      return true;
-    });
 
-    if (visibleTools.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'directory-empty';
-      const msg = document.createElement('p');
-      msg.textContent = 'No instruments match those filters.';
-      const resetBtn = document.createElement('button');
-      resetBtn.type = 'button';
-      resetBtn.className = 'btn-secondary btn-sm';
-      resetBtn.textContent = 'Reset filters';
-      resetBtn.addEventListener('click', () => {
-        activeCategory = 'all';
-        activeAudience = 'all';
-        query = '';
-        audienceSelect.value = 'all';
-        searchInput.value = '';
-        syncControls();
-        renderList();
-      });
-      empty.append(msg, resetBtn);
-      listWrap.appendChild(empty);
-      return;
+      if (recentIds.length > 0) {
+        const recCluster = document.createElement('div');
+        recCluster.className = 'saved-cluster';
+        const label = document.createElement('span');
+        label.className = 'saved-cluster-label';
+        label.textContent = t('landing.entry.recentTitle');
+        recCluster.appendChild(label);
+        for (const id of recentIds.slice(0, 4)) {
+          const meta = getToolMetaById(id);
+          if (!meta) continue;
+          const a = document.createElement('a');
+          a.className = 'saved-chip';
+          a.href = withBase(`app/#tool=${meta.id}`);
+          a.textContent = getToolName(meta.id, meta.name);
+          recCluster.appendChild(a);
+        }
+        strip.appendChild(recCluster);
+      }
+
+      shell.appendChild(strip);
     }
 
-    let runningIndex = 0;
+    // Audience + Task filter rows
+    const filtersWrap = document.createElement('div');
+    filtersWrap.className = 'entry-filters';
 
-    TOOL_CATEGORIES.forEach(category => {
-      const groupTools = visibleTools.filter(tool => getCategoryForToolId(tool.id).id === category.id);
-      if (groupTools.length === 0) return;
+    // Audience row
+    const audRow = document.createElement('div');
+    audRow.className = 'filter-row';
+    const audLabel = document.createElement('span');
+    audLabel.className = 'filter-row-label';
+    audLabel.textContent = t('landing.entry.byAudience');
+    const audStrip = document.createElement('div');
+    audStrip.className = 'pill-strip';
+    audStrip.setAttribute('role', 'group');
+    audStrip.setAttribute('aria-label', t('landing.entry.byAudience'));
 
-      const group = document.createElement('section');
-      group.className = 'audience-group';
+    for (const aud of AUDIENCES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = activeAudience === aud.id ? 'pill-btn active' : 'pill-btn';
+      btn.textContent = t(aud.labelKey);
+      btn.setAttribute('aria-pressed', String(activeAudience === aud.id));
+      btn.addEventListener('click', () => {
+        activeAudience = aud.id;
+        render();
+      });
+      audStrip.appendChild(btn);
+    }
+    audRow.append(audLabel, audStrip);
 
-      const groupHead = document.createElement('div');
-      groupHead.className = 'dir-group-head';
-      const title = document.createElement('h3');
-      title.textContent = `${category.label} (${groupTools.length})`;
-      groupHead.appendChild(title);
+    // Task row
+    const taskRow = document.createElement('div');
+    taskRow.className = 'filter-row';
+    const taskLabel = document.createElement('span');
+    taskLabel.className = 'filter-row-label';
+    taskLabel.textContent = t('landing.entry.byTask');
+    const taskStrip = document.createElement('div');
+    taskStrip.className = 'pill-strip';
+    taskStrip.setAttribute('role', 'group');
+    taskStrip.setAttribute('aria-label', t('landing.entry.byTask'));
 
-      const sub = document.createElement('p');
-      sub.className = 'dir-group-desc';
-      sub.textContent = category.description;
-      groupHead.appendChild(sub);
-      group.appendChild(groupHead);
+    const allTaskBtn = document.createElement('button');
+    allTaskBtn.type = 'button';
+    allTaskBtn.className = activeCategory === 'all' ? 'pill-btn active' : 'pill-btn';
+    allTaskBtn.textContent = t('cat.all', { count: TOOL_METADATA.length });
+    allTaskBtn.setAttribute('aria-pressed', String(activeCategory === 'all'));
+    allTaskBtn.addEventListener('click', () => {
+      activeCategory = 'all';
+      render();
+    });
+    taskStrip.appendChild(allTaskBtn);
 
-      const grid = document.createElement('div');
-      grid.className = 'tool-link-grid';
+    for (const cat of TOOL_CATEGORIES) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = activeCategory === cat.id ? 'pill-btn active' : 'pill-btn';
+      btn.textContent = t(cat.labelKey);
+      btn.setAttribute('aria-pressed', String(activeCategory === cat.id));
+      btn.addEventListener('click', () => {
+        activeCategory = cat.id;
+        render();
+      });
+      taskStrip.appendChild(btn);
+    }
+    taskRow.append(taskLabel, taskStrip);
 
-      groupTools.forEach(tool => {
-        runningIndex += 1;
-        const card = document.createElement('article');
-        card.className = 'tool-link-card';
+    filtersWrap.append(audRow, taskRow);
+    shell.appendChild(filtersWrap);
 
-        const top = document.createElement('div');
-        top.className = 'tool-card-top';
+    // Context description + secondary search input
+    const contextBar = document.createElement('div');
+    contextBar.className = 'entry-context-bar';
 
-        const numEl = document.createElement('span');
-        numEl.className = 'tool-index';
-        numEl.textContent = String(runningIndex).padStart(2, '0');
+    const contextDesc = document.createElement('p');
+    contextDesc.className = 'entry-context-desc';
+    if (activeCategory !== 'all') {
+      const cat = TOOL_CATEGORIES.find(c => c.id === activeCategory);
+      contextDesc.textContent = cat ? t(cat.descKey) : '';
+    } else if (activeAudience !== 'all') {
+      const aud = AUDIENCES.find(a => a.id === activeAudience);
+      contextDesc.textContent = aud?.descKey ? t(aud.descKey) : '';
+    } else {
+      contextDesc.textContent = t('landing.entry.suggestedTitle');
+    }
 
-        const audienceTag = document.createElement('span');
-        audienceTag.className = 'tool-audience';
-        audienceTag.textContent = AUDIENCE_LABELS[tool.audience];
+    const searchWrap = document.createElement('div');
+    searchWrap.className = 'entry-search-alt';
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'dir-search';
+    searchInput.value = query;
+    searchInput.placeholder = t('landing.entry.searchPlaceholder');
+    searchInput.setAttribute('aria-label', t('landing.entry.searchLabel'));
+    searchInput.addEventListener('input', () => {
+      query = searchInput.value;
+      renderRowsOnly();
+    });
+    searchWrap.appendChild(searchInput);
+    contextBar.append(contextDesc, searchWrap);
+    shell.appendChild(contextBar);
 
-        top.append(numEl, audienceTag);
+    const listContainer = document.createElement('div');
+    shell.appendChild(listContainer);
+
+    // Explore all tools toggle
+    const footerAction = document.createElement('div');
+    footerAction.className = 'entry-footer-action';
+    const exploreBtn = document.createElement('button');
+    exploreBtn.type = 'button';
+    exploreBtn.className = 'btn-secondary btn-sm';
+    exploreBtn.textContent = exploreAll
+      ? t('landing.entry.collapseAll')
+      : t('landing.entry.exploreAll', { count: TOOL_METADATA.length });
+    exploreBtn.setAttribute('aria-expanded', String(exploreAll));
+    exploreBtn.addEventListener('click', () => {
+      exploreAll = !exploreAll;
+      if (exploreAll) {
+        activeAudience = 'all';
+        activeCategory = 'all';
+      }
+      render();
+    });
+    footerAction.appendChild(exploreBtn);
+    shell.appendChild(footerAction);
+
+    root.appendChild(shell);
+
+    function renderRowsOnly(): void {
+      listContainer.innerHTML = '';
+      const q = query.trim().toLowerCase();
+      const favSet = new Set(readFavourites());
+
+      let matched = TOOL_METADATA.filter(tool => {
+        if (activeCategory !== 'all' && getCategoryForToolId(tool.id).id !== activeCategory) {
+          return false;
+        }
+        if (activeAudience !== 'all' && !tool.audiences.includes(activeAudience)) {
+          return false;
+        }
+        if (q) {
+          const formats = TOOL_FORMATS_BY_ID[tool.id] ?? [];
+          const haystack = [
+            getToolName(tool.id, tool.name),
+            getToolDesc(tool.id, tool.shortDesc),
+            tool.name,
+            ...formats
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        }
+        return true;
+      });
+
+      const isUnfiltered = activeAudience === 'all' && activeCategory === 'all' && !q;
+      if (isUnfiltered && !exploreAll) {
+        matched = STARTER_IDS.map(id => getToolMetaById(id)).filter(
+          (m): m is NonNullable<typeof m> => Boolean(m)
+        );
+      } else if (!exploreAll && !q && matched.length > 5) {
+        matched = matched.slice(0, 5);
+      }
+
+      if (matched.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'directory-empty';
+        const msg = document.createElement('p');
+        msg.textContent = t('landing.entry.noMatch');
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'btn-secondary btn-sm';
+        resetBtn.textContent = t('landing.entry.resetFilters');
+        resetBtn.addEventListener('click', () => {
+          activeAudience = 'all';
+          activeCategory = 'all';
+          query = '';
+          render();
+        });
+        empty.append(msg, resetBtn);
+        listContainer.appendChild(empty);
+        return;
+      }
+
+      const rows = document.createElement('div');
+      rows.className = 'tool-rows';
+
+      for (const tool of matched) {
+        const row = document.createElement('article');
+        row.className = 'tool-row';
+
+        const mainCol = document.createElement('div');
+        mainCol.className = 'tool-row-main';
+
+        const head = document.createElement('div');
+        head.className = 'tool-row-head';
 
         const titleLink = document.createElement('a');
         titleLink.className = 'tool-card-title';
         titleLink.href = withBase(`tools/${tool.slug}/`);
-        titleLink.textContent = tool.name;
-
-        const desc = document.createElement('p');
-        desc.textContent = tool.shortDesc;
-
-        const foot = document.createElement('div');
-        foot.className = 'tool-card-foot';
+        titleLink.textContent = getToolName(tool.id, tool.name);
 
         const formatsWrap = document.createElement('div');
         formatsWrap.className = 'tool-formats';
@@ -365,26 +381,57 @@ function initLandingDirectory(): void {
           formatsWrap.appendChild(pill);
         });
 
-        const launchLink = document.createElement('a');
-        launchLink.className = 'tool-launch';
-        launchLink.href = withBase(`app/#tool=${tool.id}`);
-        launchLink.setAttribute('aria-label', `Launch ${tool.name} in workspace`);
+        head.append(titleLink, formatsWrap);
+
+        const desc = document.createElement('p');
+        desc.className = 'tool-row-desc';
+        desc.textContent = getToolDesc(tool.id, tool.shortDesc);
+
+        mainCol.append(head, desc);
+
+        const actions = document.createElement('div');
+        actions.className = 'tool-row-actions';
+
+        const isFav = favSet.has(tool.id);
+        const favBtn = document.createElement('button');
+        favBtn.type = 'button';
+        favBtn.className = 'fav-btn';
+        favBtn.textContent = isFav ? '★' : '☆';
+        favBtn.setAttribute('aria-pressed', String(isFav));
+        favBtn.setAttribute(
+          'aria-label',
+          t(isFav ? 'tools.favouriteRemove' : 'tools.favouriteAdd', {
+            name: getToolName(tool.id, tool.name)
+          })
+        );
+        favBtn.addEventListener('click', () => {
+          toggleFavouriteTool(tool.id);
+          render();
+        });
+
+        const launch = document.createElement('a');
+        launch.className = 'tool-launch';
+        launch.href = withBase(`app/#tool=${tool.id}`);
         const launchTxt = document.createElement('span');
-        launchTxt.textContent = 'Launch';
-        launchLink.append(launchTxt, createChevronSvg());
+        launchTxt.textContent = t('tools.launch');
+        launch.append(launchTxt, createChevronSvg());
 
-        foot.append(formatsWrap, launchLink);
-        card.append(top, titleLink, desc, foot);
-        grid.appendChild(card);
-      });
+        actions.append(favBtn, launch);
+        row.append(mainCol, actions);
+        rows.appendChild(row);
+      }
 
-      group.appendChild(grid);
-      listWrap.appendChild(group);
-    });
+      listContainer.appendChild(rows);
+    }
+
+    renderRowsOnly();
   }
 
-  renderList();
+  onLocaleChange(() => render());
+  render();
 }
 
-initHeroSpecimen();
+initSupportLink();
+renderWorkflowsSection();
+onLocaleChange(renderWorkflowsSection);
 initLandingDirectory();

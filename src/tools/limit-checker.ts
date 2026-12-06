@@ -35,8 +35,8 @@ export const limitCheckerTool: Tool = {
     const rawLimit = String(options.values.limitValue ?? '').trim();
     const limit = Number(rawLimit);
 
-    if (!rawLimit || !Number.isFinite(limit) || limit <= 0) {
-      throw new FieldValidationError('limitValue', 'Enter a positive number for the limit.');
+    if (!rawLimit || !Number.isFinite(limit) || limit <= 0 || !Number.isInteger(limit)) {
+      throw new FieldValidationError('limitValue', 'Enter a positive whole number for the limit.');
     }
 
     let totalMeasured = 0;

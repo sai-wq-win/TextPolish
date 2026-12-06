@@ -1,3 +1,5 @@
+import { onLocaleChange, t, type MessageKey } from '../i18n';
+
 export type ThemePref = 'system' | 'light' | 'dark' | 'paper' | 'midnight' | 'high-contrast';
 
 const THEME_KEY = 'textpolish-theme';
@@ -9,6 +11,15 @@ export const THEME_PREFS: ThemePref[] = [
   'midnight',
   'high-contrast'
 ];
+
+const THEME_LABEL_KEYS: Record<ThemePref, MessageKey> = {
+  system: 'theme.system',
+  light: 'theme.light',
+  dark: 'theme.dark',
+  paper: 'theme.paper',
+  midnight: 'theme.midnight',
+  'high-contrast': 'theme.highContrast'
+};
 
 export function readThemePref(): ThemePref {
   try {
@@ -51,12 +62,17 @@ export function initThemeToggle(
     const resolved = resolveTheme(pref);
     document.documentElement.dataset.theme = resolved;
 
+    const prefLabel = t(THEME_LABEL_KEYS[pref]);
+    const resolvedLabel = t(THEME_LABEL_KEYS[resolved]);
+
     if (toggleBtn) {
       toggleBtn.setAttribute(
         'aria-label',
-        pref === 'system' ? `Theme: system (${resolved})` : `Theme: ${pref}`
+        pref === 'system'
+          ? t('theme.labelSystem', { resolved: resolvedLabel })
+          : t('theme.label', { name: prefLabel })
       );
-      toggleBtn.title = `Theme: ${pref} (click to cycle)`;
+      toggleBtn.title = t('theme.title', { name: prefLabel });
     }
 
     if (segmentedWrap) {
@@ -86,5 +102,6 @@ export function initThemeToggle(
   });
 
   media.addEventListener('change', () => apply(readThemePref()));
+  onLocaleChange(() => apply(readThemePref()));
   apply(readThemePref());
 }

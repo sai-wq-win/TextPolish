@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,75 +13,76 @@
   <title>Workspace — TextPolish</title>
 </head>
 <body class="workspace-page">
-  <a class="skip-link" href="#main">Skip to workspace</a>
+  <a class="skip-link" href="#main" data-i18n="app.skipToWorkspace">Skip to workspace</a>
   <noscript>
-    <div class="noscript-banner">TextPolish requires JavaScript to process files locally in your browser.</div>
+    <div class="noscript-banner" data-i18n="app.noscript">TextPolish runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
 
   <div class="shell">
-    <nav class="sidebar" aria-label="Main navigation">
+    <nav class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
       <a class="wordmark" href="/" aria-label="TextPolish home">
         <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
 
-      <div class="side-section-label">Workspace</div>
+      <div class="side-section-label" data-i18n="nav.sideSection">Workspace</div>
 
       <button class="nav-item active" data-view="home" aria-current="page" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span class="nav-label">Desk</span>
+        <span class="nav-label" data-i18n="nav.desk">Desk</span>
       </button>
       <button class="nav-item" data-view="files" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-        <span class="nav-label">Files</span>
+        <span class="nav-label" data-i18n="nav.files">Files</span>
         <span class="nav-count" id="nav-files-count">0</span>
       </button>
       <button class="nav-item" data-view="tools" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        <span class="nav-label">Tools</span>
+        <span class="nav-label" data-i18n="nav.tools">Tools</span>
         <span class="nav-count" id="nav-tools-count">1</span>
       </button>
       <button class="nav-item" data-view="recent" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span class="nav-label">Recent</span>
+        <span class="nav-label" data-i18n="nav.recent">Recent</span>
       </button>
       <button class="nav-item" data-view="settings" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="nav-label">Settings</span>
+        <span class="nav-label" data-i18n="nav.settings">Settings</span>
       </button>
 
       <div class="side-spacer"></div>
 
       <footer class="side-footer">
         <div class="side-assurance">
-          <span>Browser tab only, 0 bytes uploaded</span>
+          <span data-i18n="nav.sideAssurance">Browser tab only, 0 bytes uploaded</span>
         </div>
         <div class="side-links">
-          <a href="/privacy.html">Privacy</a>
-          <a href="/about.html">About</a>
-          <a href="/changelog.html">Changelog</a>
+          <a href="/privacy.html" data-i18n="nav.privacy">Privacy</a>
+          <a href="/about.html" data-i18n="nav.about">About</a>
+          <a href="/changelog.html" data-i18n="nav.changelog">Changelog</a>
+          <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
         </div>
       </footer>
     </nav>
 
     <div class="wrap">
       <header class="topbar">
-        <button id="search-trigger" class="search-trigger" type="button" aria-label="Open command palette (Ctrl+K)">
+        <button id="search-trigger" class="search-trigger" type="button" data-i18n-aria-label="palette.triggerAria" aria-label="Open command palette (Ctrl+K)">
           <span class="search-trigger-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="search-label">Jump to view or tool</span>
+            <span class="search-label" data-i18n="palette.trigger">Jump to view or tool</span>
           </span>
           <span class="kbd" id="kbd-hint">Ctrl K</span>
         </button>
 
         <div class="topbar-actions">
-          <button id="install-btn" class="btn-secondary" type="button" hidden>Install app</button>
+          <button id="install-btn" class="btn-secondary" type="button" data-i18n="settings.installApp" hidden>Install app</button>
 
-          <span class="badge badge-desktop" title="All processing stays on your device">
-            0 bytes uploaded
-          </span>
+          <span class="badge badge-desktop" data-i18n="app.badge.zeroBytes">0 bytes uploaded</span>
 
-          <button id="shortcuts-trigger" class="icon-btn" type="button" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>
+          <select class="lang-select" data-lang-select aria-label="Language"></select>
+
+          <button id="shortcuts-trigger" class="icon-btn" type="button" data-i18n-aria-label="shortcuts.triggerAria" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>
 
           <button id="theme-toggle" class="icon-btn" type="button" aria-label="Theme: system">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -100,18 +101,20 @@
 
         <section id="onboarding-banner" class="onboarding-banner" aria-label="Quick start guide" hidden>
           <div class="onboarding-steps">
-            <span><strong>01</strong> Add local files</span>
-            <span><strong>02</strong> Select matching files</span>
-            <span><strong>03</strong> Run tool &amp; export (0 bytes uploaded)</span>
+            <span><strong>01</strong> <span data-i18n="onboarding.step1">Add local files</span></span>
+            <span><strong>02</strong> <span data-i18n="onboarding.step2">Select matching files</span></span>
+            <span><strong>03</strong> <span data-i18n="onboarding.step3">Run tool &amp; export (0 bytes uploaded)</span></span>
           </div>
-          <button id="onboarding-dismiss" class="btn-secondary" type="button">Dismiss guide</button>
+          <button id="onboarding-dismiss" class="btn-secondary" type="button" data-i18n="onboarding.dismiss">Dismiss guide</button>
         </section>
+
+        <section id="workflow-bar" class="workflow-bar" aria-live="polite" hidden></section>
 
         <div class="cards" id="cards">
           <section class="card add-card" aria-labelledby="card-add-title">
             <div class="card-head">
-              <h2 id="card-add-title">Add files</h2>
-              <span class="card-tag">Tab memory only</span>
+              <h2 id="card-add-title" data-i18n="card.addFiles">Add files</h2>
+              <span class="card-tag" data-i18n="card.tabMemoryOnly">Tab memory only</span>
             </div>
             <div id="dropzone" class="dropzone" aria-describedby="dropzone-hint">
               <input
@@ -123,58 +126,58 @@
               />
               <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
               <div class="drop-copy">
-                <strong>Drop documents here</strong>
-                <p id="dropzone-hint" class="drop-hint">PDF, TXT, MD, DOCX, JPG, PNG, or BIB (50 MB warning, 200 MB limit)</p>
+                <strong data-i18n="dropzone.title">Drop documents here</strong>
+                <p id="dropzone-hint" class="drop-hint" data-i18n="dropzone.hint">PDF, TXT, MD, DOCX, JPG, PNG, or BIB (50 MB warning, 200 MB limit)</p>
               </div>
-              <button id="choose-files-btn" type="button" class="btn-primary">Choose files</button>
+              <button id="choose-files-btn" type="button" class="btn-primary" data-i18n="dropzone.chooseFiles">Choose files</button>
             </div>
           </section>
 
           <section class="card files-card" aria-labelledby="card-files-title">
             <div class="card-head">
-              <h2 id="card-files-title">Your files</h2>
+              <h2 id="card-files-title" data-i18n="card.yourFiles">Your files</h2>
               <span class="card-tag" id="selected-count">0 selected</span>
             </div>
-            <div class="filter-chips" id="filter-chips" role="group" aria-label="Select files by type">
-              <button type="button" class="chip" data-filter="all">All</button>
-              <button type="button" class="chip" data-filter="pdf">PDF</button>
-              <button type="button" class="chip" data-filter="text">Text</button>
-              <button type="button" class="chip" data-filter="word">Word</button>
-              <button type="button" class="chip" data-filter="image">Images</button>
-              <button type="button" class="chip" data-filter="bib">BibTeX</button>
+            <div class="filter-chips" id="filter-chips" role="group" data-i18n-aria-label="filter.ariaLabel" aria-label="Select files by type">
+              <button type="button" class="chip" data-filter="all" data-i18n="filter.all">All</button>
+              <button type="button" class="chip" data-filter="pdf" data-i18n="filter.pdf">PDF</button>
+              <button type="button" class="chip" data-filter="text" data-i18n="filter.text">Text</button>
+              <button type="button" class="chip" data-filter="word" data-i18n="filter.word">Word</button>
+              <button type="button" class="chip" data-filter="image" data-i18n="filter.image">Images</button>
+              <button type="button" class="chip" data-filter="bib" data-i18n="filter.bib">BibTeX</button>
             </div>
             <ul id="file-list" class="file-list" aria-label="Added files"></ul>
             <div class="card-actions">
-              <button id="clear-selection" class="btn-secondary" type="button" disabled>Clear selection</button>
-              <button id="remove-selected" class="btn-secondary btn-danger" type="button" disabled>Remove selected</button>
+              <button id="clear-selection" class="btn-secondary" type="button" data-i18n="files.clearSelection" disabled>Clear selection</button>
+              <button id="remove-selected" class="btn-secondary btn-danger" type="button" data-i18n="files.removeSelected" disabled>Remove selected</button>
             </div>
           </section>
 
           <section class="card tools-card" aria-labelledby="card-tools-title">
             <div class="card-head">
-              <h2 id="card-tools-title">Tools workbench</h2>
+              <h2 id="card-tools-title" data-i18n="card.toolsWorkbench">Tools workbench</h2>
               <span class="card-tag" id="tools-hint">Select files</span>
             </div>
-            <p class="card-note" id="tools-note" aria-live="polite">Select one or more files to enable matching tools.</p>
+            <p class="card-note" id="tools-note" aria-live="polite">Select files to enable matching tools, or browse by task or workflow.</p>
             <div id="tools-grid" class="tools-grid"></div>
           </section>
 
           <section class="card goals-card" aria-labelledby="card-goals-title">
             <div class="card-head">
-              <h2 id="card-goals-title">Writing goal</h2>
-              <span class="card-tag">Selected TXT/MD</span>
+              <h2 id="card-goals-title" data-i18n="card.writingGoal">Writing goal</h2>
+              <span class="card-tag" data-i18n="goals.tag">Selected TXT/MD</span>
             </div>
             <div class="goals-fields">
               <div class="field">
-                <label for="goal-words">Word target</label>
-                <input id="goal-words" class="input" type="number" min="0" step="100" placeholder="e.g. 2500" />
+                <label for="goal-words" data-i18n="goals.wordTarget">Word target</label>
+                <input id="goal-words" class="input" type="number" min="0" step="100" data-i18n-placeholder="goals.wordPlaceholder" placeholder="e.g. 2500" />
               </div>
               <div class="field">
-                <label for="goal-deadline">Deadline</label>
+                <label for="goal-deadline" data-i18n="goals.deadline">Deadline</label>
                 <input id="goal-deadline" class="input" type="date" />
               </div>
             </div>
-            <div class="progress" role="progressbar" aria-label="Word-count progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-bar">
+            <div class="progress" role="progressbar" data-i18n-aria-label="goals.progressLabel" aria-label="Word-count progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-bar">
               <span id="goal-progress"></span>
             </div>
             <div class="goal-stats">
@@ -182,61 +185,69 @@
               <span id="goal-pct">0%</span>
             </div>
             <div class="goal-stats">
-              <span>Time remaining</span>
+              <span data-i18n="goals.timeRemaining">Time remaining</span>
               <strong id="goal-countdown" class="countdown">—</strong>
             </div>
           </section>
 
           <section class="card recent-card" aria-labelledby="card-recent-title">
             <div class="card-head">
-              <h2 id="card-recent-title">Recent work</h2>
-              <span class="card-tag">Last 10</span>
+              <h2 id="card-recent-title" data-i18n="card.recentWork">Recent work</h2>
+              <span class="card-tag" data-i18n="recent.last10">Last 10</span>
             </div>
             <ul id="recent-list" class="recent-list" aria-label="Recent actions"></ul>
           </section>
 
           <section class="card settings-card" id="settings-card" aria-labelledby="card-settings-title" hidden>
             <div class="card-head">
-              <h2 id="card-settings-title">Preferences &amp; Local Storage</h2>
+              <h2 id="card-settings-title" data-i18n="settings.title">Preferences &amp; Local Storage</h2>
             </div>
 
             <div class="setting-row">
               <div>
-                <div class="setting-label">Theme</div>
-                <div class="setting-sub">Five curated surfaces; System follows your OS</div>
+                <div class="setting-label" data-i18n="settings.theme">Theme</div>
+                <div class="setting-sub" data-i18n="settings.themeSub">Five surfaces; System follows your OS</div>
               </div>
               <div class="segmented" id="theme-opts" role="group" aria-label="Theme preference">
-                <button type="button" data-pref="system">System</button>
-                <button type="button" data-pref="light">Light</button>
-                <button type="button" data-pref="dark">Dark</button>
-                <button type="button" data-pref="paper">Paper</button>
-                <button type="button" data-pref="midnight">Midnight</button>
-                <button type="button" data-pref="high-contrast">High contrast</button>
+                <button type="button" data-pref="system" data-i18n="theme.system">System</button>
+                <button type="button" data-pref="light" data-i18n="theme.light">Light</button>
+                <button type="button" data-pref="dark" data-i18n="theme.dark">Dark</button>
+                <button type="button" data-pref="paper" data-i18n="theme.paper">Paper</button>
+                <button type="button" data-pref="midnight" data-i18n="theme.midnight">Midnight</button>
+                <button type="button" data-pref="high-contrast" data-i18n="theme.highContrast">High contrast</button>
               </div>
             </div>
 
             <div class="setting-row">
               <div>
-                <div class="setting-label">Privacy</div>
-                <div class="setting-sub">All processing runs locally in this browser tab</div>
+                <div class="setting-label" data-i18n="settings.language">Language</div>
+                <div class="setting-sub" data-i18n="settings.languageSub">Saved locally on this device; Arabic switches layout to RTL</div>
               </div>
-              <span class="badge">0 bytes uploaded</span>
+              <select id="settings-lang-select" class="lang-select" data-lang-select aria-label="Language"></select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-label" data-i18n="settings.privacy">Privacy</div>
+                <div class="setting-sub" data-i18n="settings.privacySub">All processing runs locally in this browser tab</div>
+              </div>
+              <span class="badge" data-i18n="app.badge.zeroBytes">0 bytes uploaded</span>
             </div>
 
             <div class="setting-row" id="offline-row">
               <div>
-                <div class="setting-label">Offline mode</div>
-                <div class="setting-sub" id="offline-sub">Available after production install</div>
+                <div class="setting-label" data-i18n="settings.offline">Offline mode</div>
+                <div class="setting-sub" id="offline-sub" data-i18n="settings.offlinePending">Available after production install</div>
               </div>
-              <span class="badge badge-success" id="offline-badge" hidden>Offline ready</span>
+              <span class="badge badge-success" id="offline-badge" data-i18n="settings.offlineReady" hidden>Offline ready</span>
             </div>
 
             <div class="setting-row">
               <div>
-                <div class="setting-label">Recent history</div>
-                <div class="setting-sub">Stored in IndexedDB on this device only</div>
+                <div class="setting-label" data-i18n="settings.recentHistory">Recent history</div>
+                <div class="setting-sub" data-i18n="settings.recentHistorySub">Stored in IndexedDB on this device only</div>
               </div>
-              <button id="clear-recent" class="btn-secondary btn-danger" type="button">Clear recent</button>
+              <button id="clear-recent" class="btn-secondary btn-danger" type="button" data-i18n="settings.clearRecent">Clear recent</button>
             </div>
           </section>
         </div>
@@ -244,26 +255,26 @@
     </div>
   </div>
 
-  <nav class="tabbar" aria-label="Mobile navigation">
+  <nav class="tabbar" data-i18n-aria-label="nav.mobileAria" aria-label="Mobile navigation">
     <button class="active" data-view="home" aria-current="page" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>Home</span>
+      <span data-i18n="nav.home">Home</span>
     </button>
     <button data-view="files" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-      <span>Files</span>
+      <span data-i18n="nav.files">Files</span>
     </button>
     <button data-view="tools" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      <span>Tools</span>
+      <span data-i18n="nav.tools">Tools</span>
     </button>
     <button data-view="recent" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span>Recent</span>
+      <span data-i18n="nav.recent">Recent</span>
     </button>
     <button data-view="settings" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Settings</span>
+      <span data-i18n="nav.settings">Settings</span>
     </button>
   </nav>
 
@@ -272,10 +283,10 @@
   <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
     <div class="panel-head">
       <div class="panel-head-title">
-        <span class="badge">Local output</span>
-        <h2 class="panel-title" id="panel-title">Tool result</h2>
+        <span class="badge" data-i18n="panel.localOutput">Local output</span>
+        <h2 class="panel-title" id="panel-title" data-i18n="panel.defaultTitle">Tool result</h2>
       </div>
-      <button id="panel-close" class="icon-btn" type="button" aria-label="Close result panel">
+      <button id="panel-close" class="icon-btn" type="button" data-i18n-aria-label="panel.close" aria-label="Close result panel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
@@ -284,25 +295,26 @@
       <p class="panel-summary" id="panel-summary" aria-live="polite"></p>
       <div class="panel-error" id="panel-error" role="alert" hidden></div>
       <div class="panel-section" id="panel-options-wrap" hidden>
-        <div class="panel-label">Configuration</div>
+        <div class="panel-label" data-i18n="panel.config">Configuration</div>
         <div id="panel-options-body" class="options-stack"></div>
       </div>
       <div class="panel-section">
-        <div class="panel-label">Preview</div>
+        <div class="panel-label" data-i18n="panel.preview">Preview</div>
         <pre class="preview-box" id="panel-preview"></pre>
       </div>
     </div>
 
     <div class="panel-foot">
-      <button id="export-btn" class="btn-primary export-btn" type="button">Export</button>
-      <a id="report-problem-btn" class="btn-secondary" href="mailto:support@textpolish.example">Report a problem</a>
+      <button id="export-btn" class="btn-primary export-btn" type="button" data-i18n="panel.export">Export</button>
+      <button id="stage-output-btn" class="btn-secondary btn-sm" type="button" data-i18n="panel.useInWorkspace" hidden>Add output to files</button>
+      <a id="report-problem-btn" class="btn-secondary" href="https://github.com/sai-wq-win/TextPolish/issues" target="_blank" rel="noopener noreferrer" data-i18n="panel.reportProblem">Report a problem</a>
     </div>
   </aside>
 
   <!-- Command Palette -->
   <div class="palette-backdrop" id="palette-backdrop" hidden>
-    <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
-      <input id="palette-input" class="palette-input" type="text" placeholder="Type a view or tool name…" autocomplete="off" />
+    <div class="palette" id="palette" role="dialog" aria-modal="true" data-i18n-aria-label="palette.ariaLabel" aria-label="Command palette">
+      <input id="palette-input" class="palette-input" type="text" data-i18n-placeholder="palette.placeholder" placeholder="Type a view, workflow, or tool name…" autocomplete="off" />
       <ul class="palette-list" id="palette-list" role="listbox"></ul>
     </div>
   </div>
@@ -311,18 +323,18 @@
   <div class="dialog-backdrop" id="shortcuts-backdrop" hidden>
     <div class="dialog" id="shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
       <div class="dialog-head">
-        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
-        <button id="shortcuts-close" class="icon-btn" type="button" aria-label="Close keyboard shortcuts">
+        <h2 id="shortcuts-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+        <button id="shortcuts-close" class="icon-btn" type="button" data-i18n-aria-label="shortcuts.close" aria-label="Close keyboard shortcuts">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="dialog-body">
         <ul class="shortcuts-list">
-          <li><span>Open command palette</span><kbd class="kbd">Ctrl / ⌘ + K</kbd></li>
-          <li><span>Show keyboard shortcuts</span><kbd class="kbd">?</kbd></li>
-          <li><span>Close open panel or dialog</span><kbd class="kbd">Esc</kbd></li>
-          <li><span>Toggle file checkbox</span><kbd class="kbd">Space</kbd></li>
-          <li><span>Choose files</span><kbd class="kbd">Enter</kbd></li>
+          <li><span data-i18n="shortcuts.openPalette">Open command palette</span><kbd class="kbd">Ctrl / ⌘ + K</kbd></li>
+          <li><span data-i18n="shortcuts.showShortcuts">Show keyboard shortcuts</span><kbd class="kbd">?</kbd></li>
+          <li><span data-i18n="shortcuts.closePanel">Close open panel or dialog</span><kbd class="kbd">Esc</kbd></li>
+          <li><span data-i18n="shortcuts.toggleFile">Toggle file checkbox</span><kbd class="kbd">Space</kbd></li>
+          <li><span data-i18n="shortcuts.chooseFiles">Choose files</span><kbd class="kbd">Enter</kbd></li>
         </ul>
       </div>
     </div>

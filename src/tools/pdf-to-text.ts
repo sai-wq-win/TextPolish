@@ -43,6 +43,9 @@ export const pdfToTextTool: Tool = {
     let doc;
     try {
       const data = new Uint8Array(await file.arrayBuffer());
+      if (data.byteLength === 0) {
+        throw new Error('Empty PDF');
+      }
       const task = pdfjs.getDocument({ data });
       doc = await task.promise;
     } catch (err) {
@@ -54,19 +57,75 @@ export const pdfToTextTool: Tool = {
     }
 
     const totalPages = doc.numPages;
+    if (totalPages === 0) {
+      await doc.destroy();
+      throw new Error(`"${file.name}" contains 0 pages.`);
+    }
+
     const pageBlocks: string[] = [];
     let extractedCharCount = 0;
+
+    const isCjkChar = (ch: string | undefined) =>
+      Boolean(ch && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(ch));
 
     try {
       for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
         options.onProgress?.(`Reading page ${pageNum} of ${totalPages}…`);
         const page = await doc.getPage(pageNum);
         const content = await page.getTextContent();
-        const text = content.items
-          .map(item => ('str' in item && typeof item.str === 'string' ? item.str : ''))
-          .join(' ')
-          .replace(/[ \t]{2,}/g, ' ')
-          .trim();
+
+        const lines: string[] = [];
+        let currentLine = '';
+        let prevY: number | null = null;
+        let prevEndX: number | null = null;
+
+        for (const item of content.items) {
+          if (!('str' in item) || typeof item.str !== 'string') continue;
+          const tr = Array.isArray(item.transform) ? item.transform : null;
+          const x = tr && typeof tr[4] === 'number' ? tr[4] : null;
+          const y = tr && typeof tr[5] === 'number' ? tr[5] : null;
+          const itemWidth = 'width' in item && typeof item.width === 'number' ? item.width : 0;
+
+          if (prevY !== null && y !== null && Math.abs(y - prevY) > 2 && currentLine.trim()) {
+            lines.push(currentLine.replace(/[ \t]{2,}/g, ' ').trim());
+            currentLine = '';
+            prevEndX = null;
+          }
+
+          const piece = item.str;
+          if (piece) {
+            const gap = x !== null && prevEndX !== null ? x - prevEndX : null;
+            const bothCjk =
+              isCjkChar(currentLine[currentLine.length - 1]) && isCjkChar(piece[0]);
+            const needsSpace =
+              currentLine.length > 0 &&
+              !/\s$/.test(currentLine) &&
+              !/^\s/.test(piece) &&
+              !bothCjk &&
+              (gap === null || gap > 1.5);
+
+            if (needsSpace) currentLine += ' ';
+            currentLine += piece;
+          }
+
+          if (y !== null) prevY = y;
+          if (x !== null) prevEndX = x + itemWidth;
+
+          if ('hasEOL' in item && item.hasEOL) {
+            if (currentLine.trim()) {
+              lines.push(currentLine.replace(/[ \t]{2,}/g, ' ').trim());
+            }
+            currentLine = '';
+            prevY = null;
+            prevEndX = null;
+          }
+        }
+        if (currentLine.trim()) {
+          lines.push(currentLine.replace(/[ \t]{2,}/g, ' ').trim());
+        }
+
+        const text = lines.join('\n').trim();
+        page.cleanup();
 
         extractedCharCount += text.length;
         const header = format === 'md' ? `## Page ${pageNum}` : `--- Page ${pageNum} ---`;

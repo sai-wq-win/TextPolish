@@ -10,18 +10,22 @@ function parseAuthorList(raw: string): CslName[] {
     .map(part => part.trim())
     .filter(Boolean)
     .map(name => {
+      if (/^\{.+\}$/.test(name)) {
+        return { literal: name.slice(1, -1).trim() };
+      }
       if (name.includes(',')) {
-        const [family, given] = name.split(',').map(s => s.trim());
+        const [family, given] = name.split(',').map(s => s.replace(/[{}]/g, '').trim());
         return { family, given };
       }
-      const tokens = name.split(/\s+/);
+      const cleanName = name.replace(/[{}]/g, '').trim();
+      const tokens = cleanName.split(/\s+/);
       if (tokens.length === 1) return { family: tokens[0] };
       const family = tokens.pop()!;
       return { family, given: tokens.join(' ') };
     });
 }
 
-export function bibEntryToCslItem(entry: BibEntry): CslItem {
+export function bibEntryToCslItem(entry: BibEntry, uniqueId?: string): CslItem {
   const f = entry.fields;
   const typeMap: Record<string, string> = {
     article: 'article-journal',
@@ -37,9 +41,9 @@ export function bibEntryToCslItem(entry: BibEntry): CslItem {
 
   const yearMatch = (f.get('year') ?? '').match(/\d{4}/);
   const item: CslItem = {
-    id: entry.key,
+    id: uniqueId ?? entry.key,
     type: typeMap[entry.type] ?? 'article',
-    title: (f.get('title') ?? '').replace(/[{}]/g, '')
+    title: (f.get('title') ?? '').replace(/[{}]/g, '').replace(/\.+$/, '').trim()
   };
 
   if (f.get('author')) item.author = parseAuthorList(f.get('author')!);
@@ -65,7 +69,16 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
   if (trimmed.includes('@') && trimmed.includes('{')) {
     const bibEntries = parseBibTeX(trimmed);
     if (bibEntries.length > 0) {
-      return bibEntries.map(bibEntryToCslItem);
+      const seenIds = new Set<string>();
+      return bibEntries.map(entry => {
+        let id = entry.key;
+        let suffix = 2;
+        while (seenIds.has(id)) {
+          id = `${entry.key}-${suffix++}`;
+        }
+        seenIds.add(id);
+        return bibEntryToCslItem(entry, id);
+      });
     }
   }
 

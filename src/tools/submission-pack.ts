@@ -1,5 +1,5 @@
 import { cleanPlainText, extOf, readTextFromFile } from '../utils/format';
-import { loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
+import { copyPagesSafely, loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
@@ -17,6 +17,7 @@ export const submissionPackTool: Tool = {
   name: 'Submission pack',
   accepts: ['.pdf', '.txt', '.md', '.docx'],
   needs: 1,
+  allowReorder: true,
   desc: 'Clean text, merge PDFs & strip metadata into 1 ZIP',
   icon: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
   optionFields: [
@@ -61,7 +62,7 @@ export const submissionPackTool: Tool = {
         for (let i = 0; i < pdfFiles.length; i++) {
           options.onProgress?.(`Merging PDF ${i + 1} of ${pdfFiles.length}…`);
           const src = await loadPdfSafely(pdfFiles[i], options.onProgress);
-          const copied = await merged.copyPages(src, src.getPageIndices());
+          const copied = await copyPagesSafely(merged, src, src.getPageIndices(), pdfFiles[i].name);
           copied.forEach(p => merged.addPage(p));
           await yieldToUI();
         }

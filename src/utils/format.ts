@@ -48,13 +48,33 @@ export function relativeTime(timestamp: number): string {
 }
 
 export function countWordsInString(text: string): number {
-  const trimmed = text.trim();
+  const cleaned = text.replace(/^\uFEFF/, '').trim();
+  if (!cleaned) return 0;
+
+  // Count CJK characters individually (standard academic convention for Han/Kana),
+  // and count whitespace-delimited non-CJK tokens containing at least one letter or digit.
+  const cjkMatches = cleaned.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu);
+  const cjkCount = cjkMatches ? cjkMatches.length : 0;
+  const withoutCjk = cleaned.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu, ' ').trim();
+  if (!withoutCjk) return cjkCount;
+
+  const nonCjkTokens = withoutCjk
+    .split(/\s+/)
+    .filter(token => /[\p{L}\p{N}]/u.test(token));
+  return cjkCount + nonCjkTokens.length;
+}
+
+export function countSentencesInString(text: string): number {
+  const trimmed = text.replace(/^\uFEFF/, '').trim();
   if (!trimmed) return 0;
-  return trimmed.split(/\s+/).length;
+  const sentenceMatches = trimmed.match(/[^.!?。！？؟]+[.!?。！？؟]+/g);
+  return sentenceMatches ? sentenceMatches.length : 1;
 }
 
 export function cleanPlainText(raw: string): string {
   return raw
+    .replace(/^\uFEFF/, '')
+    .replace(/\u200B/g, '')
     .replace(/\r\n?/g, '\n')
     .replace(/[\u2018\u2019\u201A\u201B]/g, "'")
     .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
@@ -72,15 +92,19 @@ export async function readTextFromFile(
 ): Promise<string> {
   const ext = extOf(file.name);
   if (ext === '.txt' || ext === '.md' || ext === '.bib') {
-    return file.text();
+    const raw = await file.text();
+    return raw.replace(/^\uFEFF/, '');
   }
   if (ext === '.docx') {
     onProgress?.('Loading Word engine…');
     const mammoth = await import('mammoth');
     try {
       const arrayBuffer = await file.arrayBuffer();
+      if (arrayBuffer.byteLength === 0) {
+        throw new Error('Empty file');
+      }
       const result = await mammoth.extractRawText({ arrayBuffer });
-      return result.value;
+      return result.value.replace(/^\uFEFF/, '');
     } catch {
       throw new Error(`Could not read "${file.name}". It may be corrupted or not a valid .docx file.`);
     }

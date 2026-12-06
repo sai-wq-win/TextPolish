@@ -25,7 +25,7 @@ const PASSIVE_REGEX =
   /\b(?:am|is|are|was|were|be|been|being)\s+(?:[a-z]+ly\s+)?(?:[a-z]+ed|built|chosen|done|drawn|driven|eaten|found|given|known|made|paid|put|read|run|said|seen|sent|set|shown|spoken|taken|taught|told|written)\b/gi;
 
 export function analyzeReadability(text: string): ReadabilityStats {
-  const wordMatches = text.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? [];
+  const wordMatches = text.match(/[A-Za-z]+(?:['\u2019][A-Za-z]+)?/g) ?? [];
   const words = wordMatches.length;
 
   const sentenceChunks = text

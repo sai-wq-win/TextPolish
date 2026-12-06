@@ -47,4 +47,16 @@ describe('citation-formatter parsing', () => {
       { family: 'Doe', given: 'R.' }
     ]);
   });
+
+  it('preserves braced corporate authors and disambiguates duplicate keys', () => {
+    const bib = `
+      @techreport{who2024, author={{World Health Organization}}, title={Guidelines.}, year={2024}}
+      @article{who2024, author={Lee, Min}, title={Follow-up}, year={2025}}
+    `;
+    const items = parseReferenceInputToCslItems(bib);
+    expect(items).toHaveLength(2);
+    expect(items[0].author).toEqual([{ literal: 'World Health Organization' }]);
+    expect(items[0].title).toBe('Guidelines');
+    expect(items[0].id).not.toBe(items[1].id);
+  });
 });
