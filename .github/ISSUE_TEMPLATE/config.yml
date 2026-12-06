@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the privacy notes
+    url: https://github.com/sai-wq-win/TextPolish/blob/main/PRIVACY.md
+    about: Understand what stays in your browser and what local data is retained.
+  - name: Read the contribution guide
+    url: https://github.com/sai-wq-win/TextPolish/blob/main/CONTRIBUTING.md
+    about: Learn the project guardrails before proposing a change.
