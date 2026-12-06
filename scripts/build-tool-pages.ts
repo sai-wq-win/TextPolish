@@ -5,7 +5,7 @@ import { TOOL_METADATA, type ToolMeta } from '../src/tools/metadata';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://textpolish.pages.dev').replace(/\/$/, '');
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://sai-wq-win.github.io/TextPolish').replace(/\/$/, '');
 
 const CSP =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'";

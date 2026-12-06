@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test('opens a tool deep link, highlights it, and asks for a file when none is selected', async ({ page }) => {
-  await page.goto('/app/#tool=merge-pdfs');
+  await page.goto('app/#tool=merge-pdfs');
 
   await expect(page.locator('#view-title')).toHaveText('Tools');
   const mergeButton = page.locator('button[data-tool-id="merge-pdfs"]');
@@ -11,7 +11,7 @@ test('opens a tool deep link, highlights it, and asks for a file when none is se
 });
 
 test('shows one combined toast when adding a file larger than 50 MB', async ({ page }, testInfo) => {
-  await page.goto('/app/');
+  await page.goto('app/');
   await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
 
   // Playwright limits inline buffers to 50 MB, so write the fixture to a temp path.

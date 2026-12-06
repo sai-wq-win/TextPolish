@@ -27,7 +27,7 @@ if (root) {
     for (const tool of tools) {
       const card = document.createElement('a');
       card.className = 'tool-link-card';
-      card.href = `/tools/${tool.slug}/`;
+      card.href = `${import.meta.env.BASE_URL}tools/${tool.slug}/`;
 
       const title = document.createElement('strong');
       title.textContent = tool.name;

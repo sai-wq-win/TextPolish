@@ -2,14 +2,14 @@
   "name": "TextPolish — Local Document Tools",
   "short_name": "TextPolish",
   "description": "Privacy-first, fully client-side document tools for students, teachers, and researchers.",
-  "start_url": "/app/",
-  "scope": "/",
+  "start_url": "./app/",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f6f7fb",
   "theme_color": "#4f46e5",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

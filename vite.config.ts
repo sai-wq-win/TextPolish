@@ -5,6 +5,27 @@ import { defineConfig, type Plugin } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// GitHub Pages project sites are served from a subpath such as /TextPolish/.
+// Local development, preview and CI keep the root base unless VITE_BASE is set.
+const base = (process.env.VITE_BASE || '/').replace(/\/+$/, '/');
+
+function rewriteRootLinks(): Plugin {
+  return {
+    name: 'textpolish-base-links',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        if (base === '/') return html;
+        return html.replace(/\b(href|src)="(\/[^"]*)"/g, (match, attr, value) => {
+          if (value.startsWith('//') || value === base || value.startsWith(base)) return match;
+          return `${attr}="${base}${value.slice(1)}"`;
+        });
+      }
+    }
+  };
+}
+
 function collectHtmlInputs(): Record<string, string> {
   const inputs: Record<string, string> = {
     main: path.resolve(__dirname, 'index.html'),
@@ -58,7 +79,8 @@ function emitAssetManifest(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [emitAssetManifest()],
+  base,
+  plugins: [rewriteRootLinks(), emitAssetManifest()],
   build: {
     assetsInlineLimit: 0,
     target: 'es2022',

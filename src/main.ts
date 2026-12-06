@@ -743,7 +743,7 @@ function markOfflineReady(): void {
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js')
+      .register(`${import.meta.env.BASE_URL}sw.js`)
       .then(() => navigator.serviceWorker.ready)
       .then(() => {
         if (navigator.serviceWorker.controller) {

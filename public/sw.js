@@ -1,4 +1,8 @@
 const CACHE_NAME = 'textpolish-v2';
+// Derive the deployment base from the registration scope so the same worker
+// works both at / and at a GitHub Pages subpath such as /TextPolish/.
+const BASE = new URL(self.registration.scope).pathname.replace(/\/+$/, '/');
+const withBase = path => `${BASE}${path.replace(/^\//, '')}`;
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -11,7 +15,7 @@ const APP_SHELL = [
   '/contact.html',
   '/manifest.webmanifest',
   '/icon.svg'
-];
+].map(withBase);
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -20,11 +24,11 @@ self.addEventListener('install', event => {
       await cache.addAll(APP_SHELL);
 
       try {
-        const res = await fetch('/asset-manifest.json');
+        const res = await fetch(withBase('/asset-manifest.json'));
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.assets) && data.assets.length > 0) {
-            await cache.addAll(data.assets);
+            await cache.addAll(data.assets.map(asset => withBase(asset)));
           }
         }
       } catch {
@@ -74,11 +78,11 @@ self.addEventListener('fetch', event => {
         return networkResponse;
       } catch {
         if (request.mode === 'navigate') {
-          if (url.pathname.startsWith('/app')) {
-            const appFallback = await cache.match('/app/index.html');
+          if (url.pathname.startsWith(withBase('/app'))) {
+            const appFallback = await cache.match(withBase('/app/index.html'));
             if (appFallback) return appFallback;
           }
-          const homeFallback = await cache.match('/index.html');
+          const homeFallback = await cache.match(withBase('/index.html'));
           if (homeFallback) return homeFallback;
         }
         return new Response('Offline — this page is not cached yet.', {
