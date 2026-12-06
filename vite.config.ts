@@ -7,7 +7,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // GitHub Pages project sites are served from a subpath such as /TextPolish/.
 // Local development, preview and CI keep the root base unless VITE_BASE is set.
-const base = (process.env.VITE_BASE || '/').replace(/\/+$/, '/');
+function normalizeBase(raw?: string): string {
+  const trimmed = (raw || '/').trim();
+  if (!trimmed || trimmed === '/') return '/';
+  const withLead = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLead.endsWith('/') ? withLead : `${withLead}/`;
+}
+
+const base = normalizeBase(process.env.VITE_BASE);
 
 function rewriteRootLinks(): Plugin {
   return {

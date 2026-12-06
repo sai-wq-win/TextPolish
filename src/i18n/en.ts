@@ -27,7 +27,7 @@ export const en = {
   'tools.loadingEngine': 'Loading engine…',
   'tools.selectPrompt': 'Select one or more files to enable matching tools.',
   'tools.readyCount': '{count} {unit} ready for your selected files.',
-  'tools.mixedWarning': 'Selected files are different types. Use the filter chips above to select one type, or run Submission pack.',
+  'tools.mixedWarning': 'Selected files are different types. Use the filter chips to select one type (or PDF + TXT/MD/DOCX for Submission pack).',
   'tools.noMatch': 'No tools match the current selection count or file type.',
   'tools.preselected': 'Highlighted "{name}" — add matching files or click it to begin.',
   'tools.addFileToStart': 'Add a file to start.',

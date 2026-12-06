@@ -1,4 +1,5 @@
 import { escapeHtml } from '../utils/format';
+import { trapModalFocus } from './focus-trap';
 
 export interface PaletteCommand {
   id: string;
@@ -15,6 +16,7 @@ export interface PaletteController {
 
 export function initPalette(getCommands: () => PaletteCommand[]): PaletteController {
   const backdrop = document.getElementById('palette-backdrop') as HTMLElement;
+  const dialog = document.getElementById('palette') as HTMLElement;
   const input = document.getElementById('palette-input') as HTMLInputElement;
   const list = document.getElementById('palette-list') as HTMLUListElement;
 
@@ -129,6 +131,9 @@ export function initPalette(getCommands: () => PaletteCommand[]): PaletteControl
 
   backdrop.addEventListener('click', e => {
     if (e.target === backdrop) close();
+  });
+  dialog.addEventListener('keydown', e => {
+    if (!backdrop.hidden) trapModalFocus(dialog, e);
   });
 
   return {

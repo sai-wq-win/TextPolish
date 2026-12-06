@@ -2,6 +2,7 @@ import { APP_VERSION, CONTACT_EMAIL, t } from '../i18n/en';
 import type { Tool, ToolResult } from '../tools/types';
 import { downloadBlob, escapeHtml } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
+import { trapModalFocus } from './focus-trap';
 
 export interface PanelController {
   openForTool(tool: Tool, files: File[]): Promise<void>;
@@ -227,7 +228,8 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
     if (showReorder) {
       const reorderWrap = document.createElement('div');
       reorderWrap.className = 'field';
-      reorderWrap.innerHTML = `<label>Image order (${escapeHtml(String(activeFiles.length))} files)</label><ul class="reorder-list"></ul>`;
+      const orderNoun = tool.id === 'images-to-pdf' ? 'Image order' : 'File order';
+      reorderWrap.innerHTML = `<label>${orderNoun} (${escapeHtml(String(activeFiles.length))} files)</label><ul class="reorder-list"></ul>`;
       optionsBody.appendChild(reorderWrap);
       renderReorderList();
     }
@@ -320,6 +322,9 @@ export function initResultPanel(onExported: (tool: Tool, files: File[]) => void)
 
   closeBtn.addEventListener('click', close);
   backdrop.addEventListener('click', close);
+  panel.addEventListener('keydown', e => {
+    if (!panel.hidden) trapModalFocus(panel, e);
+  });
 
   return {
     async openForTool(tool: Tool, files: File[]): Promise<void> {

@@ -51,15 +51,13 @@ export function initDropzone(opts: DropzoneOptions): void {
   }
 
   dropzoneEl.addEventListener('click', e => {
-    if (e.target instanceof HTMLElement && e.target.closest('label')) return;
+    if (e.target instanceof HTMLElement && e.target.closest('button, label, a, input')) return;
     inputEl.click();
   });
 
-  dropzoneEl.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      inputEl.click();
-    }
+  const chooseBtn = dropzoneEl.querySelector<HTMLButtonElement>('#choose-files-btn');
+  chooseBtn?.addEventListener('click', () => {
+    inputEl.click();
   });
 
   dropzoneEl.addEventListener('dragenter', e => {

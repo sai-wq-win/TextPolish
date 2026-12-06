@@ -8,10 +8,12 @@ import './styles/themes/high-contrast.css';
 import './styles/layout.css';
 
 import { t } from './i18n/en';
+import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID } from './tools/categories';
 import { TOOLS, getToolById, getToolsStatusHint, toolEnabled } from './tools/registry';
 import type { Tool } from './tools/types';
 import { initDropzone } from './ui/dropzone';
 import { renderFileList, syncFileSelectionInPlace, type FileEntry } from './ui/filelist';
+import { trapModalFocus } from './ui/focus-trap';
 import { initPalette, type PaletteCommand } from './ui/palette';
 import { initResultPanel } from './ui/panel';
 import { initThemeToggle } from './ui/theme-toggle';
@@ -91,7 +93,10 @@ const offlineBadgeEl = getEl<HTMLElement>('offline-badge');
 const offlineSubEl = getEl<HTMLElement>('offline-sub');
 const shortcutsTriggerBtn = getEl<HTMLButtonElement>('shortcuts-trigger');
 const shortcutsBackdropEl = getEl<HTMLElement>('shortcuts-backdrop');
+const shortcutsDialogEl = getEl<HTMLElement>('shortcuts-dialog');
 const shortcutsCloseBtn = getEl<HTMLButtonElement>('shortcuts-close');
+const navFilesCountEl = document.getElementById('nav-files-count');
+const navToolsCountEl = document.getElementById('nav-tools-count');
 const toastEl = getEl<HTMLElement>('toast');
 
 if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
@@ -151,6 +156,9 @@ shortcutsTriggerBtn.addEventListener('click', openShortcutsDialog);
 shortcutsCloseBtn.addEventListener('click', closeShortcutsDialog);
 shortcutsBackdropEl.addEventListener('click', e => {
   if (e.target === shortcutsBackdropEl) closeShortcutsDialog();
+});
+shortcutsDialogEl.addEventListener('keydown', e => {
+  if (!shortcutsBackdropEl.hidden) trapModalFocus(shortcutsDialogEl, e);
 });
 
 /* ===== STATE ===== */
@@ -364,9 +372,13 @@ function renderGoals(): void {
 /* ===== VIEW SWITCHING ===== */
 function setView(view: ViewId): void {
   mainEl.dataset.view = view;
+  mainEl.classList.remove('view-entering');
+  void mainEl.offsetWidth;
+  mainEl.classList.add('view-entering');
   viewTitleEl.textContent = VIEWS[view].title;
   viewSubEl.textContent = VIEWS[view].sub;
   settingsCardEl.toggleAttribute('hidden', view !== 'settings');
+  if (view !== 'tools') highlightedToolId = null;
 
   document.querySelectorAll<HTMLButtonElement>('.nav-item, .tabbar button').forEach(btn => {
     const active = btn.dataset.view === view;
@@ -478,31 +490,69 @@ function renderTools(): void {
   const selected = getSelectedFiles();
   toolsGridEl.innerHTML = '';
 
-  for (const tool of TOOLS) {
-    const enabled = toolEnabled(tool, selected);
-    const isRunning = runningToolId === tool.id;
-    const isHighlighted = highlightedToolId === tool.id;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.dataset.toolId = tool.id;
-    btn.className = isHighlighted ? 'tool-btn is-highlighted' : 'tool-btn';
-    btn.disabled = !enabled || isRunning;
-    btn.setAttribute(
-      'aria-label',
-      `${tool.name} — ${isRunning ? 'loading' : enabled ? 'ready' : 'disabled'}`
-    );
-    btn.innerHTML = `
-      <span class="tool-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tool.icon}</svg>
-      </span>
-      <span class="tool-name">${escapeHtml(isRunning ? t('tools.loadingEngine') : tool.name)}</span>
-      <span class="tool-desc">${escapeHtml(tool.desc)}</span>
-    `;
-    btn.addEventListener('click', () => {
-      void runToolById(tool.id);
-    });
-    toolsGridEl.appendChild(btn);
+  let readyCount = 0;
+
+  for (const cat of TOOL_CATEGORIES) {
+    const categoryTools = cat.toolIds
+      .map(id => getToolById(id))
+      .filter((tool): tool is Tool => Boolean(tool));
+    if (categoryTools.length === 0) continue;
+
+    const groupEl = document.createElement('div');
+    groupEl.className = 'tool-group';
+
+    const groupHead = document.createElement('div');
+    groupHead.className = 'tool-group-label';
+    groupHead.textContent = cat.label;
+
+    const groupGrid = document.createElement('div');
+    groupGrid.className = 'tool-group-grid';
+
+    for (const tool of categoryTools) {
+      const enabled = toolEnabled(tool, selected);
+      if (enabled) readyCount += 1;
+      const isRunning = runningToolId === tool.id;
+      const isHighlighted = highlightedToolId === tool.id;
+      const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).slice(0, 3).join(' · ');
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.toolId = tool.id;
+      btn.className = [
+        'tool-btn',
+        enabled ? 'is-ready' : '',
+        isHighlighted ? 'is-highlighted' : ''
+      ]
+        .filter(Boolean)
+        .join(' ');
+      btn.disabled = !enabled || isRunning;
+      btn.setAttribute(
+        'aria-label',
+        `${tool.name} — ${isRunning ? 'loading' : enabled ? 'ready' : 'disabled'}`
+      );
+      btn.innerHTML = `
+        <span class="tool-btn-top">
+          <span class="tool-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tool.icon}</svg>
+          </span>
+          ${formats ? `<span class="tool-fmt">${escapeHtml(formats)}</span>` : ''}
+        </span>
+        <span class="tool-name">${escapeHtml(isRunning ? t('tools.loadingEngine') : tool.name)}</span>
+        <span class="tool-desc">${escapeHtml(tool.desc)}</span>
+      `;
+      btn.addEventListener('click', () => {
+        highlightedToolId = null;
+        void runToolById(tool.id);
+      });
+      groupGrid.appendChild(btn);
+    }
+
+    groupEl.append(groupHead, groupGrid);
+    toolsGridEl.appendChild(groupEl);
   }
+
+  if (navFilesCountEl) navFilesCountEl.textContent = String(entries.length);
+  if (navToolsCountEl) navToolsCountEl.textContent = String(readyCount);
 
   toolsHintEl.textContent =
     selected.length > 0 ? t('files.selectedCount', { count: selected.length }) : 'Select files';

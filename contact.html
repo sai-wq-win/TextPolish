@@ -5,33 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
   <title>Contact — TextPolish</title>
-  <meta name="description" content="Contact the TextPolish maintainer via email." />
+  <meta name="description" content="Contact the TextPolish maintainer via email or GitHub." />
   <link rel="canonical" href="https://sai-wq-win.github.io/TextPolish/contact.html" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 </head>
-<body>
+<body class="editorial-page">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/"><span class="logo" aria-hidden="true">T</span><span>TextPolish</span></a>
+      <a class="wordmark" href="/">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M12 5v14"/><circle cx="17.5" cy="17.5" r="2.2" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span>TextPolish</span>
+      </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="/">Home</a>
+        <a href="/#tools">18 Tools</a>
         <a class="btn-primary" href="/app/">Open workspace</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
       </nav>
     </div>
   </header>
   <main id="main-content" class="site-main">
     <article class="prose">
+      <span class="mono-label">Contact</span>
       <h1>Contact</h1>
-      <p>TextPolish has no web forms and makes no network requests. To report a bug, suggest a tool, or ask a question, send an email directly:</p>
-      <p><a class="btn-primary" href="mailto:support@textpolish.example?subject=TextPolish%20Feedback">Email support@textpolish.example</a></p>
+      <p>TextPolish has no web forms and makes no network requests. To report a bug, suggest a tool, or ask a question, open an issue on GitHub or send an email directly:</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/sai-wq-win/TextPolish/issues" rel="noopener noreferrer">Open GitHub issue</a>
+        <a class="btn-secondary" href="mailto:support@textpolish.example?subject=TextPolish%20Feedback">Email support@textpolish.example</a>
+      </div>
       <p>Please never attach private student or research documents unless you have redacted them first.</p>
     </article>
   </main>
   <footer class="site-footer">
     <div class="site-footer-inner">
-      <span>TextPolish</span>
+      <div class="footer-brand">
+        <strong>TextPolish</strong>
+        <span>Local-only document instruments · MIT Open Source</span>
+      </div>
       <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/app/">Workspace</a>
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
         <a href="/about.html">About</a>

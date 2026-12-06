@@ -1,6 +1,6 @@
 node_modules/
 dist/
-tools/
+/tools/
 playwright-report/
 test-results/
 .DS_Store
