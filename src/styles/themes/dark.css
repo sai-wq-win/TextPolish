@@ -1,27 +1,49 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111214;
-  --surface: #181a1d;
-  --surface-subtle: #202327;
-  --surface-elevated: #1e2024;
-  --border: #2c3036;
-  --border-strong: #414750;
-  --text: #f1eee8;
-  --muted: #a29f97;
-  --accent: #e58555;
-  --accent-hover: #ed996e;
-  --accent-soft: rgba(229, 133, 85, 0.14);
-  --on-accent: #111214;
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.14);
-  --success: #4ade80;
-  --success-soft: rgba(74, 222, 128, 0.14);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --backdrop: rgba(0, 0, 0, 0.62);
-  --toast-bg: #f1eee8;
-  --toast-text: #111214;
-  --grid-tint: rgba(241, 238, 232, 0.03);
+  /* Hallmark Console dark mode: 3 lightness steps + inset top hairlines, zero drop shadows */
+  --bg: #121211;
+  --surface: #181816;
+  --surface-elevated: #1e1e1c;
+  --surface-subtle: #1c1c1a;
+  --surface-hover: #262624;
+  --border: #2c2c29;
+  --border-strong: #42423d;
+  --text: #f5f5f3;
+  --text-2: #c9c9c4;
+  --muted: #989892;
+
+  /* Console warm amber signal with dark ink text (>=9:1 contrast) */
+  --accent: #f0b354;
+  --accent-hover: #f6c474;
+  --accent-signal: #ff7136;
+  --accent-soft: rgb(240 179 84 / 0.14);
+  --on-accent: #121211;
+  --focus-ring: #f0b354;
+
+  --ink-band: #161614;
+  --ink-band-raise: #1e1e1c;
+  --ink-band-hover: #262624;
+  --on-ink: #f5f5f3;
+  --on-ink-2: #c9c9c4;
+  --on-ink-muted: #989892;
+  --on-ink-line: rgb(245 245 243 / 0.13);
+  --on-ink-line-2: rgb(245 245 243 / 0.24);
+
+  --danger: #f47676;
+  --danger-soft: rgb(244 118 118 / 0.14);
+  --success: #5bd38d;
+  --success-soft: rgb(91 211 141 / 0.14);
+  --warning: #f0b354;
+  --warning-soft: rgb(240 179 84 / 0.14);
+
+  --shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-md: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.1);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.09);
+  --inset-lit: inset 0 1px 0 rgb(255 255 255 / 0.07);
+
+  --backdrop: rgb(8 8 7 / 0.72);
+  --toast-bg: #f5f5f3;
+  --toast-text: #121211;
+  --grid-tint: rgb(245 245 243 / 0.04);
+  --glow-tint: rgb(240 179 84 / 0.065);
 }

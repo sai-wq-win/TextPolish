@@ -273,7 +273,7 @@ async function renderRecent(): Promise<void> {
   for (const item of items.slice(0, 10)) {
     const li = document.createElement('li');
     li.className = 'recent-item';
-    const label = `${item.toolName} · ${item.fileNames.join(', ')}`;
+    const label = `${item.toolName}: ${item.fileNames.join(', ')}`;
 
     const textSpan = document.createElement('span');
     textSpan.className = 'recent-text';
@@ -513,7 +513,7 @@ function renderTools(): void {
       if (enabled) readyCount += 1;
       const isRunning = runningToolId === tool.id;
       const isHighlighted = highlightedToolId === tool.id;
-      const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).slice(0, 3).join(' · ');
+      const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).slice(0, 3).join(', ');
 
       const btn = document.createElement('button');
       btn.type = 'button';

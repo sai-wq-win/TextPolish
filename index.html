@@ -3,84 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'"
-  />
-  <title>TextPolish — Local-First Document Studio</title>
-  <meta name="description" content="Free, open-source, offline-capable PDF, Word, Markdown, and citation tools for students, teachers, and researchers. Everything runs in your browser. 0 bytes uploaded." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
+  <title>TextPolish: Local text, PDF, and citation toolkit</title>
+  <meta name="description" content="Eighteen browser-only instruments for writers, students, and researchers. Edit, clean, merge, split, format citations, and export files offline with zero uploads." />
   <link rel="canonical" href="https://sai-wq-win.github.io/TextPolish/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="TextPolish — Local-First Document Studio" />
-  <meta property="og:description" content="Merge PDFs, format citations, check limits, clean text, and strip metadata locally in your browser. No account, no trackers, nothing uploaded." />
-  <meta property="og:url" content="https://sai-wq-win.github.io/TextPolish/" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="TextPolish — Local-First Document Studio" />
-  <meta name="twitter:description" content="100% client-side document tools for students, teachers, and researchers. 0 bytes uploaded." />
-  <meta name="theme-color" content="#b83714" />
-  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebApplication",
-        "name": "TextPolish",
-        "url": "https://sai-wq-win.github.io/TextPolish/",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "description": "Privacy-first, fully client-side document tools for students, teachers, and researchers."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Do my files ever leave my device?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. All processing runs inside your browser tab and our Content-Security-Policy blocks outbound connections with connect-src 'none'." }
-          },
-          {
-            "@type": "Question",
-            "name": "What are the file size limits?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Files over 50 MB trigger a slow-processing warning, and files over 200 MB are refused so your browser tab does not run out of memory." }
-          },
-          {
-            "@type": "Question",
-            "name": "Does TextPolish support scanned PDFs (OCR)?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. PDF to text extracts embedded text layers only and warns you when a PDF appears to be scanned." }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I use TextPolish offline?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Yes. After your first visit, the service worker caches the app shell and tool engines so you can use it in airplane mode." }
-          }
-        ]
-      }
-    ]
-  }
-  </script>
+  <link rel="manifest" href="/manifest.webmanifest" />
 </head>
 <body class="editorial-page">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <noscript>
-    <div class="noscript-banner">TextPolish runs all document tools locally using JavaScript. Please enable JavaScript to open the workspace.</div>
+    <div class="noscript-banner">TextPolish runs in your browser and requires JavaScript enabled to process files locally.</div>
   </noscript>
 
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/">
-        <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M12 5v14"/><circle cx="17.5" cy="17.5" r="2.2" fill="currentColor" stroke="none"/></svg>
-        </span>
+      <a class="wordmark" href="/" aria-label="TextPolish home">
+        <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#how-it-works">Workflow</a>
         <a href="#tools">18 Tools</a>
-        <a href="#privacy-proof">Verification</a>
-        <a href="#faq">FAQ</a>
+        <a href="#how">Workflow</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy</a>
         <a class="btn-primary" href="/app/">Open workspace</a>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -91,159 +37,196 @@
   </header>
 
   <main id="main-content" class="site-main">
-    <section class="hero-editorial" aria-labelledby="hero-heading">
-      <div class="hero-copy">
-        <div class="hero-kicker">
-          <span class="badge"><span class="dot" aria-hidden="true"></span>0 bytes uploaded</span>
-          <span class="kicker-meta">Free · Open source · No account</span>
+    <section class="hero-band">
+      <div class="hero-guides" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-stack">
+          <h1>Polish text and PDFs on your own desk.</h1>
+          <p class="hero-lead">Eighteen local instruments for manuscripts, PDFs, citations, and submission bundles. No servers, accounts, or uploads.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="/app/">Open workspace</a>
+            <a class="btn-secondary" href="#tools">Browse all 18 tools</a>
+          </div>
+          <div class="hero-pill-bar">
+            <span class="caret" aria-hidden="true">$</span>
+            <code>connect-src 'none' — offline Service Worker enabled</code>
+            <a href="/privacy.html">Verify policy</a>
+          </div>
         </div>
-        <h1 id="hero-heading">Document craft that <em>never leaves</em> your desk.</h1>
-        <p class="hero-lead">Edit PDFs, check word &amp; page limits, format citations in five styles, compare drafts, and strip metadata—executed strictly inside your browser tab.</p>
-        <div class="hero-actions">
-          <a class="btn-primary" href="/app/">Open workspace</a>
-          <a class="btn-secondary" href="#tools">Browse 18 tools</a>
+
+        <div class="specimen-wrap" aria-label="Workspace preview">
+          <div class="specimen" id="hero-specimen">
+            <div class="specimen-bar">
+              <div class="specimen-brand">
+                <span class="logo-slash" aria-hidden="true">/</span>
+                <span>Local workbench</span>
+              </div>
+              <div class="seg" role="tablist" aria-label="Specimen workflow mode">
+                <button class="seg-pill" type="button" role="tab" aria-selected="true" data-specimen-tab="writing">Writing and limits</button>
+                <button class="seg-pill" type="button" role="tab" aria-selected="false" data-specimen-tab="pdf">PDF bench</button>
+                <button class="seg-pill" type="button" role="tab" aria-selected="false" data-specimen-tab="citations">Citations</button>
+              </div>
+              <span class="specimen-state">0 bytes uploaded</span>
+            </div>
+            <div class="specimen-body" id="specimen-content">
+              <div class="specimen-pane">
+                <strong>Sample run: thesis-chapter-3.docx</strong>
+                <div class="specimen-rows">
+                  <div class="specimen-row">
+                    <span class="num">01</span>
+                    <strong>Word and page limit checker</strong>
+                    <span>2,480 / 2,500 words</span>
+                  </div>
+                  <div class="specimen-row">
+                    <span class="num">02</span>
+                    <strong>Readability and sentence cadence</strong>
+                    <span>Grade 11.4, clear</span>
+                  </div>
+                  <div class="specimen-row">
+                    <span class="num">03</span>
+                    <strong>Clean whitespace and smart punctuation</strong>
+                    <span>14 fixes ready</span>
+                  </div>
+                </div>
+              </div>
+              <div class="specimen-pane specimen-pane--subtle">
+                <strong>Direct launch in workspace</strong>
+                <p style="font-size: var(--text-sm); color: var(--text-2);">Open any instrument directly with local IndexedDB history and zero cloud round-trips.</p>
+                <div class="hero-actions" style="justify-content: start;">
+                  <a class="btn-primary btn-sm" href="/app/#tool=limit-checker">Run limit checker</a>
+                  <a class="btn-secondary btn-sm" href="/tools/count-words/">Read guide</a>
+                </div>
+              </div>
+            </div>
+            <dl class="specimen-meta">
+              <div class="specimen-cell">
+                <dt>Execution</dt>
+                <dd>Browser JavaScript and WebAssembly</dd>
+              </div>
+              <div class="specimen-cell">
+                <dt>Privacy guarantee</dt>
+                <dd>CSP connect-src 'none'</dd>
+              </div>
+              <div class="specimen-cell">
+                <dt>Offline availability</dt>
+                <dd>Full Service Worker precache</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </div>
+    </section>
 
-      <aside class="ledger-card" aria-label="Local execution specifications">
-        <div class="ledger-head">
-          <span class="mono-label">Runtime Specification</span>
-          <span class="ledger-status">Local Tab Only</span>
+    <section id="how" class="sec-band sec-band--tight">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Built to stay local from drop to export</h2>
+          <p class="sec-head-sub">Every document engine ships inside the static bundle so airplane mode works identically to desktop online sessions.</p>
         </div>
-        <dl class="ledger-rows">
-          <div class="ledger-row">
-            <dt>Outbound network</dt>
-            <dd><code>connect-src 'none'</code></dd>
+        <div class="how-grid">
+          <article class="how-card">
+            <div class="how-art" aria-hidden="true">
+              <div class="art-pill">thesis-draft-v4.docx</div>
+              <div class="art-pill">appendix-scans.pdf</div>
+              <div class="art-pill art-pill--ink">bib-sources.bib</div>
+            </div>
+            <h3>Stage files in memory</h3>
+            <p>Drop drafts, PDFs, images, or BibTeX straight into the browser tab. Nothing touches a server.</p>
+          </article>
+          <article class="how-card">
+            <div class="how-art" aria-hidden="true">
+              <div class="art-pill">APA 7 / MLA 9 / IEEE</div>
+              <div class="art-pill">Clean text and diff</div>
+              <div class="art-pill">Merge, split, redact</div>
+            </div>
+            <h3>Pick one of 18 instruments</h3>
+            <p>Each tool becomes active once matching files are selected in the queue.</p>
+          </article>
+          <article class="how-card">
+            <div class="how-art" aria-hidden="true">
+              <div class="art-pill">Pages 1-4 rotated 90 deg</div>
+              <div class="art-pill">Metadata stripped</div>
+              <div class="art-pill">Duplicate cite flagged</div>
+            </div>
+            <h3>Inspect before saving</h3>
+            <p>Preview text changes, page counts, readability grades, or bundle contents live in the drawer.</p>
+          </article>
+          <article class="how-card">
+            <div class="how-art how-art--ink" aria-hidden="true">
+              <div>$ connect-src 'none'</div>
+              <div>
+                <div class="art-line-ok">✓ PDF engine loaded locally</div>
+                <div class="art-line-ok">✓ Zero outbound sockets</div>
+                <div class="art-line-ok">✓ Export saved to disk</div>
+              </div>
+              <div class="specimen-state" style="width: fit-content;">0 bytes uploaded</div>
+            </div>
+            <h3>Export with proof</h3>
+            <p>Save cleaned text, DOCX, ZIP bundles, or redacted PDFs offline in one click.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="sec-band sec-band--tight">
+      <div class="container">
+        <div class="sec-head">
+          <h2>Eighteen instruments, organized by craft</h2>
+          <p class="sec-head-sub">Filter by category, search by file format, or launch any dedicated tool guide.</p>
+        </div>
+        <div id="landing-tools-root"></div>
+      </div>
+    </section>
+
+    <div class="band-ink">
+      <section class="trust-section" aria-labelledby="trust-heading">
+        <div class="trust-head">
+          <h2 id="trust-heading">Private by browser policy, ready in airplane mode.</h2>
+          <p>Verify every guarantee directly in browser DevTools. No account walls, tracking beacons, or hidden remote APIs exist anywhere in the bundle.</p>
+        </div>
+        <dl class="spec-rows">
+          <div class="spec-row">
+            <dt>Network policy</dt>
+            <dd>connect-src 'none'; object-src 'none'; form-action 'none'</dd>
+            <span class="spec-tag">Enforced by CSP</span>
           </div>
-          <div class="ledger-row">
-            <dt>Account / telemetry</dt>
-            <dd>None required · 0 trackers</dd>
+          <div class="spec-row">
+            <dt>Document engines</dt>
+            <dd>pdf-lib, pdfjs-dist, mammoth, citeproc, fflate</dd>
+            <span class="spec-tag">Lazy chunks</span>
           </div>
-          <div class="ledger-row">
-            <dt>Supported formats</dt>
-            <dd>PDF, DOCX, TXT, MD, JPG, PNG, BIB</dd>
+          <div class="spec-row">
+            <dt>Local persistence</dt>
+            <dd>IndexedDB (last 10 tool runs) + localStorage preferences</dd>
+            <span class="spec-tag">Clearable anytime</span>
           </div>
-          <div class="ledger-row">
-            <dt>Offline engine</dt>
-            <dd>Service Worker + IndexedDB history</dd>
-          </div>
-          <div class="ledger-row">
-            <dt>Tab safety guard</dt>
-            <dd>50 MB warn · 200 MB hard cap</dd>
+          <div class="spec-row">
+            <dt>Themes and motion</dt>
+            <dd>Light, Dark, Paper, Midnight, High Contrast</dd>
+            <span class="spec-tag">WCAG AA verified</span>
           </div>
         </dl>
-      </aside>
-    </section>
+      </section>
 
-    <section id="how-it-works" class="section" aria-labelledby="how-heading">
-      <div class="section-head">
-        <span class="mono-label">01 / Workflow</span>
-        <h2 id="how-heading" class="section-title">Three steps, zero server queues.</h2>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <span class="step-num">01</span>
-          <h3>Drop files locally</h3>
-          <p class="section-sub">Open PDFs, Word documents, Markdown, plain text, scans, or BibTeX files directly in tab memory. Nothing crosses the wire.</p>
+      <footer class="site-footer">
+        <div class="site-footer-inner">
+          <div class="footer-brand">
+            <strong>TextPolish</strong>
+            <span>Local-only document toolkit, MIT Open Source</span>
+          </div>
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a href="/app/">Workspace</a>
+            <a href="/privacy.html">Privacy</a>
+            <a href="/terms.html">Terms</a>
+            <a href="/about.html">About</a>
+            <a href="/changelog.html">Changelog</a>
+            <a href="/contact.html">Contact</a>
+          </nav>
         </div>
-        <div class="step-card">
-          <span class="step-num">02</span>
-          <h3>Run matching tools</h3>
-          <p class="section-sub">Compatible tools unlock automatically based on your selection. Heavy engines load on demand only when invoked.</p>
-        </div>
-        <div class="step-card">
-          <span class="step-num">03</span>
-          <h3>Inspect &amp; export</h3>
-          <p class="section-sub">Review inline previews, diff highlights, and validation alerts before saving clean files straight from memory.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="tools" class="section" aria-labelledby="tools-heading">
-      <div class="section-head">
-        <span class="mono-label">02 / Catalogue</span>
-        <h2 id="tools-heading" class="section-title">Eighteen focused instruments.</h2>
-        <p class="section-sub">Filter by discipline, workflow, or format. Open any guide or launch directly in the workspace.</p>
-      </div>
-      <div id="landing-tools-root" class="directory-root"></div>
-    </section>
-
-    <section id="privacy-proof" class="section" aria-labelledby="proof-heading">
-      <div class="section-head">
-        <span class="mono-label">03 / Verification</span>
-        <h2 id="proof-heading" class="section-title">Verifiable privacy, not a marketing promise.</h2>
-      </div>
-      <div class="proof-grid">
-        <div class="proof-box">
-          <h3>Enforced by browser CSP</h3>
-          <p>Every page serves a strict Content-Security-Policy with <code>connect-src 'none'</code>, instructing your browser to block outbound <code>fetch</code>, XHR, and WebSocket calls.</p>
-        </div>
-        <div class="proof-box">
-          <h3>Verify in DevTools</h3>
-          <p>Open the <a href="/app/">workspace</a>, press <code>F12</code>, switch to the <strong>Network</strong> tab, add a confidential draft, and run any tool—you will observe zero upload requests.</p>
-        </div>
-        <div class="proof-box">
-          <h3>Airplane-mode ready</h3>
-          <p>Visit <a href="/app/">/app/</a> once, switch off Wi-Fi or turn on Airplane Mode, and keep working. Tool bundles and CSL styles remain cached locally.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section" aria-labelledby="faq-heading">
-      <div class="section-head">
-        <span class="mono-label">04 / Reference</span>
-        <h2 id="faq-heading" class="section-title">Questions &amp; honest limits</h2>
-      </div>
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>Which file formats are supported?</summary>
-          <p>PDF (<code>.pdf</code>), plain text (<code>.txt</code>), Markdown (<code>.md</code>), Word (<code>.docx</code>), JPEG/PNG images (<code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>), and BibTeX (<code>.bib</code>).</p>
-        </details>
-        <details class="faq-item">
-          <summary>Are there file size limits?</summary>
-          <p>Yes. Because everything runs inside your browser's RAM, TextPolish warns above 50 MB and refuses files over 200 MB to prevent tab crashes.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Can TextPolish read scanned PDFs (OCR)?</summary>
-          <p>No. PDF to text extracts embedded text layers only. If a PDF consists of scanned images, TextPolish informs you clearly instead of guessing.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Does it work completely offline?</summary>
-          <p>Yes. Once you visit the production site, the local Service Worker caches the pages, self-hosted fonts, and tool engines so every tool works without internet access.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Are my files saved anywhere on my device?</summary>
-          <p>No. Files live strictly in temporary tab memory and vanish when you close the tab. Only your theme, writing goals, and the last 10 tool/file names are stored locally.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Can I trust the citation formatter blindly?</summary>
-          <p>No. It uses locally bundled CSL styles via citeproc-js, but edge cases occur. Always verify formatted references against your department or journal style guide.</p>
-        </details>
-        <details class="faq-item">
-          <summary>How is TextPolish funded and licensed?</summary>
-          <p>TextPolish is free and MIT-licensed open-source software hosted statically with no ads, no tracking, and no user accounts.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="site-footer-inner">
-      <div class="footer-brand">
-        <strong>TextPolish</strong>
-        <span>Local-only document instruments · MIT Open Source</span>
-      </div>
-      <nav class="footer-links" aria-label="Footer navigation">
-        <a href="/app/">Workspace</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/about.html">About</a>
-        <a href="/changelog.html">Changelog</a>
-        <a href="/contact.html">Contact</a>
-        <a href="https://github.com/sai-wq-win/TextPolish" rel="noopener noreferrer">GitHub</a>
-      </nav>
+      </footer>
     </div>
-  </footer>
+  </main>
 
   <script type="module" src="/src/landing.ts"></script>
 </body>
