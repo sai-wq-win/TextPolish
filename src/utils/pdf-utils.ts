@@ -221,7 +221,8 @@ export function stripPdfMetadata(doc: PDFDocument): StripMetadataSummary {
       const entryRef = annotsArr.get(i);
       const annotDict = asDict(doc, entryRef);
       if (!annotDict) continue;
-      const subtype = annotDict.get(findDictKey(annotDict, '/Subtype')!)?.toString();
+      const subKey = findDictKey(annotDict, '/Subtype');
+      const subtype = subKey ? annotDict.get(subKey)?.toString() : undefined;
 
       if (subtype === '/FileAttachment') {
         annotsArr.remove(i);
@@ -232,10 +233,15 @@ export function stripPdfMetadata(doc: PDFDocument): StripMetadataSummary {
 
       if (subtype !== '/Link') {
         let strippedHere = false;
-        for (const propName of ['/T', '/CreationDate', '/M']) {
+        // Preserve interactive form field names (/T on /Widget) while scrubbing markup annotation authors/timestamps/rich-text bodies.
+        const propNames =
+          subtype === '/Widget' ? ['/CreationDate', '/M'] : ['/T', '/CreationDate', '/M', '/RC'];
+        for (const propName of propNames) {
           const propKey = findDictKey(annotDict, propName);
           if (propKey) {
+            const propVal = annotDict.get(propKey);
             annotDict.delete(propKey);
+            deleteRefTreeObjects(doc, propVal);
             strippedHere = true;
           }
         }

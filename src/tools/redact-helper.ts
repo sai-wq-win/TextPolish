@@ -18,23 +18,22 @@ export interface RedactResult {
 
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 // Avoid lookbehind so Safari <16.4 never throws a parse-time SyntaxError.
-// Match +intl (2-4 groups, 7-15 digits), (area) number, or 3-group local numbers; skip 4x4 ORCID-like chains via suffix guard.
+// Match +intl (2-5 groups, 7-15 digits), (area) number, 3-group local numbers, or 5+5 mobile format.
 const PHONE_RE =
-  /(^|[^\w+])((?:\+\d{1,3}(?:[\s.-]?\(?\d{1,5}\)?){2,4})|(?:\(\d{2,5}\)[\s.-]?\d{3,4}[\s.-]?\d{3,4})|(?:\d{2,4}[\s.-]\d{3,4}[\s.-]\d{4}))(?![\w-])/g;
-// Avoid lookbehind and avoid corrupting DOI path numbers (e.g. 10.1000/12345678) or hyphenated ORCIDs (0000-0002-...).
+  /(^|[^\w+])((?:\+\d{1,3}(?:[\s.-]?\(?\d{1,5}\)?){2,5})|(?:\(\d{2,5}\)[\s.-]?\d{3,4}[\s.-]?\d{3,4})|(?:\d{2,4}[\s.-]\d{3,4}[\s.-]\d{4})|(?:\d{5}[\s.-]\d{5}))(?![\w-])/g;
+// Avoid lookbehind, protect DOIs/ORCIDs, and avoid false positives on academic figure/standard prefixes (FIG/ISO/NY 10001).
 const ID_RE =
-  /(^|[^/\w.-])(\d{3}-\d{2}-\d{4}|[A-Z]{2,4}[- ]?\d{5,10}|\d{8,12})(?![\w-])/g;
+  /(^|[^/\w.-])(\d{3}-\d{2}-\d{4}|(?:ID|STU|EMP|SID|UID|REF|SSN|TIN|MRN|PAT)[- :\u00A0]?\d{5,10}|[A-Z]{2,4}-\d{5,10}|\d{8,12})(?![\w-])/g;
+const NON_ID_PREFIX_RE = /^(?:FIG|TBL|TAB|EQ|SEC|CH|ISO|IEC|RFC|IEEE|DOI|ISBN|ISSN|PMID|VOL|NO|APP|PART)-/i;
 
 function maskSampleValue(kind: 'EMAIL' | 'PHONE' | 'ID', raw: string): string {
   if (kind === 'EMAIL') {
     const at = raw.indexOf('@');
     if (at <= 0) return '[EMAIL] ***';
-    const local = raw.slice(0, at);
-    const domain = raw.slice(at + 1);
-    return `[EMAIL] ${local[0]}***@${domain}`;
+    return `[EMAIL] ${raw[0]}***@***.***`;
   }
-  const tail = raw.slice(-Math.min(3, raw.length));
-  return `[${kind}] ***${tail}`;
+  const digitCount = raw.replace(/\D/g, '').length;
+  return `[${kind}] [masked, ${digitCount || raw.length} ${digitCount ? 'digits' : 'chars'}]`;
 }
 
 export function redactText(text: string, opts: RedactOptions): RedactResult {
@@ -66,7 +65,10 @@ export function redactText(text: string, opts: RedactOptions): RedactResult {
   }
 
   if (opts.ids) {
-    masked = masked.replace(ID_RE, (_full, lead: string, match: string) => {
+    masked = masked.replace(ID_RE, (full, lead: string, match: string) => {
+      if (NON_ID_PREFIX_RE.test(match)) {
+        return full;
+      }
       idCount++;
       if (samples.length < 15) samples.push(maskSampleValue('ID', match));
       return `${lead}[REDACTED-ID]`;

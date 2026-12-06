@@ -98,5 +98,26 @@ describe('citation-formatter parsing', () => {
       expect(text).not.toContain('&#38;');
       expect(text).toContain('Local Citations');
     }
+
+    // Parenthesis-delimited BibTeX, missing fields, and URL fallback across all 5 styles
+    const edgeBib = new File(
+      [
+        `@misc{web2024, title={Web Guide}, url={https://example.org/guide}, year={2024}}
+         @article(paren, author="Doe, John", title="Undated Paper", journal="J. Notes")`
+      ],
+      'edge.bib'
+    );
+    const parenParsed = parseReferenceInputToCslItems(`@article(p1, author="Kim, M.", title="Parens", year=2024)`);
+    expect(parenParsed[0].author).toEqual([{ family: 'Kim', given: 'M.' }]);
+
+    for (const style of ['apa', 'mla', 'harvard', 'ieee', 'chicago']) {
+      const res = await citationFormatterTool.run([edgeBib], {
+        values: { style, format: 'txt', pastedRefs: '' }
+      });
+      const text = await res.outputs[0].blob.text();
+      expect(text).toContain('https://example.org/guide');
+      expect(text).not.toContain('J. Notes,.');
+      if (style === 'apa') expect(text).toContain('(n.d.)');
+    }
   });
 });

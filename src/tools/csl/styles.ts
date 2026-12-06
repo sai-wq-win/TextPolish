@@ -33,9 +33,16 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
     </names>
   </macro>
   <macro name="issued">
-    <date variable="issued" prefix="(" suffix=")">
-      <date-part name="year"/>
-    </date>
+    <choose>
+      <if variable="issued">
+        <date variable="issued" prefix="(" suffix=")">
+          <date-part name="year"/>
+        </date>
+      </if>
+      <else>
+        <text term="no date" form="short" prefix="(" suffix=")"/>
+      </else>
+    </choose>
   </macro>
   <citation><layout prefix="(" suffix=")" delimiter="; "><text macro="author"/><text macro="issued"/></layout></citation>
   <bibliography hanging-indent="true">
@@ -56,7 +63,10 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
           </group>
           <text variable="publisher"/>
         </group>
-        <text variable="DOI" prefix="https://doi.org/"/>
+        <choose>
+          <if variable="DOI"><text variable="DOI" prefix="https://doi.org/"/></if>
+          <else-if variable="URL"><text variable="URL"/></else-if>
+        </choose>
       </group>
     </layout>
   </bibliography>
@@ -88,7 +98,10 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
           <date variable="issued"><date-part name="year"/></date>
           <text variable="page" prefix="pp. "/>
         </group>
-        <text variable="DOI" prefix="https://doi.org/"/>
+        <choose>
+          <if variable="DOI"><text variable="DOI" prefix="https://doi.org/"/></if>
+          <else-if variable="URL"><text variable="URL"/></else-if>
+        </choose>
       </group>
     </layout>
   </bibliography>
@@ -112,13 +125,16 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
       <group delimiter=" ">
         <text macro="author"/>
         <date variable="issued" prefix="(" suffix=")"><date-part name="year"/></date>
-        <text variable="title" quotes="true" suffix=","/>
-        <text variable="container-title" font-style="italic" suffix=","/>
         <group delimiter=", ">
+          <text variable="title" quotes="true"/>
+          <text variable="container-title" font-style="italic"/>
           <group><text variable="volume"/><text variable="issue" prefix="(" suffix=")"/></group>
           <text variable="page" prefix="pp. "/>
           <text variable="publisher"/>
-          <text variable="DOI" prefix="doi:"/>
+          <choose>
+            <if variable="DOI"><text variable="DOI" prefix="doi:"/></if>
+            <else-if variable="URL"><text variable="URL"/></else-if>
+          </choose>
         </group>
       </group>
     </layout>
@@ -149,7 +165,10 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
         <text variable="page" prefix="pp. "/>
         <text variable="publisher"/>
         <date variable="issued"><date-part name="year"/></date>
-        <text variable="DOI" prefix="doi: "/>
+        <choose>
+          <if variable="DOI"><text variable="DOI" prefix="doi: "/></if>
+          <else-if variable="URL"><text variable="URL"/></else-if>
+        </choose>
       </group>
     </layout>
   </bibliography>
@@ -183,7 +202,10 @@ export const CSL_STYLES: Record<CitationStyleId, { label: string; xml: string }>
           </group>
         </group>
         <text variable="publisher"/>
-        <text variable="DOI" prefix="https://doi.org/"/>
+        <choose>
+          <if variable="DOI"><text variable="DOI" prefix="https://doi.org/"/></if>
+          <else-if variable="URL"><text variable="URL"/></else-if>
+        </choose>
       </group>
     </layout>
   </bibliography>

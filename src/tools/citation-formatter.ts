@@ -122,7 +122,7 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
   const trimmed = raw.trim();
   if (!trimmed) return [];
 
-  if (trimmed.includes('@') && trimmed.includes('{')) {
+  if (/@[A-Za-z0-9_-]+\s*[{(]/.test(trimmed)) {
     const bibEntries = parseBibTeX(trimmed);
     if (bibEntries.length > 0) {
       const seenIds = new Set<string>();
