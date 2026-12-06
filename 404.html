@@ -4,16 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
-  <title>Page not found — TextPolish</title>
+  <title>Page not found: TextPolish</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 </head>
 <body class="editorial-page">
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/">
-        <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M12 5v14"/><circle cx="17.5" cy="17.5" r="2.2" fill="currentColor" stroke="none"/></svg>
-        </span>
+      <a class="wordmark" href="/" aria-label="TextPolish home">
+        <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
@@ -27,13 +25,16 @@
     </div>
   </header>
   <main class="site-main">
-    <section class="hero">
-      <span class="mono-label">404</span>
-      <h1>Page not found</h1>
-      <p>The page you requested does not exist on this site.</p>
-      <div class="hero-actions">
-        <a class="btn-primary" href="/app/">Open workspace</a>
-        <a class="btn-secondary" href="/">Back to home</a>
+    <section class="hero-band">
+      <div class="container">
+        <div class="hero-stack">
+          <h1>Page not found</h1>
+          <p class="hero-lead">The page you requested does not exist on this site.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="/app/">Open workspace</a>
+            <a class="btn-secondary" href="/">Back to home</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>

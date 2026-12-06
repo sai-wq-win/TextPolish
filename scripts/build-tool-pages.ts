@@ -73,9 +73,7 @@ function renderToolPage(tool: ToolMeta): string {
   <header class="site-header">
     <div class="site-header-inner">
       <a class="wordmark" href="/">
-        <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M12 5v14"/><circle cx="17.5" cy="17.5" r="2.2" fill="currentColor" stroke="none"/></svg>
-        </span>
+        <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
@@ -99,14 +97,14 @@ function renderToolPage(tool: ToolMeta): string {
     </nav>
 
     <section class="tool-hero-split">
-      <div class="hero">
-        <span class="badge"><span class="dot" aria-hidden="true"></span>0 bytes uploaded</span>
+      <div class="tool-hero-copy">
         <h1>${esc(tool.name)}</h1>
-        <p>${esc(tool.shortDesc)}</p>
+        <p class="hero-lead">${esc(tool.shortDesc)}</p>
+        <span class="badge">0 bytes uploaded</span>
         <div class="tool-formats">
           ${formats.map(f => `<span class="format-pill">${esc(f)}</span>`).join('')}
         </div>
-        <div class="hero-actions">
+        <div class="hero-actions" style="justify-content: start;">
           <a class="btn-primary" href="/app/#tool=${esc(tool.id)}">Open workspace</a>
           <a class="btn-secondary" href="/#tools">Back to all tools</a>
         </div>
@@ -114,7 +112,7 @@ function renderToolPage(tool: ToolMeta): string {
 
       <aside class="ledger-card" aria-label="Tool details">
         <div class="ledger-head">
-          <span class="mono-label">Instrument Spec</span>
+          <span>Instrument spec</span>
           <span class="ledger-status">${esc(category.shortLabel)}</span>
         </div>
         <dl class="ledger-rows">
@@ -135,7 +133,7 @@ function renderToolPage(tool: ToolMeta): string {
       </ol>
     </section>
 
-    <section class="section" aria-labelledby="tool-faq-heading">
+    <section class="detail-section" aria-labelledby="tool-faq-heading">
       <h2 id="tool-faq-heading" class="section-title">Questions about ${esc(tool.name)}</h2>
       <div class="faq-list">
         ${tool.faqs
@@ -148,12 +146,12 @@ function renderToolPage(tool: ToolMeta): string {
 
     ${
       related.length > 0
-        ? `<section class="section" aria-labelledby="related-heading">
+        ? `<section class="detail-section" aria-labelledby="related-heading">
       <h2 id="related-heading" class="section-title">Related instruments</h2>
       <div class="tool-link-grid">
         ${related
           .map(
-            r => `<div class="tool-link-card"><a class="tool-card-title" href="/tools/${esc(r.slug)}/">${esc(r.name)}</a><p>${esc(r.shortDesc)}</p><div class="tool-card-foot"><span class="tool-audience">${esc(getCategoryForToolId(r.id).shortLabel)}</span><a class="tool-launch" href="/app/#tool=${esc(r.id)}">Launch →</a></div></div>`
+            r => `<div class="tool-link-card"><a class="tool-card-title" href="/tools/${esc(r.slug)}/">${esc(r.name)}</a><p>${esc(r.shortDesc)}</p><div class="tool-card-foot"><span class="tool-audience">${esc(getCategoryForToolId(r.id).shortLabel)}</span><a class="tool-launch" href="/app/#tool=${esc(r.id)}"><span>Open</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></a></div></div>`
           )
           .join('\n        ')}
       </div>
@@ -165,7 +163,7 @@ function renderToolPage(tool: ToolMeta): string {
     <div class="site-footer-inner">
       <div class="footer-brand">
         <strong>TextPolish</strong>
-        <span>Local-only document instruments · MIT Open Source</span>
+        <span>Local-only document toolkit, MIT Open Source</span>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
         <a href="/app/">Workspace</a>

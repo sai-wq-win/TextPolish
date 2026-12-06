@@ -87,7 +87,7 @@ export function renderFileList(
       info.className = 'file-info';
       info.innerHTML = `
         <div class="file-name" title="${escapeHtml(entry.file.name)}">${escapeHtml(entry.file.name)}</div>
-        <div class="file-meta">${escapeHtml(badgeLabel)} &middot; ${escapeHtml(formatBytes(entry.file.size))}</div>
+        <div class="file-meta">${escapeHtml(badgeLabel)}, ${escapeHtml(formatBytes(entry.file.size))}</div>
       `;
 
       const removeButton = document.createElement('button');

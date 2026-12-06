@@ -1,27 +1,48 @@
 :root[data-theme="midnight"] {
   color-scheme: dark;
-  --bg: #070b14;
-  --surface: #0e1525;
-  --surface-subtle: #151f36;
-  --surface-elevated: #121b30;
-  --border: #213050;
-  --border-strong: #344a78;
-  --text: #edf2ff;
-  --muted: #96a7cc;
-  --accent: #73a6ff;
-  --accent-hover: #91b9ff;
-  --accent-soft: rgba(115, 166, 255, 0.15);
-  --on-accent: #070b14;
+  /* Hallmark Dusk slate ladder + periwinkle cobalt signal, inset hairlines */
+  --bg: oklch(16.5% 0.016 266);
+  --surface: oklch(20.5% 0.018 266);
+  --surface-elevated: oklch(23.5% 0.02 266);
+  --surface-subtle: oklch(22% 0.019 266);
+  --surface-hover: oklch(27% 0.022 266);
+  --border: oklch(30% 0.022 265);
+  --border-strong: oklch(42% 0.028 264);
+  --text: oklch(95.5% 0.006 250);
+  --text-2: oklch(84% 0.012 258);
+  --muted: oklch(72% 0.016 258);
+
+  --accent: oklch(76% 0.125 256);
+  --accent-hover: oklch(83% 0.11 256);
+  --accent-signal: oklch(78% 0.13 256);
+  --accent-soft: oklch(76% 0.125 256 / 0.16);
+  --on-accent: oklch(15% 0.028 266);
+  --focus-ring: oklch(78% 0.13 256);
+
+  --ink-band: oklch(13.5% 0.016 266);
+  --ink-band-raise: oklch(18% 0.018 266);
+  --ink-band-hover: oklch(23% 0.02 266);
+  --on-ink: oklch(95.5% 0.006 250);
+  --on-ink-2: oklch(84% 0.012 258);
+  --on-ink-muted: oklch(72% 0.016 258);
+  --on-ink-line: rgb(226 232 255 / 0.14);
+  --on-ink-line-2: rgb(226 232 255 / 0.24);
+
   --danger: #fb7185;
-  --danger-soft: rgba(251, 113, 133, 0.15);
-  --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.15);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.15);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.38);
-  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.62);
-  --backdrop: rgba(4, 7, 14, 0.7);
-  --toast-bg: #edf2ff;
-  --toast-text: #070b14;
-  --grid-tint: rgba(115, 166, 255, 0.04);
+  --danger-soft: rgb(251 113 133 / 0.16);
+  --success: #4ade9a;
+  --success-soft: rgb(74 222 154 / 0.15);
+  --warning: #f5b963;
+  --warning-soft: rgb(245 185 99 / 0.15);
+
+  --shadow-sm: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(190 210 255 / 0.08);
+  --shadow-md: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(190 210 255 / 0.12);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(190 210 255 / 0.1);
+  --inset-lit: inset 0 1px 0 rgb(255 255 255 / 0.08);
+
+  --backdrop: rgb(7 10 20 / 0.76);
+  --toast-bg: oklch(95.5% 0.006 250);
+  --toast-text: oklch(15% 0.028 266);
+  --grid-tint: rgb(160 190 255 / 0.045);
+  --glow-tint: rgb(125 165 255 / 0.08);
 }
