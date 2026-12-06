@@ -778,8 +778,13 @@ function renderTools(): void {
   controls.append(audStrip, taskSelect);
   toolsGridEl.appendChild(controls);
 
-  // 1. If files are selected, surface ready tools immediately (or matching highlighted tool)
+  // 1. If files are selected, surface ready tools immediately (plus any deep-linked tool)
   if (selected.length > 0 && readyTools.length > 0) {
+    const visibleReady = [...readyTools];
+    if (highlightedToolId && !visibleReady.some(x => x.id === highlightedToolId)) {
+      const hl = getToolById(highlightedToolId);
+      if (hl) visibleReady.unshift(hl);
+    }
     const readyGroup = document.createElement('div');
     readyGroup.className = 'tool-group';
     const head = document.createElement('div');
@@ -787,7 +792,7 @@ function renderTools(): void {
     head.textContent = t('tools.readySection');
     const grid = document.createElement('div');
     grid.className = 'tool-group-grid';
-    for (const tool of readyTools) {
+    for (const tool of visibleReady) {
       grid.appendChild(buildToolCard(tool, selected, favSet));
     }
     readyGroup.append(head, grid);

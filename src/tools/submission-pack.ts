@@ -1,16 +1,7 @@
-import { cleanPlainText, extOf, readTextFromFile } from '../utils/format';
+import { t } from '../i18n';
+import { cleanPlainText, extOf, readTextFromFile, uniqueZipName } from '../utils/format';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
-
-function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
-  if (!(desired in entries)) return desired;
-  const dot = desired.lastIndexOf('.');
-  const stem = dot > 0 ? desired.slice(0, dot) : desired;
-  const ext = dot > 0 ? desired.slice(dot) : '';
-  let n = 2;
-  while (`${stem}-${n}${ext}` in entries) n++;
-  return `${stem}-${n}${ext}`;
-}
 
 export const submissionPackTool: Tool = {
   id: 'submission-pack',
@@ -32,7 +23,7 @@ export const submissionPackTool: Tool = {
     const doStrip = Boolean(options.values.stripMetadata);
 
     if (!doClean && !doMerge && !doStrip) {
-      throw new Error('Select at least one step to include in the submission pack.');
+      throw new Error(t('err.noSubmissionSteps'));
     }
 
     const textFiles = files.filter(f => ['.txt', '.md', '.docx'].includes(extOf(f.name)));
@@ -94,7 +85,7 @@ export const submissionPackTool: Tool = {
     }
 
     if (log.length === 0) {
-      throw new Error('None of the selected files matched the checked steps.');
+      throw new Error(t('err.noSubmissionMatch'));
     }
 
     const manifest = [
@@ -106,11 +97,11 @@ export const submissionPackTool: Tool = {
     ].join('\n');
 
     zipEntries['manifest.txt'] = strToU8(manifest + '\n');
-    options.onProgress?.('Building submission-pack.zip…');
+    options.onProgress?.(t('engine.zip'));
     const zipped = zipSync(zipEntries, { level: 6 });
 
     return {
-      summary: `Packaged ${log.length} output${log.length === 1 ? '' : 's'} into submission-pack.zip.`,
+      summary: t('sum.submissionPack', { count: log.length }),
       previewText: manifest,
       outputs: [
         {

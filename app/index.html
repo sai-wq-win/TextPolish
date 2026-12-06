@@ -20,7 +20,7 @@
 
   <div class="shell">
     <nav class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
-      <a class="wordmark" href="/" aria-label="TextPolish home">
+      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
         <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
@@ -82,7 +82,7 @@
 
           <select class="lang-select" data-lang-select aria-label="Language"></select>
 
-          <button id="shortcuts-trigger" class="icon-btn" type="button" data-i18n-aria-label="shortcuts.triggerAria" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>
+          <button id="shortcuts-trigger" class="icon-btn" type="button" data-i18n-aria-label="shortcuts.triggerAria" data-i18n-title="shortcuts.triggerAria" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>
 
           <button id="theme-toggle" class="icon-btn" type="button" aria-label="Theme: system">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -99,7 +99,7 @@
           </div>
         </div>
 
-        <section id="onboarding-banner" class="onboarding-banner" aria-label="Quick start guide" hidden>
+        <section id="onboarding-banner" class="onboarding-banner" data-i18n-aria-label="onboarding.ariaLabel" aria-label="Quick start guide" hidden>
           <div class="onboarding-steps">
             <span><strong>01</strong> <span data-i18n="onboarding.step1">Add local files</span></span>
             <span><strong>02</strong> <span data-i18n="onboarding.step2">Select matching files</span></span>
@@ -146,7 +146,7 @@
               <button type="button" class="chip" data-filter="image" data-i18n="filter.image">Images</button>
               <button type="button" class="chip" data-filter="bib" data-i18n="filter.bib">BibTeX</button>
             </div>
-            <ul id="file-list" class="file-list" aria-label="Added files"></ul>
+            <ul id="file-list" class="file-list" data-i18n-aria-label="files.addedListAria" aria-label="Added files"></ul>
             <div class="card-actions">
               <button id="clear-selection" class="btn-secondary" type="button" data-i18n="files.clearSelection" disabled>Clear selection</button>
               <button id="remove-selected" class="btn-secondary btn-danger" type="button" data-i18n="files.removeSelected" disabled>Remove selected</button>
@@ -195,7 +195,7 @@
               <h2 id="card-recent-title" data-i18n="card.recentWork">Recent work</h2>
               <span class="card-tag" data-i18n="recent.last10">Last 10</span>
             </div>
-            <ul id="recent-list" class="recent-list" aria-label="Recent actions"></ul>
+            <ul id="recent-list" class="recent-list" data-i18n-aria-label="recent.listAria" aria-label="Recent actions"></ul>
           </section>
 
           <section class="card settings-card" id="settings-card" aria-labelledby="card-settings-title" hidden>
@@ -208,7 +208,7 @@
                 <div class="setting-label" data-i18n="settings.theme">Theme</div>
                 <div class="setting-sub" data-i18n="settings.themeSub">Five surfaces; System follows your OS</div>
               </div>
-              <div class="segmented" id="theme-opts" role="group" aria-label="Theme preference">
+              <div class="segmented" id="theme-opts" role="group" data-i18n-aria-label="settings.themeGroupAria" aria-label="Theme preference">
                 <button type="button" data-pref="system" data-i18n="theme.system">System</button>
                 <button type="button" data-pref="light" data-i18n="theme.light">Light</button>
                 <button type="button" data-pref="dark" data-i18n="theme.dark">Dark</button>

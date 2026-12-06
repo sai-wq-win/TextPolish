@@ -330,7 +330,7 @@ function initLandingDirectory(): void {
         matched = STARTER_IDS.map(id => getToolMetaById(id)).filter(
           (m): m is NonNullable<typeof m> => Boolean(m)
         );
-      } else if (!exploreAll && !q && matched.length > 5) {
+      } else if (!exploreAll && !q && activeCategory === 'all' && matched.length > 5) {
         matched = matched.slice(0, 5);
       }
 

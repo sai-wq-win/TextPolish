@@ -1,15 +1,7 @@
+import { t } from '../i18n';
+import { uniqueZipName } from '../utils/format';
 import { hasXmpMetadata, loadPdfSafely, stripPdfMetadata, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
-
-function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
-  if (!(desired in entries)) return desired;
-  const dot = desired.lastIndexOf('.');
-  const stem = dot > 0 ? desired.slice(0, dot) : desired;
-  const ext = dot > 0 ? desired.slice(dot) : '';
-  let n = 2;
-  while (`${stem}-${n}${ext}` in entries) n++;
-  return `${stem}-${n}${ext}`;
-}
 
 function formatMetaValue(value: string | undefined): string {
   const trimmed = (value ?? '').trim();
@@ -65,7 +57,7 @@ export const removePdfMetadataTool: Tool = {
 
     if (cleanOutputs.length === 1) {
       return {
-        summary: `Metadata stripped from "${files[0].name}". Ready to export.`,
+        summary: t('sum.removeMetaSingle', { name: files[0].name }),
         previewText: previewBlocks.join('\n'),
         outputs: [
           {
@@ -76,7 +68,7 @@ export const removePdfMetadataTool: Tool = {
       };
     }
 
-    options.onProgress?.('Packaging cleaned PDFs into ZIP…');
+    options.onProgress?.(t('engine.zip'));
     const { zipSync } = await import('fflate');
     const zipEntries: Record<string, Uint8Array> = {};
     for (const item of cleanOutputs) {
@@ -86,7 +78,7 @@ export const removePdfMetadataTool: Tool = {
     const zipped = zipSync(zipEntries, { level: 6 });
 
     return {
-      summary: `Metadata stripped from ${cleanOutputs.length} PDFs (packaged as ZIP).`,
+      summary: t('sum.removeMetaMulti', { count: cleanOutputs.length }),
       previewText: previewBlocks.join('\n'),
       outputs: [
         {

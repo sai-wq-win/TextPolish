@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { countWordsInString, extOf, readTextFromFile } from '../utils/format';
 import { FieldValidationError, loadPdfSafely } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -36,7 +37,7 @@ export const limitCheckerTool: Tool = {
     const limit = Number(rawLimit);
 
     if (!rawLimit || !Number.isFinite(limit) || limit <= 0 || !Number.isInteger(limit)) {
-      throw new FieldValidationError('limitValue', 'Enter a positive whole number for the limit.');
+      throw new FieldValidationError('limitValue', t('val.positiveInt'));
     }
 
     let totalMeasured = 0;
@@ -88,6 +89,23 @@ export const limitCheckerTool: Tool = {
             ? `UNDER limit by ${Math.abs(totalDiff).toLocaleString()} ${unit} (${totalMeasured.toLocaleString()} / ${limit.toLocaleString()}).`
             : `EXACT match (${limit.toLocaleString()} ${unit}).`;
 
+    const localizedSummary =
+      matchedCount === 0
+        ? t('sum.limitNone', { limitType: t(limitType === 'pages' ? 'filter.pdf' : 'filter.text') })
+        : totalDiff > 0
+          ? t('sum.limitOver', {
+              diff: totalDiff.toLocaleString(),
+              total: totalMeasured.toLocaleString(),
+              limit: limit.toLocaleString()
+            })
+          : totalDiff < 0
+            ? t('sum.limitUnder', {
+                diff: Math.abs(totalDiff).toLocaleString(),
+                total: totalMeasured.toLocaleString(),
+                limit: limit.toLocaleString()
+              })
+            : t('sum.limitExact', { limit: limit.toLocaleString() });
+
     const report = [
       `TextPolish — Limit Check Report`,
       `Mode:  ${limitType === 'pages' ? 'Page limit' : 'Word limit'} (max ${limit.toLocaleString()})`,
@@ -97,7 +115,7 @@ export const limitCheckerTool: Tool = {
     ].join('\n');
 
     return {
-      summary: overall,
+      summary: localizedSummary,
       previewText: report,
       outputs: [
         {

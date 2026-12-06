@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { copyPagesSafely, FieldValidationError, loadPdfLib, loadPdfSafely, parsePageRange } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -30,7 +31,7 @@ export const reorderPagesTool: Tool = {
     const src = await loadPdfSafely(file, options.onProgress);
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
-      throw new Error(`"${file.name}" contains 0 pages.`);
+      throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
 
     const orderInput = String(options.values.orderRange ?? '');
@@ -48,7 +49,7 @@ export const reorderPagesTool: Tool = {
       if (duplicates.size > 0) {
         throw new FieldValidationError(
           'orderRange',
-          `Duplicate page number(s): ${Array.from(duplicates).join(', ')}. Each page must appear once (or enable "Keep only listed pages").`
+          t('val.duplicatePages', { pages: Array.from(duplicates).join(', ') })
         );
       }
 
@@ -61,7 +62,7 @@ export const reorderPagesTool: Tool = {
         const sample = missing.slice(0, 6).join(', ') + (missing.length > 6 ? '…' : '');
         throw new FieldValidationError(
           'orderRange',
-          `Missing page(s): ${sample}. List all ${totalPages} pages or enable "Keep only listed pages".`
+          t('val.missingPages', { pages: sample, totalPages })
         );
       }
     }
@@ -76,7 +77,7 @@ export const reorderPagesTool: Tool = {
     const baseName = file.name.replace(/\.pdf$/i, '');
 
     return {
-      summary: `Reordered "${file.name}" into ${indices.length} page${indices.length === 1 ? '' : 's'}.`,
+      summary: t('sum.reorder', { name: file.name, count: indices.length }),
       previewText: [
         `Source:    ${file.name} (${totalPages} pages)`,
         `New order: ${indices.map(i => i + 1).join(', ')}`,

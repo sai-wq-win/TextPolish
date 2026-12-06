@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   formatBibEntry,
   normaliseBibTitle,
@@ -22,9 +23,7 @@ export const bibtexCleanerTool: Tool = {
 
     const parsed = parseBibTeX(rawParts.join('\n\n'));
     if (parsed.length === 0) {
-      throw new Error(
-        'No valid BibTeX entries were found. Make sure the file contains entries like @article{key, ...}.'
-      );
+      throw new Error(t('err.noBibEntries'));
     }
 
     const seenDois = new Set<string>();
@@ -69,7 +68,7 @@ export const bibtexCleanerTool: Tool = {
     ].join('\n');
 
     return {
-      summary: `Cleaned ${unique.length} BibTeX entr${unique.length === 1 ? 'y' : 'ies'} (${duplicatesRemoved} duplicate${duplicatesRemoved === 1 ? '' : 's'} removed).`,
+      summary: t('sum.bibtexCleaner', { kept: unique.length, removed: duplicatesRemoved }),
       previewText: preview,
       outputs: [
         {

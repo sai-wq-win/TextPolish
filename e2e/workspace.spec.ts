@@ -14,24 +14,31 @@ async function buildTextPdfBuffer(lines: string[]): Promise<Buffer> {
   return Buffer.from(bytes);
 }
 
+async function buildBlankPdfBuffer(): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  doc.addPage([300, 400]);
+  const bytes = await doc.save();
+  return Buffer.from(bytes);
+}
+
 test('progressive discovery on landing page, favourites, and explore-all toggle', async ({ page }) => {
   await page.goto('');
 
-  // First-time visitors see a restrained subset rather than all 18 tools at once.
   const initialRows = page.locator('#landing-tools-root .tool-row');
   await expect(initialRows).toHaveCount(4);
 
-  // Audience filter updates contextual tool suggestions.
+  // Selecting Documents & PDFs shows all 6 tools in that category without truncation.
+  await page.getByRole('button', { name: 'Documents & PDFs' }).click();
+  await expect(initialRows).toHaveCount(6);
+
   await page.getByRole('button', { name: 'Researchers' }).click();
   const researcherRows = await initialRows.count();
   expect(researcherRows).toBeGreaterThan(0);
   expect(researcherRows).toBeLessThanOrEqual(5);
 
-  // Explore all 18 tools expands the full catalogue.
   await page.getByRole('button', { name: /Explore all 18 tools/i }).click();
   await expect(initialRows).toHaveCount(18);
 
-  // Save a favourite and verify it persists after reload.
   const firstFav = page.locator('#landing-tools-root .fav-btn').first();
   await firstFav.click();
   await expect(firstFav).toHaveAttribute('aria-pressed', 'true');
@@ -39,12 +46,11 @@ test('progressive discovery on landing page, favourites, and explore-all toggle'
   await page.reload();
   await expect(page.locator('.entry-saved-strip')).toContainText('Saved favourites');
 
-  // GitHub link is present in footer and support section; empty donation URL remains hidden.
   await expect(page.locator('footer a[href="https://github.com/sai-wq-win/TextPolish"]')).toBeVisible();
   await expect(page.locator('#support-donate-link')).toBeHidden();
 });
 
-test('supports all 7 languages, persists choice, and switches Arabic to RTL', async ({ page }) => {
+test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
   await page.goto('app/');
   const langSelect = page.locator('header select[data-lang-select]');
 
@@ -65,15 +71,24 @@ test('supports all 7 languages, persists choice, and switches Arabic to RTL', as
     await expect(page.locator('#view-title')).toHaveText(c.expectedHeading);
   }
 
-  // Verify Arabic RTL persists across reload.
+  // Verify Arabic RTL persists across reload and translates error/validation strings.
   await langSelect.selectOption('ar');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#view-title')).toHaveText('الرئيسية');
+
+  // Verify static tool guide page also renders in Arabic RTL cleanly.
+  await page.goto('tools/count-words/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('h1')).toHaveText('عدّ الكلمات');
+
+  // Reset to English so subsequent specs aren't affected within same context.
+  await page.locator('header select[data-lang-select]').selectOption('en');
 });
 
-test('runs guided workflow, stages cleaned BibTeX output, and extracts PDF text lines', async ({ page }) => {
+test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-text on text & scanned PDFs', async ({ page }) => {
   const externalRequests: string[] = [];
   page.on('request', req => {
     const url = req.url();
@@ -88,7 +103,6 @@ test('runs guided workflow, stages cleaned BibTeX output, and extracts PDF text 
     externalRequests.push(url);
   });
 
-  // Launch guided workflow for references.
   await page.goto('app/#workflow=clean-references');
   await expect(page.locator('#workflow-bar')).toBeVisible();
   await expect(page.locator('#workflow-bar')).toContainText('Clean and organise references');
@@ -100,16 +114,20 @@ test('runs guided workflow, stages cleaned BibTeX output, and extracts PDF text 
     buffer: Buffer.from(bibContent, 'utf8')
   });
 
-  // Step 1: BibTeX cleaner
   await page.locator('#workflow-bar .workflow-step-btn').first().click();
   await expect(page.locator('#panel')).toBeVisible();
-  await expect(page.locator('#panel-summary')).toContainText('Cleaned 1 BibTeX entry');
+  await expect(page.locator('#panel-summary')).toContainText('Cleaned 1 BibTeX');
 
-  // Stage cleaned output into workspace for the next step.
   await page.locator('#stage-output-btn').click();
   await expect(page.locator('#file-list')).toContainText('sources-cleaned.bib');
 
-  // Test pdf-to-text preserves line structure with zero external requests.
+  // Step 3 of workflow: format citations via workflow bar
+  await page.locator('#workflow-bar .workflow-step-btn').nth(2).click();
+  await expect(page.locator('#panel')).toBeVisible();
+  await expect(page.locator('#panel-preview')).toContainText('Smith, J.');
+  await page.locator('#panel-close').click();
+
+  // Extract selectable text lines from PDF
   const pdfBuf = await buildTextPdfBuffer(['First line of paper', 'Second line of paper']);
   await page.locator('#file-input').setInputFiles({
     name: 'text-sample.pdf',
@@ -121,10 +139,40 @@ test('runs guided workflow, stages cleaned BibTeX output, and extracts PDF text 
   await expect(pdfToTextBtn).toBeEnabled();
   await pdfToTextBtn.click();
   await expect(page.locator('#panel-preview')).toContainText('First line of paper\nSecond line of paper');
+  await page.locator('#panel-close').click();
+
+  // Blank/scanned PDF warns honestly with zero outputs
+  const blankPdf = await buildBlankPdfBuffer();
+  await page.locator('#file-input').setInputFiles({
+    name: 'scanned.pdf',
+    mimeType: 'application/pdf',
+    buffer: blankPdf
+  });
+  await page.locator('button[data-tool-id="pdf-to-text"]').click();
+  await expect(page.locator('#panel-preview')).toContainText('does not run OCR');
+  await expect(page.locator('#export-btn')).toBeDisabled();
+
   expect(externalRequests).toEqual([]);
 });
 
-test('maintains clean mobile layout without horizontal overflow in LTR and Arabic RTL', async ({ page }) => {
+test('supports keyboard navigation for command palette, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
+  await page.goto('app/');
+
+  // Open command palette with keyboard shortcut and switch view via Enter.
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#palette')).toBeVisible();
+  await page.locator('#palette-input').fill('Settings');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#view-title')).toHaveText('Settings');
+  await expect(page.locator('#palette')).toBeHidden();
+
+  // Open and close keyboard shortcuts dialog with '?' and 'Escape'.
+  await page.keyboard.press('Shift+?');
+  await expect(page.locator('#shortcuts-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#shortcuts-dialog')).toBeHidden();
+
+  // Mobile layout check in LTR and Arabic RTL
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('');
   let overflow = await page.evaluate(

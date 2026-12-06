@@ -72,7 +72,7 @@ function renderToolPage(tool: ToolMeta): string {
   </noscript>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/" aria-label="TextPolish home">
+      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
         <span class="logo-slash" aria-hidden="true">/</span>
         <span>TextPolish</span>
       </a>
@@ -89,7 +89,7 @@ function renderToolPage(tool: ToolMeta): string {
     </div>
   </header>
   <main id="main-content" class="site-main">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
+    <nav class="breadcrumb" data-i18n-aria-label="nav.breadcrumbAria" aria-label="Breadcrumb">
       <a href="/" data-i18n="nav.home">Home</a>
       <span aria-hidden="true">/</span>
       <a href="/#tools" data-i18n="${esc(category.labelKey)}">${esc(category.label)}</a>
@@ -111,24 +111,24 @@ function renderToolPage(tool: ToolMeta): string {
         </div>
       </div>
 
-      <aside class="ledger-card" aria-label="Tool details">
+      <aside class="ledger-card" data-i18n-aria-label="toolpage.detailsAria" aria-label="Tool details">
         <div class="ledger-head">
-          <span>Specification</span>
+          <span data-i18n="toolpage.spec">Specification</span>
           <span class="ledger-status" data-i18n="${esc(category.labelKey)}">${esc(category.shortLabel)}</span>
         </div>
         <dl class="ledger-rows">
-          <div class="ledger-row"><dt>Execution</dt><dd>100% browser-local</dd></div>
-          <div class="ledger-row"><dt>Inputs</dt><dd>${esc(formats.join(', ') || 'Local files')}</dd></div>
-          <div class="ledger-row"><dt>Network policy</dt><dd><code>connect-src 'none'</code></dd></div>
-          <div class="ledger-row"><dt>Offline ready</dt><dd>Yes (Service Worker)</dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.execution">Execution</dt><dd data-i18n="toolpage.executionVal">100% browser-local</dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.inputs">Inputs</dt><dd>${esc(formats.join(', ') || 'Local files')}</dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.network">Network policy</dt><dd><code>connect-src 'none'</code></dd></div>
+          <div class="ledger-row"><dt data-i18n="toolpage.offline">Offline ready</dt><dd data-i18n="toolpage.offlineVal">Yes (Service Worker)</dd></div>
         </dl>
       </aside>
     </section>
 
     <section class="prose" aria-labelledby="about-tool-heading">
-      <h2 id="about-tool-heading">What it does</h2>
+      <h2 id="about-tool-heading" data-i18n="toolpage.whatItDoes">What it does</h2>
       ${tool.explanation.map(p => `<p>${esc(p)}</p>`).join('\n      ')}
-      <h2>How to use</h2>
+      <h2 data-i18n="toolpage.howToUse">How to use</h2>
       <ol>
         ${tool.steps.map(step => `<li>${esc(step)}</li>`).join('\n        ')}
       </ol>
@@ -148,7 +148,7 @@ function renderToolPage(tool: ToolMeta): string {
     ${
       related.length > 0
         ? `<section class="detail-section" aria-labelledby="related-heading">
-      <h2 id="related-heading" class="section-title">Related tools</h2>
+      <h2 id="related-heading" class="section-title" data-i18n="toolpage.related">Related tools</h2>
       <div class="tool-link-grid">
         ${related
           .map(

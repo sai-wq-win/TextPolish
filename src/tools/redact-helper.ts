@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
@@ -74,7 +75,7 @@ export const redactHelperTool: Tool = {
       ids: Boolean(options.values.ids)
     };
     if (!opts.emails && !opts.phones && !opts.ids) {
-      throw new Error('Select at least one pattern type to mask.');
+      throw new Error(t('err.noRedactSelected'));
     }
 
     const parts: string[] = [];
@@ -100,7 +101,12 @@ export const redactHelperTool: Tool = {
     ].join('\n');
 
     return {
-      summary: `Masked ${total} pattern${total === 1 ? '' : 's'} (${res.emailCount} emails, ${res.phoneCount} phones, ${res.idCount} IDs).`,
+      summary: t('sum.redact', {
+        total,
+        emails: res.emailCount,
+        phones: res.phoneCount,
+        ids: res.idCount
+      }),
       previewText: preview,
       outputs: [
         {

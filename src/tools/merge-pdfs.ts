@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -32,7 +33,7 @@ export const mergePdfsTool: Tool = {
     const pdfBytes = await merged.save();
 
     return {
-      summary: `Merged ${files.length} PDFs into 1 file (${totalPages} pages total).`,
+      summary: t('sum.mergePdfs', { files: files.length, pages: totalPages }),
       previewText: [
         `Merged PDF ready (${totalPages} total pages)`,
         `Order:`,

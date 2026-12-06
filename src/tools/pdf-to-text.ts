@@ -1,10 +1,11 @@
+import { t } from '../i18n';
 import { yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 let pdfjsReady = false;
 
 async function loadPdfJs(onProgress?: (message: string) => void) {
-  onProgress?.('Loading PDF text engine…');
+  onProgress?.(t('engine.pdfText'));
   const pdfjs = await import('pdfjs-dist');
   if (!pdfjsReady) {
     const workerMod = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
@@ -51,15 +52,15 @@ export const pdfToTextTool: Tool = {
     } catch (err) {
       const msg = err instanceof Error ? err.message.toLowerCase() : '';
       if (msg.includes('password')) {
-        throw new Error(`"${file.name}" is password-protected. Please unlock it first.`);
+        throw new Error(t('err.pdfEncrypted', { name: file.name }));
       }
-      throw new Error(`"${file.name}" could not be read. It may be corrupted or not a valid PDF.`);
+      throw new Error(t('err.pdfInvalid', { name: file.name }));
     }
 
     const totalPages = doc.numPages;
     if (totalPages === 0) {
       await doc.destroy();
-      throw new Error(`"${file.name}" contains 0 pages.`);
+      throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
 
     const pageBlocks: string[] = [];
@@ -141,7 +142,7 @@ export const pdfToTextTool: Tool = {
 
     if (extractedCharCount === 0) {
       return {
-        summary: `No selectable text found in "${file.name}" (${totalPages} pages).`,
+        summary: t('sum.pdfToTextEmpty', { name: file.name, total: totalPages }),
         previewText:
           'No text was found in this PDF.\n\nIt may be a scanned PDF (made of images). TextPolish extracts embedded text only and does not run OCR.',
         outputs: []
@@ -154,7 +155,7 @@ export const pdfToTextTool: Tool = {
     const mime = format === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
 
     return {
-      summary: `Extracted text from ${totalPages} page${totalPages === 1 ? '' : 's'} of "${file.name}".`,
+      summary: t('sum.pdfToText', { total: totalPages, name: file.name }),
       previewText: preview,
       outputs: [
         {

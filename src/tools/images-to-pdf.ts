@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { extOf } from '../utils/format';
 import { loadPdfLib, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -68,7 +69,7 @@ export const imagesToPdfTool: Tool = {
 
       const bytes = await file.arrayBuffer();
       if (bytes.byteLength === 0) {
-        throw new Error(`"${file.name}" is empty (0 bytes).`);
+        throw new Error(t('err.emptyFile', { name: file.name }));
       }
       const ext = extOf(file.name);
       const imgType = detectImageType(bytes, ext);
@@ -77,7 +78,10 @@ export const imagesToPdfTool: Tool = {
         image = imgType === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
       } catch {
         throw new Error(
-          `"${file.name}" could not be read as a valid ${ext.slice(1).toUpperCase()} image. It may be corrupted or saved in another format.`
+          t('err.invalidImage', {
+            name: file.name,
+            format: ext.slice(1).toUpperCase() || imgType.toUpperCase()
+          })
         );
       }
 
@@ -119,7 +123,7 @@ export const imagesToPdfTool: Tool = {
     const pdfBytes = await pdf.save();
 
     return {
-      summary: `Combined ${files.length} image${files.length === 1 ? '' : 's'} into 1 PDF.`,
+      summary: t('sum.imagesToPdf', { count: files.length }),
       previewText: [
         `Page size: ${sizeKey.toUpperCase()} · Margin: ${margin} pt`,
         `Order:`,

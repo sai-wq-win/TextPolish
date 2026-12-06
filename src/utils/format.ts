@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export type FileCategory = 'pdf' | 'text' | 'word' | 'image' | 'bib' | 'other';
 
 export function formatBytes(bytes: number): string {
@@ -96,7 +98,7 @@ export async function readTextFromFile(
     return raw.replace(/^\uFEFF/, '');
   }
   if (ext === '.docx') {
-    onProgress?.('Loading Word engine…');
+    onProgress?.(t('engine.word'));
     const mammoth = await import('mammoth');
     try {
       const arrayBuffer = await file.arrayBuffer();
@@ -106,10 +108,20 @@ export async function readTextFromFile(
       const result = await mammoth.extractRawText({ arrayBuffer });
       return result.value.replace(/^\uFEFF/, '');
     } catch {
-      throw new Error(`Could not read "${file.name}". It may be corrupted or not a valid .docx file.`);
+      throw new Error(t('err.docxRead', { name: file.name }));
     }
   }
-  throw new Error(`Unsupported text file format: ${file.name}`);
+  throw new Error(t('err.unsupportedText', { name: file.name }));
+}
+
+export function uniqueZipName(entries: Record<string, Uint8Array>, desired: string): string {
+  if (!(desired in entries)) return desired;
+  const dot = desired.lastIndexOf('.');
+  const stem = dot > 0 ? desired.slice(0, dot) : desired;
+  const ext = dot > 0 ? desired.slice(dot) : '';
+  let n = 2;
+  while (`${stem}-${n}${ext}` in entries) n++;
+  return `${stem}-${n}${ext}`;
 }
 
 export function downloadBlob(name: string, blob: Blob): void {

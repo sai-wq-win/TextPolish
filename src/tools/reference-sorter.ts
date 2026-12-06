@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { parseBibTeX } from '../utils/bibtex-parser';
 import { extOf, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
@@ -103,7 +104,7 @@ export const referenceSorterTool: Tool = {
     }
 
     if (rawEntries.length === 0) {
-      throw new Error('No reference lines were found in the selected file(s).');
+      throw new Error(t('err.noRefLines'));
     }
 
     const removeExact = Boolean(options.values.removeExactDuplicates);
@@ -157,7 +158,7 @@ export const referenceSorterTool: Tool = {
     ].join('\n');
 
     return {
-      summary: `Sorted ${kept.length} reference${kept.length === 1 ? '' : 's'} (${nearDuplicates.length} near-duplicate pair${nearDuplicates.length === 1 ? '' : 's'} flagged).`,
+      summary: t('sum.referenceSorter', { kept: kept.length, near: nearDuplicates.length }),
       previewText,
       outputs: [
         {

@@ -1,4 +1,5 @@
 import type { CslItem, CslName } from 'citeproc';
+import { t } from '../i18n';
 import { parseBibTeX, type BibEntry } from '../utils/bibtex-parser';
 import { createSimpleDocxBlob } from '../utils/docx-writer';
 import type { CitationStyleId } from './csl/styles';
@@ -204,7 +205,7 @@ export const citationFormatterTool: Tool = {
     const combined = parts.join('\n\n').trim();
     if (!combined) {
       return {
-        summary: 'Select a .bib file or paste references below to format.',
+        summary: t('sum.citationPrompt'),
         previewText:
           'Paste BibTeX entries or one reference per line in the configuration field above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
         outputs: []
@@ -213,13 +214,13 @@ export const citationFormatterTool: Tool = {
 
     const items = parseReferenceInputToCslItems(combined);
     if (items.length === 0) {
-      throw new Error('No references could be parsed. Check your BibTeX or pasted lines.');
+      throw new Error(t('err.noRefsParsed'));
     }
 
     const styleKey = (String(options.values.style ?? 'apa') as CitationStyleId) || 'apa';
     const format = String(options.values.format ?? 'txt');
 
-    options.onProgress?.('Loading citation engine…');
+    options.onProgress?.(t('engine.citation'));
     const [{ default: CSL }, { CSL_STYLES, EN_US_LOCALE_XML }] = await Promise.all([
       import('citeproc'),
       import('./csl/styles')
@@ -242,7 +243,7 @@ export const citationFormatterTool: Tool = {
     const formattedLines = bibResult ? bibResult[1].map(stripHtml).filter(Boolean) : [];
 
     if (formattedLines.length === 0) {
-      throw new Error('Could not generate a bibliography from the provided input.');
+      throw new Error(t('err.noBibGenerated'));
     }
 
     const notice =
@@ -256,7 +257,7 @@ export const citationFormatterTool: Tool = {
     let outName: string;
 
     if (format === 'docx') {
-      options.onProgress?.('Building Word (.docx) file…');
+      options.onProgress?.(t('engine.docxBuild'));
       blob = await createSimpleDocxBlob(`References (${styleDef.label})`, formattedLines);
       outName = `references-${styleKey}.docx`;
     } else if (format === 'md') {
@@ -269,7 +270,7 @@ export const citationFormatterTool: Tool = {
     }
 
     return {
-      summary: `Formatted ${formattedLines.length} reference${formattedLines.length === 1 ? '' : 's'} in ${styleDef.label}.`,
+      summary: t('sum.citationFormatted', { count: formattedLines.length, style: styleDef.label }),
       previewText,
       outputs: [{ name: outName, blob }]
     };

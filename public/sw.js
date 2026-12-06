@@ -1,4 +1,4 @@
-const CACHE_NAME = 'textpolish-v4';
+const CACHE_NAME = 'textpolish-v5';
 // Derive the deployment base from the registration scope so the same worker
 // works both at / and at a GitHub Pages subpath such as /TextPolish/.
 const BASE = new URL(self.registration.scope).pathname.replace(/\/+$/, '/');
@@ -24,7 +24,7 @@ self.addEventListener('install', event => {
       await cache.addAll(APP_SHELL);
 
       try {
-        const res = await fetch(withBase('/asset-manifest.json'));
+        const res = await fetch(withBase('/asset-manifest.json'), { cache: 'no-cache' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.assets) && data.assets.length > 0) {

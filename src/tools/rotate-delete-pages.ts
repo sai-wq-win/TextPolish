@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
   copyPagesSafely,
   FieldValidationError,
@@ -45,7 +46,7 @@ export const rotateDeletePagesTool: Tool = {
 
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
-      throw new Error(`"${file.name}" contains 0 pages.`);
+      throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
     const rotation = Number(options.values.rotation ?? 0) || 0;
     const deleteInput = String(options.values.deleteRange ?? '');
@@ -60,10 +61,7 @@ export const rotateDeletePagesTool: Tool = {
     }
 
     if (keepIndices.length === 0) {
-      throw new FieldValidationError(
-        'deleteRange',
-        'You cannot delete every page. Leave at least 1 page in the PDF.'
-      );
+      throw new FieldValidationError('deleteRange', t('val.deleteAllPages'));
     }
 
     options.onProgress?.(`Updating ${keepIndices.length} page${keepIndices.length === 1 ? '' : 's'}…`);
@@ -87,7 +85,7 @@ export const rotateDeletePagesTool: Tool = {
     const baseName = file.name.replace(/\.pdf$/i, '');
 
     return {
-      summary: `Kept ${keepIndices.length} of ${totalPages} pages${rotation ? ` (rotated ${rotation}°)` : ''}.`,
+      summary: t('sum.rotateDelete', { kept: keepIndices.length, total: totalPages, rotation }),
       previewText: [
         `Source:   ${file.name} (${totalPages} pages)`,
         `Rotation: ${rotation}°`,

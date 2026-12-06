@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { cleanPlainText, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
@@ -49,7 +50,7 @@ export const cleanTextTool: Tool = {
     const baseName = files.length === 1 ? files[0].name.replace(/\.[^.]+$/, '') : 'cleaned-files';
 
     return {
-      summary: `Cleaned ${files.length} file${files.length === 1 ? '' : 's'}. Ready to export as .${format}.`,
+      summary: t('sum.cleanText', { files: files.length, format }),
       previewText,
       outputs: [
         {

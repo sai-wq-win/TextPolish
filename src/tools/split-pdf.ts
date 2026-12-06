@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -17,7 +18,7 @@ export const splitPdfTool: Tool = {
 
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
-      throw new Error(`"${file.name}" contains 0 pages.`);
+      throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
     const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
     const zipEntries: Record<string, Uint8Array> = {};
@@ -39,12 +40,12 @@ export const splitPdfTool: Tool = {
       }
     }
 
-    options.onProgress?.('Loading ZIP engine…');
+    options.onProgress?.(t('engine.zip'));
     const { zipSync } = await import('fflate');
     const zipped = zipSync(zipEntries, { level: 6 });
 
     return {
-      summary: `Split "${file.name}" into ${totalPages} PDF file${totalPages === 1 ? '' : 's'} inside one ZIP archive.`,
+      summary: t('sum.splitPdf', { name: file.name, total: totalPages }),
       previewText: [
         `Archive: ${baseName}-pages.zip`,
         `Contains ${totalPages} file${totalPages === 1 ? '' : 's'}:`,

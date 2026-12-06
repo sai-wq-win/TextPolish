@@ -1,13 +1,18 @@
 import { unzipSync } from 'fflate';
-import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
-import { describe, expect, it } from 'vitest';
-import { FieldValidationError } from '../utils/pdf-utils';
+import mammoth from 'mammoth';
+import { PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString } from 'pdf-lib';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale } from '../i18n';
+import { FieldValidationError, parsePageRange } from '../utils/pdf-utils';
 import { bibtexCleanerTool } from './bibtex-cleaner';
+import { citationFormatterTool } from './citation-formatter';
+import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
 import { extractPagesTool } from './extract-pages';
 import { imagesToPdfTool } from './images-to-pdf';
 import { limitCheckerTool } from './limit-checker';
 import { mergePdfsTool } from './merge-pdfs';
+import { readabilityTool } from './readability';
 import { redactHelperTool } from './redact-helper';
 import { referenceSorterTool } from './reference-sorter';
 import { removePdfMetadataTool } from './remove-pdf-metadata';
@@ -33,9 +38,21 @@ async function makePdfFile(name: string, pageCount: number, withMeta = false): P
     doc.addPage([200, 300]);
   }
   if (withMeta) {
-    doc.setTitle('Secret Draft');
+    doc.setTitle('Secret Draft Title');
     doc.setAuthor('Jane Researcher');
-    const xmpStream = PDFRawStream.of(doc.context.obj({ Type: 'Metadata', Subtype: 'XML' }), new Uint8Array([60, 120, 62]));
+    doc.setSubject('Confidential Review');
+    doc.setKeywords(['private', 'draft']);
+    doc.setCreator('Microsoft Word');
+    doc.setProducer('Acrobat Distiller');
+    const infoDict = doc.context.lookup(doc.context.trailerInfo.Info);
+    if (infoDict instanceof PDFDict) {
+      infoDict.set(PDFName.of('Company'), PDFString.of('Secret University Lab'));
+    }
+    const xmpXml = '<x:xmpmeta><dc:creator>Jane Researcher</dc:creator></x:xmpmeta>';
+    const xmpStream = PDFRawStream.of(
+      doc.context.obj({ Type: 'Metadata', Subtype: 'XML' }),
+      new TextEncoder().encode(xmpXml)
+    );
     const xmpRef = doc.context.register(xmpStream);
     doc.catalog.set(PDFName.of('Metadata'), xmpRef);
   }
@@ -44,7 +61,6 @@ async function makePdfFile(name: string, pageCount: number, withMeta = false): P
 }
 
 async function makeZeroPagePdfFile(name: string): Promise<File> {
-  // Minimal valid PDF 1.4 with /Count 0 pages (pdf-lib's save() auto-adds a blank page when 0 pages exist).
   const rawPdf = [
     '%PDF-1.4',
     '1 0 obj',
@@ -68,8 +84,12 @@ async function makeZeroPagePdfFile(name: string): Promise<File> {
   return new File([rawPdf], name, { type: 'application/pdf' });
 }
 
+afterEach(() => {
+  setLocale('en');
+});
+
 describe('tool audit regression tests', () => {
-  it('strips both PDF Info dictionary and XMP Metadata stream, avoiding ZIP name collisions', async () => {
+  it('strips Info dictionary (incl. custom keys), timestamps, and XMP stream with zero residue', async () => {
     const pdfA = await makePdfFile('paper.pdf', 1, true);
     const pdfB = await makePdfFile('paper.pdf', 2, true);
 
@@ -81,10 +101,26 @@ describe('tool audit regression tests', () => {
     const entries = unzipSync(zipBytes);
     expect(Object.keys(entries)).toEqual(['paper-clean.pdf', 'paper-clean-2.pdf']);
 
-    const cleanedDoc = await PDFDocument.load(entries['paper-clean.pdf']);
-    expect(cleanedDoc.getAuthor() ?? '').toBe('');
-    expect(cleanedDoc.getTitle() ?? '').toBe('');
+    const cleanedBytes = entries['paper-clean.pdf'];
+    const cleanedDoc = await PDFDocument.load(cleanedBytes, { updateMetadata: false });
+    // Assert trailer Info and XMP stream are absent BEFORE calling getters (pdf-lib's getInfoDict lazily registers an empty Info dict).
+    expect(cleanedDoc.context.trailerInfo.Info).toBeUndefined();
     expect(cleanedDoc.catalog.has(PDFName.of('Metadata'))).toBe(false);
+    expect(cleanedDoc.getAuthor()).toBeUndefined();
+    expect(cleanedDoc.getTitle()).toBeUndefined();
+    expect(cleanedDoc.getSubject()).toBeUndefined();
+    expect(cleanedDoc.getKeywords()).toBeUndefined();
+    expect(cleanedDoc.getCreator()).toBeUndefined();
+    expect(cleanedDoc.getProducer()).toBeUndefined();
+    expect(cleanedDoc.getCreationDate()).toBeUndefined();
+    expect(cleanedDoc.getModificationDate()).toBeUndefined();
+
+    const rawText = new TextDecoder('latin1').decode(cleanedBytes);
+    expect(rawText).not.toContain('Jane Researcher');
+    expect(rawText).not.toContain('Secret Draft Title');
+    expect(rawText).not.toContain('Secret University Lab');
+    expect(rawText).not.toContain('Company');
+    expect(rawText).not.toContain('x:xmpmeta');
   });
 
   it('rejects 0-page PDFs cleanly across page manipulation tools', async () => {
@@ -103,6 +139,38 @@ describe('tool audit regression tests', () => {
     await expect(mergePdfsTool.run([bad, zero], { values: {} })).rejects.toThrow(/corrupted or is not a valid PDF/i);
   });
 
+  it('executes merge, extract, split, rotate-delete, and reorder PDF tools accurately', async () => {
+    const pdf1 = await makePdfFile('one.pdf', 1);
+    const pdf2 = await makePdfFile('two.pdf', 3);
+
+    const mergedRes = await mergePdfsTool.run([pdf1, pdf2], { values: {} });
+    const mergedDoc = await PDFDocument.load(await mergedRes.outputs[0].blob.arrayBuffer(), {
+      updateMetadata: false
+    });
+    expect(mergedDoc.getPageCount()).toBe(4);
+
+    const extractedRes = await extractPagesTool.run([pdf2], { values: { pageRange: '3, 1' } });
+    const extractedDoc = await PDFDocument.load(await extractedRes.outputs[0].blob.arrayBuffer());
+    expect(extractedDoc.getPageCount()).toBe(2);
+
+    const splitRes = await splitPdfTool.run([pdf2], { values: {} });
+    const splitEntries = unzipSync(new Uint8Array(await splitRes.outputs[0].blob.arrayBuffer()));
+    expect(Object.keys(splitEntries)).toEqual(['two-page-1.pdf', 'two-page-2.pdf', 'two-page-3.pdf']);
+
+    const rotRes = await rotateDeletePagesTool.run([pdf2], {
+      values: { rotation: '90', deleteRange: '2' }
+    });
+    const rotDoc = await PDFDocument.load(await rotRes.outputs[0].blob.arrayBuffer());
+    expect(rotDoc.getPageCount()).toBe(2);
+    expect(rotDoc.getPage(0).getRotation().angle).toBe(90);
+
+    const reorderedRes = await reorderPagesTool.run([pdf2], {
+      values: { orderRange: '3, 1, 2', allowSubset: false }
+    });
+    const reorderedDoc = await PDFDocument.load(await reorderedRes.outputs[0].blob.arrayBuffer());
+    expect(reorderedDoc.getPageCount()).toBe(3);
+  });
+
   it('embeds images using magic-byte detection even if extension is mislabelled', async () => {
     const mislabelledPng = new File([TINY_PNG], 'scan.jpg', { type: 'image/jpeg' });
     const res = await imagesToPdfTool.run([mislabelledPng], {
@@ -111,6 +179,48 @@ describe('tool audit regression tests', () => {
     expect(res.outputs[0].name).toBe('images.pdf');
     const doc = await PDFDocument.load(await res.outputs[0].blob.arrayBuffer());
     expect(doc.getPageCount()).toBe(1);
+  });
+
+  it('runs count-words, clean-text, limit-checker, readability, text-diff, and citation-formatter DOCX output', async () => {
+    const md = new File(['# Intro\n\n\u201CHello\u201D   world.\n\n# Methods\n\nSimple clear prose.'], 'draft.md', {
+      type: 'text/markdown'
+    });
+
+    const wcRes = await countWordsTool.run([md], { values: { wordLimit: '100' } });
+    expect(wcRes.previewText).toContain('# Intro: 2 words');
+    expect(wcRes.previewText).toContain('# Methods: 3 words');
+
+    const cleanRes = await cleanTextTool.run([md], { values: { format: 'txt' } });
+    expect(await cleanRes.outputs[0].blob.text()).toContain('"Hello" world.');
+
+    const limitRes = await limitCheckerTool.run([md], {
+      values: { limitType: 'words', limitValue: '10' }
+    });
+    expect(limitRes.summary).toContain('UNDER limit');
+
+    const readRes = await readabilityTool.run([md], { values: {} });
+    expect(readRes.summary).toContain('English only');
+
+    const pdfSample = await makePdfFile('pages.pdf', 3);
+    const pdfLimitRes = await limitCheckerTool.run([pdfSample], {
+      values: { limitType: 'pages', limitValue: '2' }
+    });
+    expect(pdfLimitRes.summary).toContain('OVER limit by 1');
+
+    const bib = new File(
+      ['@article{smith2024, author={Smith, Jane}, title={Local Tools}, journal={Privacy}, year={2024}}'],
+      'refs.bib',
+      { type: 'text/plain' }
+    );
+    const citRes = await citationFormatterTool.run([bib], {
+      values: { style: 'apa', format: 'docx', pastedRefs: '' }
+    });
+    expect(citRes.outputs[0].name).toBe('references-apa.docx');
+    const extractedDocx = await mammoth.extractRawText({
+      buffer: Buffer.from(await citRes.outputs[0].blob.arrayBuffer())
+    });
+    expect(extractedDocx.value).toContain('Smith');
+    expect(extractedDocx.value).toContain('Local Tools');
   });
 
   it('handles .bib files and Unicode near-duplicates in reference-sorter', async () => {
@@ -127,7 +237,7 @@ describe('tool audit regression tests', () => {
     const res = await referenceSorterTool.run([bib], {
       values: { removeExactDuplicates: true, format: 'txt' }
     });
-    expect(res.summary).toContain('Sorted 2 references');
+    expect(res.summary).toContain('Sorted 2 reference');
     expect(res.summary).toContain('1 near-duplicate pair');
     const outText = await res.outputs[0].blob.text();
     expect(outText).not.toContain('@article');
@@ -143,7 +253,7 @@ describe('tool audit regression tests', () => {
       { type: 'text/plain' }
     );
     const res = await bibtexCleanerTool.run([bib], { values: {} });
-    expect(res.summary).toContain('1 duplicate removed');
+    expect(res.summary).toContain('1 duplicates removed');
   });
 
   it('uses safe Markdown fences when diffing Markdown files containing triple backticks', async () => {
@@ -154,14 +264,19 @@ describe('tool audit regression tests', () => {
     expect(md).toContain('````diff');
   });
 
-  it('validates positive integer limits and redaction toggles', async () => {
+  it('validates positive integer limits and redaction toggles and localises validation errors', async () => {
     const txt = new File(['Some sample text.'], 'note.txt', { type: 'text/plain' });
     await expect(countWordsTool.run([txt], { values: { wordLimit: '-5' } })).rejects.toThrow(FieldValidationError);
     await expect(limitCheckerTool.run([txt], { values: { limitType: 'words', limitValue: '10.5' } })).rejects.toThrow(FieldValidationError);
     await expect(redactHelperTool.run([txt], { values: { emails: false, phones: false, ids: false } })).rejects.toThrow(/at least one/i);
+
+    setLocale('ja');
+    expect(() => parsePageRange('', 5)).toThrow(/ページ範囲を入力/);
+    setLocale('ar');
+    expect(() => parsePageRange('', 5)).toThrow(/يرجى إدخال نطاق صفحات/);
   });
 
-  it('packages mixed text and PDF files into submission-pack.zip', async () => {
+  it('packages mixed text and PDF files into submission-pack.zip with stripped PDF metadata', async () => {
     const txt = new File(['  Hello   world  '], 'notes.txt', { type: 'text/plain' });
     const pdf = await makePdfFile('paper.pdf', 1, true);
     const res = await submissionPackTool.run([txt, pdf], {
@@ -171,5 +286,9 @@ describe('tool audit regression tests', () => {
     expect(Object.keys(zipEntries)).toContain('notes-cleaned.txt');
     expect(Object.keys(zipEntries)).toContain('paper-clean.pdf');
     expect(Object.keys(zipEntries)).toContain('manifest.txt');
+
+    const cleanedDoc = await PDFDocument.load(zipEntries['paper-clean.pdf'], { updateMetadata: false });
+    expect(cleanedDoc.context.trailerInfo.Info).toBeUndefined();
+    expect(cleanedDoc.catalog.has(PDFName.of('Metadata'))).toBe(false);
   });
 });

@@ -22,6 +22,17 @@ export const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
 };
 
 const listeners = new Set<(locale: LocaleCode) => void>();
+let activeLocale: LocaleCode | null = null;
+
+function readStorageLocale(): LocaleCode {
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (isSupportedLocale(saved)) return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'en';
+}
 
 export function isSupportedLocale(value: string | null | undefined): value is LocaleCode {
   return Boolean(value && SUPPORTED_LOCALES.some(l => l.code === value));
@@ -32,13 +43,9 @@ export function getLocaleInfo(code: LocaleCode): LocaleInfo {
 }
 
 export function readLocale(): LocaleCode {
-  try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (isSupportedLocale(saved)) return saved;
-  } catch {
-    // Ignore storage errors
-  }
-  return 'en';
+  if (activeLocale !== null) return activeLocale;
+  activeLocale = readStorageLocale();
+  return activeLocale;
 }
 
 export function applyLocaleToDocument(locale: LocaleCode): void {
@@ -50,6 +57,7 @@ export function applyLocaleToDocument(locale: LocaleCode): void {
 
 export function setLocale(locale: LocaleCode): void {
   const next: LocaleCode = isSupportedLocale(locale) ? locale : 'en';
+  activeLocale = next;
   try {
     localStorage.setItem(LANG_KEY, next);
   } catch {
@@ -115,6 +123,11 @@ export function translateDocument(root: ParentNode = document, locale: LocaleCod
   root.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach(el => {
     const key = el.dataset.i18nAriaLabel as MessageKey | undefined;
     if (key) el.setAttribute('aria-label', t(key, undefined, locale));
+  });
+
+  root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach(el => {
+    const key = el.dataset.i18nTitle as MessageKey | undefined;
+    if (key) el.setAttribute('title', t(key, undefined, locale));
   });
 }
 

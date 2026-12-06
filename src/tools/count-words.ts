@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { countSentencesInString, countWordsInString, extOf, readTextFromFile } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -51,7 +52,7 @@ export const countWordsTool: Tool = {
     const rawLimit = String(options.values.wordLimit ?? '').trim();
     const limitNum = rawLimit ? Number(rawLimit) : 0;
     if (rawLimit && (!Number.isFinite(limitNum) || limitNum <= 0 || !Number.isInteger(limitNum))) {
-      throw new FieldValidationError('wordLimit', 'Enter a positive whole number for the word limit.');
+      throw new FieldValidationError('wordLimit', t('val.positiveInt'));
     }
 
     let totalWords = 0;
@@ -122,7 +123,11 @@ export const countWordsTool: Tool = {
     ].join('\n');
 
     return {
-      summary: `${totalWords.toLocaleString()} words across ${files.length} file${files.length === 1 ? '' : 's'} (~${readingMinutes} min read)${summaryLimit}.`,
+      summary: t('sum.countWords', {
+        words: totalWords.toLocaleString(),
+        files: files.length,
+        minutes: readingMinutes
+      }) + (summaryLimit ? ` (${summaryLimit.replace(/^\s*·\s*/, '')})` : ''),
       previewText: report,
       outputs: [
         {

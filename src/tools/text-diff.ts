@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { escapeHtml, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
@@ -214,7 +215,7 @@ export const textDiffTool: Tool = {
     const preview = diffBody.length > 2000 ? `${diffBody.slice(0, 2000)}\n\n… (truncated in preview)` : diffBody;
 
     return {
-      summary: `Compared "${fileA.name}" and "${fileB.name}": +${added} added, -${removed} removed.`,
+      summary: t('sum.textDiff', { a: fileA.name, b: fileB.name, added, removed }),
       previewText: preview || '(Files are identical.)',
       previewHtml: renderDiffPreview(diff),
       outputs: [

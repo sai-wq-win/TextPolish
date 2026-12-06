@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, parsePageRange } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -24,7 +25,7 @@ export const extractPagesTool: Tool = {
     const src = await loadPdfSafely(file, options.onProgress);
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
-      throw new Error(`"${file.name}" contains 0 pages.`);
+      throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
     const rangeInput = String(options.values.pageRange ?? '');
     const indices = parsePageRange(rangeInput, totalPages, { fieldKey: 'pageRange' });
@@ -39,7 +40,7 @@ export const extractPagesTool: Tool = {
     const baseName = file.name.replace(/\.pdf$/i, '');
 
     return {
-      summary: `Extracted ${indices.length} page${indices.length === 1 ? '' : 's'} from "${file.name}" (${totalPages} total).`,
+      summary: t('sum.extractPages', { count: indices.length, name: file.name, total: totalPages }),
       previewText: [
         `Source: ${file.name} (${totalPages} pages)`,
         `Range:  ${rangeInput.trim()}`,
