@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
   <title>Privacy Policy — TextPolish</title>
-  <meta name="description" content="TextPolish processes all files locally in your browser. Zero bytes uploaded, zero analytics." />
+  <meta name="description" content="Understand how TextPolish processes files locally and what information stays in your browser." />
   <link rel="canonical" href="https://sai-wq-win.github.io/TextPolish/privacy.html" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 </head>
@@ -22,22 +22,36 @@
   </header>
   <main id="main-content" class="site-main">
     <article class="prose">
-      <span class="badge"><span class="dot" aria-hidden="true"></span>0 bytes uploaded</span>
+      <span class="badge"><span class="dot" aria-hidden="true"></span>Local document processing</span>
       <h1>Privacy Policy</h1>
-      <p>TextPolish runs every document tool locally inside your web browser. Your files, text, and citations are never transmitted to any server.</p>
-      <h2>How we enforce this</h2>
+      <p>TextPolish is built to process your documents inside your browser. Selected files and extracted text are not sent to a TextPolish processing server.</p>
+      <h2>How local processing is enforced</h2>
       <ul>
-        <li>Our Content-Security-Policy sets <code>connect-src 'none'</code>, so your browser blocks outbound fetch/XHR requests.</li>
-        <li>There are no analytics scripts, no ads, no third-party CDNs, and no external fonts.</li>
-        <li>Once loaded, an offline Service Worker caches the app shell so every tool runs even in airplane mode.</li>
+        <li>The app's Content Security Policy sets <code>connect-src 'none'</code>, blocking page-initiated fetch, XHR, WebSocket, and EventSource connections.</li>
+        <li>There are no analytics scripts, advertisements, third-party CDNs, external fonts, or user accounts.</li>
+        <li>Tool engines are bundled with the app and run in your browser. The service worker caches app resources for offline use after the first successful visit.</li>
       </ul>
-      <h2>What stays on your device</h2>
+      <h2>What is stored in your browser?</h2>
       <ul>
-        <li><strong>localStorage:</strong> Your selected theme, writing goals, and whether you dismissed the first-run guide.</li>
-        <li><strong>IndexedDB:</strong> The last 10 tool names, file names, and timestamps (never file contents). Clear this anytime in Settings.</li>
+        <li><strong>Temporary page memory:</strong> selected files and extracted text while you work. These are not written to the recent-activity database.</li>
+        <li><strong>localStorage:</strong> theme preference, writing goals, and whether you dismissed the first-run guide.</li>
+        <li><strong>IndexedDB:</strong> up to 10 recent activity entries containing tool names, file names, and timestamps—not document contents. Clear this in Settings.</li>
+        <li><strong>Cache Storage:</strong> app pages, scripts, styles, and tool assets needed for offline use.</li>
       </ul>
+      <p>File names in recent activity may themselves reveal information. If that matters, use non-sensitive file names and clear recent activity after use. Clearing all site data in your browser also removes local preferences and offline caches.</p>
+      <h2>What the privacy promise does not mean</h2>
+      <p>The public website is hosted on GitHub Pages. Like other website hosts, GitHub may process ordinary web request metadata under its own policies. TextPolish's local-processing design means your selected documents are not uploaded by the app; it does not mean that visiting a hosted website leaves no hosting logs.</p>
+      <p>Your device, browser extensions, malware, or anyone with access to your unlocked device may also affect your privacy. Automated redaction is not guaranteed anonymisation; always inspect output before sharing.</p>
+      <h2>Verify it yourself</h2>
+      <ol>
+        <li>Open the workspace and open your browser's Developer Tools.</li>
+        <li>Choose the Network panel, clear the log, then add a synthetic test document and run a tool.</li>
+        <li>Confirm that document processing does not send the file or its text in a network request.</li>
+        <li>Inspect the page's Content Security Policy and check for <code>connect-src 'none'</code>.</li>
+      </ol>
+      <p>Read the more detailed <a href="https://github.com/sai-wq-win/TextPolish/blob/main/PRIVACY.md" rel="noopener noreferrer">privacy notes in the source repository</a>.</p>
       <h2>Reporting a problem</h2>
-      <p>The "Report a problem" button opens your local email client via a <code>mailto:</code> link pre-filled only with the tool name, app version, and browser user agent—never file names or file contents.</p>
+      <p>Use the <a href="https://github.com/sai-wq-win/TextPolish/issues/new/choose" rel="noopener noreferrer">GitHub issue forms</a> and provide synthetic examples only. Never attach confidential student, research, employment, or personal documents.</p>
     </article>
   </main>
   <footer class="site-footer">

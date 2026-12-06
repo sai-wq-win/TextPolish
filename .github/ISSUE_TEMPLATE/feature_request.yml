@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest a useful improvement or a new local-first tool.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        TextPolish prioritises local processing, privacy, accessibility, and a lightweight experience. Suggestions should fit those principles.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      placeholder: "When I need to…, it is difficult to…"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like TextPolish to do?
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Example workflow
+      description: What would a successful use of this feature look like?
+    validations:
+      required: false
+  - type: dropdown
+    id: privacy
+    attributes:
+      label: Can this run entirely in the browser?
+      options:
+        - "Yes"
+        - "Probably"
+        - "Not sure"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or additional context (optional)
+    validations:
+      required: false
