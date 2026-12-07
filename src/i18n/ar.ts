@@ -1,11 +1,11 @@
 import type { TranslationDict } from './en';
 
 export const ar: TranslationDict = {
-  'app.name': 'TextPolish',
+  'app.name': 'OriginLocal3',
   'app.badge.zeroBytes': '0 بايت مرفوع',
   'app.skipToContent': 'انتقل إلى المحتوى',
   'app.skipToWorkspace': 'انتقل إلى مساحة العمل',
-  'app.noscript': 'يعمل TextPolish داخل المتصفح ويتطلب تفعيل JavaScript لمعالجة الملفات محلياً.',
+  'app.noscript': 'يعمل OriginLocal3 داخل المتصفح ويتطلب تفعيل JavaScript لمعالجة الملفات محلياً.',
   'app.openWorkspace': 'افتح مساحة العمل',
   'app.language': 'اللغة',
   'app.search.placeholder': 'ابحث عن عرض أو شغّل أداة…',
@@ -140,7 +140,7 @@ export const ar: TranslationDict = {
 
   'landing.support.title': 'المصدر المفتوح والدعم',
   'landing.support.body':
-    'TextPolish برنامج مجاني ومفتوح المصدر برخصة MIT ويُطوّر بشكل مستقل. يمكنك مراجعة الشيفرة المصدرية أو الإبلاغ عن الأخطاء عبر GitHub.',
+    'OriginLocal3 برنامج مجاني ومفتوح المصدر برخصة MIT ويُطوّر بشكل مستقل. يمكنك مراجعة الشيفرة المصدرية أو الإبلاغ عن الأخطاء عبر GitHub.',
   'landing.support.githubLink': 'عرض المستودع على GitHub',
   'landing.support.donateNote': 'مشروع مفتوح المصدر ومستقل برخصة MIT على GitHub.',
   'landing.footer.tagline': 'مساحة عمل محلية للمستندات · مصدر مفتوح MIT',
@@ -301,7 +301,7 @@ export const ar: TranslationDict = {
   'settings.clearRecent': 'مسح السجل',
   'settings.installApp': 'تثبيت التطبيق',
   'offline.readySub': 'تم تخزين واجهة التطبيق والأدوات مؤقتاً على هذا الجهاز.',
-  'offline.installed': 'تم تثبيت TextPolish للاستخدام دون اتصال.',
+  'offline.installed': 'تم تثبيت OriginLocal3 للاستخدام دون اتصال.',
 
   'palette.trigger': 'انتقل إلى عرض أو أداة',
   'palette.triggerAria': 'فتح لوحة الأوامر (Ctrl+K)',
@@ -440,7 +440,7 @@ export const ar: TranslationDict = {
   'opt.mergePdfs.label': 'دمج ملفات PDF المحددة في ملف واحد',
   'opt.stripMetadata.label': 'إزالة البيانات الوصفية التعريفية من PDF',
 
-  'nav.homeAria': 'الصفحة الرئيسية لـ TextPolish',
+  'nav.homeAria': 'الصفحة الرئيسية لـ OriginLocal3',
   'nav.breadcrumbAria': 'مسار التنقل',
   'onboarding.ariaLabel': 'دليل البدء السريع',
   'files.addedListAria': 'الملفات المضافة',
@@ -466,7 +466,7 @@ export const ar: TranslationDict = {
   'engine.docxBuild': 'جارٍ إنشاء ملف Word (.docx)…',
   'err.docxRead': 'تعذرت قراءة "{name}". قد يكون الملف تالفاً أو ليس ملف .docx صالحاً.',
   'err.unsupportedText': 'صيغة ملف نصي غير مدعومة: {name}',
-  'err.pdfEncrypted': 'الملف "{name}" مشفّر أو عليه قيود صلاحيات ولا يمكن لـ TextPolish معالجته. إذا كان يمكنك فتحه بدون كلمة مرور، فأعد حفظه عبر "طباعة ← حفظ بصيغة PDF" أو أزل القيود بأداة PDF ثم حاول مرة أخرى.',
+  'err.pdfEncrypted': 'الملف "{name}" مشفّر أو عليه قيود صلاحيات ولا يمكن لـ OriginLocal3 معالجته. إذا كان يمكنك فتحه بدون كلمة مرور، فأعد حفظه عبر "طباعة ← حفظ بصيغة PDF" أو أزل القيود بأداة PDF ثم حاول مرة أخرى.',
   'err.splitTooLarge': 'تقسيم "{name}" سينتج أكثر من {limit} ميغابايت لأن كل ملف صفحة يكرر الخطوط والصور. استخدم "استخراج الصفحات" للصفحات التي تحتاجها فقط.',
   'err.pdfInvalid': 'يبدو أن الملف "{name}" تالف أو ليس ملف PDF صالحاً.',
   'err.pdfZeroPages': 'الملف "{name}" يحتوي على 0 صفحة.',
@@ -520,18 +520,18 @@ export const ar: TranslationDict = {
   'sum.referenceSorter': 'تم فرز {kept} مرجع (تنبيه إلى {near} زوج متشابه).',
   'sum.submissionPack': 'تم تجميع {count} مخرج في submission-pack.zip.',
 
-  'about.title': 'حول TextPolish',
+  'about.title': 'حول OriginLocal3',
   'about.p1': 'تطلب معظم أدوات PDF والنصوص على الإنترنت رفع الأوراق غير المنشورة أو الواجبات أو المسودات إلى خوادم بعيدة.',
-  'about.p2': 'TextPolish مشروع مستقل مفتوح المصدر مبني على فكرة أبسط: المتصفحات الحديثة قادرة على تنفيذ كل ذلك مباشرة على جهازك.',
+  'about.p2': 'OriginLocal3 مشروع مستقل مفتوح المصدر مبني على فكرة أبسط: المتصفحات الحديثة قادرة على تنفيذ كل ذلك مباشرة على جهازك.',
   'about.principlesTitle': 'مبادئ التصميم',
   'about.principle1': "محلي أولاً: صفر عمليات رفع، مفروض بسياسة أمان المحتوى (connect-src 'none').",
   'about.principle2': 'حدود واضحة وصادقة: دون ادعاءات ذكاء اصطناعي أو OCR خفي، مع تنبيهات واضحة للملفات الكبيرة أو الممسوحة ضوئياً.',
   'about.principle3': 'متاح للجميع ويعمل دون اتصال: دعم لوحة المفاتيح، وخمسة مظاهر بينها التباين العالي، وسبع لغات، والعمل دون إنترنت.',
   'about.sourceTitle': 'الشيفرة المصدرية والدعم',
-  'about.sourceP': 'TextPolish برنامج مفتوح المصدر برخصة MIT ومستضاف على GitHub. نرحب بتقارير الأخطاء والترجمات والمساهمات.',
+  'about.sourceP': 'OriginLocal3 برنامج مفتوح المصدر برخصة MIT ومستضاف على GitHub. نرحب بتقارير الأخطاء والترجمات والمساهمات.',
 
   'privacy.title': 'سياسة الخصوصية',
-  'privacy.lead': 'يشغّل TextPolish جميع أدوات المستندات محلياً داخل متصفحك. لا يتم إرسال ملفاتك أو نصوصك أو مراجعك إلى أي خادم.',
+  'privacy.lead': 'يشغّل OriginLocal3 جميع أدوات المستندات محلياً داخل متصفحك. لا يتم إرسال ملفاتك أو نصوصك أو مراجعك إلى أي خادم.',
   'privacy.enforceTitle': 'كيف نضمن ذلك تقنياً',
   'privacy.enforce1': "تضبط سياسة أمان المحتوى لدينا connect-src 'none' بحيث يمنع المتصفح أي طلبات fetch أو XHR خارجية.",
   'privacy.enforce2': 'لا توجد سكربتات تحليلات أو إعلانات أو شبكات CDN خارجية أو طلبات خطوط خارجية.',
@@ -543,23 +543,23 @@ export const ar: TranslationDict = {
   'privacy.reportP': 'يفتح رابط "الإبلاغ عن مشكلة" صفحة مشكلات GitHub في تبويب جديد دون إرفاق أي ملفات أو بيانات شخصية.',
 
   'terms.title': 'شروط الاستخدام',
-  'terms.lead': 'يُقدَّم TextPolish مجاناً للطلاب والباحثين والدارسين والكتّاب الراغبين في أدوات مستندات محلية.',
+  'terms.lead': 'يُقدَّم OriginLocal3 مجاناً للطلاب والباحثين والدارسين والكتّاب الراغبين في أدوات مستندات محلية.',
   'terms.ownershipTitle': 'ملفاتك تبقى ملكك',
-  'terms.ownershipP': 'لا تغادر الملفات التي تفتحها في TextPolish جهازك أبداً. نحن لا نستلم أو نخزن أو ندعي أي حقوق على مستنداتك.',
+  'terms.ownershipP': 'لا تغادر الملفات التي تفتحها في OriginLocal3 جهازك أبداً. نحن لا نستلم أو نخزن أو ندعي أي حقوق على مستنداتك.',
   'terms.warrantyTitle': 'دون ضمان',
   'terms.warrantyP':
-    'يُقدَّم TextPolish "كما هو" بموجب رخصة MIT دون أي ضمان. احتفظ دائماً بنسخ احتياطية وراجع ملفات PDF والاستشهادات والنتائج قبل التسليم.',
+    'يُقدَّم OriginLocal3 "كما هو" بموجب رخصة MIT دون أي ضمان. احتفظ دائماً بنسخ احتياطية وراجع ملفات PDF والاستشهادات والنتائج قبل التسليم.',
   'terms.respTitle': 'المسؤولية',
   'terms.respP': 'تقع على عاتقك مسؤولية امتلاك الحق في معالجة الملفات ومراجعة المخرجات الآلية قبل مشاركتها.',
 
   'contact.title': 'تواصل معنا',
-  'contact.lead': 'لا يحتوي TextPolish على نماذج ويب ولا يجري طلبات شبكة. للإبلاغ عن خطأ أو اقتراح تحسين أو المساهمة بترجمة، افتح مشكلة على GitHub.',
+  'contact.lead': 'لا يحتوي OriginLocal3 على نماذج ويب ولا يجري طلبات شبكة. للإبلاغ عن خطأ أو اقتراح تحسين أو المساهمة بترجمة، افتح مشكلة على GitHub.',
   'contact.issueBtn': 'افتح مشكلة على GitHub',
   'contact.repoBtn': 'تصفح المصدر على GitHub',
   'contact.note': 'يرجى عدم لصق أو إرفاق مستندات طلابية أو بحثية خاصة دون إخفاء بياناتها أولاً.',
 
   'changelog.title': 'سجل التغييرات',
-  'changelog.lead': 'أبرز التحديثات في TextPolish.',
+  'changelog.lead': 'أبرز التحديثات في OriginLocal3.',
 
   'notfound.title': 'الصفحة غير موجودة',
   'notfound.lead': 'الصفحة التي طلبتها غير موجودة في هذا الموقع.',
@@ -581,7 +581,7 @@ export const ar: TranslationDict = {
   'prog.cleaningFile': 'جارٍ تنظيف {name}…',
   'prog.processingFile': 'جارٍ معالجة {name}…',
   'note.scannedPdfPreview':
-    'لم يُعثر على نص داخل ملف PDF هذا.\n\nقد يكون ملفاً ممسوحاً ضوئياً مكوّناً من صور فقط. يستخرج TextPolish النص المدمج فقط ولا يجري OCR.',
+    'لم يُعثر على نص داخل ملف PDF هذا.\n\nقد يكون ملفاً ممسوحاً ضوئياً مكوّناً من صور فقط. يستخرج OriginLocal3 النص المدمج فقط ولا يجري OCR.',
   'note.citationEmptyPrompt':
     'الصق مدخلات BibTeX أو مرجعاً واحداً في كل سطر داخل حقل الإعداد أعلاه.\n\nتذكير: راجع المراجع المنسقة دائماً وفق دليل الأسلوب الرسمي لمؤسستك.',
   'note.citationNotice':
@@ -600,7 +600,7 @@ export const ar: TranslationDict = {
   'prev.identical': '(الملفان متطابقان.)',
   'prev.truncated': '… (مقتطع في المعاينة)',
   'prev.moreDiffLines': '… ({count} سطر إضافي في التقرير المُصدَّر)',
-  'prev.wcTitle': 'TextPolish — تقرير عدّ الكلمات',
+  'prev.wcTitle': 'OriginLocal3 — تقرير عدّ الكلمات',
   'prev.filesAnalysed': 'الملفات المحللة: {value}',
   'prev.wcWords': 'الكلمات:          {count}',
   'prev.wcChars': 'الأحرف:           {total} ({noSpaces} دون مسافات)',
@@ -614,7 +614,7 @@ export const ar: TranslationDict = {
   'prev.overByWords': 'متجاوز بمقدار {diff} كلمة (الحد: {limit})',
   'prev.underByWords': 'أقل بمقدار {diff} كلمة (الحد: {limit})',
   'prev.exactWords': 'تطابق تام ({limit} كلمة)',
-  'prev.lcTitle': 'TextPolish — تقرير التحقق من الحد',
+  'prev.lcTitle': 'OriginLocal3 — تقرير التحقق من الحد',
   'prev.lcModePages': 'حد الصفحات',
   'prev.lcModeWords': 'حد الكلمات',
   'prev.lcModeLine': 'الوضع: {mode} (الحد الأقصى {limit})',
@@ -630,7 +630,7 @@ export const ar: TranslationDict = {
   'prev.lcOverallOver': 'متجاوز للحد بمقدار {diff} ({total} / {limit}).',
   'prev.lcOverallUnder': 'أقل من الحد بمقدار {diff} ({total} / {limit}).',
   'prev.lcOverallExact': 'تطابق تام ({limit}).',
-  'prev.rbTitle': 'TextPolish — تقرير قابلية القراءة (للإنجليزية فقط)',
+  'prev.rbTitle': 'OriginLocal3 — تقرير قابلية القراءة (للإنجليزية فقط)',
   'prev.rbEase': 'مؤشر سهولة Flesch:    {score} (الأعلى أسهل قراءة)',
   'prev.rbGrade': 'مستوى Flesch-Kincaid:  {grade}',
   'prev.rbAvgSentence': 'متوسط طول الجملة:      {avg} كلمة',
@@ -691,7 +691,7 @@ export const ar: TranslationDict = {
   'prev.refSimilar': '- [تشابه {pct}%]',
   'prev.refSortedHeader': '=== القائمة المرتبة (معاينة) ===',
   'prev.refScanCap': '… (فحص التشابه مقتصر على أول {limit} مدخلاً)',
-  'prev.packManifestTitle': 'TextPolish — بيان حزمة التقديم',
+  'prev.packManifestTitle': 'OriginLocal3 — بيان حزمة التقديم',
   'prev.packLocal': 'تمت المعالجة محلياً بنسبة 100% داخل المتصفح.',
   'prev.packIncluded': 'الملفات المضمنة:',
   'prev.packCleanedText': '- نص منظَّف: {name}',

@@ -16,7 +16,7 @@ describe('format utilities', () => {
   it('counts words accurately across extra whitespace, newlines, BOM, and all 7 script families', () => {
     expect(countWordsInString('')).toBe(0);
     expect(countWordsInString('   \n\t  ')).toBe(0);
-    expect(countWordsInString('\uFEFFHello   world\nfrom  TextPolish.')).toBe(4);
+    expect(countWordsInString('\uFEFFHello   world\nfrom  OriginLocal3.')).toBe(4);
     expect(countWordsInString('Hello — world')).toBe(2);
     expect(countWordsInString('日本語のテスト')).toBe(7);
     expect(countWordsInString('中文测试 123')).toBe(5);

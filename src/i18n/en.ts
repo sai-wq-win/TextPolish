@@ -1,10 +1,10 @@
 export const en = {
   // App & general
-  'app.name': 'TextPolish',
+  'app.name': 'OriginLocal3',
   'app.badge.zeroBytes': '0 bytes uploaded',
   'app.skipToContent': 'Skip to content',
   'app.skipToWorkspace': 'Skip to workspace',
-  'app.noscript': 'TextPolish runs in your browser and requires JavaScript to process files locally.',
+  'app.noscript': 'OriginLocal3 runs in your browser and requires JavaScript to process files locally.',
   'app.openWorkspace': 'Open workspace',
   'app.language': 'Language',
   'app.search.placeholder': 'Search views or run a tool…',
@@ -145,7 +145,7 @@ export const en = {
 
   'landing.support.title': 'Open source & support',
   'landing.support.body':
-    'TextPolish is free, MIT-licensed open-source software maintained independently. You can inspect the source code, report bugs, or suggest improvements on GitHub.',
+    'OriginLocal3 is free, MIT-licensed open-source software maintained independently. You can inspect the source code, report bugs, or suggest improvements on GitHub.',
   'landing.support.githubLink': 'View repository on GitHub',
   'landing.support.donateNote': 'Independent open-source project under the MIT License.',
   'landing.footer.tagline': 'Local browser document workspace · MIT Open Source',
@@ -315,7 +315,7 @@ export const en = {
   'settings.clearRecent': 'Clear recent',
   'settings.installApp': 'Install app',
   'offline.readySub': 'App shell and tools are cached on this device.',
-  'offline.installed': 'TextPolish installed for offline use.',
+  'offline.installed': 'OriginLocal3 installed for offline use.',
 
   // Palette & Shortcuts
   'palette.trigger': 'Jump to view or tool',
@@ -459,7 +459,7 @@ export const en = {
   'opt.stripMetadata.label': 'Remove identifying metadata from PDFs',
 
   // Accessibility & static labels
-  'nav.homeAria': 'TextPolish home',
+  'nav.homeAria': 'OriginLocal3 home',
   'nav.breadcrumbAria': 'Breadcrumb',
   'onboarding.ariaLabel': 'Quick start guide',
   'files.addedListAria': 'Added files',
@@ -486,7 +486,7 @@ export const en = {
   'engine.docxBuild': 'Building Word (.docx) file…',
   'err.docxRead': 'Could not read "{name}". It may be corrupted or not a valid .docx file.',
   'err.unsupportedText': 'Unsupported text file format: {name}',
-  'err.pdfEncrypted': '"{name}" is encrypted or has permission restrictions, which TextPolish cannot process. If you can open it without a password, re-save it with "Print → Save as PDF" or remove the restrictions in a PDF tool, then try again.',
+  'err.pdfEncrypted': '"{name}" is encrypted or has permission restrictions, which OriginLocal3 cannot process. If you can open it without a password, re-save it with "Print → Save as PDF" or remove the restrictions in a PDF tool, then try again.',
   'err.splitTooLarge': 'Splitting "{name}" would produce more than {limit} MB of output, because every page file repeats the document\'s fonts and images. Use Extract pages for the pages you need instead.',
   'err.pdfInvalid': '"{name}" appears to be corrupted or is not a valid PDF.',
   'err.pdfZeroPages': '"{name}" contains 0 pages.',
@@ -541,20 +541,20 @@ export const en = {
   'sum.submissionPack': 'Packaged {count} output(s) into submission-pack.zip.',
 
   // Static pages
-  'about.title': 'About TextPolish',
+  'about.title': 'About OriginLocal3',
   'about.p1':
     'Many online PDF and text utilities ask you to upload unpublished papers, graded assignments, or manuscript drafts to remote servers.',
   'about.p2':
-    'TextPolish is an independent open-source workspace built on a simpler premise: modern browsers can run all of these tools directly on your own device.',
+    'OriginLocal3 is an independent open-source workspace built on a simpler premise: modern browsers can run all of these tools directly on your own device.',
   'about.principlesTitle': 'Design principles',
   'about.principle1': "Local first: zero uploads, enforced by the browser Content-Security-Policy (connect-src 'none').",
   'about.principle2': 'Honest limits: no AI claims, no hidden OCR, and clear warnings for oversized or scanned files.',
   'about.principle3': 'Accessible and offline: keyboard navigable, five themes including high contrast, seven interface languages, and offline support.',
   'about.sourceTitle': 'Source code & support',
-  'about.sourceP': 'TextPolish is MIT-licensed open-source software hosted on GitHub. Bug reports, translations, and pull requests are welcome.',
+  'about.sourceP': 'OriginLocal3 is MIT-licensed open-source software hosted on GitHub. Bug reports, translations, and pull requests are welcome.',
 
   'privacy.title': 'Privacy Policy',
-  'privacy.lead': 'TextPolish runs every document tool locally inside your web browser. Your files, text, and citations are never transmitted to any server.',
+  'privacy.lead': 'OriginLocal3 runs every document tool locally inside your web browser. Your files, text, and citations are never transmitted to any server.',
   'privacy.enforceTitle': 'How this is enforced',
   'privacy.enforce1': "Our Content-Security-Policy sets connect-src 'none', so your browser blocks outbound fetch and XHR requests.",
   'privacy.enforce2': 'There are no analytics scripts, no ads, no third-party CDNs, and no external font requests.',
@@ -566,25 +566,25 @@ export const en = {
   'privacy.reportP': 'The "Report a problem" link opens the GitHub issue tracker in a new tab without attaching any files or personal data.',
 
   'terms.title': 'Terms of Use',
-  'terms.lead': 'TextPolish is provided free of charge for students, researchers, scholars, and writers who want local document utilities.',
+  'terms.lead': 'OriginLocal3 is provided free of charge for students, researchers, scholars, and writers who want local document utilities.',
   'terms.ownershipTitle': 'Your files stay yours',
-  'terms.ownershipP': 'Files you open in TextPolish never leave your device. We never receive, store, or claim any rights over your documents.',
+  'terms.ownershipP': 'Files you open in OriginLocal3 never leave your device. We never receive, store, or claim any rights over your documents.',
   'terms.warrantyTitle': 'No warranty',
   'terms.warrantyP':
-    'TextPolish is provided "as is" under the MIT License without warranty of any kind. Keep backups of your original files and verify exported PDFs, citations, redactions, and counts before submission.',
+    'OriginLocal3 is provided "as is" under the MIT License without warranty of any kind. Keep backups of your original files and verify exported PDFs, citations, redactions, and counts before submission.',
   'terms.respTitle': 'Responsibility',
   'terms.respP':
     'You are responsible for ensuring you have the right to process the files you open and for reviewing automated outputs before sharing them.',
 
   'contact.title': 'Contact',
   'contact.lead':
-    'TextPolish has no web forms and makes no network requests. To report a bug, suggest an improvement, or contribute a translation, open an issue on GitHub.',
+    'OriginLocal3 has no web forms and makes no network requests. To report a bug, suggest an improvement, or contribute a translation, open an issue on GitHub.',
   'contact.issueBtn': 'Open GitHub issue',
   'contact.repoBtn': 'Browse source on GitHub',
   'contact.note': 'Please never paste or attach private student or research documents unless you have redacted them first.',
 
   'changelog.title': 'Changelog',
-  'changelog.lead': 'Notable updates to TextPolish.',
+  'changelog.lead': 'Notable updates to OriginLocal3.',
 
   'notfound.title': 'Page not found',
   'notfound.lead': 'The page you requested does not exist on this site.',
@@ -607,7 +607,7 @@ export const en = {
   'prog.cleaningFile': 'Cleaning {name}…',
   'prog.processingFile': 'Processing {name}…',
   'note.scannedPdfPreview':
-    'No text was found in this PDF.\n\nIt may be a scanned PDF (made of images). TextPolish extracts embedded text only and does not run OCR.',
+    'No text was found in this PDF.\n\nIt may be a scanned PDF (made of images). OriginLocal3 extracts embedded text only and does not run OCR.',
   'note.citationEmptyPrompt':
     'Paste BibTeX entries or one reference per line in the configuration field above.\n\nReminder: Always check formatted citations against your institution\'s style guide.',
   'note.citationNotice':
@@ -627,7 +627,7 @@ export const en = {
   'prev.identical': '(Files are identical.)',
   'prev.truncated': '… (truncated in preview)',
   'prev.moreDiffLines': '… ({count} more lines in exported report)',
-  'prev.wcTitle': 'TextPolish — Word Count Report',
+  'prev.wcTitle': 'OriginLocal3 — Word Count Report',
   'prev.filesAnalysed': 'Files analysed: {value}',
   'prev.wcWords': 'Words:             {count}',
   'prev.wcChars': 'Characters:        {total} ({noSpaces} without spaces)',
@@ -641,7 +641,7 @@ export const en = {
   'prev.overByWords': 'OVER by {diff} words (limit: {limit})',
   'prev.underByWords': 'UNDER by {diff} words (limit: {limit})',
   'prev.exactWords': 'EXACT match ({limit} words)',
-  'prev.lcTitle': 'TextPolish — Limit Check Report',
+  'prev.lcTitle': 'OriginLocal3 — Limit Check Report',
   'prev.lcModePages': 'Page limit',
   'prev.lcModeWords': 'Word limit',
   'prev.lcModeLine': 'Mode:  {mode} (max {limit})',
@@ -657,7 +657,7 @@ export const en = {
   'prev.lcOverallOver': 'OVER limit by {diff} ({total} / {limit}).',
   'prev.lcOverallUnder': 'UNDER limit by {diff} ({total} / {limit}).',
   'prev.lcOverallExact': 'EXACT match ({limit}).',
-  'prev.rbTitle': 'TextPolish — Readability Report (English only)',
+  'prev.rbTitle': 'OriginLocal3 — Readability Report (English only)',
   'prev.rbEase': 'Flesch Reading Ease:    {score} (higher = easier to read)',
   'prev.rbGrade': 'Flesch-Kincaid Grade:   {grade}',
   'prev.rbAvgSentence': 'Average sentence len:   {avg} words',
@@ -719,7 +719,7 @@ export const en = {
   'prev.refSimilar': '- [{pct}% similar]',
   'prev.refSortedHeader': '=== SORTED LIST (preview) ===',
   'prev.refScanCap': '… (near-duplicate scan capped at first {limit} entries)',
-  'prev.packManifestTitle': 'TextPolish — Submission Pack Manifest',
+  'prev.packManifestTitle': 'OriginLocal3 — Submission Pack Manifest',
   'prev.packLocal': 'Processed 100% locally in your browser.',
   'prev.packIncluded': 'Included files:',
   'prev.packCleanedText': '- Cleaned text: {name}',

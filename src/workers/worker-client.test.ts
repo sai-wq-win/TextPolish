@@ -5,12 +5,12 @@ import { computeLineDiffOffThread, zipEntriesOffThread } from './worker-client';
 describe('Web Worker offloading client & fallback pipeline', () => {
   it('compresses multiple entries into a valid ZIP via zipEntriesOffThread', async () => {
     const zipped = await zipEntriesOffThread({
-      'alpha.txt': strToU8('Hello TextPolish'),
+      'alpha.txt': strToU8('Hello OriginLocal3'),
       'beta.md': strToU8('# Title\nBody')
     });
     const unpacked = unzipSync(zipped);
     expect(Object.keys(unpacked).sort()).toEqual(['alpha.txt', 'beta.md']);
-    expect(strFromU8(unpacked['alpha.txt'])).toBe('Hello TextPolish');
+    expect(strFromU8(unpacked['alpha.txt'])).toBe('Hello OriginLocal3');
   });
 
   it('computes accurate multi-hundred-line diffs via computeLineDiffOffThread', async () => {

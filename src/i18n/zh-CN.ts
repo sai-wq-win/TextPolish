@@ -1,11 +1,11 @@
 import type { TranslationDict } from './en';
 
 export const zhCN: TranslationDict = {
-  'app.name': 'TextPolish',
+  'app.name': 'OriginLocal3',
   'app.badge.zeroBytes': '上传 0 字节',
   'app.skipToContent': '跳至正文',
   'app.skipToWorkspace': '跳至工作区',
-  'app.noscript': 'TextPolish 在浏览器中本地处理文件，需要启用 JavaScript。',
+  'app.noscript': 'OriginLocal3 在浏览器中本地处理文件，需要启用 JavaScript。',
   'app.openWorkspace': '打开工作区',
   'app.language': '语言',
   'app.search.placeholder': '搜索页面或运行工具…',
@@ -140,7 +140,7 @@ export const zhCN: TranslationDict = {
 
   'landing.support.title': '开源与支持',
   'landing.support.body':
-    'TextPolish 是基于 MIT 协议独立维护的免费开源软件。欢迎在 GitHub 上查看源代码、报告问题或提出改进建议。',
+    'OriginLocal3 是基于 MIT 协议独立维护的免费开源软件。欢迎在 GitHub 上查看源代码、报告问题或提出改进建议。',
   'landing.support.githubLink': '查看 GitHub 仓库',
   'landing.support.donateNote': '在 GitHub 上维护的 MIT 协议独立开源项目。',
   'landing.footer.tagline': '纯本地浏览器文档工作区 · MIT 开源',
@@ -301,7 +301,7 @@ export const zhCN: TranslationDict = {
   'settings.clearRecent': '清除记录',
   'settings.installApp': '安装应用',
   'offline.readySub': '应用外壳与工具已缓存在此设备上。',
-  'offline.installed': 'TextPolish 已安装，可离线使用。',
+  'offline.installed': 'OriginLocal3 已安装，可离线使用。',
 
   'palette.trigger': '跳转到页面或工具',
   'palette.triggerAria': '打开命令面板 (Ctrl+K)',
@@ -440,7 +440,7 @@ export const zhCN: TranslationDict = {
   'opt.mergePdfs.label': '将所选 PDF 合并为一个文件',
   'opt.stripMetadata.label': '清除 PDF 中的身份元数据',
 
-  'nav.homeAria': 'TextPolish 首页',
+  'nav.homeAria': 'OriginLocal3 首页',
   'nav.breadcrumbAria': '面包屑导航',
   'onboarding.ariaLabel': '快速入门指南',
   'files.addedListAria': '已添加的文件',
@@ -466,7 +466,7 @@ export const zhCN: TranslationDict = {
   'engine.docxBuild': '正在生成 Word (.docx) 文件…',
   'err.docxRead': '无法读取“{name}”。文件可能已损坏或不是有效的 .docx 文档。',
   'err.unsupportedText': '不支持的文本文件格式：{name}',
-  'err.pdfEncrypted': '“{name}”已加密或设置了权限限制，TextPolish 无法处理。如果无需密码即可打开，请通过“打印 → 另存为 PDF”重新保存，或用 PDF 工具移除限制后重试。',
+  'err.pdfEncrypted': '“{name}”已加密或设置了权限限制，OriginLocal3 无法处理。如果无需密码即可打开，请通过“打印 → 另存为 PDF”重新保存，或用 PDF 工具移除限制后重试。',
   'err.splitTooLarge': '拆分“{name}”将产生超过 {limit} MB 的输出，因为每个页面文件都会重复包含字体和图片。请改用“提取页面”只取所需页面。',
   'err.pdfInvalid': '“{name}”可能已损坏或不是有效的 PDF 文件。',
   'err.pdfZeroPages': '“{name}”包含 0 页。',
@@ -520,18 +520,18 @@ export const zhCN: TranslationDict = {
   'sum.referenceSorter': '已排序 {kept} 条文献（标记 {near} 对近似重复）。',
   'sum.submissionPack': '已将 {count} 项输出打包为 submission-pack.zip。',
 
-  'about.title': '关于 TextPolish',
+  'about.title': '关于 OriginLocal3',
   'about.p1': '许多在线 PDF 和文本工具会要求您将未发表的论文、课程作业或书稿上传到未知远程服务器。',
-  'about.p2': 'TextPolish 是一个独立开源项目，基于更简单的理念构建：现代浏览器完全可以在您的本地设备上直接完成这些处理。',
+  'about.p2': 'OriginLocal3 是一个独立开源项目，基于更简单的理念构建：现代浏览器完全可以在您的本地设备上直接完成这些处理。',
   'about.principlesTitle': '设计原则',
   'about.principle1': "本地优先：通过浏览器 Content-Security-Policy (connect-src 'none') 强制实现零上传。",
   'about.principle2': '如实说明限制：不虚构 AI 功能，不提供隐藏 OCR，并在文件过大或为扫描件时明确提示。',
   'about.principle3': '无障碍与离线可用：支持键盘导航、含高对比度在内的五种主题、七种界面语言以及离线运行。',
   'about.sourceTitle': '源代码与支持',
-  'about.sourceP': 'TextPolish 是托管在 GitHub 上的 MIT 开源软件，欢迎提交问题报告、翻译与改进。',
+  'about.sourceP': 'OriginLocal3 是托管在 GitHub 上的 MIT 开源软件，欢迎提交问题报告、翻译与改进。',
 
   'privacy.title': '隐私政策',
-  'privacy.lead': 'TextPolish 在您的浏览器内部本地运行所有文档工具。您的文件、文本和引文绝不会传输到任何服务器。',
+  'privacy.lead': 'OriginLocal3 在您的浏览器内部本地运行所有文档工具。您的文件、文本和引文绝不会传输到任何服务器。',
   'privacy.enforceTitle': '技术保障',
   'privacy.enforce1': "我们的 Content-Security-Policy 设置了 connect-src 'none'，浏览器会阻止所有对外 fetch 和 XHR 请求。",
   'privacy.enforce2': '页面中没有任何统计脚本、广告、第三方 CDN 或外部字体请求。',
@@ -543,23 +543,23 @@ export const zhCN: TranslationDict = {
   'privacy.reportP': '“反馈问题”链接会在新标签页中打开 GitHub Issue 页面，不会附带任何文件或个人数据。',
 
   'terms.title': '使用条款',
-  'terms.lead': 'TextPolish 面向需要本地文档工具的学生、研究人员、学者与写作者免费提供。',
+  'terms.lead': 'OriginLocal3 面向需要本地文档工具的学生、研究人员、学者与写作者免费提供。',
   'terms.ownershipTitle': '文件归您所有',
-  'terms.ownershipP': '您在 TextPolish 中打开的文件绝不会离开您的设备。我们不会接收、存储或主张对您文档的任何权利。',
+  'terms.ownershipP': '您在 OriginLocal3 中打开的文件绝不会离开您的设备。我们不会接收、存储或主张对您文档的任何权利。',
   'terms.warrantyTitle': '免责声明',
   'terms.warrantyP':
-    'TextPolish 按 MIT 协议“按现状”提供，不作任何担保。请妥善备份原始文件，并在正式提交前核对导出的 PDF、引文、遮蔽结果与计数。',
+    'OriginLocal3 按 MIT 协议“按现状”提供，不作任何担保。请妥善备份原始文件，并在正式提交前核对导出的 PDF、引文、遮蔽结果与计数。',
   'terms.respTitle': '使用责任',
   'terms.respP': '您需自行确保对所处理的文件拥有合法权限，并在分享前复核自动处理结果。',
 
   'contact.title': '联系我们',
-  'contact.lead': 'TextPolish 没有在线表单，也不会发起任何网络请求。如需报告缺陷、建议改进或贡献翻译，请在 GitHub 提交 Issue。',
+  'contact.lead': 'OriginLocal3 没有在线表单，也不会发起任何网络请求。如需报告缺陷、建议改进或贡献翻译，请在 GitHub 提交 Issue。',
   'contact.issueBtn': '提交 GitHub Issue',
   'contact.repoBtn': '在 GitHub 查看源码',
   'contact.note': '请勿在公开 Issue 中粘贴或上传未脱敏的私人学生作业或研究文稿。',
 
   'changelog.title': '更新日志',
-  'changelog.lead': 'TextPolish 的重要版本更新记录。',
+  'changelog.lead': 'OriginLocal3 的重要版本更新记录。',
 
   'notfound.title': '未找到页面',
   'notfound.lead': '您请求的页面在此站点上不存在。',
@@ -581,7 +581,7 @@ export const zhCN: TranslationDict = {
   'prog.cleaningFile': '正在清理 {name}…',
   'prog.processingFile': '正在处理 {name}…',
   'note.scannedPdfPreview':
-    '未在此 PDF 中找到文本。\n\n这可能是纯图片扫描版 PDF。TextPolish 仅提取内嵌文本层，不会执行 OCR 识别。',
+    '未在此 PDF 中找到文本。\n\n这可能是纯图片扫描版 PDF。OriginLocal3 仅提取内嵌文本层，不会执行 OCR 识别。',
   'note.citationEmptyPrompt':
     '请在上方配置框中粘贴 BibTeX 条目或每行一条参考文献。\n\n提示：请务必对照所在机构的引用格式指南核对输出结果。',
   'note.citationNotice':
@@ -600,7 +600,7 @@ export const zhCN: TranslationDict = {
   'prev.identical': '（两个文件内容完全相同。）',
   'prev.truncated': '…（预览已截断）',
   'prev.moreDiffLines': '…（导出报告中还有 {count} 行）',
-  'prev.wcTitle': 'TextPolish — 字数统计报告',
+  'prev.wcTitle': 'OriginLocal3 — 字数统计报告',
   'prev.filesAnalysed': '分析文件数：{value}',
   'prev.wcWords': '词/字数：    {count}',
   'prev.wcChars': '字符数：     {total}（不含空格 {noSpaces}）',
@@ -614,7 +614,7 @@ export const zhCN: TranslationDict = {
   'prev.overByWords': '超出 {diff}（上限 {limit}）',
   'prev.underByWords': '低于上限 {diff}（上限 {limit}）',
   'prev.exactWords': '正好达标（{limit}）',
-  'prev.lcTitle': 'TextPolish — 篇幅上限检查报告',
+  'prev.lcTitle': 'OriginLocal3 — 篇幅上限检查报告',
   'prev.lcModePages': '页数上限',
   'prev.lcModeWords': '字数上限',
   'prev.lcModeLine': '模式：{mode}（上限 {limit}）',
@@ -630,7 +630,7 @@ export const zhCN: TranslationDict = {
   'prev.lcOverallOver': '超出上限 {diff}（{total} / {limit}）。',
   'prev.lcOverallUnder': '距离上限还剩 {diff}（{total} / {limit}）。',
   'prev.lcOverallExact': '恰好达到上限（{limit}）。',
-  'prev.rbTitle': 'TextPolish — 英文可读性报告（仅限英文）',
+  'prev.rbTitle': 'OriginLocal3 — 英文可读性报告（仅限英文）',
   'prev.rbEase': 'Flesch 易读度：   {score}（越高越易读）',
   'prev.rbGrade': 'Flesch-Kincaid 年级：{grade}',
   'prev.rbAvgSentence': '平均句长：        {avg} 词',
@@ -691,7 +691,7 @@ export const zhCN: TranslationDict = {
   'prev.refSimilar': '- [相似度 {pct}%]',
   'prev.refSortedHeader': '=== 排序后列表（预览） ===',
   'prev.refScanCap': '…（相似检测仅扫描前 {limit} 条）',
-  'prev.packManifestTitle': 'TextPolish — 投稿打包清单',
+  'prev.packManifestTitle': 'OriginLocal3 — 投稿打包清单',
   'prev.packLocal': '全程在浏览器本地处理。',
   'prev.packIncluded': '包含文件：',
   'prev.packCleanedText': '- 已清理文本：{name}',

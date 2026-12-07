@@ -110,7 +110,7 @@ export const TOOL_METADATA: ToolMeta[] = [
       'Review the breakdown and export the report as a .txt file.'
     ],
     faqs: [
-      { q: 'Does it work on Word (.docx) files?', a: 'Yes. TextPolish reads .docx files locally using a bundled browser parser.' },
+      { q: 'Does it work on Word (.docx) files?', a: 'Yes. OriginLocal3 reads .docx files locally using a bundled browser parser.' },
       { q: 'Are my files uploaded anywhere?', a: 'No. Everything runs in your browser tab with connect-src set to none.' }
     ],
     relatedIds: ['limit-checker', 'readability', 'clean-text']
@@ -174,7 +174,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     explanation: [
       'PDF to text reads the embedded text layer of a PDF and formats it page by page as plain text or Markdown.',
       'It is helpful for pulling quotes, lecture slides, or reading notes without uploading confidential course packets or manuscripts.',
-      'If a PDF contains only scanned images with no text layer, TextPolish tells you clearly rather than running hidden OCR or producing gibberish.'
+      'If a PDF contains only scanned images with no text layer, OriginLocal3 tells you clearly rather than running hidden OCR or producing gibberish.'
     ],
     steps: [
       'Add a single PDF file to the workspace.',
@@ -279,7 +279,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     ],
     faqs: [
       { q: 'Can I extract non-consecutive pages?', a: 'Yes. Separate individual pages and ranges with commas, like 1, 4-6, 9.' },
-      { q: 'Will my original PDF be changed?', a: 'No. TextPolish always creates a new extracted PDF.' }
+      { q: 'Will my original PDF be changed?', a: 'No. OriginLocal3 always creates a new extracted PDF.' }
     ],
     relatedIds: ['split-pdf', 'rotate-delete-pages', 'reorder-pages']
   },
@@ -341,7 +341,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     metaDescription: 'Reorder PDF pages in any sequence locally in your browser without uploading files.',
     explanation: [
       'Reorder pages lets you fix out-of-order scans or rearrange slides by typing the desired page sequence.',
-      'By default, TextPolish checks that every page appears once so no pages are dropped.',
+      'By default, OriginLocal3 checks that every page appears once so no pages are dropped.',
       'You can also check "Keep only listed pages" if you want to reorder and trim at the same time.'
     ],
     steps: [
@@ -374,7 +374,7 @@ export const TOOL_METADATA: ToolMeta[] = [
       'Inspect the inline changes and export the .md report.'
     ],
     faqs: [
-      { q: 'Can I compare a .docx file with a .txt file?', a: 'Yes. TextPolish extracts plain text from both before comparing.' },
+      { q: 'Can I compare a .docx file with a .txt file?', a: 'Yes. OriginLocal3 extracts plain text from both before comparing.' },
       { q: 'Does it track formatting changes like bold text?', a: 'No. It compares text content line by line.' }
     ],
     relatedIds: ['clean-text', 'count-words', 'redact-helper']
@@ -471,7 +471,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     ],
     faqs: [
       { q: 'Should I double-check the citations?', a: 'Yes. Automated formatters can miss edge cases—always check against your institution style guide.' },
-      { q: 'Can I export to Word (.docx)?', a: 'Yes. TextPolish generates a .docx file locally in your browser.' }
+      { q: 'Can I export to Word (.docx)?', a: 'Yes. OriginLocal3 generates a .docx file locally in your browser.' }
     ],
     relatedIds: ['bibtex-cleaner', 'reference-sorter', 'count-words']
   },
