@@ -7,6 +7,7 @@ import {
   throwIfAborted,
   yieldToUI
 } from '../utils/pdf-utils';
+import { zipEntriesOffThread } from '../workers/worker-client';
 import type { Tool } from './types';
 
 export const removePdfMetadataTool: Tool = {
@@ -86,13 +87,12 @@ export const removePdfMetadataTool: Tool = {
     }
 
     options.onProgress?.(t('engine.zip'));
-    const { zipSync } = await import('fflate');
     const zipEntries: Record<string, Uint8Array> = {};
     for (const item of cleanOutputs) {
       const outName = uniqueZipName(zipEntries, item.name);
       zipEntries[outName] = item.bytes;
     }
-    const zipped = zipSync(zipEntries, { level: 6 });
+    const zipped = await zipEntriesOffThread(zipEntries, { level: 6, signal: options.signal });
 
     return {
       summary: t('sum.removeMetaMulti', { count: cleanOutputs.length }),

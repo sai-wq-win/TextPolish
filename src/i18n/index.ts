@@ -89,6 +89,30 @@ export function t(
   return text;
 }
 
+export function formatLocaleNumber(
+  value: number,
+  locale: LocaleCode = readLocale()
+): string {
+  try {
+    return new Intl.NumberFormat(locale).format(value);
+  } catch {
+    return value.toLocaleString();
+  }
+}
+
+export function formatLocaleDate(
+  dateInput: Date | number | string,
+  locale: LocaleCode = readLocale()
+): string {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return '—';
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d);
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
 export function formatRelativeTime(timestamp: number, locale: LocaleCode = readLocale()): string {
   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
   if (seconds < 60) return t('recent.justNow', undefined, locale);

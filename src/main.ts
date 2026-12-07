@@ -8,6 +8,7 @@ import './styles/themes/high-contrast.css';
 import './styles/layout.css';
 
 import {
+  formatLocaleNumber,
   formatRelativeTime,
   initLanguageSwitcher,
   onLocaleChange,
@@ -410,7 +411,7 @@ function renderGoals(): void {
   goalProgressEl.style.width = `${pct}%`;
   goalBarEl.setAttribute('aria-valuenow', String(pct));
   goalCurrentEl.textContent = t('goals.wordsSelected', {
-    count: selectedTextWords.toLocaleString()
+    count: formatLocaleNumber(selectedTextWords)
   });
   goalPctEl.textContent = `${pct}%`;
 

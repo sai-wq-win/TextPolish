@@ -1,6 +1,8 @@
+import { strToU8 } from 'fflate';
 import { t } from '../i18n';
 import { cleanPlainText, extOf, readTextFromFile, uint8ToBlob, uniqueZipName } from '../utils/format';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, stripPdfMetadata, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
+import { zipEntriesOffThread } from '../workers/worker-client';
 import type { Tool } from './types';
 
 export const submissionPackTool: Tool = {
@@ -29,7 +31,6 @@ export const submissionPackTool: Tool = {
     const textFiles = files.filter(f => ['.txt', '.md', '.docx'].includes(extOf(f.name)));
     const pdfFiles = files.filter(f => extOf(f.name) === '.pdf');
 
-    const { zipSync, strToU8 } = await import('fflate');
     const zipEntries: Record<string, Uint8Array> = {};
     const log: string[] = [];
 
@@ -111,7 +112,7 @@ export const submissionPackTool: Tool = {
 
     zipEntries['manifest.txt'] = strToU8(manifest + '\n');
     options.onProgress?.(t('engine.zip'));
-    const zipped = zipSync(zipEntries, { level: 6 });
+    const zipped = await zipEntriesOffThread(zipEntries, { level: 6, signal: options.signal });
 
     return {
       summary: t('sum.submissionPack', { count: log.length }),

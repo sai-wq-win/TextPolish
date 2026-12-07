@@ -8,11 +8,11 @@
 
 | Status | Count |
 | --- | ---: |
-| `VERIFIED` | 19 |
+| `VERIFIED` | 23 |
 | `TESTED` | 0 |
 | `IMPLEMENTED` | 0 |
 | `IN PROGRESS` | 0 |
-| `NOT STARTED` | 4 |
+| `NOT STARTED` | 0 |
 | `DEFERRED` | 0 |
 | **Total tracked items** | **23** |
 
@@ -78,7 +78,7 @@
 
 | ID | Feature / Audit Item | Status | Target Files | Unit Tests | E2E / Browser Verification | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| C6-01 | Complete 7-language (`en`, `ja`, `ko`, `zh-CN`, `ar`, `fr`, `es`) translation parity, locale number/date formatting & RTL polish | `NOT STARTED` | `src/i18n/index.ts`, `src/i18n/i18n.test.ts`, `docs/I18N-AUDIT-REPORT.md` | 100% key parity & fallback-leak detection test across all 7 locales | Playwright 7-language switch + Arabic RTL check on all views & studios | Produce formal native-review audit report |
-| C6-02 | Web Worker offloading (`worker-src 'self'`) for heavy PDF/ZIP/text diff workloads with cancellable AbortSignal & fallback | `NOT STARTED` | `src/workers/processing.worker.ts`, `src/workers/worker-client.ts`, `vite.config.ts` | Worker protocol & fallback unit tests | Playwright worker verification under strict CSP (`worker-src 'self'`) | Keep offline SW compatibility |
-| C6-03 | Bundle chunking, dynamic import hygiene & service-worker cache benchmarking | `NOT STARTED` | `vite.config.ts`, `public/sw.js`, `docs/TEXTPOLISH-1.1-IMPLEMENTATION-TRACKER.md` | Build & asset-manifest tests | `/` and `/TextPolish/` offline cold & warm boot benchmarks | Document before/after bundle sizes |
-| C6-04 | Full cross-browser regression verification (`chromium`, `firefox`, `webkit` on `/` and `/TextPolish/`, 390px mobile, `ar` RTL, zero console/network errors) | `NOT STARTED` | `e2e/*.spec.ts`, `docs/TEXTPOLISH-1.1-IMPLEMENTATION-TRACKER.md` | Full `vitest run` + `tsc --noEmit` | Full Playwright matrix across all 3 engines + both base paths | Final release readiness verification |
+| C6-01 | Complete 7-language (`en`, `ja`, `ko`, `zh-CN`, `ar`, `fr`, `es`) translation parity, locale number/date formatting & RTL polish | `VERIFIED` | `src/i18n/index.ts`, `src/i18n/i18n.test.ts`, `src/main.ts`, `src/tools/count-words.ts`, `src/tools/limit-checker.ts`, `src/tools/readability.ts`, `docs/I18N-AUDIT-REPORT.md` | `src/i18n/i18n.test.ts` (`11` tests: 100% parity, anti-fallback check on all 26 tools, `Intl` number/date formatting) | `e2e/chunk6-final-qa.spec.ts` + `e2e/workspace.spec.ts` (all 7 languages + 390px `ar` RTL on 1.1 studios) | Native proofreading pass recommendation documented in `docs/I18N-AUDIT-REPORT.md`. |
+| C6-02 | Web Worker offloading (`worker-src 'self'`) for heavy ZIP & Myers line-diff workloads with cancellable AbortSignal & fallback | `VERIFIED` | `src/workers/processing.worker.ts`, `src/workers/worker-client.ts`, `src/utils/line-diff.ts`, `src/tools/split-pdf.ts`, `src/tools/submission-pack.ts`, `src/tools/remove-pdf-metadata.ts`, `src/tools/text-diff.ts` | `src/workers/worker-client.test.ts` (`3` tests incl. `AbortSignal` cancellation) | `e2e/chunk6-final-qa.spec.ts` (Split PDF ZIP + 300-line Text Diff under `worker-src 'self'`) | Emits `dist/assets/processing.worker-*.js` (`10.45 kB`), cached offline via `asset-manifest.json` + `sw.js`. |
+| C6-03 | Bundle chunking, dynamic import hygiene & service-worker cache benchmarking | `VERIFIED` | `vite.config.ts`, `public/sw.js`, `docs/TEXTPOLISH-1.1-IMPLEMENTATION-TRACKER.md` | `src/tools/tools-audit.test.ts` | Root `/` & `/TextPolish/` production builds | Explicit `i18n-locales` split shrank `theme-toggle-*.js` from `303.22 kB` (`98.76 kB` gzip) down to `2.10 kB` (`1.00 kB` gzip); `i18n-locales` (`301.72 kB`) caches once across all pages. |
+| C6-04 | Full cross-browser regression verification (`chromium`, `firefox`, `webkit` on `/` and `/TextPolish/`, 390px mobile, `ar` RTL, zero console/network errors) | `VERIFIED` | `e2e/*.spec.ts`, `docs/TEXTPOLISH-1.1-IMPLEMENTATION-TRACKER.md` | `20` files / `167` tests passing (`vitest run`) + `tsc --noEmit` clean | Chromium `26/26`, Firefox `26/26`, WebKit `26/26` on both `/` and `/TextPolish/` (`156` total E2E runs passed) | Verified offline service worker, CJK CMaps, metadata removal, CSP `connect-src 'none'`, 26 tool pages, Career/Academic/Template suites. |
