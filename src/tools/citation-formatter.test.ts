@@ -120,4 +120,29 @@ describe('citation-formatter parsing', () => {
       if (style === 'apa') expect(text).toContain('(n.d.)');
     }
   });
+
+  it('normalises DOI URL prefixes, maps BibTeX address to publisher-place, and parses plain-text APA (n.d.)', async () => {
+    const bib = new File(
+      [
+        `@book{press2024, author={Kim, Min}, title={Archival Care}, publisher={MIT Press}, address={Cambridge, MA}, doi={https://doi.org/10.1000/norm}, year={2024}}`
+      ],
+      'doi-address.bib'
+    );
+    const items = parseReferenceInputToCslItems(await bib.text());
+    expect(items[0].DOI).toBe('10.1000/norm');
+    expect(items[0]['publisher-place']).toBe('Cambridge, MA');
+
+    const apaRes = await citationFormatterTool.run([bib], {
+      values: { style: 'apa', format: 'txt', pastedRefs: '' }
+    });
+    const apaText = await apaRes.outputs[0].blob.text();
+    expect(apaText).toContain('https://doi.org/10.1000/norm');
+    expect(apaText).not.toContain('https://doi.org/https://doi.org/');
+
+    const plainNd = parseReferenceInputToCslItems('Smith, J. (n.d.). Undated Paper. Journal of Notes.');
+    expect(plainNd[0].author).toEqual([{ family: 'Smith', given: 'J.' }]);
+    expect(plainNd[0].title).toBe('Undated Paper');
+    expect(plainNd[0]['container-title']).toBe('Journal of Notes');
+    expect(plainNd[0].issued).toBeUndefined();
+  });
 });

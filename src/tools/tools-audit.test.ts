@@ -325,14 +325,17 @@ describe('tool audit regression tests', () => {
   it('deduplicates non-Latin BibTeX titles cleanly in bibtex-cleaner', async () => {
     const bib = new File(
       [
-        `@article{k2, author={A}, title={日本語のタイトル}, year={2023}}
-         @article{k1, author={B}, title={日本語のタイトル}, year={2024}}`
+        `@article{k2, author={Tanaka, A}, title={日本語のタイトル}, year={2023}}
+         @article{k1, author={Tanaka, A.}, title={日本語のタイトル！}, year={2023}}
+         @article{k3, author={Suzuki, B}, title={日本語のタイトル}, year={2024}}`
       ],
       'cjk.bib',
       { type: 'text/plain' }
     );
     const res = await bibtexCleanerTool.run([bib], { values: {} });
     expect(res.summary).toContain('1 duplicates removed');
+    // A different author/year with the same title is a different paper and must be kept.
+    expect(await res.outputs[0].blob.text()).toContain('@article{k3');
   });
 
   it('uses safe Markdown fences when diffing Markdown files containing triple backticks', async () => {
@@ -401,5 +404,98 @@ describe('tool audit regression tests', () => {
     const wcJa = await countWordsTool.run([new File(['one two'], 'w.txt')], { values: { wordLimit: '1' } });
     expect(wcJa.summary).toContain('上限を');
     expect(wcJa.summary).not.toContain('Over limit by');
+  });
+
+  it('normalizes DOI prefixes in reference-sorter and sorts NFKC-equivalent Unicode consistently', async () => {
+    const bib = new File(
+      [
+        '@article{d1, author={Lee, B}, title={Study One}, doi={https://doi.org/10.1000/one}, year={2024}}\n' +
+        '@article{d2, author={Adams, A}, title={ﬁrst Study}, doi={doi:10.1000/two}, year={2023}}'
+      ],
+      'refs.bib'
+    );
+    const res = await referenceSorterTool.run([bib], { values: { removeExactDuplicates: true, format: 'txt' } });
+    const out = await res.outputs[0].blob.text();
+    expect(out).not.toContain('https://doi.org/https://doi.org/');
+    expect(out).not.toContain('https://doi.org/doi:');
+    expect(out).toContain('https://doi.org/10.1000/one');
+    expect(out).toContain('https://doi.org/10.1000/two');
+    expect(out.indexOf('Adams, A')).toBeLessThan(out.indexOf('Lee, B'));
+  });
+
+  it('localizes preview headings and labels across tools when locale is non-English', async () => {
+    setLocale('ja');
+    const txt = new File(['  Hello   world.  '], 'note.txt', { type: 'text/plain' });
+    const pdf = await makePdfFile('sample.pdf', 2, true);
+    const png = new File([TINY_PNG], 'dot.png', { type: 'image/png' });
+    const bib = new File(['@article{a, author={Smith, A}, title={Paper}, year={2024}}'], 'refs.bib');
+
+    const wc = await countWordsTool.run([txt], { values: {} });
+    expect(wc.previewText).not.toContain('TextPolish — Word Count Report');
+    expect(wc.previewText).not.toContain('Per-file breakdown:');
+
+    const cl = await cleanTextTool.run([txt], { values: { format: 'txt' } });
+    expect(cl.previewText).not.toContain('=== BEFORE (excerpt) ===');
+
+    const td = await textDiffTool.run([txt, txt], { values: {} });
+    expect(td.previewText).not.toContain('(Files are identical.)');
+
+    const lc = await limitCheckerTool.run([txt], { values: { limitType: 'words', limitValue: '100' } });
+    expect(lc.previewText).not.toContain('TextPolish — Limit Check Report');
+
+    const rb = await readabilityTool.run([txt], { values: {} });
+    expect(rb.previewText).not.toContain('TextPolish — Readability Report');
+
+    const rd = await redactHelperTool.run([new File(['test@example.com'], 'r.txt')], {
+      values: { emails: true, phones: true, ids: true }
+    });
+    expect(rd.previewText).not.toContain('Emails masked:');
+
+    const meta = await removePdfMetadataTool.run([pdf], { values: {} });
+    expect(meta.previewText).not.toContain('NOT removed: names,');
+    expect(meta.previewText).not.toContain('XMP streams:');
+
+    const img = await imagesToPdfTool.run([png], { values: { pageSize: 'a4', margin: '36' } });
+    expect(img.previewText).not.toContain('Page size:');
+
+    const bc = await bibtexCleanerTool.run([bib], { values: {} });
+    expect(bc.previewText).not.toContain('Entries found:');
+
+    const rs = await referenceSorterTool.run([bib], { values: { removeExactDuplicates: true, format: 'txt' } });
+    expect(rs.previewText).not.toContain('Total references:');
+
+    const sp = await splitPdfTool.run([pdf], { values: {} });
+    expect(sp.previewText).not.toContain('Archive:');
+  });
+
+  it('emitAssetManifest writes manifest and stamps sw.js inside custom Vite build.outDir', async () => {
+    const os = await import('node:os');
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { emitAssetManifest } = await import('../../vite.config');
+
+    const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'tp-outdir-'));
+    try {
+      fs.mkdirSync(path.join(tmpOut, 'assets'), { recursive: true });
+      fs.writeFileSync(path.join(tmpOut, 'assets', 'app-123.js'), 'console.log(1);');
+      fs.writeFileSync(path.join(tmpOut, 'sw.js'), "const CACHE_NAME = 'textpolish-v5';");
+
+      const plugin = emitAssetManifest();
+      const resolvedHook = (plugin as { configResolved?: (c: unknown) => void }).configResolved;
+      const closeHook = (plugin as { closeBundle?: () => void }).closeBundle;
+      expect(typeof resolvedHook).toBe('function');
+      expect(typeof closeHook).toBe('function');
+
+      resolvedHook!({ root: process.cwd(), build: { outDir: tmpOut } });
+      closeHook!();
+
+      expect(fs.existsSync(path.join(tmpOut, 'asset-manifest.json'))).toBe(true);
+      const manifest = JSON.parse(fs.readFileSync(path.join(tmpOut, 'asset-manifest.json'), 'utf8'));
+      expect(manifest.assets).toContain('/assets/app-123.js');
+      const swText = fs.readFileSync(path.join(tmpOut, 'sw.js'), 'utf8');
+      expect(swText).toMatch(/const CACHE_NAME = 'textpolish-[0-9a-f]{12}';/);
+    } finally {
+      fs.rmSync(tmpOut, { recursive: true, force: true });
+    }
   });
 });
