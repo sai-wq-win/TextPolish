@@ -1,31 +1,27 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Chunk 2 unified audience discovery, inline workbench search & Hallmark UI', () => {
-  test('filters landing page and workspace across all 7 audiences including Career, Data analysts, and Business', async ({
+test.describe('Chunk 2 unified 6-workspace discovery, inline workbench search & dashboard UI', () => {
+  test('renders 6 workspace cards on landing and filters workspace across all 6 audiences', async ({
     page
   }) => {
     await page.goto('');
 
-    for (const audLabel of [
-      'Career & job seekers',
-      'Data analysts',
-      'Business & professionals'
+    for (const wsTitle of [
+      'For Writers',
+      'For Researchers',
+      'For Students',
+      'For Professionals',
+      'For Analysts',
+      'For Business'
     ]) {
-      const btn = page.locator('#landing-tools-root .pill-btn', { hasText: audLabel });
-      await expect(btn).toBeVisible();
-      await btn.click();
-      await expect(btn).toHaveAttribute('aria-pressed', 'true');
-      const count = await page.locator('#landing-tools-root .tool-row').count();
-      expect(count).toBeGreaterThan(0);
-      expect(count).toBeLessThanOrEqual(5);
+      await expect(page.locator('.workspace-card', { hasText: wsTitle })).toBeVisible();
     }
 
-    await page.goto('app/');
-    for (const audLabel of [
-      'Career & job seekers',
-      'Data analysts',
-      'Business & professionals'
-    ]) {
+    await page.locator('button[data-workspace-select="professionals"]').click();
+    await expect(page).toHaveURL(/app\/#workspace=professionals/);
+    await expect(page.locator('#workbench-results button[data-tool-id="ats-analyzer"]')).toBeVisible();
+
+    for (const audLabel of ['For Writers', 'For Researchers', 'For Students', 'For Analysts', 'For Business']) {
       const btn = page.locator('#tools-grid .pill-btn', { hasText: audLabel });
       await expect(btn).toBeVisible();
       await btn.click();

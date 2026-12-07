@@ -12,7 +12,7 @@ test('opens a tool deep link, highlights it, and asks for a file when none is se
 
 test('shows one combined toast when adding a file larger than 50 MB', async ({ page }, testInfo) => {
   await page.goto('app/');
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
 
   // Playwright limits inline buffers to 50 MB, so write the fixture to a temp path.
   const largeFile = testInfo.outputPath('large-notes.txt');
