@@ -195,6 +195,14 @@
               </div>
             </section>
 
+            <section class="card original-preview-card" id="original-preview-card" aria-labelledby="card-orig-preview-title" hidden>
+              <div class="card-head">
+                <h2 id="card-orig-preview-title" data-i18n="card.originalPreview">Original document preview</h2>
+                <span class="card-tag" id="orig-preview-tag"></span>
+              </div>
+              <div id="original-preview-mount"></div>
+            </section>
+
             <section class="card tools-card" aria-labelledby="card-tools-title">
               <div class="card-head">
                 <h2 id="card-tools-title" data-i18n="card.toolsWorkbench">Tools workbench</h2>
@@ -323,7 +331,7 @@
 
   <!-- Result Panel -->
   <div class="panel-backdrop" id="panel-backdrop" hidden></div>
-  <aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+  <aside class="panel panel--workspace" id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
     <div class="panel-head">
       <div class="panel-head-title">
         <span class="badge" data-i18n="panel.localOutput">Local output</span>
@@ -334,16 +342,20 @@
       </button>
     </div>
 
-    <div class="panel-body">
-      <p class="panel-summary" id="panel-summary" aria-live="polite"></p>
-      <div class="panel-error" id="panel-error" role="alert" hidden></div>
-      <div class="panel-section" id="panel-options-wrap" hidden>
-        <div class="panel-label" data-i18n="panel.config">Configuration</div>
-        <div id="panel-options-body" class="options-stack"></div>
+    <div class="panel-body panel-body--split">
+      <div class="panel-controls-col">
+        <p class="panel-summary" id="panel-summary" aria-live="polite"></p>
+        <div class="panel-error" id="panel-error" role="alert" hidden></div>
+        <div class="panel-section" id="panel-options-wrap" hidden>
+          <div class="panel-label" data-i18n="panel.config">Configuration</div>
+          <div id="panel-options-body" class="options-stack"></div>
+        </div>
       </div>
-      <div class="panel-section">
+      <div class="panel-preview-col">
         <div class="panel-label" data-i18n="panel.preview">Preview</div>
-        <pre class="preview-box" id="panel-preview"></pre>
+        <div id="panel-preview-stage" class="panel-preview-stage">
+          <pre class="preview-box" id="panel-preview"></pre>
+        </div>
       </div>
     </div>
 

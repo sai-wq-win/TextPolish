@@ -1,6 +1,7 @@
 import { GITHUB_ISSUES_URL } from '../config/support';
 import { t } from '../i18n';
 import { getOptionChoiceLabel, getOptionLabel, getOptionPlaceholder, getToolName } from '../i18n/tool-i18n';
+import { createPreviewWorkspace } from '../preview/viewers';
 import type { Tool, ToolResult } from '../tools/types';
 import { downloadBlob, escapeHtml, extOf } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
@@ -31,7 +32,9 @@ export function initResultPanel(
   const errorEl = document.getElementById('panel-error') as HTMLElement;
   const optionsWrap = document.getElementById('panel-options-wrap') as HTMLElement;
   const optionsBody = document.getElementById('panel-options-body') as HTMLElement;
+  const previewStageEl = document.getElementById('panel-preview-stage') as HTMLElement;
   const previewEl = document.getElementById('panel-preview') as HTMLElement;
+  const previewWorkspace = createPreviewWorkspace(previewStageEl, previewEl);
   const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
   const stageBtn = document.getElementById('stage-output-btn') as HTMLButtonElement | null;
   const reportBtn = document.getElementById('report-problem-btn') as HTMLAnchorElement | null;
@@ -267,6 +270,7 @@ export function initResultPanel(
     errorEl.hidden = true;
     errorEl.textContent = '';
     summaryEl.textContent = t('panel.processing');
+    previewWorkspace.showLoading();
     exportBtn.disabled = true;
     if (stageBtn) stageBtn.hidden = true;
     activeResult = null;
@@ -285,13 +289,13 @@ export function initResultPanel(
       if (mySeq !== runSeq || controller.signal.aborted) return;
       activeResult = result;
       summaryEl.textContent = result.summary;
-      if (result.previewHtml !== undefined) {
-        previewEl.setAttribute('dir', 'ltr');
-        previewEl.innerHTML = result.previewHtml;
-      } else {
-        previewEl.setAttribute('dir', 'auto');
-        previewEl.textContent = result.previewText;
-      }
+      await previewWorkspace.update({
+        toolId: activeTool.id,
+        files: activeFiles,
+        optionValues: { ...optionValues },
+        result
+      });
+      if (mySeq !== runSeq || controller.signal.aborted) return;
       exportBtn.disabled = result.outputs.length === 0;
       updateStageButton();
     } catch (err) {
@@ -307,13 +311,13 @@ export function initResultPanel(
           errorEl.textContent = err.message;
           errorEl.hidden = false;
         }
-        previewEl.textContent = t('panel.validationErrorPrefix', { message: err.message });
+        previewWorkspace.showError(t('panel.validationErrorPrefix', { message: err.message }));
       } else {
         const message = err instanceof Error ? err.message : t('panel.failed');
         summaryEl.textContent = t('panel.failed');
         errorEl.textContent = message;
         errorEl.hidden = false;
-        previewEl.textContent = message;
+        previewWorkspace.showError(message);
       }
     } finally {
       if (mySeq === runSeq && activeResult) {
@@ -360,6 +364,7 @@ export function initResultPanel(
     }
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
+      previewWorkspace.reset();
       panel.hidden = true;
       backdrop.hidden = true;
       activeTool = null;

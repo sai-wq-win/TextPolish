@@ -17,6 +17,7 @@ import {
   type MessageKey
 } from './i18n';
 import { getToolDesc, getToolName } from './i18n/tool-i18n';
+import { mountOriginalDocumentViewer, type CleanupHandle } from './preview/viewers';
 import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID, type ToolCategoryId } from './tools/categories';
 import { getToolMetaById, normalizeAudienceId, type ToolAudience } from './tools/metadata';
 import { TOOLS, getToolById, getToolsStatusHint, toolEnabled } from './tools/registry';
@@ -121,6 +122,9 @@ const filterChipsEl = getEl<HTMLElement>('filter-chips');
 const selectedCountEl = getEl<HTMLElement>('selected-count');
 const clearSelBtn = getEl<HTMLButtonElement>('clear-selection');
 const removeSelBtn = getEl<HTMLButtonElement>('remove-selected');
+const origPreviewCardEl = document.getElementById('original-preview-card');
+const origPreviewMountEl = document.getElementById('original-preview-mount');
+const origPreviewTagEl = document.getElementById('orig-preview-tag');
 const toolsGridEl = getEl<HTMLElement>('tools-grid');
 const toolsHintEl = getEl<HTMLElement>('tools-hint');
 const toolsNoteEl = getEl<HTMLElement>('tools-note');
@@ -734,11 +738,42 @@ filterChipsEl.querySelectorAll<HTMLButtonElement>('button[data-filter]').forEach
 
     syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
     updateFilterChips();
+    renderOriginalFilePreview();
     renderTools();
     renderWorkflowBar();
     void recalcSelectedGoalWords();
   });
 });
+
+let originalPreviewHandle: CleanupHandle | null = null;
+let originalPreviewSignature = '';
+
+function renderOriginalFilePreview(): void {
+  if (!origPreviewCardEl || !origPreviewMountEl) return;
+  const selected = getSelectedFiles();
+  if (selected.length === 0) {
+    originalPreviewHandle?.destroy();
+    originalPreviewHandle = null;
+    originalPreviewSignature = '';
+    origPreviewMountEl.innerHTML = '';
+    origPreviewCardEl.hidden = true;
+    return;
+  }
+
+  const sig = selected.map(f => `${f.name}:${f.size}:${f.lastModified}`).join('|');
+  if (sig === originalPreviewSignature && originalPreviewHandle) {
+    origPreviewCardEl.hidden = false;
+    return;
+  }
+
+  originalPreviewSignature = sig;
+  originalPreviewHandle?.destroy();
+  origPreviewCardEl.hidden = false;
+  if (origPreviewTagEl) {
+    origPreviewTagEl.textContent = selected.length === 1 ? selected[0].name : `${selected.length}`;
+  }
+  originalPreviewHandle = mountOriginalDocumentViewer(origPreviewMountEl, selected, { compact: false });
+}
 
 /* ===== RENDERING TOOLS WITH PROGRESSIVE DISCOVERY ===== */
 function buildToolCard(tool: Tool, selected: File[], favSet: Set<string>): HTMLElement {
@@ -1207,6 +1242,7 @@ function renderAllFileState(): void {
         else selectedIds.delete(id);
         syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
         updateFilterChips();
+        renderOriginalFilePreview();
         renderTools();
         renderWorkflowBar();
         void recalcSelectedGoalWords();
@@ -1220,6 +1256,7 @@ function renderAllFileState(): void {
     }
   );
   updateFilterChips();
+  renderOriginalFilePreview();
   renderTools();
   renderWorkflowBar();
   void recalcSelectedGoalWords();
@@ -1439,6 +1476,7 @@ clearSelBtn.addEventListener('click', () => {
   selectedIds.clear();
   syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
   updateFilterChips();
+  renderOriginalFilePreview();
   renderTools();
   renderWorkflowBar();
   void recalcSelectedGoalWords();
