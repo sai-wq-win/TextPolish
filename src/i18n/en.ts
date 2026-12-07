@@ -385,6 +385,8 @@ export const en = {
   'tool.reference-audit.desc': 'Cross-check manuscript citations against .bib entries and validate DOIs.',
   'tool.research-audit.name': 'Research structure checker',
   'tool.research-audit.desc': 'Check abstract length, IMRaD sections, figure/table numbering, and headings.',
+  'tool.template-studio.name': 'Template studio',
+  'tool.template-studio.desc': 'Generate academic, career, analysis & business docs from versioned blueprints.',
 
   // Tool options (labels & choices)
   'opt.wordLimit.label': 'Word limit check (optional)',

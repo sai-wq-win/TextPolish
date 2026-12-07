@@ -368,6 +368,8 @@ export const zhCN: TranslationDict = {
   'tool.reference-audit.desc': '将手稿引用键与 .bib 文献库交叉比对并验证 DOI 格式。',
   'tool.research-audit.name': '科研结构检查器',
   'tool.research-audit.desc': '检查摘要篇幅、IMRaD 章节、图表编号与标题层级连续性。',
+  'tool.template-studio.name': '模板工作室',
+  'tool.template-studio.desc': '基于版本化结构蓝图生成学术、求职、数据分析与商务文档。',
 
   'opt.wordLimit.label': '字数上限检查（可选）',
   'opt.wordLimit.placeholder': '例如 1500',

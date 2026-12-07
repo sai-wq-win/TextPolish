@@ -368,6 +368,8 @@ export const ar: TranslationDict = {
   'tool.reference-audit.desc': 'مطابقة الاستشهادات داخل النص مع ملف .bib والتحقق من صيغ DOI.',
   'tool.research-audit.name': 'فاحص البنية البحثية',
   'tool.research-audit.desc': 'فحص طول الملخص وأقسام IMRaD وتسلسل الأشكال والجداول.',
+  'tool.template-studio.name': 'استوديو القوالب',
+  'tool.template-studio.desc': 'إنشاء مستندات أكاديمية ومهنية وتحليلية انطلاقاً من مخططات مُصدَرة.',
 
   'opt.wordLimit.label': 'فحص حد الكلمات (اختياري)',
   'opt.wordLimit.placeholder': 'مثال: 1500',

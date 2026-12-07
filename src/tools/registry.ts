@@ -24,6 +24,7 @@ import { resumeStudioTool } from './resume-studio';
 import { rotateDeletePagesTool } from './rotate-delete-pages';
 import { splitPdfTool } from './split-pdf';
 import { submissionPackTool } from './submission-pack';
+import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import type { Tool } from './types';
 
@@ -52,7 +53,8 @@ export const TOOLS: Tool[] = [
   applicationTrackerTool,
   academicFormatterTool,
   referenceAuditTool,
-  researchAuditTool
+  researchAuditTool,
+  templateStudioTool
 ];
 
 export function getToolById(id: string): Tool | undefined {

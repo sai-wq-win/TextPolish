@@ -370,6 +370,8 @@ export const fr: TranslationDict = {
   'tool.reference-audit.desc': 'Croiser les citations avec un .bib et valider la syntaxe des DOI.',
   'tool.research-audit.name': 'Vérificateur structure IMRaD',
   'tool.research-audit.desc': 'Contrôler le résumé, les sections IMRaD et l’ordre des figures/tableaux.',
+  'tool.template-studio.name': 'Studio de modèles',
+  'tool.template-studio.desc': 'Générer des documents académiques, carrière ou analytiques à partir de canevas versionnés.',
 
   'opt.wordLimit.label': 'Limite de mots (optionnel)',
   'opt.wordLimit.placeholder': 'ex. 1500',

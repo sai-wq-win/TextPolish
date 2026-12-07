@@ -98,7 +98,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Templates & Blueprints',
     shortLabel: 'Templates',
     description: 'Reusable structured document blueprints with local preview and export.',
-    toolIds: []
+    toolIds: ['template-studio']
   }
 ];
 
@@ -127,7 +127,8 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'application-tracker': ['CSV', 'JSON', 'MD'],
   'academic-formatter': ['PDF', 'DOCX', 'MD'],
   'reference-audit': ['BIB', 'TXT', 'MD', 'DOCX'],
-  'research-audit': ['TXT', 'MD', 'DOCX']
+  'research-audit': ['TXT', 'MD', 'DOCX'],
+  'template-studio': ['PDF', 'DOCX', 'MD', 'JSON']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

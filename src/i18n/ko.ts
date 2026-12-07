@@ -370,6 +370,8 @@ export const ko: TranslationDict = {
   'tool.reference-audit.desc': '본문 인용 키와 .bib 목록을 대조하고 DOI 형식을 검증.',
   'tool.research-audit.name': '연구 문서 구조 점검기',
   'tool.research-audit.desc': '초록 제한, IMRaD 섹션, 표/그림 번호 및 제목 계층 확인.',
+  'tool.template-studio.name': '템플릿 스튜디오',
+  'tool.template-studio.desc': '버전 관리된 구조화 청사진으로 학술·커리어·분석 문서를 생성.',
 
   'opt.wordLimit.label': '단어 제한 확인(선택)',
   'opt.wordLimit.placeholder': '예: 1500',

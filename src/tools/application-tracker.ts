@@ -123,24 +123,29 @@ export function parseImportedApplications(raw: string): JobApplicationRecord[] {
   return results.slice(0, MAX_STORED_APPLICATIONS);
 }
 
+let memoryApplications: JobApplicationRecord[] = [];
+
 export function readStoredApplications(): JobApplicationRecord[] {
   try {
+    if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') {
+      return [...memoryApplications];
+    }
     const raw = localStorage.getItem(APPLICATIONS_STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return [...memoryApplications];
     return parseImportedApplications(raw);
   } catch {
-    return [];
+    return [...memoryApplications];
   }
 }
 
 export function saveStoredApplications(items: JobApplicationRecord[]): void {
+  memoryApplications = items.slice(0, MAX_STORED_APPLICATIONS);
   try {
-    localStorage.setItem(
-      APPLICATIONS_STORAGE_KEY,
-      JSON.stringify(items.slice(0, MAX_STORED_APPLICATIONS))
-    );
+    if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+      localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(memoryApplications));
+    }
   } catch {
-    // Ignore storage quota / restricted context failures
+    // Keep in-memory fallback when localStorage is restricted
   }
 }
 

@@ -626,6 +626,30 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does it modify my manuscript?', a: 'No. Your draft is inspected read-only inside your browser tab.' }
     ],
     relatedIds: ['academic-formatter', 'reference-audit', 'limit-checker']
+  },
+  {
+    id: 'template-studio',
+    slug: 'document-template-studio',
+    name: 'Template studio',
+    audience: 'writers',
+    audiences: ['academic', 'researchers', 'scholars', 'writers', 'career', 'analysts', 'business'],
+    shortDesc: 'Generate academic, career, analysis & business docs from versioned blueprints.',
+    metaDescription: 'Use versioned, community-extensible document blueprints with schema validation, attribution, and local PDF/DOCX/Markdown/JSON export.',
+    explanation: [
+      'Template studio compiles versioned document blueprints covering academic manuscripts, peer-review rebuttals, career onboarding briefs, data analysis memos, and executive briefs.',
+      'Override any field locally, inspect attribution and license metadata, or import custom .template.json blueprints into local browser storage.',
+      'Export finished outputs directly as PDF, Word (.docx), Markdown, or portable .template.json blueprints.'
+    ],
+    steps: [
+      'Choose a built-in blueprint (or import a custom .template.json blueprint).',
+      'Customize title, author, summary, or body overrides cleanly.',
+      'Review the formatted document sheet and export PDF, DOCX, MD, or JSON.'
+    ],
+    faqs: [
+      { q: 'Can contributors share custom blueprints?', a: 'Yes. Every blueprint follows versioned JSON schema v1.0.0 with author and license attribution and validates safely on import.' },
+      { q: 'Are custom templates saved across sessions?', a: 'Yes. Imported blueprints persist in browser localStorage on your device only.' }
+    ],
+    relatedIds: ['academic-formatter', 'resume-studio', 'cover-letter-studio']
   }
 ];
 

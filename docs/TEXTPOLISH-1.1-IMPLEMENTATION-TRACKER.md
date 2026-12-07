@@ -8,13 +8,13 @@
 
 | Status | Count |
 | --- | ---: |
-| `VERIFIED` | 16 |
+| `VERIFIED` | 19 |
 | `TESTED` | 0 |
 | `IMPLEMENTED` | 0 |
 | `IN PROGRESS` | 0 |
-| `NOT STARTED` | 8 |
+| `NOT STARTED` | 4 |
 | `DEFERRED` | 0 |
-| **Total tracked items** | **24** |
+| **Total tracked items** | **23** |
 
 > Baseline note: All 18 existing TextPolish 1.0 tools, strict CSP (`connect-src 'none'`), self-hosted fonts (`Newsreader`, `Geist`, `Geist Mono`), 5 themes, 7 locales (`en`, `ja`, `ko`, `zh-CN`, `ar` RTL, `fr`, `es`), service worker (`ignoreVary: true`), asset manifest generation, and `/TextPolish/` subpath support are live on baseline `e43ef76` (`15` Vitest files / `140` unit tests passing, `tsc --noEmit` clean).
 
@@ -68,9 +68,9 @@
 
 | ID | Feature / Audit Item | Status | Target Files | Unit Tests | E2E / Browser Verification | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| C5-01 | Versioned Template Schema, categories, attribution/license metadata & strict JSON validator | `NOT STARTED` | `src/templates/schema.ts`, `src/templates/builtin.ts`, `src/templates/schema.test.ts` | Schema validation, XSS/prototype-pollution & semver tests | Playwright E2E custom template import/export | Reject unsafe prototypes & arbitrary scripts |
-| C5-02 | Built-in Template Catalog across audiences (Academic paper/thesis, Resume/CV, Cover letter, Business brief, Data analysis report) | `NOT STARTED` | `src/templates/builtin.ts`, `src/tools/template-studio.ts` | Template rendering unit tests | Playwright E2E template gallery & filter checks | Bilingual/clear field schemas |
-| C5-03 | Interactive Template Studio UI in workspace (live preview, editable schema variables, local save, JSON import/export, TXT/MD/DOCX/PDF export) | `NOT STARTED` | `src/tools/template-studio.ts`, `src/tools/template-studio.test.ts`, `src/ui/panel.ts` | Export format & storage persistence tests | Playwright E2E template variable editing + export | Works 100% offline in browser |
+| C5-01 | Versioned Template Schema, categories, attribution/license metadata & strict JSON validator | `VERIFIED` | `src/templates/schema.ts`, `src/templates/template-engine.test.ts` | `src/templates/template-engine.test.ts` | `e2e/chunk5-templates.spec.ts` | Semver validation, unsafe `__proto__`/`constructor` rejection, single-pass `{{var}}` substitution. |
+| C5-02 | Built-in Template Catalog across audiences (Academic paper/thesis, Peer review, Career plan, Data analysis, Executive brief) | `VERIFIED` | `src/templates/builtin.ts`, `src/tools/template-studio.ts` | `src/templates/template-engine.test.ts` | `e2e/chunk5-templates.spec.ts` | 5 built-in blueprints (`imrad-manuscript`, `peer-review-rebuttal`, `career-impact-brief`, `data-analysis-memo`, `executive-decision-brief`) with attribution & license. |
+| C5-03 | Interactive Template Studio UI in workspace (live preview, editable schema variables, local save, JSON import/export, MD/DOCX/PDF export) | `VERIFIED` | `src/tools/template-studio.ts`, `src/tools/registry.ts`, `src/tools/categories.ts`, `src/tools/metadata.ts`, `src/i18n/*.ts` | `src/templates/template-engine.test.ts`, `src/tools/discovery.test.ts`, `src/i18n/i18n.test.ts` | `e2e/chunk5-templates.spec.ts` on Chromium, Firefox, WebKit (`/` & `/TextPolish/`) | Custom JSON blueprints persist across reload via `localStorage` (+ restricted-context memory fallback); 26 static tool pages built cleanly. |
 
 ---
 

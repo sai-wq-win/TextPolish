@@ -370,6 +370,8 @@ export const es: TranslationDict = {
   'tool.reference-audit.desc': 'Cruzar citas del manuscrito con entradas .bib y validar sintaxis DOI.',
   'tool.research-audit.name': 'Verificador de estructura científica',
   'tool.research-audit.desc': 'Comprobar límite de resumen, IMRaD, tablas/figuras y encabezados.',
+  'tool.template-studio.name': 'Estudio de plantillas',
+  'tool.template-studio.desc': 'Generar documentos académicos, profesionales o analíticos desde esquemas versionados.',
 
   'opt.wordLimit.label': 'Comprobación de límite de palabras (opcional)',
   'opt.wordLimit.placeholder': 'ej. 1500',

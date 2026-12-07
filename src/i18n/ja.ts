@@ -370,6 +370,8 @@ export const ja: TranslationDict = {
   'tool.reference-audit.desc': '本文中の引用と .bib の整合性および DOI 形式をローカル検証。',
   'tool.research-audit.name': '研究文書構成チェッカー',
   'tool.research-audit.desc': '要旨語数・IMRaD 見出し・図表番号の欠番を検査。',
+  'tool.template-studio.name': 'テンプレートスタジオ',
+  'tool.template-studio.desc': 'バージョン管理された構造化ブループリントから学術・実務文書を生成。',
 
   'opt.wordLimit.label': '語数上限チェック（任意）',
   'opt.wordLimit.placeholder': '例: 1500',
