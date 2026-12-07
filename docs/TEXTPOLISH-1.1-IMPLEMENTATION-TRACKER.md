@@ -8,11 +8,11 @@
 
 | Status | Count |
 | --- | ---: |
-| `VERIFIED` | 12 |
+| `VERIFIED` | 16 |
 | `TESTED` | 0 |
 | `IMPLEMENTED` | 0 |
 | `IN PROGRESS` | 0 |
-| `NOT STARTED` | 12 |
+| `NOT STARTED` | 8 |
 | `DEFERRED` | 0 |
 | **Total tracked items** | **24** |
 
@@ -57,10 +57,10 @@
 
 | ID | Feature / Audit Item | Status | Target Files | Unit Tests | E2E / Browser Verification | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| C4-01 | Academic Formatting Studio (thesis/dissertation/article styles, configurable margins, page numbering, TOC generation, PDF & DOCX output) | `NOT STARTED` | `src/tools/academic-formatter.ts`, `src/tools/academic-formatter.test.ts`, `src/utils/docx-writer.ts` | Unit tests for TOC entries, page counts & margins | Playwright E2E formatted thesis PDF export | Honest typographic layout rules without external services |
-| C4-02 | Citation & Reference Manager enhancements (cross-check manuscript citations vs `.bib`/references, DOI cleanup & validation, extended exports) | `NOT STARTED` | `src/tools/citation-formatter.ts`, `src/tools/bibtex-cleaner.ts`, `src/tools/reference-audit.ts`, unit tests | Citation cross-check & DOI validation unit tests | Playwright E2E citation cross-check flow | Backward-compatible with existing `citation-formatter` & `bibtex-cleaner` IDs |
-| C4-03 | Research Document Utilities (abstract compliance / IMRaD structure / table-figure caption numbering audit) | `NOT STARTED` | `src/tools/research-audit.ts`, `src/tools/research-audit.test.ts` | Unit tests for IMRaD, abstract limits & caption sequence | Playwright E2E research check flow | Deterministic lexical & Markdown/DOCX structural checks |
-| C4-04 | Academic guided workflows integration (`#workflow=...` & workspace launch) | `NOT STARTED` | `src/workflows/workflows.ts`, `src/i18n/index.ts` | Workflow integrity tests | Playwright E2E workflow completion | Seamless staging between steps |
+| C4-01 | Academic Formatting Studio (thesis/dissertation/article styles, configurable margins, page numbering, TOC generation, PDF & DOCX output) | `VERIFIED` | `src/tools/academic-formatter.ts`, `src/utils/document-pdf.ts`, `src/utils/docx-writer.ts` | `src/tools/academic-studio.test.ts` | `e2e/chunk4-academic-studio.spec.ts` on Chromium, Firefox, WebKit (`/` & `/TextPolish/`) | Compiles `#`/`##`/`###` outline into numbered TOC + paginated PDF (`thesis-binding` 1.5 in left, `standard`, `wide`) or DOCX. |
+| C4-02 | Citation & Reference Manager enhancements (cross-check manuscript citations vs `.bib`/references, DOI cleanup & validation, extended exports) | `VERIFIED` | `src/tools/reference-audit.ts`, `src/tools/citation-formatter.ts`, `src/tools/academic-studio.test.ts` | `src/tools/academic-studio.test.ts` | `e2e/chunk4-academic-studio.spec.ts` (`/` & `/TextPolish/`) | Cross-checks `@key` & `\cite{key}` against `.bib`, validates normalized DOI syntax (`10.xxxx/...`), adds CSL-JSON export to `citation-formatter`. |
+| C4-03 | Research Document Utilities (abstract compliance / IMRaD structure / table-figure caption numbering audit) | `VERIFIED` | `src/tools/research-audit.ts`, `src/tools/academic-studio.test.ts` | `src/tools/academic-studio.test.ts` | `e2e/chunk4-academic-studio.spec.ts` (`/` & `/TextPolish/`) | Checks configurable abstract limits, 6 IMRaD sections, Table/Figure numbering continuity, and heading depth jumps. |
+| C4-04 | Academic guided workflows integration (`#workflow=...` & workspace launch) | `VERIFIED` | `src/workflows/workflows.ts`, `src/tools/registry.ts`, `src/tools/categories.ts`, `src/tools/metadata.ts`, `src/i18n/*.ts` | `src/tools/discovery.test.ts`, `src/i18n/i18n.test.ts` | `e2e/chunk4-academic-studio.spec.ts` (`#workflow=academic-manuscript-prep`) | Populated `academic-formatting` category & 25 generated tool guide pages across all 7 locales. |
 
 ---
 

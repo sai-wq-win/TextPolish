@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { categoryOf, extOf } from '../utils/format';
+import { academicFormatterTool } from './academic-formatter';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
 import { bibtexCleanerTool } from './bibtex-cleaner';
@@ -14,9 +15,11 @@ import { mergePdfsTool } from './merge-pdfs';
 import { pdfToTextTool } from './pdf-to-text';
 import { readabilityTool } from './readability';
 import { redactHelperTool } from './redact-helper';
+import { referenceAuditTool } from './reference-audit';
 import { referenceSorterTool } from './reference-sorter';
 import { removePdfMetadataTool } from './remove-pdf-metadata';
 import { reorderPagesTool } from './reorder-pages';
+import { researchAuditTool } from './research-audit';
 import { resumeStudioTool } from './resume-studio';
 import { rotateDeletePagesTool } from './rotate-delete-pages';
 import { splitPdfTool } from './split-pdf';
@@ -46,7 +49,10 @@ export const TOOLS: Tool[] = [
   atsAnalyzerTool,
   resumeStudioTool,
   coverLetterStudioTool,
-  applicationTrackerTool
+  applicationTrackerTool,
+  academicFormatterTool,
+  referenceAuditTool,
+  researchAuditTool
 ];
 
 export function getToolById(id: string): Tool | undefined {

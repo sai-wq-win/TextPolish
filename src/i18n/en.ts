@@ -166,6 +166,12 @@ export const en = {
   'workflow.careerApp.step2': 'Audit structure, quantified metrics, and JD keywords',
   'workflow.careerApp.step3': 'Compose a tailored cover letter (.pdf, .docx, or .txt)',
   'workflow.careerApp.step4': 'Save status and deadline in local Application tracker',
+  'workflow.manuscriptPrep.title': 'Academic manuscript & thesis preparation',
+  'workflow.manuscriptPrep.desc': 'Audit IMRaD structure, cross-check citations and DOIs, format with TOC & margins, and strip PDF metadata.',
+  'workflow.manuscriptPrep.step1': 'Audit abstract length, IMRaD headings, and Figure/Table sequence',
+  'workflow.manuscriptPrep.step2': 'Cross-check inline citations against .bib entries and DOI syntax',
+  'workflow.manuscriptPrep.step3': 'Format thesis or manuscript with Table of Contents & margins',
+  'workflow.manuscriptPrep.step4': 'Strip identifying PDF metadata prior to blind review',
 
   // Workspace views
   'view.home.title': 'Home',
@@ -373,6 +379,12 @@ export const en = {
   'tool.cover-letter-studio.desc': 'Compose structured cover letters and export clean PDF, DOCX, or TXT.',
   'tool.application-tracker.name': 'Application tracker',
   'tool.application-tracker.desc': 'Track applications locally with status, deadlines, and CSV/JSON export.',
+  'tool.academic-formatter.name': 'Academic formatting studio',
+  'tool.academic-formatter.desc': 'Format theses, papers & essays with margins, TOC, and page numbering.',
+  'tool.reference-audit.name': 'Citation & reference auditor',
+  'tool.reference-audit.desc': 'Cross-check manuscript citations against .bib entries and validate DOIs.',
+  'tool.research-audit.name': 'Research structure checker',
+  'tool.research-audit.desc': 'Check abstract length, IMRaD sections, figure/table numbering, and headings.',
 
   // Tool options (labels & choices)
   'opt.wordLimit.label': 'Word limit check (optional)',
@@ -381,6 +393,7 @@ export const en = {
   'opt.format.txt': 'Plain text (.txt)',
   'opt.format.md': 'Markdown (.md)',
   'opt.format.docx': 'Word document (.docx)',
+  'opt.format.json': 'CSL-JSON (.json)',
   'opt.limitType.label': 'Limit type',
   'opt.limitType.words': 'Word limit (TXT, MD, DOCX)',
   'opt.limitType.pages': 'Page limit (PDF)',

@@ -5,7 +5,8 @@ export type WorkflowId =
   | 'clean-references'
   | 'prepare-pdf-submission'
   | 'check-limits'
-  | 'career-application';
+  | 'career-application'
+  | 'academic-manuscript-prep';
 
 export interface WorkflowStep {
   toolId: string;
@@ -70,6 +71,17 @@ export const GUIDED_WORKFLOWS: GuidedWorkflow[] = [
       { toolId: 'ats-analyzer', labelKey: 'workflow.careerApp.step2' },
       { toolId: 'cover-letter-studio', labelKey: 'workflow.careerApp.step3' },
       { toolId: 'application-tracker', labelKey: 'workflow.careerApp.step4' }
+    ]
+  },
+  {
+    id: 'academic-manuscript-prep',
+    titleKey: 'workflow.manuscriptPrep.title',
+    descKey: 'workflow.manuscriptPrep.desc',
+    steps: [
+      { toolId: 'research-audit', labelKey: 'workflow.manuscriptPrep.step1' },
+      { toolId: 'reference-audit', labelKey: 'workflow.manuscriptPrep.step2' },
+      { toolId: 'academic-formatter', labelKey: 'workflow.manuscriptPrep.step3' },
+      { toolId: 'remove-pdf-metadata', labelKey: 'workflow.manuscriptPrep.step4' }
     ]
   }
 ];

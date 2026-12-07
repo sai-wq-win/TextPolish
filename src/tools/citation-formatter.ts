@@ -265,7 +265,8 @@ export const citationFormatterTool: Tool = {
       choices: [
         { value: 'txt', label: 'Plain text (.txt)' },
         { value: 'md', label: 'Markdown (.md)' },
-        { value: 'docx', label: 'Word document (.docx)' }
+        { value: 'docx', label: 'Word document (.docx)' },
+        { value: 'json', label: 'CSL-JSON (.json)' }
       ]
     },
     {
@@ -340,6 +341,9 @@ export const citationFormatterTool: Tool = {
       options.onProgress?.(t('engine.docxBuild'));
       blob = await createSimpleDocxBlob(`References (${styleDef.label})`, formattedLines);
       outName = `references-${styleKey}.docx`;
+    } else if (format === 'json') {
+      blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json;charset=utf-8' });
+      outName = `references-${styleKey}.csl.json`;
     } else if (format === 'md') {
       const md = `# References (${styleDef.label})\n\n${formattedLines.map(l => `- ${l}`).join('\n')}\n`;
       blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });

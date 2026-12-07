@@ -554,6 +554,78 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Can I back up and restore the list?', a: 'Yes. Export JSON or CSV anytime and re-import it later on any device.' }
     ],
     relatedIds: ['ats-analyzer', 'resume-studio', 'cover-letter-studio']
+  },
+  {
+    id: 'academic-formatter',
+    slug: 'academic-formatting-studio',
+    name: 'Academic formatting studio',
+    audience: 'academic',
+    audiences: ['academic', 'researchers', 'scholars', 'writers'],
+    shortDesc: 'Format theses, papers & essays with margins, TOC, and page numbering.',
+    metaDescription: 'Format theses, dissertations, journal manuscripts, and coursework with configurable margins, Table of Contents, and page numbering locally.',
+    explanation: [
+      'Academic formatting studio compiles Markdown manuscripts, plain text drafts, or uploaded Word files into structured thesis, journal, or essay layouts.',
+      'Choose US Letter or A4 page geometry, thesis-binding (1.5 in left) or standard margins, automatic Table of Contents extraction, and footer page numbering.',
+      'Export directly as a paginated PDF, Word (.docx), or clean Markdown file inside your browser.'
+    ],
+    steps: [
+      'Select a manuscript file or paste Markdown text with # headings.',
+      'Pick Thesis, Journal, or Essay preset, margins, and line spacing.',
+      'Check the compiled outline and export as PDF, DOCX, or Markdown.'
+    ],
+    faqs: [
+      { q: 'How are Table of Contents headings built?', a: 'All #, ##, and ### Markdown headings are numbered sequentially and listed at the front of the document.' },
+      { q: 'Are non-Latin scripts supported in DOCX?', a: 'Yes. DOCX and Markdown outputs preserve full UTF-8 Unicode; PDF export uses built-in WinAnsi serif fonts.' }
+    ],
+    relatedIds: ['research-audit', 'reference-audit', 'submission-pack']
+  },
+  {
+    id: 'reference-audit',
+    slug: 'reference-citation-auditor',
+    name: 'Citation & reference auditor',
+    audience: 'researchers',
+    audiences: ['researchers', 'scholars', 'academic'],
+    shortDesc: 'Cross-check manuscript citations against .bib entries and validate DOIs.',
+    metaDescription: 'Find missing citations, uncited bibliography entries, malformed DOIs, and missing BibTeX fields locally in your browser.',
+    explanation: [
+      'Citation & reference auditor parses inline Markdown (@key) and LaTeX (\\cite{key}) references alongside your .bib bibliography.',
+      'It immediately identifies citation keys missing from the bibliography, uncited entries, malformed DOI strings, and missing required BibTeX fields.',
+      'Export the full audit summary as Markdown or plain text.'
+    ],
+    steps: [
+      'Select your manuscript and/or .bib file (or paste them into the fields).',
+      'Review the pass/check cards for missing keys, uncited entries, and DOI validation.',
+      'Download the reference audit report.'
+    ],
+    faqs: [
+      { q: 'Which citation syntaxes are scanned?', a: 'Both Pandoc/Markdown @key citations and LaTeX \\cite{...}, \\citep{...}, and \\citet{...} commands.' },
+      { q: 'Does DOI validation contact doi.org?', a: 'No. Strict CSP blocks all network calls; DOI validation checks structural 10.xxxx syntax locally.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'citation-formatter', 'research-audit']
+  },
+  {
+    id: 'research-audit',
+    slug: 'research-structure-checker',
+    name: 'Research structure checker',
+    audience: 'researchers',
+    audiences: ['researchers', 'scholars', 'academic', 'analysts'],
+    shortDesc: 'Check abstract length, IMRaD sections, figure/table numbering, and headings.',
+    metaDescription: 'Verify manuscript abstract word limits, IMRaD section coverage, Figure/Table numbering continuity, and heading depth locally.',
+    explanation: [
+      'Research structure checker inspects draft manuscripts (.txt, .md, .docx) for core academic organization prior to peer review.',
+      'It measures Abstract word length against a configurable limit, detects IMRaD sections, spots missing numbers in Table/Figure sequences, and flags skipped heading levels.',
+      'Export a concise Markdown or text checklist report.'
+    ],
+    steps: [
+      'Select a manuscript file or paste draft text.',
+      'Set your target Abstract maximum word limit.',
+      'Inspect IMRaD, numbering, and heading continuity cards and export the report.'
+    ],
+    faqs: [
+      { q: 'Does it check Table and Figure numbering order?', a: 'Yes. It scans Table N and Figure/Fig. N references to detect skipped sequence numbers like Table 1 followed by Table 3.' },
+      { q: 'Does it modify my manuscript?', a: 'No. Your draft is inspected read-only inside your browser tab.' }
+    ],
+    relatedIds: ['academic-formatter', 'reference-audit', 'limit-checker']
   }
 ];
 

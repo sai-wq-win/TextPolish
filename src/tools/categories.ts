@@ -89,7 +89,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Academic Formatting',
     shortLabel: 'Academic Formatting',
     description: 'Thesis, dissertation, paper formatting, citation audit, and research checks.',
-    toolIds: []
+    toolIds: ['academic-formatter', 'reference-audit', 'research-audit']
   },
   {
     id: 'templates-blueprints',
@@ -124,7 +124,10 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'ats-analyzer': ['PDF', 'DOCX', 'MD', 'TXT'],
   'resume-studio': ['PDF', 'DOCX', 'MD'],
   'cover-letter-studio': ['PDF', 'DOCX', 'TXT'],
-  'application-tracker': ['CSV', 'JSON', 'MD']
+  'application-tracker': ['CSV', 'JSON', 'MD'],
+  'academic-formatter': ['PDF', 'DOCX', 'MD'],
+  'reference-audit': ['BIB', 'TXT', 'MD', 'DOCX'],
+  'research-audit': ['TXT', 'MD', 'DOCX']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {
