@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { parseBibTeX } from '../utils/bibtex-parser';
-import { extOf, readTextFromFile } from '../utils/format';
+import { extOf, normalizeDoi, readTextFromFile } from '../utils/format';
 import { throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -38,7 +38,7 @@ function formatBibEntryAsReferenceLine(entry: ReturnType<typeof parseBibTeX>[num
     entry.fields.get('journal')?.replace(/[{}]/g, '').trim() ??
     entry.fields.get('booktitle')?.replace(/[{}]/g, '').trim() ??
     entry.fields.get('publisher')?.replace(/[{}]/g, '').trim();
-  const doi = entry.fields.get('doi')?.trim();
+  const doi = normalizeDoi(entry.fields.get('doi'));
 
   const parts = [
     author,
@@ -127,7 +127,9 @@ export const referenceSorterTool: Tool = {
       kept.push(entry);
     }
 
-    kept.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    kept.sort((a, b) =>
+      a.normalize('NFKC').localeCompare(b.normalize('NFKC'), undefined, { sensitivity: 'base' })
+    );
 
     const tokenSets = kept.map(normaliseTokens);
     const nearDuplicates: string[] = [];
@@ -135,10 +137,13 @@ export const referenceSorterTool: Tool = {
     for (let i = 0; i < scanLimit; i++) {
       throwIfAborted(options.signal);
       for (let j = i + 1; j < scanLimit; j++) {
+        const minLen = Math.min(tokenSets[i].size, tokenSets[j].size);
+        const maxLen = Math.max(tokenSets[i].size, tokenSets[j].size);
+        if (maxLen === 0 || minLen / maxLen < 0.72) continue;
         const sim = jaccardSimilarity(tokenSets[i], tokenSets[j]);
         if (sim >= 0.72) {
           nearDuplicates.push(
-            `- [${Math.round(sim * 100)}% similar]\n    A: ${kept[i]}\n    B: ${kept[j]}`
+            `${t('prev.refSimilar', { pct: Math.round(sim * 100) })}\n    A: ${kept[i]}\n    B: ${kept[j]}`
           );
         }
       }
@@ -153,12 +158,13 @@ export const referenceSorterTool: Tool = {
         : kept.join('\n') + '\n';
 
     const previewText = [
-      `Total references:         ${rawEntries.length}`,
-      `Exact duplicates removed: ${exactRemoved}`,
-      `Near-duplicates flagged:  ${nearDuplicates.length}`,
-      ...(nearDuplicates.length > 0 ? ['', '=== NEAR-DUPLICATES TO REVIEW ===', ...nearDuplicates.slice(0, 10)] : []),
+      t('prev.refTotal', { count: rawEntries.length }),
+      t('prev.refExact', { count: exactRemoved }),
+      t('prev.refNear', { count: nearDuplicates.length }),
+      ...(kept.length > scanLimit ? [t('prev.refScanCap', { limit: scanLimit })] : []),
+      ...(nearDuplicates.length > 0 ? ['', t('prev.refNearHeader'), ...nearDuplicates.slice(0, 10)] : []),
       '',
-      '=== SORTED LIST (preview) ===',
+      t('prev.refSortedHeader'),
       outputText.length > 1200 ? `${outputText.slice(0, 1200)}\n…` : outputText
     ].join('\n');
 

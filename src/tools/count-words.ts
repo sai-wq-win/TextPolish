@@ -75,15 +75,22 @@ export const countWordsTool: Tool = {
       totalSentences += sentences;
 
       perFileLines.push(
-        `- ${file.name}: ${words.toLocaleString()} words, ${chars.toLocaleString()} chars, ${sentences.toLocaleString()} sentences`
+        t('prev.wcFileLine', {
+          name: file.name,
+          words: words.toLocaleString(),
+          chars: chars.toLocaleString(),
+          sentences: sentences.toLocaleString()
+        })
       );
 
       if (extOf(file.name) === '.md') {
         const sections = markdownSections(text);
         if (sections.length > 0) {
-          mdBreakdownLines.push(`\nMarkdown sections (${file.name}):`);
+          mdBreakdownLines.push(`\n${t('prev.wcMdSections', { name: file.name })}`);
           for (const sec of sections) {
-            mdBreakdownLines.push(`  • ${sec.heading}: ${sec.words.toLocaleString()} words`);
+            mdBreakdownLines.push(
+              t('prev.wcMdSectionLine', { heading: sec.heading, words: sec.words.toLocaleString() })
+            );
           }
         }
       }
@@ -96,28 +103,40 @@ export const countWordsTool: Tool = {
     if (limitNum > 0 && Number.isFinite(limitNum)) {
       const diff = totalWords - limitNum;
       if (diff > 0) {
-        limitLine = `Limit check:       OVER by ${diff.toLocaleString()} words (limit: ${limitNum.toLocaleString()})`;
+        limitLine = t('prev.wcLimit', {
+          status: t('prev.overByWords', { diff: diff.toLocaleString(), limit: limitNum.toLocaleString() })
+        });
         summaryLimit = t('sum.countWordsOver', { diff: diff.toLocaleString() });
       } else if (diff < 0) {
-        limitLine = `Limit check:       UNDER by ${Math.abs(diff).toLocaleString()} words (limit: ${limitNum.toLocaleString()})`;
+        limitLine = t('prev.wcLimit', {
+          status: t('prev.underByWords', {
+            diff: Math.abs(diff).toLocaleString(),
+            limit: limitNum.toLocaleString()
+          })
+        });
         summaryLimit = t('sum.countWordsUnder', { diff: Math.abs(diff).toLocaleString() });
       } else {
-        limitLine = `Limit check:       EXACT match (${limitNum.toLocaleString()} words)`;
+        limitLine = t('prev.wcLimit', {
+          status: t('prev.exactWords', { limit: limitNum.toLocaleString() })
+        });
         summaryLimit = t('sum.countWordsExact');
       }
     }
 
     const report = [
-      `TextPolish — Word Count Report`,
-      `Files analysed: ${files.length}`,
+      t('prev.wcTitle'),
+      t('prev.filesAnalysed', { value: files.length }),
       `----------------------------------------`,
-      `Words:             ${totalWords.toLocaleString()}`,
-      `Characters:        ${totalChars.toLocaleString()} (${totalCharsNoSpaces.toLocaleString()} without spaces)`,
-      `Sentences:         ${totalSentences.toLocaleString()}`,
-      `Reading time:      ~${readingMinutes} min (at 225 wpm)`,
+      t('prev.wcWords', { count: totalWords.toLocaleString() }),
+      t('prev.wcChars', {
+        total: totalChars.toLocaleString(),
+        noSpaces: totalCharsNoSpaces.toLocaleString()
+      }),
+      t('prev.wcSentences', { count: totalSentences.toLocaleString() }),
+      t('prev.wcReading', { minutes: readingMinutes }),
       ...(limitLine ? [limitLine] : []),
       ``,
-      `Per-file breakdown:`,
+      t('prev.wcBreakdown'),
       ...perFileLines,
       ...mdBreakdownLines
     ].join('\n');

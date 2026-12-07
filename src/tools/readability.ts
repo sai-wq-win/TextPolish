@@ -83,17 +83,17 @@ export const readabilityTool: Tool = {
     }
 
     const report = [
-      `TextPolish — Readability Report (English only)`,
-      `Files analysed: ${files.map(f => f.name).join(', ')}`,
+      t('prev.rbTitle'),
+      t('prev.filesAnalysed', { value: files.map(f => f.name).join(', ') }),
       `----------------------------------------`,
-      `Flesch Reading Ease:    ${stats.fleschReadingEase} (higher = easier to read)`,
-      `Flesch-Kincaid Grade:   ${stats.fleschKincaidGrade}`,
-      `Average sentence len:   ${stats.avgSentenceLength} words`,
-      `Passive-voice matches:  ${stats.passiveVoiceCount}`,
-      `Total words:            ${stats.words.toLocaleString()}`,
-      `Total sentences:        ${stats.sentences.toLocaleString()}`,
+      t('prev.rbEase', { score: stats.fleschReadingEase }),
+      t('prev.rbGrade', { grade: stats.fleschKincaidGrade }),
+      t('prev.rbAvgSentence', { avg: stats.avgSentenceLength }),
+      t('prev.rbPassive', { count: stats.passiveVoiceCount }),
+      t('prev.rbTotalWords', { count: stats.words.toLocaleString() }),
+      t('prev.rbTotalSentences', { count: stats.sentences.toLocaleString() }),
       ``,
-      `Note: Designed for English text only. Passive-voice detection is an estimate.`
+      t('prev.rbNote')
     ].join('\n');
 
     return {

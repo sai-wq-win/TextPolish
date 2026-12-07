@@ -29,7 +29,7 @@ export const mergePdfsTool: Tool = {
       const copied = await copyPagesSafely(merged, src, indices, file.name);
       copied.forEach(page => merged.addPage(page));
       totalPages += indices.length;
-      lines.push(`- ${file.name} (${indices.length} page${indices.length === 1 ? '' : 's'})`);
+      lines.push(t('prev.pageCountRow', { name: file.name, pages: indices.length }));
       await yieldToUI();
     }
 
@@ -44,8 +44,8 @@ export const mergePdfsTool: Tool = {
     return {
       summary: t('sum.mergePdfs', { files: files.length, pages: totalPages }),
       previewText: [
-        `Merged PDF ready (${totalPages} total pages)`,
-        `Order:`,
+        t('prev.mergeReady', { pages: totalPages }),
+        t('prev.order'),
         ...lines
       ].join('\n'),
       outputs: [

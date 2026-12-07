@@ -1,24 +1,13 @@
 import { t } from '../i18n';
 import { uint8ToBlob, uniqueZipName } from '../utils/format';
 import {
-  countEmbeddedAttachments,
-  hasXmpMetadata,
+  inspectPdfMetadata,
   loadPdfSafely,
-  stripPdfMetadata,
+  sanitizePdfMetadata,
   throwIfAborted,
   yieldToUI
 } from '../utils/pdf-utils';
 import type { Tool } from './types';
-
-function formatMetaValue(value: string | undefined): string {
-  const trimmed = (value ?? '').trim();
-  return trimmed || '(none)';
-}
-
-function formatMetaDate(date: Date | undefined): string {
-  if (!date || Number.isNaN(date.getTime())) return '(none)';
-  return date.toISOString();
-}
 
 export const removePdfMetadataTool: Tool = {
   id: 'remove-pdf-metadata',
@@ -41,36 +30,41 @@ export const removePdfMetadataTool: Tool = {
       options.onProgress?.(
         t('prog.inspectingMeta', { current: i + 1, total: files.length, name: file.name })
       );
+      // updateMetadata:false: read the file's real Creator/Producer/dates, not pdf-lib's overwrites.
       const doc = await loadPdfSafely(file, options.onProgress, { updateMetadata: false });
-      const hadXmp = hasXmpMetadata(doc);
-      const attachmentsFound = countEmbeddedAttachments(doc);
-      const title = doc.getTitle();
-      const author = doc.getAuthor();
-      const subject = doc.getSubject();
-      const keywords = doc.getKeywords();
-      const creator = doc.getCreator();
-      const producer = doc.getProducer();
-      const created = doc.getCreationDate();
-      const modified = doc.getModificationDate();
+      const found = await inspectPdfMetadata(doc);
+      const report = await sanitizePdfMetadata(doc);
 
-      const stripped = stripPdfMetadata(doc);
-
+      previewBlocks.push(t('prev.metaFile', { name: file.name }));
+      if (found.info.length === 0) {
+        previewBlocks.push(t('prev.metaInfoNone'));
+      } else {
+        for (const entry of found.info) {
+          previewBlocks.push(`  ${entry.key}: ${entry.value.trim() || t('prev.metaEmptyVal')}`);
+        }
+      }
+      const attachments = report.embeddedFilesRemoved + report.fileAttachmentAnnotationsRemoved;
+      const noneLabel = t('prev.metaNone');
       previewBlocks.push(
-        `File: ${file.name}`,
-        `  Title:    ${formatMetaValue(title)}`,
-        `  Author:   ${formatMetaValue(author)}`,
-        `  Subject:  ${formatMetaValue(subject)}`,
-        `  Keywords: ${formatMetaValue(keywords)}`,
-        `  Creator:  ${formatMetaValue(creator)}`,
-        `  Producer: ${formatMetaValue(producer)}`,
-        `  Created:  ${formatMetaDate(created)}`,
-        `  Modified: ${formatMetaDate(modified)}`,
-        `  XMP streams:      ${hadXmp ? `${stripped.xmpStreamsRemoved} (removed)` : '(none)'}`,
-        `  Private PieceInfo:${stripped.pieceInfoRemoved > 0 ? ` ${stripped.pieceInfoRemoved} (removed)` : ' (none)'}`,
-        `  Attachments:      ${attachmentsFound > 0 ? `${stripped.attachmentsRemoved} (removed)` : '(none)'}`,
-        `  Annot author/date:${stripped.annotationMetaRemoved > 0 ? ` ${stripped.annotationMetaRemoved} (stripped)` : ' (none)'}`,
-        ''
+        t('prev.metaXmp', {
+          status: report.xmpStreamsRemoved > 0 ? t('prev.metaRemoved', { count: report.xmpStreamsRemoved }) : noneLabel
+        }),
+        t('prev.metaPiece', {
+          status: report.pieceInfoRemoved > 0 ? t('prev.metaRemoved', { count: report.pieceInfoRemoved }) : noneLabel
+        }),
+        t('prev.metaAttach', {
+          status: attachments > 0 ? t('prev.metaRemoved', { count: attachments }) : noneLabel
+        }),
+        t('prev.metaAnnot', {
+          status: report.annotationsScrubbed > 0 ? t('prev.metaStripped', { count: report.annotationsScrubbed }) : noneLabel
+        }),
+        t('prev.metaOrphans', { count: report.unreferencedObjectsDropped })
       );
+      if (report.annotationsWithTextKept > 0) {
+        previewBlocks.push(t('prev.metaCommentWarn', { count: report.annotationsWithTextKept }));
+      }
+      previewBlocks.push('');
+      throwIfAborted(options.signal);
 
       const cleanedBytes = await doc.save();
       const baseName = file.name.replace(/\.pdf$/i, '') || 'document';

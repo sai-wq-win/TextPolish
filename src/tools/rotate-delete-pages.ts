@@ -91,10 +91,18 @@ export const rotateDeletePagesTool: Tool = {
     return {
       summary: t('sum.rotateDelete', { kept: keepIndices.length, total: totalPages, rotation }),
       previewText: [
-        `Source:   ${file.name} (${totalPages} pages)`,
-        `Rotation: ${rotation}°`,
-        `Deleted:  ${toDelete.size > 0 ? Array.from(toDelete).sort((a, b) => a - b).map(i => i + 1).join(', ') : 'None'}`,
-        `Kept:     ${keepIndices.length} page${keepIndices.length === 1 ? '' : 's'}`
+        t('prev.source', { name: file.name, total: totalPages }),
+        t('prev.rotation', { rotation }),
+        t('prev.deleted', {
+          deleted:
+            toDelete.size > 0
+              ? Array.from(toDelete)
+                  .sort((a, b) => a - b)
+                  .map(i => i + 1)
+                  .join(', ')
+              : t('prev.none')
+        }),
+        t('prev.keptPages', { count: keepIndices.length })
       ].join('\n'),
       outputs: [
         {

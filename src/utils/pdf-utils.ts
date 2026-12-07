@@ -1,4 +1,4 @@
-import type { PDFArray, PDFDict, PDFDocument, PDFPage, PDFRef } from 'pdf-lib';
+import type { PDFDict, PDFDocument, PDFPage, PDFRef } from 'pdf-lib';
 import { t } from '../i18n';
 
 export class FieldValidationError extends Error {
@@ -9,13 +9,6 @@ export class FieldValidationError extends Error {
     this.name = 'FieldValidationError';
     this.fieldKey = fieldKey;
   }
-}
-
-export interface StripMetadataSummary {
-  xmpStreamsRemoved: number;
-  pieceInfoRemoved: number;
-  attachmentsRemoved: number;
-  annotationMetaRemoved: number;
 }
 
 export function throwIfAborted(signal?: AbortSignal): void {
@@ -33,251 +26,265 @@ export async function loadPdfLib(onProgress?: (message: string) => void) {
   return import('pdf-lib');
 }
 
-function asDict(doc: PDFDocument, obj: unknown): PDFDict | undefined {
-  const resolved = obj && typeof obj === 'object' && 'objectNumber' in obj
-    ? doc.context.lookup(obj as PDFRef)
-    : obj;
-  if (!resolved || typeof resolved !== 'object') return undefined;
-  // Check PDFDict (which has .lookup) before PDFStream (which wraps a PDFDict in .dict).
-  // Note: PDFDict itself stores a private JS Map on .dict, which must never be returned here.
-  if ('lookup' in resolved && 'keys' in resolved && 'get' in resolved && 'delete' in resolved) {
-    return resolved as PDFDict;
-  }
-  if ('dict' in resolved && (resolved as { dict?: unknown }).dict && typeof (resolved as { dict: unknown }).dict === 'object') {
-    const inner = (resolved as { dict: unknown }).dict;
-    if (inner && typeof inner === 'object' && 'lookup' in inner && 'keys' in inner && 'delete' in inner) {
-      return inner as PDFDict;
+export interface PdfMetadataFindings {
+  /** Info dictionary entries (standard and custom) as decoded text. */
+  info: Array<{ key: string; value: string }>;
+  xmpStreams: number;
+  pieceInfo: number;
+  embeddedFiles: number;
+  fileAttachmentAnnotations: number;
+  annotationAuthorFields: number;
+  annotationsWithText: number;
+}
+
+export interface PdfSanitizeReport {
+  infoEntriesRemoved: number;
+  xmpStreamsRemoved: number;
+  pieceInfoRemoved: number;
+  embeddedFilesRemoved: number;
+  fileAttachmentAnnotationsRemoved: number;
+  annotationAuthorFieldsRemoved: number;
+  /** Number of annotations that had at least one identity field removed. */
+  annotationsScrubbed: number;
+  /** Annotations (comments, notes, highlights) whose visible text was deliberately left in place. */
+  annotationsWithTextKept: number;
+  unreferencedObjectsDropped: number;
+  documentIdRemoved: boolean;
+}
+
+type PdfLib = typeof import('pdf-lib');
+
+const KEYS_REMOVED_EVERYWHERE = ['/Metadata', '/PieceInfo', '/AF', '/LastModified'];
+// /RC is the rich-text twin of /Contents and can carry author names; viewers fall back to /Contents.
+const ANNOT_IDENTITY_KEYS = ['/T', '/Subj', '/M', '/CreationDate', '/RC'];
+
+function name(lib: PdfLib, value: string) {
+  return lib.PDFName.of(value.replace(/^\//, ''));
+}
+
+function decodeInfoValue(lib: PdfLib, value: unknown): string {
+  if (value instanceof lib.PDFString || value instanceof lib.PDFHexString) {
+    try {
+      return value.decodeText();
+    } catch {
+      return value.asString();
     }
   }
-  return undefined;
+  return value === undefined || value === null ? '' : String(value);
 }
 
-function asArray(doc: PDFDocument, obj: unknown): PDFArray | undefined {
-  const resolved = obj && typeof obj === 'object' && 'objectNumber' in obj
-    ? doc.context.lookup(obj as PDFRef)
-    : obj;
-  if (
-    resolved &&
-    typeof resolved === 'object' &&
-    'size' in resolved &&
-    'get' in resolved &&
-    'remove' in resolved &&
-    typeof (resolved as PDFArray).size === 'function'
-  ) {
-    return resolved as PDFArray;
+function annotationsOf(lib: PdfLib, doc: PDFDocument, page: PDFPage): Array<{ ref?: PDFRef; dict: PDFDict }> {
+  const raw = page.node.lookupMaybe(name(lib, 'Annots'), lib.PDFArray);
+  if (!raw) return [];
+  const out: Array<{ ref?: PDFRef; dict: PDFDict }> = [];
+  for (let i = 0; i < raw.size(); i++) {
+    const entry = raw.get(i);
+    const dict = doc.context.lookupMaybe(entry, lib.PDFDict);
+    if (dict) out.push({ ref: entry instanceof lib.PDFRef ? entry : undefined, dict });
   }
-  return undefined;
+  return out;
 }
 
-function findDictKey(dict: PDFDict, name: string) {
-  return dict.keys().find(k => k.asString() === name);
+function embeddedFilesNode(lib: PdfLib, doc: PDFDocument): PDFDict | undefined {
+  const names = doc.catalog.lookupMaybe(name(lib, 'Names'), lib.PDFDict);
+  return names?.lookupMaybe(name(lib, 'EmbeddedFiles'), lib.PDFDict);
 }
 
-function deleteRefTreeObjects(doc: PDFDocument, rootObj: unknown, visited = new Set<number>()): void {
-  if (!rootObj || typeof rootObj !== 'object') return;
-  if ('objectNumber' in rootObj) {
-    const ref = rootObj as PDFRef;
-    if (visited.has(ref.objectNumber)) return;
-    visited.add(ref.objectNumber);
-    const resolved = doc.context.lookup(ref);
-    deleteRefTreeObjects(doc, resolved, visited);
-    doc.context.delete(ref);
-    return;
+function countNameTreeLeaves(lib: PdfLib, node: PDFDict | undefined, depth = 0): number {
+  if (!node || depth > 32) return 0;
+  const leaf = node.lookupMaybe(name(lib, 'Names'), lib.PDFArray);
+  if (leaf) return Math.floor(leaf.size() / 2);
+  const kids = node.lookupMaybe(name(lib, 'Kids'), lib.PDFArray);
+  if (!kids) return 0;
+  let total = 0;
+  for (let i = 0; i < kids.size(); i++) {
+    total += countNameTreeLeaves(lib, kids.lookupMaybe(i, lib.PDFDict), depth + 1);
   }
-  const dict = asDict(doc, rootObj);
-  if (dict) {
-    for (const key of dict.keys()) {
-      const k = key.asString();
-      // Never walk back up page/catalog structural pointers if encountered
-      if (k === '/Parent' || k === '/P') continue;
-      deleteRefTreeObjects(doc, dict.get(key), visited);
+  return total;
+}
+
+/**
+ * Read-only inspection of everything the sanitiser targets. Load the document with
+ * `updateMetadata: false` first, otherwise pdf-lib overwrites Creator/Producer/ModDate on load
+ * and the report would describe pdf-lib's values instead of the file's.
+ */
+export async function inspectPdfMetadata(doc: PDFDocument): Promise<PdfMetadataFindings> {
+  const lib = await import('pdf-lib');
+  const findings: PdfMetadataFindings = {
+    info: [],
+    xmpStreams: 0,
+    pieceInfo: 0,
+    embeddedFiles: 0,
+    fileAttachmentAnnotations: 0,
+    annotationAuthorFields: 0,
+    annotationsWithText: 0
+  };
+
+  const infoRef = doc.context.trailerInfo.Info;
+  const info = infoRef === undefined ? undefined : doc.context.lookupMaybe(infoRef, lib.PDFDict);
+  if (info) {
+    for (const [key, value] of info.entries()) {
+      findings.info.push({ key: key.asString().replace(/^\//, ''), value: decodeInfoValue(lib, doc.context.lookup(value)) });
     }
-    return;
   }
-  const arr = asArray(doc, rootObj);
-  if (arr) {
-    for (let i = 0; i < arr.size(); i++) {
-      deleteRefTreeObjects(doc, arr.get(i), visited);
-    }
-  }
-}
-
-export function countEmbeddedAttachments(doc: PDFDocument): number {
-  let count = 0;
-  const namesKey = findDictKey(doc.catalog, '/Names');
-  const namesDict = namesKey ? asDict(doc, doc.catalog.get(namesKey)) : undefined;
-  const embKey = namesDict ? findDictKey(namesDict, '/EmbeddedFiles') : undefined;
-  if (embKey) count += 1;
 
   for (const [, obj] of doc.context.enumerateIndirectObjects()) {
-    const dict = asDict(doc, obj);
+    const dict = obj instanceof lib.PDFStream ? obj.dict : obj instanceof lib.PDFDict ? obj : undefined;
     if (!dict) continue;
-    if (findDictKey(dict, '/AF')) count += 1;
-    const subKey = findDictKey(dict, '/Subtype');
-    const subVal = subKey ? dict.get(subKey) : undefined;
-    if (subVal && subVal.toString() === '/FileAttachment') count += 1;
+    if (dict.has(name(lib, 'Metadata'))) findings.xmpStreams++;
+    if (dict.has(name(lib, 'PieceInfo'))) findings.pieceInfo++;
   }
-  return count;
+  findings.embeddedFiles = countNameTreeLeaves(lib, embeddedFilesNode(lib, doc));
+
+  for (const page of doc.getPages()) {
+    for (const { dict } of annotationsOf(lib, doc, page)) {
+      const subtype = dict.lookupMaybe(name(lib, 'Subtype'), lib.PDFName)?.asString();
+      if (subtype === '/FileAttachment') findings.fileAttachmentAnnotations++;
+      if (subtype !== '/Widget' && ANNOT_IDENTITY_KEYS.some(k => dict.has(name(lib, k)))) {
+        findings.annotationAuthorFields++;
+      }
+      if (subtype !== '/Link' && subtype !== '/Widget' && dict.has(name(lib, 'Contents'))) {
+        findings.annotationsWithText++;
+      }
+    }
+  }
+  return findings;
 }
 
-export function hasXmpMetadata(doc: PDFDocument): boolean {
-  for (const [, obj] of doc.context.enumerateIndirectObjects()) {
-    const dict = asDict(doc, obj);
-    if (!dict) continue;
-    if (findDictKey(dict, '/Metadata')) return true;
-    const typeKey = findDictKey(dict, '/Type');
-    if (typeKey && dict.get(typeKey)?.toString() === '/Metadata') return true;
-  }
-  return false;
-}
-
-function deleteMetadataEntry(doc: PDFDocument, dict: PDFDict, deletedRefs?: Set<number>): boolean {
-  const metaKey = findDictKey(dict, '/Metadata');
-  if (!metaKey) return false;
-  const metaRef = dict.get(metaKey);
-  dict.delete(metaKey);
-  if (metaRef && typeof metaRef === 'object' && 'objectNumber' in metaRef) {
-    const ref = metaRef as PDFRef;
-    deletedRefs?.add(ref.objectNumber);
-    doc.context.delete(ref);
-  }
-  return true;
-}
-
-export function stripPdfMetadata(doc: PDFDocument): StripMetadataSummary {
-  const summary: StripMetadataSummary = {
+/**
+ * Remove document-level and object-level metadata that pdf-lib can reach, then drop every object
+ * that is no longer reachable from the catalog so removed data is not written back by save().
+ *
+ * What this does NOT do (and the UI must say so): it does not touch page content, visible text,
+ * images, form-field values, comment text, fonts, or anything inside encrypted documents.
+ */
+export async function sanitizePdfMetadata(doc: PDFDocument): Promise<PdfSanitizeReport> {
+  const lib = await import('pdf-lib');
+  const ctx = doc.context;
+  const report: PdfSanitizeReport = {
+    infoEntriesRemoved: 0,
     xmpStreamsRemoved: 0,
     pieceInfoRemoved: 0,
-    attachmentsRemoved: 0,
-    annotationMetaRemoved: 0
+    embeddedFilesRemoved: 0,
+    fileAttachmentAnnotationsRemoved: 0,
+    annotationAuthorFieldsRemoved: 0,
+    annotationsScrubbed: 0,
+    annotationsWithTextKept: 0,
+    unreferencedObjectsDropped: 0,
+    documentIdRemoved: false
   };
-  const deletedMetaRefs = new Set<number>();
 
-  // 1. Strip XMP /Metadata references and standalone /Type /Metadata streams,
-  // plus private application /PieceInfo and /AF (Associated Files) across all objects.
-  for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
-    if (deletedMetaRefs.has(ref.objectNumber)) continue;
-    const dict = asDict(doc, obj);
-    if (!dict) continue;
-
-    if (deleteMetadataEntry(doc, dict, deletedMetaRefs)) {
-      summary.xmpStreamsRemoved += 1;
-    }
-
-    const typeKey = findDictKey(dict, '/Type');
-    if (typeKey && dict.get(typeKey)?.toString() === '/Metadata') {
-      doc.context.delete(ref);
-      deletedMetaRefs.add(ref.objectNumber);
-      summary.xmpStreamsRemoved += 1;
-      continue;
-    }
-
-    const pieceKey = findDictKey(dict, '/PieceInfo');
-    if (pieceKey) {
-      const pieceRef = dict.get(pieceKey);
-      dict.delete(pieceKey);
-      deleteRefTreeObjects(doc, pieceRef);
-      summary.pieceInfoRemoved += 1;
-    }
-
-    const afKey = findDictKey(dict, '/AF');
-    if (afKey) {
-      const afRef = dict.get(afKey);
-      dict.delete(afKey);
-      deleteRefTreeObjects(doc, afRef);
-      summary.attachmentsRemoved += 1;
-    }
+  // 1. Embedded files: remove the name tree entry and the associated-files arrays.
+  const namesDict = doc.catalog.lookupMaybe(name(lib, 'Names'), lib.PDFDict);
+  if (namesDict?.has(name(lib, 'EmbeddedFiles'))) {
+    report.embeddedFilesRemoved = countNameTreeLeaves(lib, embeddedFilesNode(lib, doc));
+    namesDict.delete(name(lib, 'EmbeddedFiles'));
+    // An empty /Names dictionary is pointless; other name trees (e.g. /Dests) are left untouched.
+    if (namesDict.keys().length === 0) doc.catalog.delete(name(lib, 'Names'));
   }
+  doc.catalog.delete(name(lib, 'Collection'));
 
-  // 2. Strip /Names -> /EmbeddedFiles attachment trees from catalog.
-  const namesKey = findDictKey(doc.catalog, '/Names');
-  if (namesKey) {
-    const namesVal = doc.catalog.get(namesKey);
-    const namesDict = asDict(doc, namesVal);
-    const embKey = namesDict ? findDictKey(namesDict, '/EmbeddedFiles') : undefined;
-    if (namesDict && embKey) {
-      const embRef = namesDict.get(embKey);
-      namesDict.delete(embKey);
-      deleteRefTreeObjects(doc, embRef);
-      summary.attachmentsRemoved += 1;
-      if (namesDict.keys().length === 0) {
-        doc.catalog.delete(namesKey);
-        if (namesVal && typeof namesVal === 'object' && 'objectNumber' in namesVal) {
-          doc.context.delete(namesVal as PDFRef);
-        }
-      }
-    }
-  }
-
-  // 3. Scrub per-page annotations: remove /FileAttachment annotations completely and
-  // strip identifying author (/T), /CreationDate, and /M fields while preserving /Link URLs.
+  // 2. File-attachment annotations are removed; other annotations lose identity fields only.
   for (const page of doc.getPages()) {
-    const annotsKey = findDictKey(page.node, '/Annots');
-    if (!annotsKey) continue;
-    const annotsArr = asArray(doc, page.node.get(annotsKey));
-    if (!annotsArr) continue;
-
-    for (let i = annotsArr.size() - 1; i >= 0; i--) {
-      const entryRef = annotsArr.get(i);
-      const annotDict = asDict(doc, entryRef);
-      if (!annotDict) continue;
-      const subKey = findDictKey(annotDict, '/Subtype');
-      const subtype = subKey ? annotDict.get(subKey)?.toString() : undefined;
-
+    const annots = page.node.lookupMaybe(name(lib, 'Annots'), lib.PDFArray);
+    if (!annots) continue;
+    for (let i = annots.size() - 1; i >= 0; i--) {
+      const dict = ctx.lookupMaybe(annots.get(i), lib.PDFDict);
+      if (!dict) continue;
+      const subtype = dict.lookupMaybe(name(lib, 'Subtype'), lib.PDFName)?.asString();
       if (subtype === '/FileAttachment') {
-        annotsArr.remove(i);
-        deleteRefTreeObjects(doc, entryRef);
-        summary.attachmentsRemoved += 1;
+        annots.remove(i);
+        report.fileAttachmentAnnotationsRemoved++;
         continue;
       }
-
-      if (subtype !== '/Link') {
-        let strippedHere = false;
-        // Preserve interactive form field names (/T on /Widget) while scrubbing markup annotation authors/timestamps/rich-text bodies.
-        const propNames =
-          subtype === '/Widget' ? ['/CreationDate', '/M'] : ['/T', '/CreationDate', '/M', '/RC'];
-        for (const propName of propNames) {
-          const propKey = findDictKey(annotDict, propName);
-          if (propKey) {
-            const propVal = annotDict.get(propKey);
-            annotDict.delete(propKey);
-            deleteRefTreeObjects(doc, propVal);
-            strippedHere = true;
+      // /T on a Widget is the form field's name, not an author: deleting it would break forms.
+      if (subtype !== '/Widget') {
+        let touched = false;
+        for (const key of ANNOT_IDENTITY_KEYS) {
+          if (dict.has(name(lib, key))) {
+            dict.delete(name(lib, key));
+            report.annotationAuthorFieldsRemoved++;
+            touched = true;
           }
         }
-        if (strippedHere) {
-          summary.annotationMetaRemoved += 1;
+        if (touched) report.annotationsScrubbed++;
+        if (subtype !== '/Link' && dict.has(name(lib, 'Contents'))) {
+          report.annotationsWithTextKept++;
         }
       }
     }
+  }
 
-    if (annotsArr.size() === 0) {
-      page.node.delete(annotsKey);
+  // 3. Strip XMP, PieceInfo, associated files and modification dates from every dictionary,
+  //    including streams (fonts, images, form XObjects) and the catalog itself.
+  const holders: PDFDict[] = [doc.catalog];
+  for (const [, obj] of ctx.enumerateIndirectObjects()) {
+    if (obj instanceof lib.PDFStream) holders.push(obj.dict);
+    else if (obj instanceof lib.PDFDict) holders.push(obj);
+  }
+  const seen = new Set<PDFDict>();
+  for (const dict of holders) {
+    if (seen.has(dict)) continue;
+    seen.add(dict);
+    for (const key of KEYS_REMOVED_EVERYWHERE) {
+      const k = name(lib, key);
+      if (!dict.has(k)) continue;
+      dict.delete(k);
+      if (key === '/Metadata') report.xmpStreamsRemoved++;
+      else if (key === '/PieceInfo') report.pieceInfoRemoved++;
     }
   }
 
-  // 4. Clear all standard and custom Info dictionary entries and detach /Info from trailer.
-  const infoRef = doc.context.trailerInfo.Info;
+  // 4. Info dictionary (standard and custom keys) and the trailer file identifier.
+  const infoRef = ctx.trailerInfo.Info;
   if (infoRef !== undefined) {
-    const existingInfo = doc.context.lookup(infoRef);
-    if (
-      existingInfo &&
-      typeof existingInfo === 'object' &&
-      'keys' in existingInfo &&
-      'delete' in existingInfo
-    ) {
-      const infoDict = existingInfo as PDFDict;
-      for (const key of infoDict.keys()) {
-        infoDict.delete(key);
+    const info = ctx.lookupMaybe(infoRef, lib.PDFDict);
+    if (info) {
+      report.infoEntriesRemoved = info.keys().length;
+      for (const key of info.keys()) info.delete(key);
+    }
+    delete ctx.trailerInfo.Info;
+  }
+  if (ctx.trailerInfo.ID !== undefined) {
+    delete ctx.trailerInfo.ID;
+    report.documentIdRemoved = true;
+  }
+
+  // 5. Garbage-collect. pdf-lib writes every indirect object it parsed, including objects that
+  //    were orphaned by earlier incremental updates, so removing a reference is not enough.
+  const rootRef = ctx.trailerInfo.Root;
+  if (rootRef instanceof lib.PDFRef) {
+    const reachable = new Set<string>();
+    const stack: unknown[] = [rootRef];
+    while (stack.length) {
+      const node = stack.pop();
+      if (node instanceof lib.PDFRef) {
+        const tag = node.tag;
+        if (reachable.has(tag)) continue;
+        reachable.add(tag);
+        stack.push(ctx.lookup(node));
+      } else if (node instanceof lib.PDFStream) {
+        stack.push(node.dict);
+      } else if (node instanceof lib.PDFDict) {
+        for (const value of node.values()) stack.push(value);
+      } else if (node instanceof lib.PDFArray) {
+        for (let i = 0; i < node.size(); i++) stack.push(node.get(i));
       }
     }
-    delete doc.context.trailerInfo.Info;
-    if (infoRef && typeof infoRef === 'object' && 'objectNumber' in infoRef) {
-      doc.context.delete(infoRef as PDFRef);
+    for (const [ref] of ctx.enumerateIndirectObjects()) {
+      if (!reachable.has(ref.tag)) {
+        ctx.delete(ref);
+        report.unreferencedObjectsDropped++;
+      }
     }
   }
 
-  return summary;
+  return report;
+}
+
+/** Back-compat wrapper used by Submission pack. */
+export async function stripPdfMetadata(doc: PDFDocument): Promise<PdfSanitizeReport> {
+  return sanitizePdfMetadata(doc);
 }
 
 export async function copyPagesSafely(
@@ -304,10 +311,14 @@ export async function loadPdfSafely(
     throw new Error(t('err.emptyFile', { name: file.name }));
   }
   try {
-    return await PDFDocument.load(bytes, {
+    const doc = await PDFDocument.load(bytes, {
       ignoreEncryption: false,
       updateMetadata: loadOptions?.updateMetadata ?? false
     });
+    // pdf-lib accepts some junk (e.g. a bare "%PDF-1.4" header) and only fails later with a raw
+    // TypeError. Touch the page tree here so those files get the normal "invalid PDF" message.
+    doc.getPageCount();
+    return doc;
   } catch (err) {
     const msg = err instanceof Error ? err.message.toLowerCase() : '';
     if (msg.includes('encrypt') || msg.includes('password')) {

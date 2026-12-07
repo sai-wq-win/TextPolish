@@ -1,5 +1,12 @@
 import { t } from '../i18n';
 import { extOf, uint8ToBlob } from '../utils/format';
+import {
+  PNG_MAX_MEGAPIXELS,
+  PNG_WARN_MEGAPIXELS,
+  placeOrientedImage,
+  readJpegOrientation,
+  readPngSize
+} from '../utils/image-utils';
 import { loadPdfLib, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -56,12 +63,13 @@ export const imagesToPdfTool: Tool = {
   ],
 
   async run(files, options) {
-    const { PDFDocument } = await loadPdfLib(options.onProgress);
+    const { PDFDocument, degrees } = await loadPdfLib(options.onProgress);
     const pdf = await PDFDocument.create();
 
     const sizeKey = String(options.values.pageSize ?? 'a4');
     const margin = Math.max(0, Number(options.values.margin ?? 36) || 0);
     const summaryLines: string[] = [];
+    const warnings: string[] = [];
 
     for (let i = 0; i < files.length; i++) {
       throwIfAborted(options.signal);
@@ -74,8 +82,33 @@ export const imagesToPdfTool: Tool = {
       if (bytes.byteLength === 0) {
         throw new Error(t('err.emptyFile', { name: file.name }));
       }
+      throwIfAborted(options.signal);
       const ext = extOf(file.name);
       const imgType = detectImageType(bytes, ext);
+      const raw = new Uint8Array(bytes);
+
+      // PNGs are fully decoded by pdf-lib on the main thread: check the header before decoding.
+      if (imgType === 'png') {
+        const size = readPngSize(raw);
+        if (size) {
+          const megapixels = (size.width * size.height) / 1_000_000;
+          if (megapixels > PNG_MAX_MEGAPIXELS) {
+            throw new Error(
+              t('err.imageTooLarge', {
+                name: file.name,
+                megapixels: megapixels.toFixed(0),
+                limit: PNG_MAX_MEGAPIXELS
+              })
+            );
+          }
+          if (megapixels > PNG_WARN_MEGAPIXELS) {
+            warnings.push(
+              t('warn.largePng', { name: file.name, megapixels: megapixels.toFixed(0) })
+            );
+          }
+        }
+      }
+      const orientation = imgType === 'jpg' ? readJpegOrientation(raw) : 1;
       let image;
       try {
         image = imgType === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
@@ -90,35 +123,41 @@ export const imagesToPdfTool: Tool = {
 
       const imgW = image.width;
       const imgH = image.height;
+      const turned = orientation >= 5 && orientation <= 8;
+      const shownW = turned ? imgH : imgW;
+      const shownH = turned ? imgW : imgH;
 
+      let pageW: number;
+      let pageH: number;
       if (sizeKey === 'fit') {
-        const rawW = imgW + margin * 2;
-        const rawH = imgH + margin * 2;
+        const rawW = shownW + margin * 2;
+        const rawH = shownH + margin * 2;
         const fitScale = Math.min(1, MAX_PDF_PAGE_PT / Math.max(rawW, rawH));
-        const pageW = rawW * fitScale;
-        const pageH = rawH * fitScale;
-        const scaledMargin = margin * fitScale;
-        const page = pdf.addPage([pageW, pageH]);
-        page.drawImage(image, {
-          x: scaledMargin,
-          y: scaledMargin,
-          width: imgW * fitScale,
-          height: imgH * fitScale
-        });
+        pageW = rawW * fitScale;
+        pageH = rawH * fitScale;
       } else {
-        const [pageW, pageH] = PAGE_SIZES[sizeKey] ?? PAGE_SIZES.a4;
-        const page = pdf.addPage([pageW, pageH]);
-        const maxW = Math.max(10, pageW - margin * 2);
-        const maxH = Math.max(10, pageH - margin * 2);
-        const scale = Math.min(maxW / imgW, maxH / imgH);
-        const drawW = imgW * scale;
-        const drawH = imgH * scale;
-        const x = (pageW - drawW) / 2;
-        const y = (pageH - drawH) / 2;
-        page.drawImage(image, { x, y, width: drawW, height: drawH });
+        [pageW, pageH] = PAGE_SIZES[sizeKey] ?? PAGE_SIZES.a4;
+      }
+      const scaledMargin = sizeKey === 'fit' ? margin * (pageW / (shownW + margin * 2)) : margin;
+      const page = pdf.addPage([pageW, pageH]);
+      const place = placeOrientedImage(orientation, imgW, imgH, {
+        x: scaledMargin,
+        y: scaledMargin,
+        width: Math.max(10, pageW - scaledMargin * 2),
+        height: Math.max(10, pageH - scaledMargin * 2)
+      });
+      page.drawImage(image, {
+        x: place.x,
+        y: place.y,
+        width: place.width,
+        height: place.height,
+        rotate: degrees(place.rotateDeg)
+      });
+      if (place.mirrored) {
+        warnings.push(t('warn.mirroredExif', { name: file.name }));
       }
 
-      summaryLines.push(`${i + 1}. ${file.name} (${imgW}×${imgH}px)`);
+      summaryLines.push(`${i + 1}. ${file.name} (${shownW}×${shownH}px)`);
       await yieldToUI();
     }
 
@@ -129,9 +168,10 @@ export const imagesToPdfTool: Tool = {
     return {
       summary: t('sum.imagesToPdf', { count: files.length }),
       previewText: [
-        `Page size: ${sizeKey.toUpperCase()} · Margin: ${margin} pt`,
-        `Order:`,
-        ...summaryLines
+        t('prev.pageSizeMargin', { size: sizeKey.toUpperCase(), margin }),
+        t('prev.order'),
+        ...summaryLines,
+        ...(warnings.length ? ['', ...warnings.map(w => `⚠ ${w}`)] : [])
       ].join('\n'),
       outputs: [
         {

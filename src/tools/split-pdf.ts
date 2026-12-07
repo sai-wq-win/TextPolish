@@ -3,6 +3,13 @@ import { uint8ToBlob, uniqueZipName } from '../utils/format';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
+/**
+ * Every single-page PDF repeats the fonts/images it uses (measured: a 205 KB, 200-page PDF became a
+ * 4.4 MB ZIP). The ZIP is built in memory and then copied into a Blob, so peak memory is roughly
+ * three times the output. 300 MB keeps that under ~1 GB, which tabs on desktop survive.
+ */
+export const MAX_SPLIT_OUTPUT_BYTES = 300 * 1024 * 1024;
+
 export const MAX_SPLIT_PAGES = 500;
 
 export const splitPdfTool: Tool = {
@@ -32,6 +39,7 @@ export const splitPdfTool: Tool = {
     const entryNames: string[] = [];
     const padWidth = String(totalPages).length;
 
+    let outputBytes = 0;
     for (let i = 0; i < totalPages; i++) {
       throwIfAborted(options.signal);
       options.onProgress?.(t('prog.splitting', { current: i + 1, total: totalPages }));
@@ -39,6 +47,10 @@ export const splitPdfTool: Tool = {
       const [copied] = await copyPagesSafely(single, src, [i], file.name);
       single.addPage(copied);
       const pageBytes = await single.save();
+      outputBytes += pageBytes.byteLength;
+      if (outputBytes > MAX_SPLIT_OUTPUT_BYTES) {
+        throw new Error(t('err.splitTooLarge', { name: file.name, limit: MAX_SPLIT_OUTPUT_BYTES / 1024 / 1024 }));
+      }
       const pageNum = String(i + 1).padStart(padWidth, '0');
       const entryName = uniqueZipName(zipEntries, `${baseName}-page-${pageNum}.pdf`);
       zipEntries[entryName] = pageBytes;
@@ -56,10 +68,10 @@ export const splitPdfTool: Tool = {
     return {
       summary: t('sum.splitPdf', { name: file.name, total: totalPages }),
       previewText: [
-        `Archive: ${baseName}-pages.zip`,
-        `Contains ${totalPages} file${totalPages === 1 ? '' : 's'}:`,
+        t('prev.archive', { name: `${baseName}-pages.zip` }),
+        t('prev.archiveContains', { count: totalPages }),
         ...entryNames.slice(0, 20),
-        ...(entryNames.length > 20 ? [`… and ${entryNames.length - 20} more`] : [])
+        ...(entryNames.length > 20 ? [t('prev.andMore', { count: entryNames.length - 20 })] : [])
       ].join('\n'),
       outputs: [
         {

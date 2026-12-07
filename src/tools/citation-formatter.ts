@@ -2,6 +2,7 @@ import type { CslItem, CslName } from 'citeproc';
 import { t } from '../i18n';
 import { parseBibTeX, type BibEntry } from '../utils/bibtex-parser';
 import { createSimpleDocxBlob } from '../utils/docx-writer';
+import { normalizeDoi } from '../utils/format';
 import type { CitationStyleId } from './csl/styles';
 import type { Tool } from './types';
 
@@ -109,10 +110,14 @@ export function bibEntryToCslItem(entry: BibEntry, uniqueId?: string): CslItem {
     item['container-title'] = f.get('journal') ?? f.get('booktitle');
   }
   if (f.get('publisher')) item.publisher = f.get('publisher');
+  if (f.get('address')) item['publisher-place'] = f.get('address');
   if (f.get('volume')) item.volume = f.get('volume');
   if (f.get('number')) item.issue = f.get('number');
   if (f.get('pages')) item.page = f.get('pages')!.replace('--', '–');
-  if (f.get('doi')) item.DOI = f.get('doi');
+  if (f.get('doi')) {
+    const cleanDoi = normalizeDoi(f.get('doi'));
+    if (cleanDoi) item.DOI = cleanDoi;
+  }
   if (f.get('url')) item.URL = f.get('url');
 
   return item;
@@ -148,11 +153,13 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
   return lines.map((line, index) => {
     const doiMatch = line.match(/\b10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+\b/);
     // Match the APA author/year boundary before splitting on periods, because initials
-    // and the period after "(2023)." otherwise make the title position ambiguous.
-    const apaMatch = line.match(/^(.+?)\s+\(((?:19|20)\d{2}[a-z]?)\)\.\s*(.+)$/i);
+    // and the period after "(2023)." or "(n.d.)." otherwise make the title position ambiguous.
+    const apaMatch = line.match(/^(.+?)\s+\(((?:19|20)\d{2}[a-z]?|n\.d\.)\)\.\s*(.+)$/i);
     const yearMatch = line.match(/\((\d{4})\)|\b((?:19|20)\d{2})\b/);
     const year = apaMatch
-      ? Number(apaMatch[2].slice(0, 4))
+      ? /^\d{4}/.test(apaMatch[2])
+        ? Number(apaMatch[2].slice(0, 4))
+        : undefined
       : yearMatch
         ? Number(yearMatch[1] ?? yearMatch[2])
         : undefined;
@@ -165,8 +172,8 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
       authorText = apaMatch[1].trim();
       const remainder = apaMatch[3].trim();
       const titleParts = remainder.split(/\.\s+/);
-      title = titleParts[0].trim();
-      containerTitle = titleParts[1]?.trim() ?? '';
+      title = titleParts[0].replace(/\.+$/, '').trim();
+      containerTitle = titleParts[1]?.replace(/\.+$/, '').trim() ?? '';
     } else {
       const parts = line
         .split(/\.\s+/)
@@ -174,8 +181,8 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
       const firstPart = parts[0] ?? '';
       if (parts.length >= 2 && firstPart.length < 90) {
         authorText = firstPart.replace(/\(\d{4}\)/g, '').trim();
-        title = parts[1].replace(/\(\d{4}\)/g, '').trim();
-        containerTitle = parts[2]?.trim() ?? '';
+        title = parts[1].replace(/\(\d{4}\)/g, '').replace(/\.+$/, '').trim();
+        containerTitle = parts[2]?.replace(/\.+$/, '').trim() ?? '';
       }
     }
 
@@ -188,7 +195,10 @@ export function parseReferenceInputToCslItems(raw: string): CslItem[] {
     if (authorText) item.author = parseAuthorList(authorText);
     if (year) item.issued = { 'date-parts': [[year]] };
     if (containerTitle) item['container-title'] = containerTitle;
-    if (doiMatch) item.DOI = doiMatch[0];
+    if (doiMatch) {
+      const cleanDoi = normalizeDoi(doiMatch[0]);
+      if (cleanDoi) item.DOI = cleanDoi;
+    }
 
     return item;
   });
@@ -321,8 +331,7 @@ export const citationFormatterTool: Tool = {
     const notice = t('note.citationNotice');
 
     const bodyText = formattedLines.join('\n\n');
-    const refUnit = formattedLines.length === 1 ? 'reference' : 'references';
-    const previewText = `${notice}\n\n=== ${styleDef.label} (${formattedLines.length} ${refUnit}) ===\n\n${bodyText}`;
+    const previewText = `${notice}\n\n${t('prev.citHeader', { style: styleDef.label, count: formattedLines.length })}\n\n${bodyText}`;
 
     let blob: Blob;
     let outName: string;

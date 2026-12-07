@@ -44,10 +44,10 @@ export const extractPagesTool: Tool = {
     return {
       summary: t('sum.extractPages', { count: indices.length, name: file.name, total: totalPages }),
       previewText: [
-        `Source: ${file.name} (${totalPages} pages)`,
-        `Range:  ${rangeInput.trim()}`,
-        `Pages:  ${indices.map(i => i + 1).join(', ')}`,
-        `Output: ${baseName}-extracted.pdf`
+        t('prev.source', { name: file.name, total: totalPages }),
+        t('prev.range', { range: rangeInput.trim() }),
+        t('prev.pagesList', { pages: indices.map(i => i + 1).join(', ') }),
+        t('prev.outputFile', { name: `${baseName}-extracted.pdf` })
       ].join('\n'),
       outputs: [
         {

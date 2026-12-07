@@ -39,11 +39,11 @@ export const cleanTextTool: Tool = {
     const snippet = (text: string) => (text.length > 600 ? `${text.slice(0, 600)}…` : text);
 
     const previewText = [
-      '=== BEFORE (excerpt) ===',
-      snippet(beforeCombined) || '(empty)',
+      t('prev.before'),
+      snippet(beforeCombined) || t('prev.empty'),
       '',
-      '=== AFTER (excerpt) ===',
-      snippet(afterCombined) || '(empty)'
+      t('prev.after'),
+      snippet(afterCombined) || t('prev.empty')
     ].join('\n');
 
     const mime = format === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
