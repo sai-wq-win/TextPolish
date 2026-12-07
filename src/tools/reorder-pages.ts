@@ -81,9 +81,9 @@ export const reorderPagesTool: Tool = {
     return {
       summary: t('sum.reorder', { name: file.name, count: indices.length }),
       previewText: [
-        `Source:    ${file.name} (${totalPages} pages)`,
-        `New order: ${indices.map(i => i + 1).join(', ')}`,
-        `Output:    ${baseName}-reordered.pdf`
+        t('prev.source', { name: file.name, total: totalPages }),
+        t('prev.newOrder', { pages: indices.map(i => i + 1).join(', ') }),
+        t('prev.outputFile', { name: `${baseName}-reordered.pdf` })
       ].join('\n'),
       outputs: [
         {

@@ -48,7 +48,7 @@ export const limitCheckerTool: Tool = {
       const ext = extOf(file.name);
       if (limitType === 'pages') {
         if (ext !== '.pdf') {
-          rows.push(`- ${file.name}: skipped (page limits apply to PDF files)`);
+          rows.push(t('prev.lcSkipNonPdf', { name: file.name }));
           continue;
         }
         const doc = await loadPdfSafely(file, options.onProgress);
@@ -56,11 +56,16 @@ export const limitCheckerTool: Tool = {
         totalMeasured += pages;
         matchedCount++;
         const diff = pages - limit;
-        const status = diff > 0 ? `OVER by ${diff}` : diff < 0 ? `UNDER by ${Math.abs(diff)}` : 'EXACT';
-        rows.push(`- ${file.name}: ${pages} page${pages === 1 ? '' : 's'} (${status})`);
+        const status =
+          diff > 0
+            ? t('prev.lcOverBy', { diff })
+            : diff < 0
+              ? t('prev.lcUnderBy', { diff: Math.abs(diff) })
+              : t('prev.lcExact');
+        rows.push(t('prev.lcPageRow', { name: file.name, pages, status }));
       } else {
         if (ext === '.pdf') {
-          rows.push(`- ${file.name}: skipped (switch to Page limit for PDFs, or run PDF to text first)`);
+          rows.push(t('prev.lcSkipPdf', { name: file.name }));
           continue;
         }
         const text = await readTextFromFile(file, options.onProgress);
@@ -70,24 +75,32 @@ export const limitCheckerTool: Tool = {
         const diff = words - limit;
         const status =
           diff > 0
-            ? `OVER by ${diff.toLocaleString()}`
+            ? t('prev.lcOverBy', { diff: diff.toLocaleString() })
             : diff < 0
-              ? `UNDER by ${Math.abs(diff).toLocaleString()}`
-              : 'EXACT';
-        rows.push(`- ${file.name}: ${words.toLocaleString()} words (${status})`);
+              ? t('prev.lcUnderBy', { diff: Math.abs(diff).toLocaleString() })
+              : t('prev.lcExact');
+        rows.push(t('prev.lcWordRow', { name: file.name, words: words.toLocaleString(), status }));
       }
     }
 
-    const unit = limitType === 'pages' ? 'pages' : 'words';
+    const modeLabel = t(limitType === 'pages' ? 'prev.lcModePages' : 'prev.lcModeWords');
     const totalDiff = totalMeasured - limit;
     const overall =
       matchedCount === 0
-        ? `No selected files matched the ${limitType} limit type.`
+        ? t('prev.lcOverallNone', { mode: modeLabel })
         : totalDiff > 0
-          ? `OVER limit by ${totalDiff.toLocaleString()} ${unit} (${totalMeasured.toLocaleString()} / ${limit.toLocaleString()}).`
+          ? t('prev.lcOverallOver', {
+              diff: totalDiff.toLocaleString(),
+              total: totalMeasured.toLocaleString(),
+              limit: limit.toLocaleString()
+            })
           : totalDiff < 0
-            ? `UNDER limit by ${Math.abs(totalDiff).toLocaleString()} ${unit} (${totalMeasured.toLocaleString()} / ${limit.toLocaleString()}).`
-            : `EXACT match (${limit.toLocaleString()} ${unit}).`;
+            ? t('prev.lcOverallUnder', {
+                diff: Math.abs(totalDiff).toLocaleString(),
+                total: totalMeasured.toLocaleString(),
+                limit: limit.toLocaleString()
+              })
+            : t('prev.lcOverallExact', { limit: limit.toLocaleString() });
 
     const localizedSummary =
       matchedCount === 0
@@ -107,9 +120,9 @@ export const limitCheckerTool: Tool = {
             : t('sum.limitExact', { limit: limit.toLocaleString() });
 
     const report = [
-      `TextPolish — Limit Check Report`,
-      `Mode:  ${limitType === 'pages' ? 'Page limit' : 'Word limit'} (max ${limit.toLocaleString()})`,
-      `Total: ${overall}`,
+      t('prev.lcTitle'),
+      t('prev.lcModeLine', { mode: modeLabel, limit: limit.toLocaleString() }),
+      t('prev.lcTotalLine', { overall }),
       `----------------------------------------`,
       ...rows
     ].join('\n');

@@ -1,8 +1,28 @@
 export interface BibEntry {
   type: string;
   key: string;
+  /** Resolved text per field (macros expanded, `#` parts joined). Used for matching and citations. */
   fields: Map<string, string>;
+  /**
+   * Original BibTeX expression for fields that use a macro or `#` concatenation
+   * (e.g. `jcp`, `jan`, `"Smith, A" # " and Jones, B"`). formatBibEntry writes these back
+   * unchanged, because wrapping them in braces would turn macro names into literal text.
+   */
+  expressions?: Map<string, string>;
 }
+
+export interface BibFile {
+  entries: BibEntry[];
+  /** `@string` definitions in source order; must be written back or macro references break. */
+  strings: Array<{ name: string; expression: string }>;
+  /** Verbatim `@preamble{...}` and `@comment{...}` blocks (LaTeX macros, JabRef group data). */
+  verbatim: string[];
+}
+
+const MONTH_MACROS: Record<string, string> = {
+  jan: 'January', feb: 'February', mar: 'March', apr: 'April', may: 'May', jun: 'June',
+  jul: 'July', aug: 'August', sep: 'September', oct: 'October', nov: 'November', dec: 'December'
+};
 
 export const BIB_FIELD_ORDER = [
   'author',
@@ -37,33 +57,22 @@ export function normaliseBibTitle(value: string): string {
     .trim();
 }
 
-const DEFAULT_BIB_STRINGS: Record<string, string> = {
-  jan: 'January',
-  feb: 'February',
-  mar: 'March',
-  apr: 'April',
-  may: 'May',
-  jun: 'June',
-  jul: 'July',
-  aug: 'August',
-  sep: 'September',
-  oct: 'October',
-  nov: 'November',
-  dec: 'December'
-};
-
 function isEscapedAt(input: string, index: number): boolean {
   let backslashes = 0;
-  for (let p = index - 1; p >= 0 && input[p] === '\\'; p--) {
-    backslashes += 1;
-  }
+  for (let p = index - 1; p >= 0 && input[p] === '\\'; p--) backslashes += 1;
   return backslashes % 2 === 1;
 }
 
 export function parseBibTeX(rawInput: string): BibEntry[] {
+  return parseBibTeXFile(rawInput).entries;
+}
+
+export function parseBibTeXFile(rawInput: string, seededMacros?: Map<string, string>): BibFile {
   const input = rawInput.replace(/^\uFEFF/, '');
   const entries: BibEntry[] = [];
-  const stringMacros = new Map<string, string>(Object.entries(DEFAULT_BIB_STRINGS));
+  const strings: BibFile['strings'] = [];
+  const verbatim: string[] = [];
+  const macros = new Map<string, string>(seededMacros ?? Object.entries(MONTH_MACROS));
   let i = 0;
   const len = input.length;
 
@@ -71,69 +80,77 @@ export function parseBibTeX(rawInput: string): BibEntry[] {
     while (i < len && /\s/.test(input[i])) i++;
   };
 
-  const readSingleValuePart = (closeChar: string): string => {
-    skipSpaces();
-    if (i >= len) return '';
-
-    if (input[i] === '{') {
-      i++;
-      let depth = 1;
-      const valStart = i;
-      while (i < len && depth > 0) {
-        const ch = input[i];
-        const escaped = isEscapedAt(input, i);
-        if (!escaped && ch === '{') depth++;
-        else if (!escaped && ch === '}') depth--;
-        if (depth > 0) i++;
-      }
-      const val = input.slice(valStart, i);
-      if (input[i] === '}') i++;
-      return val;
-    }
-
-    if (input[i] === '"') {
-      i++;
-      let braceDepth = 0;
-      const valStart = i;
-      while (i < len) {
-        const ch = input[i];
-        const escaped = isEscapedAt(input, i);
-        if (!escaped) {
-          if (ch === '{') braceDepth++;
-          else if (ch === '}' && braceDepth > 0) braceDepth--;
-          else if (ch === '"' && braceDepth === 0) break;
-        }
+  /** Reads one value (braced, quoted, number or macro) and any `#`-joined parts that follow. */
+  const readValue = (closeChar: string): { resolved: string; expression: string; simple: boolean } => {
+    const parts: Array<{ text: string; source: string; literal: boolean }> = [];
+    for (;;) {
+      skipSpaces();
+      if (input[i] === '{') {
         i++;
+        let depth = 1;
+        const valStart = i;
+        while (i < len && depth > 0) {
+          const ch = input[i];
+          const escaped = isEscapedAt(input, i);
+          if (!escaped && ch === '{') depth++;
+          else if (!escaped && ch === '}') depth--;
+          if (depth > 0) i++;
+        }
+        const body = input.slice(valStart, i);
+        if (input[i] === '}') i++;
+        parts.push({ text: body, source: `{${body}}`, literal: true });
+      } else if (input[i] === '"') {
+        i++;
+        const valStart = i;
+        let depth = 0;
+        while (i < len) {
+          const ch = input[i];
+          const escaped = isEscapedAt(input, i);
+          if (ch === '{' && !escaped) depth++;
+          else if (ch === '}' && !escaped) depth = Math.max(0, depth - 1);
+          else if (ch === '"' && !escaped && depth === 0) break;
+          i++;
+        }
+        const body = input.slice(valStart, i);
+        if (input[i] === '"') i++;
+        parts.push({ text: body, source: `"${body}"`, literal: true });
+      } else {
+        const valStart = i;
+        while (i < len && input[i] !== ',' && input[i] !== closeChar && input[i] !== '#') i++;
+        const token = input.slice(valStart, i).trim();
+        if (token) {
+          const isNumber = /^\d+$/.test(token);
+          const known = macros.get(token.toLowerCase());
+          parts.push({
+            text: isNumber ? token : (known ?? token),
+            source: token,
+            literal: isNumber
+          });
+        }
       }
-      const val = input.slice(valStart, i);
-      if (input[i] === '"') i++;
-      return val;
+      skipSpaces();
+      if (input[i] === '#') {
+        i++;
+        continue;
+      }
+      break;
     }
-
-    const valStart = i;
-    while (i < len && input[i] !== ',' && input[i] !== closeChar && input[i] !== '#') i++;
-    const rawAtom = input.slice(valStart, i).trim();
-    if (/^\d+$/.test(rawAtom)) return rawAtom;
-    const macroVal = stringMacros.get(rawAtom.toLowerCase());
-    return macroVal ?? rawAtom;
+    const resolved = parts.map(p => p.text).join('');
+    const simple = parts.length <= 1 && parts.every(p => p.literal);
+    return { resolved, expression: parts.map(p => p.source).join(' # '), simple };
   };
 
-  const readFieldValue = (closeChar: string): string => {
-    const parts: string[] = [readSingleValuePart(closeChar)];
-    while (true) {
-      skipSpaces();
-      if (i < len && input[i] === '#') {
-        i++;
-        parts.push(readSingleValuePart(closeChar));
-      } else {
-        break;
-      }
+  const skipBlock = (openChar: string, closeChar: string): void => {
+    let depth = 1;
+    while (i < len && depth > 0) {
+      if (input[i] === openChar) depth++;
+      else if (input[i] === closeChar) depth--;
+      i++;
     }
-    return cleanBibValue(parts.join(''));
   };
 
   while (i < len) {
-    // Skip prose and % line comments cleanly until the next @ entry start.
+    // Skip prose and % line comments (a commented-out "% @article{...}" must not become an entry).
     while (i < len && input[i] !== '@') {
       if (input[i] === '%') {
         while (i < len && input[i] !== '\n') i++;
@@ -158,37 +175,23 @@ export function parseBibTeX(rawInput: string): BibEntry[] {
       skipSpaces();
       const nameStart = i;
       while (i < len && /[A-Za-z0-9_:-]/.test(input[i])) i++;
-      const macroName = input.slice(nameStart, i).trim().toLowerCase();
+      const name = input.slice(nameStart, i);
       skipSpaces();
-      if (macroName && input[i] === '=') {
+      if (name && input[i] === '=') {
         i++;
-        const macroValue = readFieldValue(closeChar);
-        if (macroValue) {
-          stringMacros.set(macroName, macroValue);
-        }
+        const value = readValue(closeChar);
+        macros.set(name.toLowerCase(), value.resolved);
+        strings.push({ name, expression: value.expression });
       }
-      let depth = 1;
-      while (i < len && depth > 0) {
-        const ch = input[i];
-        if (!isEscapedAt(input, i)) {
-          if (ch === openChar) depth++;
-          else if (ch === closeChar) depth--;
-        }
-        i++;
-      }
+      while (i < len && input[i] !== closeChar) i++;
+      i++;
       continue;
     }
 
     if (type === 'comment' || type === 'preamble') {
-      let depth = 1;
-      while (i < len && depth > 0) {
-        const ch = input[i];
-        if (!isEscapedAt(input, i)) {
-          if (ch === openChar) depth++;
-          else if (ch === closeChar) depth--;
-        }
-        i++;
-      }
+      const blockStart = i;
+      skipBlock(openChar, closeChar);
+      verbatim.push(`@${type}${openChar}${input.slice(blockStart, i - 1)}${closeChar}`);
       continue;
     }
 
@@ -199,6 +202,7 @@ export function parseBibTeX(rawInput: string): BibEntry[] {
     if (input[i] === ',') i++;
 
     const fields = new Map<string, string>();
+    const expressions = new Map<string, string>();
 
     while (i < len) {
       skipSpaces();
@@ -218,9 +222,13 @@ export function parseBibTeX(rawInput: string): BibEntry[] {
         continue;
       }
       i++;
-      const cleanedVal = readFieldValue(closeChar);
+
+      const value = readValue(closeChar);
+      const cleanedVal = cleanBibValue(value.resolved);
       if (cleanedVal) {
         fields.set(fieldName, cleanedVal);
+        if (!value.simple) expressions.set(fieldName, value.expression);
+        else expressions.delete(fieldName);
       }
 
       skipSpaces();
@@ -228,11 +236,14 @@ export function parseBibTeX(rawInput: string): BibEntry[] {
     }
 
     if (key) {
-      entries.push({ type, key, fields });
+      entries.push({ type, key, fields, ...(expressions.size ? { expressions } : {}) });
     }
   }
 
-  return entries;
+  // BibTeX allows an @string to be defined AFTER the entries that use it. The first pass collected
+  // every definition, so parse once more with them known (only when needed, and never recursively).
+  if (!seededMacros && strings.length > 0) return parseBibTeXFile(rawInput, macros);
+  return { entries, strings, verbatim };
 }
 
 export function formatBibEntry(entry: BibEntry): string {
@@ -243,7 +254,9 @@ export function formatBibEntry(entry: BibEntry): string {
       .sort()
   ];
 
-  const fieldLines = orderedNames.map(name => `  ${name} = {${entry.fields.get(name) ?? ''}}`);
+  const fieldLines = orderedNames.map(
+    name => `  ${name} = ${entry.expressions?.get(name) ?? `{${entry.fields.get(name) ?? ''}}`}`
+  );
   if (fieldLines.length === 0) {
     return `@${entry.type}{${entry.key}}`;
   }

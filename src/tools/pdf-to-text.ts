@@ -4,6 +4,24 @@ import type { Tool } from './types';
 
 let pdfjsReady = false;
 
+/**
+ * Supplies pdf.js with its binary CMaps from a lazily imported in-memory module instead of
+ * fetching them (CSP forbids fetch). Without this, PDFs that use predefined CJK CMaps extracted as
+ * empty text and were wrongly reported as scanned.
+ */
+export class BundledCMapReaderFactory {
+  constructor(_params?: { baseUrl?: string | null; isCompressed?: boolean }) {}
+  async fetch({ name }: { name: string }): Promise<{ cMapData: Uint8Array; isCompressed: boolean }> {
+    const all = (await import('virtual:pdfjs-cmaps')).default;
+    const b64 = all[name];
+    if (!b64) throw new Error(`Unknown CMap: ${name}`);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return { cMapData: bytes, isCompressed: true };
+  }
+}
+
 async function loadPdfJs(onProgress?: (message: string) => void) {
   onProgress?.(t('engine.pdfText'));
   const pdfjs = await import('pdfjs-dist');
@@ -47,7 +65,13 @@ export const pdfToTextTool: Tool = {
       if (data.byteLength === 0) {
         throw new Error('EMPTY_PDF');
       }
-      const task = pdfjs.getDocument({ data, isEvalSupported: false });
+      const task = pdfjs.getDocument({
+        data,
+        CMapReaderFactory: BundledCMapReaderFactory as never,
+        cMapPacked: true,
+        useWorkerFetch: false,
+        isEvalSupported: false // CSP has no 'unsafe-eval'
+      });
       doc = await task.promise;
     } catch (err) {
       if (err instanceof Error && err.message === 'EMPTY_PDF') {
@@ -142,8 +166,10 @@ export const pdfToTextTool: Tool = {
         page.cleanup();
 
         extractedCharCount += text.length;
-        const header = format === 'md' ? `## Page ${pageNum}` : `--- Page ${pageNum} ---`;
-        pageBlocks.push(`${header}\n${text || '(no text on this page)'}`);
+        const header = t(format === 'md' ? 'prev.pdfPageHeaderMd' : 'prev.pdfPageHeaderTxt', {
+          page: pageNum
+        });
+        pageBlocks.push(`${header}\n${text || t('prev.pdfNoPageText')}`);
 
         if (pageNum % 5 === 0) {
           await yieldToUI();
@@ -162,7 +188,8 @@ export const pdfToTextTool: Tool = {
     }
 
     const fullOutput = pageBlocks.join('\n\n');
-    const preview = fullOutput.length > 2000 ? `${fullOutput.slice(0, 2000)}\n\n… (truncated in preview)` : fullOutput;
+    const preview =
+      fullOutput.length > 2000 ? `${fullOutput.slice(0, 2000)}\n\n${t('prev.truncated')}` : fullOutput;
     const baseName = file.name.replace(/\.pdf$/i, '');
     const mime = format === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8';
 

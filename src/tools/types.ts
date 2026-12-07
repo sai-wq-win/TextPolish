@@ -51,6 +51,7 @@ export type ToolOptionField =
 export interface ToolRunOptions {
   values: Record<string, string | boolean>;
   onProgress?: (message: string) => void;
+  /** Aborted when the user closes the panel or changes an option; tools should stop between steps. */
   signal?: AbortSignal;
 }
 

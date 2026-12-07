@@ -42,7 +42,7 @@ export const submissionPackTool: Tool = {
         const base = file.name.replace(/\.[^.]+$/, '') || 'document';
         const outName = uniqueZipName(zipEntries, `${base}-cleaned.txt`);
         zipEntries[outName] = strToU8(cleaned + '\n');
-        log.push(`- Cleaned text: ${outName}`);
+        log.push(t('prev.packCleanedText', { name: outName }));
       }
     }
 
@@ -65,7 +65,7 @@ export const submissionPackTool: Tool = {
           throw new Error(t('err.pdfZeroPages', { name: pdfFiles.map(f => f.name).join(', ') }));
         }
         if (doStrip) {
-          stripPdfMetadata(merged);
+          await stripPdfMetadata(merged);
         }
         const bytes = await merged.save();
         const outName = uniqueZipName(
@@ -73,20 +73,25 @@ export const submissionPackTool: Tool = {
           doStrip ? 'submission-merged-clean.pdf' : 'submission-merged.pdf'
         );
         zipEntries[outName] = bytes;
-        log.push(`- ${doStrip ? 'Merged & stripped metadata' : 'Merged PDFs'}: ${outName} (${merged.getPageCount()} pages)`);
+        log.push(
+          t(doStrip ? 'prev.packMergedStripped' : 'prev.packMerged', {
+            name: outName,
+            pages: merged.getPageCount()
+          })
+        );
       } else {
         for (const file of pdfFiles) {
           throwIfAborted(options.signal);
           options.onProgress?.(t('prog.processingFile', { name: file.name }));
           const doc = await loadPdfSafely(file, options.onProgress);
           if (doStrip) {
-            stripPdfMetadata(doc);
+            await stripPdfMetadata(doc);
           }
           const bytes = await doc.save();
           const base = file.name.replace(/\.pdf$/i, '') || 'document';
           const outName = uniqueZipName(zipEntries, doStrip ? `${base}-clean.pdf` : file.name);
           zipEntries[outName] = bytes;
-          log.push(`- ${doStrip ? 'Stripped metadata' : 'Included PDF'}: ${outName}`);
+          log.push(t(doStrip ? 'prev.packStrippedPdf' : 'prev.packIncludedPdf', { name: outName }));
           await yieldToUI();
         }
       }
@@ -97,10 +102,10 @@ export const submissionPackTool: Tool = {
     }
 
     const manifest = [
-      'TextPolish — Submission Pack Manifest',
-      'Processed 100% locally in your browser.',
+      t('prev.packManifestTitle'),
+      t('prev.packLocal'),
       '',
-      'Included files:',
+      t('prev.packIncluded'),
       ...log
     ].join('\n');
 

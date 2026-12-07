@@ -162,7 +162,7 @@ export function initResultPanel(
         cb.dataset.fieldKey = field.key;
         cb.addEventListener('change', () => {
           optionValues[field.key] = cb.checked;
-          void executeTool();
+          scheduleRun();
         });
         const span = document.createElement('span');
         span.textContent = fieldLabel;
@@ -194,7 +194,7 @@ export function initResultPanel(
         }
         select.addEventListener('change', () => {
           optionValues[field.key] = select.value;
-          void executeTool();
+          scheduleRun();
         });
         control = select;
       } else if (field.type === 'textarea') {

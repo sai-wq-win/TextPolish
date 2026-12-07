@@ -1,2 +1,6 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { include: ['src/**/*.test.ts'], exclude: ['e2e/**', 'node_modules/**'] } });
+import { pdfjsCmaps } from './scripts/vite-pdfjs-cmaps';
+export default defineConfig({
+  plugins: [pdfjsCmaps()],
+  test: { include: ['src/**/*.test.ts'], exclude: ['e2e/**', 'node_modules/**'] }
+});

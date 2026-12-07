@@ -20,6 +20,7 @@ declare module 'citeproc' {
     issued?: CslDate;
     'container-title'?: string;
     publisher?: string;
+    'publisher-place'?: string;
     volume?: string;
     issue?: string;
     page?: string;

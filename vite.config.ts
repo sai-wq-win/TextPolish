@@ -1,7 +1,9 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { pdfjsCmaps } from './scripts/vite-pdfjs-cmaps';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -59,13 +61,17 @@ function collectHtmlInputs(): Record<string, string> {
   return inputs;
 }
 
-function emitAssetManifest(): Plugin {
+export function emitAssetManifest(): Plugin {
+  let outDir = path.resolve('dist');
   return {
     name: 'textpolish-asset-manifest',
     apply: 'build',
-    // Runs after Vite has written dist/, so the list only contains files that really exist.
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    // Runs after Vite has written outDir, so the list only contains files that really exist.
     closeBundle() {
-      const dist = path.resolve('dist');
+      const dist = outDir;
       const found: string[] = [];
       const walk = (dir: string) => {
         for (const name of fs.readdirSync(dir)) {
@@ -81,13 +87,35 @@ function emitAssetManifest(): Plugin {
       // Tool pages are cached under their folder URL, e.g. /tools/split-pdf/
       const assets = found.map(f => (f.startsWith('/tools/') ? f.replace(/index\.html$/, '') : f));
       fs.writeFileSync(path.join(dist, 'asset-manifest.json'), JSON.stringify({ assets }, null, 2));
+
+      // The worker is cache-first, so an unchanged sw.js means returning users keep the old app
+      // forever. Stamp the cache name with a hash of everything that was built so each deploy that
+      // changes any file also changes sw.js and triggers the install/activate/cleanup cycle.
+      const hash = crypto.createHash('sha256');
+      const hashDir = (dir: string) => {
+        for (const name of fs.readdirSync(dir).sort()) {
+          const full = path.join(dir, name);
+          if (fs.statSync(full).isDirectory()) hashDir(full);
+          else if (!['sw.js', 'asset-manifest.json'].includes(path.relative(dist, full))) {
+            hash.update(path.relative(dist, full)).update(fs.readFileSync(full));
+          }
+        }
+      };
+      hashDir(dist);
+      const swPath = path.join(dist, 'sw.js');
+      if (fs.existsSync(swPath)) {
+        const stamped = fs
+          .readFileSync(swPath, 'utf8')
+          .replace(/const CACHE_NAME = '[^']*';/, `const CACHE_NAME = 'textpolish-${hash.digest('hex').slice(0, 12)}';`);
+        fs.writeFileSync(swPath, stamped);
+      }
     }
   };
 }
 
 export default defineConfig({
   base,
-  plugins: [rewriteRootLinks(), emitAssetManifest()],
+  plugins: [rewriteRootLinks(), pdfjsCmaps(), emitAssetManifest()],
   build: {
     assetsInlineLimit: 0,
     target: 'es2022',
@@ -99,6 +127,7 @@ export default defineConfig({
           if (id.includes('node_modules/mammoth')) return 'vendor-mammoth';
           if (id.includes('node_modules/fflate')) return 'vendor-fflate';
           if (id.includes('node_modules/pdfjs-dist')) return 'vendor-pdfjs';
+          if (id.includes('pdfjs-cmaps')) return 'vendor-pdfjs-cmaps';
           if (id.includes('node_modules/citeproc')) return 'vendor-citeproc';
           if (id.includes('/src/tools/csl/')) return 'vendor-csl-styles';
           return undefined;

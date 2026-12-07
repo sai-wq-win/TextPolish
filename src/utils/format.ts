@@ -93,6 +93,13 @@ export function cleanPlainText(raw: string): string {
     .trim();
 }
 
+export function normalizeDoi(raw: string | undefined): string {
+  return (raw ?? '')
+    .trim()
+    .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+    .replace(/^doi:\s*/i, '');
+}
+
 export async function readTextFromFile(
   file: File,
   onProgress?: (message: string) => void

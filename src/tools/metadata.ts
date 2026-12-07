@@ -327,8 +327,8 @@ export const TOOL_METADATA: ToolMeta[] = [
       'Review the matches and export the masked text file.'
     ],
     faqs: [
-      { q: 'Does Redact helper catch everything?', a: 'No. It catches common email, phone, and ID patterns only. Always proofread before sharing.' },
-      { q: 'Does it redact PDFs?', a: 'No. For PDFs, use Remove PDF metadata for file properties and a dedicated PDF editor for visual redaction.' }
+      { q: 'Does Redact helper catch everything?', a: 'No. It catches common email, phone, and ID patterns only, and it will miss names, addresses and other identifiers. It is a convenience for masking obvious patterns, not secure redaction. Always read the exported file before sharing.' },
+      { q: 'Does it redact PDFs?', a: 'No. This tool only masks patterns in text files. It cannot redact PDFs or images. Drawing a black box over PDF text does not remove the text underneath, so use a PDF editor with true redaction (which deletes the text and flattens the page) and then check by selecting or extracting the text. Remove PDF metadata clears file properties only.' }
     ],
     relatedIds: ['remove-pdf-metadata', 'clean-text', 'text-diff']
   },
