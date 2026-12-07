@@ -729,7 +729,42 @@ export const en = {
   'prev.packIncludedPdf': '- Included PDF: {name}',
   'prev.pdfPageHeaderTxt': '--- Page {page} ---',
   'prev.pdfPageHeaderMd': '## Page {page}',
-  'prev.pdfNoPageText': '(no text on this page)'
+  'prev.pdfNoPageText': '(no text on this page)',
+
+  // Universal Live Preview
+  'card.originalPreview': 'Original document preview',
+  'preview.selectFileHint': 'Select or add a file to inspect the original document before running a tool.',
+  'preview.mode.paginatedPdf': 'Paginated PDF',
+  'preview.mode.richDocument': 'Rich document',
+  'preview.mode.image': 'Image preview',
+  'preview.mode.beforeAfter': 'Before / After',
+  'preview.mode.structuredData': 'Structured result',
+  'preview.mode.metadata': 'Metadata diff',
+  'preview.mode.extractedText': 'Extracted text',
+  'preview.tab.output': 'Output',
+  'preview.tab.original': 'Original',
+  'preview.tab.compare': 'Compare',
+  'preview.proposedOutput': 'Proposed output',
+  'preview.fidelity.exact': 'Exact preview',
+  'preview.fidelity.approximate': 'Approximate layout',
+  'preview.reversible': 'Original preserved',
+  'preview.irreversible': 'Destructive',
+  'preview.prevPage': 'Previous page',
+  'preview.nextPage': 'Next page',
+  'preview.zoomIn': 'Zoom in',
+  'preview.zoomOut': 'Zoom out',
+  'preview.fitWidth': 'Fit width',
+  'preview.rotateLeft': 'Rotate view left',
+  'preview.rotateRight': 'Rotate view right',
+  'preview.thumbs': 'Pages',
+  'preview.loading': 'Loading…',
+  'preview.loadingPdf': 'Rendering PDF…',
+  'preview.pageOf': 'Page {page} of {total}',
+  'preview.renderingPage': 'Rendering page {page}…',
+  'preview.goToPage': 'Go to page {page}',
+  'preview.noOriginalFile': 'No original file selected.',
+  'preview.docxOriginalNote': 'DOCX original text extracted locally; styling is not rendered inline.',
+  'preview.outputArtifactLabel': 'Select output file to inspect'
 } as const;
 
 export type MessageKey = keyof typeof en;
