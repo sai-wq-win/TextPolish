@@ -153,10 +153,11 @@ onboardingDismissBtn.addEventListener('click', () => {
 let lastFocusedBeforeShortcuts: HTMLElement | null = null;
 let shortcutsOpenRaf = 0;
 
-function openShortcutsDialog(): void {
+function openShortcutsDialog(fallbackFocus?: HTMLElement): void {
   window.cancelAnimationFrame(shortcutsOpenRaf);
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   lastFocusedBeforeShortcuts =
-    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    active && active !== document.body ? active : (fallbackFocus ?? active);
   shortcutsBackdropEl.hidden = false;
   shortcutsOpenRaf = window.requestAnimationFrame(() => {
     shortcutsOpenRaf = 0;
@@ -181,7 +182,7 @@ function closeShortcutsDialog(): void {
   }, 150);
 }
 
-shortcutsTriggerBtn.addEventListener('click', openShortcutsDialog);
+shortcutsTriggerBtn.addEventListener('click', () => openShortcutsDialog(shortcutsTriggerBtn));
 shortcutsCloseBtn.addEventListener('click', closeShortcutsDialog);
 shortcutsBackdropEl.addEventListener('click', e => {
   if (e.target === shortcutsBackdropEl) closeShortcutsDialog();
@@ -227,7 +228,10 @@ function openDB(): Promise<IDBDatabase> {
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
   });
   return dbPromise;
 }
@@ -1016,7 +1020,10 @@ function applyLocationHash(): void {
   setView('tools');
   renderTools();
   const btn = toolsGridEl.querySelector<HTMLButtonElement>(`button[data-tool-id="${tool.id}"]`);
-  btn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const reduceMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   if (!toolEnabled(tool, getSelectedFiles())) {
     toolsHintEl.textContent = t('tools.addFileToStart');
   }

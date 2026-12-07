@@ -2298,7 +2298,11 @@ img, svg {
   background: transparent;
   font-size: var(--text-ui);
   color: var(--text);
-  outline: none;
+}
+
+.palette-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .palette-list {
@@ -2585,6 +2589,27 @@ img, svg {
 @media (pointer: coarse) {
   .kbd {
     display: none;
+  }
+
+  .btn-sm,
+  .pill-btn,
+  .chip,
+  .saved-chip,
+  .lang-select {
+    min-height: 44px;
+  }
+
+  .icon-btn,
+  .fav-btn,
+  .tool-btn-wrap .fav-btn {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .tool-btn-wrap .tool-btn-top {
+    padding-inline-end: 52px;
   }
 }
 
@@ -2973,9 +2998,13 @@ body,
 }
 
 .tool-btn-wrap .fav-btn {
-  width: 28px;
-  height: 28px;
-  font-size: 0.9rem;
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+}
+
+.tool-btn-wrap .tool-btn-top {
+  padding-inline-end: 40px;
 }
 
 .tool-btn-head-right {
