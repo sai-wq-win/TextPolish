@@ -18,9 +18,17 @@ import {
 } from './i18n';
 import { getToolDesc, getToolName } from './i18n/tool-i18n';
 import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID, type ToolCategoryId } from './tools/categories';
-import { getToolMetaById, type ToolAudience } from './tools/metadata';
+import { getToolMetaById, normalizeAudienceId, type ToolAudience } from './tools/metadata';
 import { TOOLS, getToolById, getToolsStatusHint, toolEnabled } from './tools/registry';
 import type { Tool } from './tools/types';
+import {
+  HERO_ILLUSTRATION_SVG,
+  buildRecentlyUsedStrip,
+  createWorkspaceGrid,
+  initWorkspacesDropdown,
+  renderCatalogSearchDropdown,
+  type CatalogMatch
+} from './ui/dashboard';
 import { initDropzone } from './ui/dropzone';
 import { renderFileList, syncFileSelectionInPlace, type FileEntry } from './ui/filelist';
 import { trapModalFocus } from './ui/focus-trap';
@@ -42,7 +50,7 @@ import {
 import { GUIDED_WORKFLOWS, getWorkflowById, type GuidedWorkflow } from './workflows/workflows';
 
 /* ===== TYPES & CONSTANTS ===== */
-type ViewId = 'home' | 'files' | 'tools' | 'recent' | 'settings';
+type ViewId = 'home' | 'files' | 'tools' | 'recent' | 'favorites' | 'settings';
 type FilterChip = 'all' | 'pdf' | 'text' | 'word' | 'image' | 'bib';
 type AudienceFilter = 'all' | ToolAudience;
 type CategoryFilter = 'all' | ToolCategoryId;
@@ -78,7 +86,6 @@ const SUPPORTED_EXTS = new Set([
   '.csv'
 ]);
 const GOALS_KEY = 'textpolish-goals';
-const ONBOARDING_KEY = 'textpolish-onboarding-dismissed';
 const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
 
 const VIEW_KEYS: Record<ViewId, { title: MessageKey; sub: MessageKey }> = {
@@ -86,6 +93,7 @@ const VIEW_KEYS: Record<ViewId, { title: MessageKey; sub: MessageKey }> = {
   files: { title: 'view.files.title', sub: 'view.files.sub' },
   tools: { title: 'view.tools.title', sub: 'view.tools.sub' },
   recent: { title: 'view.recent.title', sub: 'view.recent.sub' },
+  favorites: { title: 'view.favorites.title', sub: 'view.favorites.sub' },
   settings: { title: 'view.settings.title', sub: 'view.settings.sub' }
 };
 
@@ -100,8 +108,13 @@ const mainEl = getEl<HTMLElement>('main');
 const viewTitleEl = getEl<HTMLElement>('view-title');
 const viewSubEl = getEl<HTMLElement>('view-sub');
 const settingsCardEl = getEl<HTMLElement>('settings-card');
-const onboardingBannerEl = getEl<HTMLElement>('onboarding-banner');
-const onboardingDismissBtn = getEl<HTMLButtonElement>('onboarding-dismiss');
+const favoritesCardEl = getEl<HTMLElement>('favorites-card');
+const favoritesListEl = getEl<HTMLElement>('favorites-list');
+const dashWorkspacesRootEl = document.getElementById('dash-workspaces-root');
+const dashRecentRootEl = document.getElementById('dash-recent-root');
+const heroIllustrationEl = document.getElementById('hero-illustration');
+const heroSearchEl = document.getElementById('hero-search') as HTMLInputElement | null;
+const heroSearchResultsEl = document.getElementById('hero-search-results');
 const workflowBarEl = getEl<HTMLElement>('workflow-bar');
 const fileListEl = getEl<HTMLUListElement>('file-list');
 const filterChipsEl = getEl<HTMLElement>('filter-chips');
@@ -142,24 +155,6 @@ function showToast(message: string): void {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 3200);
 }
-
-/* ===== FIRST-RUN ONBOARDING BANNER ===== */
-try {
-  if (localStorage.getItem(ONBOARDING_KEY) !== '1') {
-    onboardingBannerEl.hidden = false;
-  }
-} catch {
-  onboardingBannerEl.hidden = false;
-}
-
-onboardingDismissBtn.addEventListener('click', () => {
-  onboardingBannerEl.hidden = true;
-  try {
-    localStorage.setItem(ONBOARDING_KEY, '1');
-  } catch {
-    // Ignore storage errors
-  }
-});
 
 /* ===== KEYBOARD SHORTCUTS DIALOG (?) ===== */
 let lastFocusedBeforeShortcuts: HTMLElement | null = null;
@@ -322,27 +317,28 @@ async function renderRecent(): Promise<void> {
     empty.className = 'empty-note';
     empty.textContent = t('recent.empty');
     recentListEl.appendChild(empty);
-    return;
+  } else {
+    for (const item of items.slice(0, 10)) {
+      const li = document.createElement('li');
+      li.className = 'recent-item';
+      const localizedName = item.toolId ? getToolName(item.toolId, item.toolName) : item.toolName;
+      const label = `${localizedName}: ${item.fileNames.join(', ')}`;
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'recent-text';
+      textSpan.textContent = label;
+      textSpan.title = label;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'recent-time';
+      timeSpan.textContent = formatRelativeTime(item.time);
+
+      li.append(textSpan, timeSpan);
+      recentListEl.appendChild(li);
+    }
   }
 
-  for (const item of items.slice(0, 10)) {
-    const li = document.createElement('li');
-    li.className = 'recent-item';
-    const localizedName = item.toolId ? getToolName(item.toolId, item.toolName) : item.toolName;
-    const label = `${localizedName}: ${item.fileNames.join(', ')}`;
-
-    const textSpan = document.createElement('span');
-    textSpan.className = 'recent-text';
-    textSpan.textContent = label;
-    textSpan.title = label;
-
-    const timeSpan = document.createElement('span');
-    timeSpan.className = 'recent-time';
-    timeSpan.textContent = formatRelativeTime(item.time);
-
-    li.append(textSpan, timeSpan);
-    recentListEl.appendChild(li);
-  }
+  renderDashboardHome(items);
 }
 
 /* ===== GOALS (SELECTED .TXT / .MD FILES) ===== */
@@ -438,6 +434,81 @@ function renderGoals(): void {
   goalCountdownEl.textContent = days === 1 ? t('goals.oneDay') : t('goals.manyDays', { days });
 }
 
+let dashRecentExpanded = false;
+let latestRecentRuns: RecentItem[] = [];
+
+function openWorkspaceView(wsId: ToolAudience): void {
+  activeAudience = wsId;
+  activeCategory = 'all';
+  showAllTools = true;
+  highlightedToolId = null;
+  setView('tools');
+  renderTools();
+}
+
+function renderDashboardHome(recentRuns: RecentItem[] = latestRecentRuns): void {
+  latestRecentRuns = recentRuns;
+  if (heroIllustrationEl && !heroIllustrationEl.innerHTML) {
+    heroIllustrationEl.innerHTML = HERO_ILLUSTRATION_SVG;
+  }
+  if (dashWorkspacesRootEl) {
+    dashWorkspacesRootEl.innerHTML = '';
+    dashWorkspacesRootEl.appendChild(createWorkspaceGrid(openWorkspaceView));
+  }
+  if (dashRecentRootEl) {
+    dashRecentRootEl.innerHTML = '';
+    dashRecentRootEl.appendChild(
+      buildRecentlyUsedStrip({
+        recentToolIds: readRecentToolIds(),
+        recentRuns,
+        expanded: dashRecentExpanded,
+        onToggleExpand: () => {
+          dashRecentExpanded = !dashRecentExpanded;
+          renderDashboardHome(latestRecentRuns);
+        },
+        onSelectTool: toolId => {
+          const tool = getToolById(toolId);
+          if (tool && toolEnabled(tool, getSelectedFiles())) {
+            void runToolById(toolId);
+          } else {
+            highlightedToolId = toolId;
+            setView('tools');
+            renderTools();
+          }
+        },
+        onOpenRecentView: () => setView('recent')
+      })
+    );
+  }
+}
+
+function renderFavoritesView(): void {
+  const favIds = readFavourites();
+  const favSet = new Set(favIds);
+  const selected = getSelectedFiles();
+  favoritesListEl.innerHTML = '';
+
+  const tools = favIds.map(id => getToolById(id)).filter((tool): tool is Tool => Boolean(tool));
+  if (tools.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'favorites-empty';
+    const msg = document.createElement('span');
+    msg.textContent = t('dash.favorites.empty');
+    const browseBtn = document.createElement('button');
+    browseBtn.type = 'button';
+    browseBtn.className = 'btn-secondary btn-sm';
+    browseBtn.textContent = t('dash.favorites.browse');
+    browseBtn.addEventListener('click', () => setView('home'));
+    empty.append(msg, browseBtn);
+    favoritesListEl.appendChild(empty);
+    return;
+  }
+
+  for (const tool of tools) {
+    favoritesListEl.appendChild(buildToolCard(tool, selected, favSet));
+  }
+}
+
 /* ===== VIEW SWITCHING ===== */
 function refreshViewHeader(): void {
   viewTitleEl.textContent = t(VIEW_KEYS[currentView].title);
@@ -452,9 +523,10 @@ function setView(view: ViewId): void {
   mainEl.classList.add('view-entering');
   refreshViewHeader();
   settingsCardEl.toggleAttribute('hidden', view !== 'settings');
+  favoritesCardEl.toggleAttribute('hidden', view !== 'favorites');
   if (view !== 'tools') highlightedToolId = null;
 
-  document.querySelectorAll<HTMLButtonElement>('.nav-item, .tabbar button').forEach(btn => {
+  document.querySelectorAll<HTMLButtonElement>('.nav-item[data-view], .tabbar button[data-view]').forEach(btn => {
     const active = btn.dataset.view === view;
     btn.classList.toggle('active', active);
     if (active) btn.setAttribute('aria-current', 'page');
@@ -463,10 +535,12 @@ function setView(view: ViewId): void {
 
   if (view === 'recent') {
     void renderRecent();
+  } else if (view === 'favorites') {
+    renderFavoritesView();
   }
 }
 
-document.querySelectorAll<HTMLButtonElement>('.nav-item, .tabbar button').forEach(btn => {
+document.querySelectorAll<HTMLButtonElement>('.nav-item[data-view], .tabbar button[data-view]').forEach(btn => {
   btn.addEventListener('click', () => {
     const view = btn.dataset.view as ViewId | undefined;
     if (view && view in VIEW_KEYS) {
@@ -747,6 +821,7 @@ function buildToolCard(tool: Tool, selected: File[], favSet: Set<string>): HTMLE
     e.stopPropagation();
     toggleFavouriteTool(tool.id);
     renderTools();
+    if (currentView === 'favorites') renderFavoritesView();
   });
 
   wrap.append(btn, favBtn);
@@ -755,11 +830,10 @@ function buildToolCard(tool: Tool, selected: File[], favSet: Set<string>): HTMLE
 
 const AUDIENCE_CHOICES: Array<{ id: AudienceFilter; key: MessageKey; descKey?: MessageKey }> = [
   { id: 'all', key: 'audience.all' },
-  { id: 'academic', key: 'audience.academic', descKey: 'audience.academic.desc' },
-  { id: 'researchers', key: 'audience.researchers', descKey: 'audience.researchers.desc' },
-  { id: 'scholars', key: 'audience.scholars', descKey: 'audience.scholars.desc' },
   { id: 'writers', key: 'audience.writers', descKey: 'audience.writers.desc' },
-  { id: 'career', key: 'audience.career', descKey: 'audience.career.desc' },
+  { id: 'researchers', key: 'audience.researchers', descKey: 'audience.researchers.desc' },
+  { id: 'students', key: 'audience.students', descKey: 'audience.students.desc' },
+  { id: 'professionals', key: 'audience.professionals', descKey: 'audience.professionals.desc' },
   { id: 'analysts', key: 'audience.analysts', descKey: 'audience.analysts.desc' },
   { id: 'business', key: 'audience.business', descKey: 'audience.business.desc' }
 ];
@@ -1151,9 +1225,31 @@ function renderAllFileState(): void {
   void recalcSelectedGoalWords();
 }
 
-/* ===== HASH DEEP-LINKING (/app/#tool=<id> and /app/#workflow=<id>) ===== */
+/* ===== HASH DEEP-LINKING (/app/#tool=<id>, #workflow=<id>, #workspace=<id>, #view=<id>) ===== */
 function applyLocationHash(): void {
-  const wfMatch = window.location.hash.match(/^#workflow=([a-z0-9-]+)$/i);
+  const rawHash = window.location.hash;
+
+  const viewMatch = rawHash.match(/^#view=([a-z0-9-]+)$/i);
+  if (viewMatch) {
+    const viewName = viewMatch[1] as ViewId;
+    if (viewName in VIEW_KEYS) {
+      if (viewName === 'tools') showAllTools = true;
+      setView(viewName);
+      renderTools();
+      return;
+    }
+  }
+
+  const wsMatch = rawHash.match(/^#workspace=([a-z0-9-]+)$/i);
+  if (wsMatch) {
+    const normalized = normalizeAudienceId(wsMatch[1]);
+    if (normalized) {
+      openWorkspaceView(normalized);
+      return;
+    }
+  }
+
+  const wfMatch = rawHash.match(/^#workflow=([a-z0-9-]+)$/i);
   if (wfMatch) {
     const wf = getWorkflowById(wfMatch[1]);
     if (wf) {
@@ -1166,7 +1262,7 @@ function applyLocationHash(): void {
     }
   }
 
-  const match = window.location.hash.match(/^#tool=([a-z0-9-]+)$/i);
+  const match = rawHash.match(/^#tool=([a-z0-9-]+)$/i);
   if (!match) return;
   const tool = getToolById(match[1]);
   if (!tool) return;
@@ -1191,6 +1287,81 @@ function applyLocationHash(): void {
 
 window.addEventListener('hashchange', applyLocationHash);
 
+/* ===== HEADER NAV & HERO SEARCH WIRING ===== */
+const refreshHeaderWorkspaces = initWorkspacesDropdown(
+  document.getElementById('nav-workspaces-btn') as HTMLButtonElement | null,
+  document.getElementById('nav-workspaces-menu'),
+  openWorkspaceView
+);
+
+document.getElementById('nav-all-tools-btn')?.addEventListener('click', () => {
+  activeAudience = 'all';
+  activeCategory = 'all';
+  showAllTools = true;
+  highlightedToolId = null;
+  setView('tools');
+  renderTools();
+});
+
+document.getElementById('nav-templates-btn')?.addEventListener('click', () => {
+  const tplTool = getToolById('template-studio');
+  if (tplTool && toolEnabled(tplTool, getSelectedFiles())) {
+    void runToolById('template-studio');
+  } else {
+    highlightedToolId = 'template-studio';
+    setView('tools');
+    renderTools();
+  }
+});
+
+function handleHeroCatalogPick(match: CatalogMatch): void {
+  if (heroSearchResultsEl) heroSearchResultsEl.hidden = true;
+  if (match.kind === 'tool') {
+    const tool = getToolById(match.id);
+    if (tool && toolEnabled(tool, getSelectedFiles())) {
+      void runToolById(match.id);
+    } else {
+      highlightedToolId = match.id;
+      setView('tools');
+      renderTools();
+      toolsHintEl.textContent = t('tools.addFileToStart');
+      showToast(t('tools.preselected', { name: match.title }));
+    }
+  } else if (match.kind === 'workflow') {
+    const wf = getWorkflowById(match.id);
+    if (wf) {
+      activeWorkflow = wf;
+      completedWorkflowSteps.clear();
+      setView('home');
+      renderWorkflowBar();
+    }
+  } else {
+    void runToolById('template-studio');
+  }
+}
+
+if (heroSearchEl && heroSearchResultsEl) {
+  const updateHeroSearch = () =>
+    renderCatalogSearchDropdown(heroSearchResultsEl, heroSearchEl.value, handleHeroCatalogPick);
+  heroSearchEl.addEventListener('input', updateHeroSearch);
+  heroSearchEl.addEventListener('focus', updateHeroSearch);
+  document.addEventListener('click', e => {
+    if (
+      !heroSearchResultsEl.hidden &&
+      e.target !== heroSearchEl &&
+      !heroSearchResultsEl.contains(e.target as Node)
+    ) {
+      heroSearchResultsEl.hidden = true;
+    }
+  });
+  heroSearchEl.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      heroSearchResultsEl.hidden = true;
+      heroSearchEl.blur();
+    }
+  });
+}
+
 /* ===== WIRE UP UI MODULES & I18N ===== */
 initLanguageSwitcher(document);
 translateDocument(document);
@@ -1199,6 +1370,9 @@ initThemeToggle(getEl<HTMLButtonElement>('theme-toggle'), getEl<HTMLElement>('th
 onLocaleChange(locale => {
   translateDocument(document, locale);
   refreshViewHeader();
+  refreshHeaderWorkspaces();
+  renderDashboardHome(latestRecentRuns);
+  if (currentView === 'favorites') renderFavoritesView();
   renderAllFileState();
   void renderRecent();
   if (offlineReady) {
@@ -1425,6 +1599,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 
 /* ===== INITIAL RENDER ===== */
+renderDashboardHome();
 setView('home');
 renderAllFileState();
 void renderRecent();

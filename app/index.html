@@ -7,7 +7,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'"
   />
-  <meta name="theme-color" content="#b83714" />
+  <meta name="theme-color" content="#162138" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <title>Workspace — TextPolish</title>
@@ -18,238 +18,279 @@
     <div class="noscript-banner" data-i18n="app.noscript">TextPolish runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
 
-  <div class="shell">
-    <nav class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
-      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
-        <span class="logo-slash" aria-hidden="true">/</span>
-        <span>TextPolish</span>
-      </a>
+  <div class="shell-frame">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="topbar-brand" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.4 3.2c-4.7.2-9.6 2.8-12.5 7.4L4 19.6c-.2.5.3 1 .8.8l3.7-1.6c4.2-1.8 7.5-5.6 9.1-10.1l2.8-5.5ZM7.3 17.5l2.6-5.2c1.1 1.1 2.5 1.8 4.1 2l-6.7 3.2Z" />
+          </svg>
+          <span>TextPolish</span>
+        </a>
 
-      <div class="side-section-label" data-i18n="nav.sideSection">Workspace</div>
+        <nav class="topbar-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
+          <div class="header-dropdown-wrap">
+            <button id="nav-workspaces-btn" class="topbar-link" type="button" aria-haspopup="menu" aria-expanded="false">
+              <span data-i18n="nav.workspaces">Workspaces</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </button>
+            <div id="nav-workspaces-menu" class="header-dropdown-menu" role="menu" hidden></div>
+          </div>
+          <button id="nav-all-tools-btn" class="topbar-link" type="button" data-i18n="nav.allTools">All tools</button>
+          <button id="nav-templates-btn" class="topbar-link" type="button" data-i18n="nav.templates">Templates</button>
+        </nav>
+      </div>
 
-      <button class="nav-item active" data-view="home" aria-current="page" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        <span class="nav-label" data-i18n="nav.desk">Desk</span>
-      </button>
-      <button class="nav-item" data-view="files" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-        <span class="nav-label" data-i18n="nav.files">Files</span>
-        <span class="nav-count" id="nav-files-count">0</span>
-      </button>
-      <button class="nav-item" data-view="tools" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        <span class="nav-label" data-i18n="nav.tools">Tools</span>
-        <span class="nav-count" id="nav-tools-count">1</span>
-      </button>
-      <button class="nav-item" data-view="recent" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span class="nav-label" data-i18n="nav.recent">Recent</span>
-      </button>
-      <button class="nav-item" data-view="settings" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="nav-label" data-i18n="nav.settings">Settings</span>
-      </button>
-
-      <div class="side-spacer"></div>
-
-      <footer class="side-footer">
-        <div class="side-assurance">
-          <span data-i18n="nav.sideAssurance">Browser tab only, 0 bytes uploaded</span>
-        </div>
-        <div class="side-links">
-          <a href="/privacy.html" data-i18n="nav.privacy">Privacy</a>
-          <a href="/about.html" data-i18n="nav.about">About</a>
-          <a href="/changelog.html" data-i18n="nav.changelog">Changelog</a>
-          <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
-        </div>
-      </footer>
-    </nav>
-
-    <div class="wrap">
-      <header class="topbar">
+      <div class="topbar-search-slot">
         <button id="search-trigger" class="search-trigger" type="button" data-i18n-aria-label="palette.triggerAria" aria-label="Open command palette (Ctrl+K)">
           <span class="search-trigger-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="search-label" data-i18n="palette.trigger">Jump to view or tool</span>
+            <span class="search-label" data-i18n="dash.search.headerPlaceholder">Search tools...</span>
           </span>
           <span class="kbd" id="kbd-hint">Ctrl K</span>
         </button>
+      </div>
 
-        <div class="topbar-actions">
-          <button id="install-btn" class="btn-secondary" type="button" data-i18n="settings.installApp" hidden>Install app</button>
+      <div class="topbar-actions">
+        <button id="install-btn" class="btn-secondary" type="button" data-i18n="settings.installApp" hidden>Install app</button>
 
-          <span class="badge badge-desktop" data-i18n="app.badge.zeroBytes">0 bytes uploaded</span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Theme: system">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
 
+        <label class="lang-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <select class="lang-select" data-lang-select aria-label="Language"></select>
+        </label>
+      </div>
+    </header>
 
-          <button id="shortcuts-trigger" class="icon-btn" type="button" data-i18n-aria-label="shortcuts.triggerAria" data-i18n-title="shortcuts.triggerAria" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>
-
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Theme: system">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <div class="shell">
+      <nav class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
+        <div class="side-group">
+          <button class="nav-item active" data-view="home" aria-current="page" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span class="nav-label" data-i18n="nav.home">Home</span>
+          </button>
+          <button class="nav-item" data-view="recent" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-label" data-i18n="nav.recent">Recent</span>
+          </button>
+          <button class="nav-item" data-view="favorites" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-label" data-i18n="nav.favorites">Favorites</span>
           </button>
         </div>
-      </header>
 
-      <main class="main" id="main" data-view="home">
+        <hr class="side-divider" />
+
+        <div class="side-group">
+          <button class="nav-item" data-view="settings" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-label" data-i18n="nav.settings">Settings</span>
+          </button>
+          <button id="shortcuts-trigger" class="nav-item" type="button" data-i18n-aria-label="shortcuts.triggerAria" aria-label="Keyboard shortcuts (?)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span class="nav-label" data-i18n="nav.help">Help</span>
+          </button>
+          <a class="nav-item" href="/about.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span class="nav-label" data-i18n="nav.about">About</span>
+          </a>
+        </div>
+      </nav>
+
+      <main class="main dash-main" id="main" data-view="home">
+        <section id="dash-home-section" class="dash-home-section">
+          <div class="dash-hero">
+            <div class="dash-hero-copy">
+              <h1 id="hero-title" class="dash-hero-title" data-i18n="dash.hero.title">A better way to work with documents.</h1>
+              <p class="dash-hero-sub" data-i18n="dash.hero.subtitle">Writing, research, careers and everyday document work. One focused workspace.</p>
+
+              <div class="hero-search-wrap">
+                <div class="hero-search-field">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input
+                    id="hero-search"
+                    class="hero-search-input"
+                    type="search"
+                    autocomplete="off"
+                    data-i18n-placeholder="dash.search.heroPlaceholder"
+                    placeholder="Search tools, workflows and templates..."
+                    data-i18n-aria-label="dash.search.heroPlaceholder"
+                    aria-label="Search tools, workflows and templates..."
+                  />
+                </div>
+                <div id="hero-search-results" class="hero-search-dropdown" hidden></div>
+              </div>
+            </div>
+
+            <div id="hero-illustration" class="dash-hero-art" aria-hidden="true"></div>
+          </div>
+
+          <div id="dash-workspaces-root"></div>
+          <div id="dash-recent-root"></div>
+        </section>
+
         <div class="view-header">
           <div class="view-header-copy">
-            <h1 class="view-title" id="view-title">Home</h1>
-            <p class="view-sub" id="view-sub">Your files. Your device. Nothing uploaded.</p>
+            <h2 class="view-title" id="view-title">Tools</h2>
+            <p class="view-sub" id="view-sub">Select matching files or browse by task to run a tool.</p>
           </div>
         </div>
-
-        <section id="onboarding-banner" class="onboarding-banner" data-i18n-aria-label="onboarding.ariaLabel" aria-label="Quick start guide" hidden>
-          <div class="onboarding-steps">
-            <span><strong>01</strong> <span data-i18n="onboarding.step1">Add local files</span></span>
-            <span><strong>02</strong> <span data-i18n="onboarding.step2">Select matching files</span></span>
-            <span><strong>03</strong> <span data-i18n="onboarding.step3">Run tool &amp; export (0 bytes uploaded)</span></span>
-          </div>
-          <button id="onboarding-dismiss" class="btn-secondary" type="button" data-i18n="onboarding.dismiss">Dismiss guide</button>
-        </section>
 
         <section id="workflow-bar" class="workflow-bar" aria-live="polite" hidden></section>
 
-        <div class="cards" id="cards">
-          <section class="card add-card" aria-labelledby="card-add-title">
-            <div class="card-head">
-              <h2 id="card-add-title" data-i18n="card.addFiles">Add files</h2>
-              <span class="card-tag" data-i18n="card.tabMemoryOnly">Tab memory only</span>
-            </div>
-            <div id="dropzone" class="dropzone" aria-describedby="dropzone-hint">
-              <input
-                id="file-input"
-                class="visually-hidden"
-                type="file"
-                multiple
-                accept=".pdf,.txt,.md,.docx,.jpg,.jpeg,.png,.bib,.json,.csv,application/pdf,text/plain,text/markdown,image/jpeg,image/png,application/json,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              />
-              <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-              <div class="drop-copy">
-                <strong data-i18n="dropzone.title">Drop documents here</strong>
-                <p id="dropzone-hint" class="drop-hint" data-i18n="dropzone.hint">PDF, TXT, MD, DOCX, JPG, PNG, or BIB (50 MB warning, 200 MB limit)</p>
+        <section class="card favorites-card" id="favorites-card" aria-labelledby="card-favorites-title" hidden>
+          <div class="card-head">
+            <h2 id="card-favorites-title" data-i18n="view.favorites.title">Favorites</h2>
+          </div>
+          <div id="favorites-list" class="favorites-list"></div>
+        </section>
+
+        <div class="workbench-desk">
+          <div class="cards" id="cards">
+            <section class="card add-card" aria-labelledby="card-add-title">
+              <div class="card-head">
+                <h2 id="card-add-title" data-i18n="card.addFiles">Add files</h2>
+                <span class="card-tag" data-i18n="card.tabMemoryOnly">Tab memory only</span>
               </div>
-              <button id="choose-files-btn" type="button" class="btn-primary" data-i18n="dropzone.chooseFiles">Choose files</button>
-            </div>
-          </section>
-
-          <section class="card files-card" aria-labelledby="card-files-title">
-            <div class="card-head">
-              <h2 id="card-files-title" data-i18n="card.yourFiles">Your files</h2>
-              <span class="card-tag" id="selected-count">0 selected</span>
-            </div>
-            <div class="filter-chips" id="filter-chips" role="group" data-i18n-aria-label="filter.ariaLabel" aria-label="Select files by type">
-              <button type="button" class="chip" data-filter="all" data-i18n="filter.all">All</button>
-              <button type="button" class="chip" data-filter="pdf" data-i18n="filter.pdf">PDF</button>
-              <button type="button" class="chip" data-filter="text" data-i18n="filter.text">Text</button>
-              <button type="button" class="chip" data-filter="word" data-i18n="filter.word">Word</button>
-              <button type="button" class="chip" data-filter="image" data-i18n="filter.image">Images</button>
-              <button type="button" class="chip" data-filter="bib" data-i18n="filter.bib">BibTeX</button>
-            </div>
-            <ul id="file-list" class="file-list" data-i18n-aria-label="files.addedListAria" aria-label="Added files"></ul>
-            <div class="card-actions">
-              <button id="clear-selection" class="btn-secondary" type="button" data-i18n="files.clearSelection" disabled>Clear selection</button>
-              <button id="remove-selected" class="btn-secondary btn-danger" type="button" data-i18n="files.removeSelected" disabled>Remove selected</button>
-            </div>
-          </section>
-
-          <section class="card tools-card" aria-labelledby="card-tools-title">
-            <div class="card-head">
-              <h2 id="card-tools-title" data-i18n="card.toolsWorkbench">Tools workbench</h2>
-              <span class="card-tag" id="tools-hint">Select files</span>
-            </div>
-            <p class="card-note" id="tools-note" aria-live="polite">Select files to enable matching tools, or browse by task or workflow.</p>
-            <div id="tools-grid" class="tools-grid"></div>
-          </section>
-
-          <section class="card goals-card" aria-labelledby="card-goals-title">
-            <div class="card-head">
-              <h2 id="card-goals-title" data-i18n="card.writingGoal">Writing goal</h2>
-              <span class="card-tag" data-i18n="goals.tag">Selected TXT/MD</span>
-            </div>
-            <div class="goals-fields">
-              <div class="field">
-                <label for="goal-words" data-i18n="goals.wordTarget">Word target</label>
-                <input id="goal-words" class="input" type="number" min="0" step="100" data-i18n-placeholder="goals.wordPlaceholder" placeholder="e.g. 2500" />
+              <div id="dropzone" class="dropzone" aria-describedby="dropzone-hint">
+                <input
+                  id="file-input"
+                  class="visually-hidden"
+                  type="file"
+                  multiple
+                  accept=".pdf,.txt,.md,.docx,.jpg,.jpeg,.png,.bib,.json,.csv,application/pdf,text/plain,text/markdown,image/jpeg,image/png,application/json,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                />
+                <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <div class="drop-copy">
+                  <strong data-i18n="dropzone.title">Drop documents here</strong>
+                  <p id="dropzone-hint" class="drop-hint" data-i18n="dropzone.hint">PDF, TXT, MD, DOCX, JPG, PNG, or BIB (50 MB warning, 200 MB limit)</p>
+                </div>
+                <button id="choose-files-btn" type="button" class="btn-primary" data-i18n="dropzone.chooseFiles">Choose files</button>
               </div>
-              <div class="field">
-                <label for="goal-deadline" data-i18n="goals.deadline">Deadline</label>
-                <input id="goal-deadline" class="input" type="date" />
-              </div>
-            </div>
-            <div class="progress" role="progressbar" data-i18n-aria-label="goals.progressLabel" aria-label="Word-count progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-bar">
-              <span id="goal-progress"></span>
-            </div>
-            <div class="goal-stats">
-              <span id="goal-current">0 words selected</span>
-              <span id="goal-pct">0%</span>
-            </div>
-            <div class="goal-stats">
-              <span data-i18n="goals.timeRemaining">Time remaining</span>
-              <strong id="goal-countdown" class="countdown">—</strong>
-            </div>
-          </section>
+            </section>
 
-          <section class="card recent-card" aria-labelledby="card-recent-title">
-            <div class="card-head">
-              <h2 id="card-recent-title" data-i18n="card.recentWork">Recent work</h2>
-              <span class="card-tag" data-i18n="recent.last10">Last 10</span>
-            </div>
-            <ul id="recent-list" class="recent-list" data-i18n-aria-label="recent.listAria" aria-label="Recent actions"></ul>
-          </section>
-
-          <section class="card settings-card" id="settings-card" aria-labelledby="card-settings-title" hidden>
-            <div class="card-head">
-              <h2 id="card-settings-title" data-i18n="settings.title">Preferences &amp; Local Storage</h2>
-            </div>
-
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="settings.theme">Theme</div>
-                <div class="setting-sub" data-i18n="settings.themeSub">Five surfaces; System follows your OS</div>
+            <section class="card files-card" aria-labelledby="card-files-title">
+              <div class="card-head">
+                <h2 id="card-files-title" data-i18n="card.yourFiles">Your files</h2>
+                <span class="card-tag" id="selected-count">0 selected</span>
               </div>
-              <div class="segmented" id="theme-opts" role="group" data-i18n-aria-label="settings.themeGroupAria" aria-label="Theme preference">
-                <button type="button" data-pref="system" data-i18n="theme.system">System</button>
-                <button type="button" data-pref="light" data-i18n="theme.light">Light</button>
-                <button type="button" data-pref="dark" data-i18n="theme.dark">Dark</button>
-                <button type="button" data-pref="paper" data-i18n="theme.paper">Paper</button>
-                <button type="button" data-pref="midnight" data-i18n="theme.midnight">Midnight</button>
-                <button type="button" data-pref="high-contrast" data-i18n="theme.highContrast">High contrast</button>
+              <div class="filter-chips" id="filter-chips" role="group" data-i18n-aria-label="filter.ariaLabel" aria-label="Select files by type">
+                <button type="button" class="chip" data-filter="all" data-i18n="filter.all">All</button>
+                <button type="button" class="chip" data-filter="pdf" data-i18n="filter.pdf">PDF</button>
+                <button type="button" class="chip" data-filter="text" data-i18n="filter.text">Text</button>
+                <button type="button" class="chip" data-filter="word" data-i18n="filter.word">Word</button>
+                <button type="button" class="chip" data-filter="image" data-i18n="filter.image">Images</button>
+                <button type="button" class="chip" data-filter="bib" data-i18n="filter.bib">BibTeX</button>
               </div>
-            </div>
+              <ul id="file-list" class="file-list" data-i18n-aria-label="files.addedListAria" aria-label="Added files"></ul>
+              <div class="card-actions">
+                <button id="clear-selection" class="btn-secondary" type="button" data-i18n="files.clearSelection" disabled>Clear selection</button>
+                <button id="remove-selected" class="btn-secondary btn-danger" type="button" data-i18n="files.removeSelected" disabled>Remove selected</button>
+              </div>
+            </section>
 
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="settings.language">Language</div>
-                <div class="setting-sub" data-i18n="settings.languageSub">Saved locally on this device; Arabic switches layout to RTL</div>
+            <section class="card tools-card" aria-labelledby="card-tools-title">
+              <div class="card-head">
+                <h2 id="card-tools-title" data-i18n="card.toolsWorkbench">Tools workbench</h2>
+                <span class="card-tag" id="tools-hint">Select files</span>
               </div>
-              <select id="settings-lang-select" class="lang-select" data-lang-select aria-label="Language"></select>
-            </div>
+              <p class="card-note" id="tools-note" aria-live="polite">Select files to enable matching tools, or browse by task or workflow.</p>
+              <div id="tools-grid" class="tools-grid"></div>
+            </section>
 
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="settings.privacy">Privacy</div>
-                <div class="setting-sub" data-i18n="settings.privacySub">All processing runs locally in this browser tab</div>
+            <section class="card goals-card" aria-labelledby="card-goals-title">
+              <div class="card-head">
+                <h2 id="card-goals-title" data-i18n="card.writingGoal">Writing goal</h2>
+                <span class="card-tag" data-i18n="goals.tag">Selected TXT/MD</span>
               </div>
-              <span class="badge" data-i18n="app.badge.zeroBytes">0 bytes uploaded</span>
-            </div>
+              <div class="goals-fields">
+                <div class="field">
+                  <label for="goal-words" data-i18n="goals.wordTarget">Word target</label>
+                  <input id="goal-words" class="input" type="number" min="0" step="100" data-i18n-placeholder="goals.wordPlaceholder" placeholder="e.g. 2500" />
+                </div>
+                <div class="field">
+                  <label for="goal-deadline" data-i18n="goals.deadline">Deadline</label>
+                  <input id="goal-deadline" class="input" type="date" />
+                </div>
+              </div>
+              <div class="progress" role="progressbar" data-i18n-aria-label="goals.progressLabel" aria-label="Word-count progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-bar">
+                <span id="goal-progress"></span>
+              </div>
+              <div class="goal-stats">
+                <span id="goal-current">0 words selected</span>
+                <span id="goal-pct">0%</span>
+              </div>
+              <div class="goal-stats">
+                <span data-i18n="goals.timeRemaining">Time remaining</span>
+                <strong id="goal-countdown" class="countdown">—</strong>
+              </div>
+            </section>
 
-            <div class="setting-row" id="offline-row">
-              <div>
-                <div class="setting-label" data-i18n="settings.offline">Offline mode</div>
-                <div class="setting-sub" id="offline-sub" data-i18n="settings.offlinePending">Available after production install</div>
+            <section class="card recent-card" aria-labelledby="card-recent-title">
+              <div class="card-head">
+                <h2 id="card-recent-title" data-i18n="card.recentWork">Recent work</h2>
+                <span class="card-tag" data-i18n="recent.last10">Last 10</span>
               </div>
-              <span class="badge badge-success" id="offline-badge" data-i18n="settings.offlineReady" hidden>Offline ready</span>
-            </div>
+              <ul id="recent-list" class="recent-list" data-i18n-aria-label="recent.listAria" aria-label="Recent actions"></ul>
+            </section>
 
-            <div class="setting-row">
-              <div>
-                <div class="setting-label" data-i18n="settings.recentHistory">Recent history</div>
-                <div class="setting-sub" data-i18n="settings.recentHistorySub">Stored in IndexedDB on this device only</div>
+            <section class="card settings-card" id="settings-card" aria-labelledby="card-settings-title" hidden>
+              <div class="card-head">
+                <h2 id="card-settings-title" data-i18n="settings.title">Preferences &amp; Local Storage</h2>
               </div>
-              <button id="clear-recent" class="btn-secondary btn-danger" type="button" data-i18n="settings.clearRecent">Clear recent</button>
-            </div>
-          </section>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" data-i18n="settings.theme">Theme</div>
+                  <div class="setting-sub" data-i18n="settings.themeSub">Five surfaces; System follows your OS</div>
+                </div>
+                <div class="segmented" id="theme-opts" role="group" data-i18n-aria-label="settings.themeGroupAria" aria-label="Theme preference">
+                  <button type="button" data-pref="system" data-i18n="theme.system">System</button>
+                  <button type="button" data-pref="light" data-i18n="theme.light">Light</button>
+                  <button type="button" data-pref="dark" data-i18n="theme.dark">Dark</button>
+                  <button type="button" data-pref="paper" data-i18n="theme.paper">Paper</button>
+                  <button type="button" data-pref="midnight" data-i18n="theme.midnight">Midnight</button>
+                  <button type="button" data-pref="high-contrast" data-i18n="theme.highContrast">High contrast</button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" data-i18n="settings.language">Language</div>
+                  <div class="setting-sub" data-i18n="settings.languageSub">Saved locally on this device; Arabic switches layout to RTL</div>
+                </div>
+                <select id="settings-lang-select" class="lang-select" data-lang-select aria-label="Language"></select>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" data-i18n="settings.privacy">Privacy</div>
+                  <div class="setting-sub" data-i18n="settings.privacySub">All processing runs locally in this browser tab</div>
+                </div>
+                <span class="badge" data-i18n="app.badge.zeroBytes">0 bytes uploaded</span>
+              </div>
+
+              <div class="setting-row" id="offline-row">
+                <div>
+                  <div class="setting-label" data-i18n="settings.offline">Offline mode</div>
+                  <div class="setting-sub" id="offline-sub" data-i18n="settings.offlinePending">Available after production install</div>
+                </div>
+                <span class="badge badge-success" id="offline-badge" data-i18n="settings.offlineReady" hidden>Offline ready</span>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label" data-i18n="settings.recentHistory">Recent history</div>
+                  <div class="setting-sub" data-i18n="settings.recentHistorySub">Stored in IndexedDB on this device only</div>
+                </div>
+                <button id="clear-recent" class="btn-secondary btn-danger" type="button" data-i18n="settings.clearRecent">Clear recent</button>
+              </div>
+            </section>
+          </div>
         </div>
       </main>
     </div>
@@ -260,10 +301,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       <span data-i18n="nav.home">Home</span>
     </button>
-    <button data-view="files" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-      <span data-i18n="nav.files">Files</span>
-    </button>
     <button data-view="tools" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
       <span data-i18n="nav.tools">Tools</span>
@@ -271,6 +308,10 @@
     <button data-view="recent" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span data-i18n="nav.recent">Recent</span>
+    </button>
+    <button data-view="favorites" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span data-i18n="nav.favorites">Favorites</span>
     </button>
     <button data-view="settings" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>

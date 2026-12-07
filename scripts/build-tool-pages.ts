@@ -73,12 +73,12 @@ function renderToolPage(tool: ToolMeta): string {
   <header class="site-header">
     <div class="site-header-inner">
       <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
-        <span class="logo-slash" aria-hidden="true">/</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.4 3.2c-4.7.2-9.6 2.8-12.5 7.4L4 19.6c-.2.5.3 1 .8.8l3.7-1.6c4.2-1.8 7.5-5.6 9.1-10.1l2.8-5.5ZM7.3 17.5l2.6-5.2c1.1 1.1 2.5 1.8 4.1 2l-6.7 3.2Z"/></svg>
         <span>TextPolish</span>
       </a>
       <nav class="site-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
         <a href="/" data-i18n="nav.home">Home</a>
-        <a href="/#tools" data-i18n="nav.allTools">All tools</a>
+        <a href="/app/#view=tools" data-i18n="nav.allTools">All tools</a>
         <select class="lang-select" data-lang-select aria-label="Language"></select>
         <a class="btn-primary" href="/app/#tool=${esc(tool.id)}" data-i18n="tools.openInWorkspace">Open in workspace</a>
         <button id="theme-toggle" class="icon-btn" type="button" data-i18n-aria-label="theme.switch" aria-label="Switch theme">
@@ -92,7 +92,7 @@ function renderToolPage(tool: ToolMeta): string {
     <nav class="breadcrumb" data-i18n-aria-label="nav.breadcrumbAria" aria-label="Breadcrumb">
       <a href="/" data-i18n="nav.home">Home</a>
       <span aria-hidden="true">/</span>
-      <a href="/#tools" data-i18n="${esc(category.labelKey)}">${esc(category.label)}</a>
+      <a href="/app/#workspace=${esc(tool.audience)}" data-i18n="${esc(category.labelKey)}">${esc(category.label)}</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page" data-i18n="tool.${esc(tool.id)}.name">${esc(tool.name)}</span>
     </nav>
@@ -107,7 +107,7 @@ function renderToolPage(tool: ToolMeta): string {
         </div>
         <div class="hero-actions" style="justify-content: start;">
           <a class="btn-primary" href="/app/#tool=${esc(tool.id)}" data-i18n="app.openWorkspace">Open workspace</a>
-          <a class="btn-secondary" href="/#tools" data-i18n="nav.allTools">All tools</a>
+          <a class="btn-secondary" href="/app/#view=tools" data-i18n="nav.allTools">All tools</a>
         </div>
       </div>
 
