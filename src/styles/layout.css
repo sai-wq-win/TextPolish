@@ -2595,7 +2595,8 @@ img, svg {
   .pill-btn,
   .chip,
   .saved-chip,
-  .lang-select {
+  .lang-select,
+  .workbench-search {
     min-height: 44px;
   }
 
@@ -2985,11 +2986,50 @@ body,
 }
 
 .workbench-controls {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.workbench-filter-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.workbench-search {
+  flex: 1 1 210px;
+  min-width: 0;
+  min-height: 36px;
+  font-size: var(--text-xs);
+}
+
+.workbench-audience-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.workbench-results {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.workbench-empty {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r);
+  background: var(--surface-subtle);
+  font-size: var(--text-sm);
+  color: var(--text-2);
 }
 
 .tool-btn-wrap {

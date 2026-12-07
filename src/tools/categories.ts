@@ -5,7 +5,10 @@ export type ToolCategoryId =
   | 'research-citations'
   | 'documents-pdfs'
   | 'academic-submission'
-  | 'utilities';
+  | 'utilities'
+  | 'career-applications'
+  | 'academic-formatting'
+  | 'templates-blueprints';
 
 export interface ToolCategoryMeta {
   id: ToolCategoryId;
@@ -69,6 +72,33 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling and local pattern redaction.',
     toolIds: ['images-to-pdf', 'redact-helper']
+  },
+  {
+    id: 'career-applications',
+    labelKey: 'cat.careerApplications',
+    descKey: 'cat.careerApplications.desc',
+    label: 'Career & Applications',
+    shortLabel: 'Career',
+    description: 'ATS checks, resume/CV preparation, cover letters, and application tracking.',
+    toolIds: []
+  },
+  {
+    id: 'academic-formatting',
+    labelKey: 'cat.academicFormatting',
+    descKey: 'cat.academicFormatting.desc',
+    label: 'Academic Formatting',
+    shortLabel: 'Academic Formatting',
+    description: 'Thesis, dissertation, paper formatting, citation audit, and research checks.',
+    toolIds: []
+  },
+  {
+    id: 'templates-blueprints',
+    labelKey: 'cat.templatesBlueprints',
+    descKey: 'cat.templatesBlueprints.desc',
+    label: 'Templates & Blueprints',
+    shortLabel: 'Templates',
+    description: 'Reusable structured document blueprints with local preview and export.',
+    toolIds: []
   }
 ];
 

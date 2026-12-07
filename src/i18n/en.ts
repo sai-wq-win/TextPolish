@@ -51,10 +51,16 @@ export const en = {
   'audience.researchers': 'Researchers',
   'audience.scholars': 'Scholars',
   'audience.writers': 'Writers',
+  'audience.career': 'Career & job seekers',
+  'audience.analysts': 'Data analysts',
+  'audience.business': 'Business & professionals',
   'audience.academic.desc': 'Coursework checks, formatting, and clean submission files.',
   'audience.researchers.desc': 'Manuscript limits, BibTeX cleanup, and metadata stripping for blind review.',
   'audience.scholars.desc': 'Long-form readings, PDF text extraction, and organised reference lists.',
   'audience.writers.desc': 'Draft comparison, word counts, English readability, and text cleanup.',
+  'audience.career.desc': 'Resumes, cover letters, keyword and readability checks, and clean PDF exports.',
+  'audience.analysts.desc': 'Text extraction, draft diffs, sensitive pattern masking, and batch PDF utilities.',
+  'audience.business.desc': 'Polished reports, redacted memos, combined PDF packets, and metadata cleanup.',
 
   // Categories
   'cat.all': 'All {count}',
@@ -68,6 +74,12 @@ export const en = {
   'cat.academicSubmission.desc': 'Word and page limit checks, metadata stripping, and ZIP bundles.',
   'cat.utilities': 'Utilities',
   'cat.utilities.desc': 'Image-to-PDF bundling and local pattern redaction.',
+  'cat.careerApplications': 'Career & Applications',
+  'cat.careerApplications.desc': 'ATS checks, resume/CV preparation, cover letters, and application tracking.',
+  'cat.academicFormatting': 'Academic Formatting',
+  'cat.academicFormatting.desc': 'Thesis, dissertation, paper formatting, citation audit, and research checks.',
+  'cat.templatesBlueprints': 'Templates & Blueprints',
+  'cat.templatesBlueprints.desc': 'Reusable structured document blueprints with local preview and export.',
 
   // Landing page
   'landing.hero.title': 'A quiet workspace for texts, PDFs, and references.',

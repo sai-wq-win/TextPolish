@@ -22,7 +22,10 @@ const AUDIENCES: Array<{ id: AudienceFilter; labelKey: MessageKey; descKey?: Mes
   { id: 'academic', labelKey: 'audience.academic', descKey: 'audience.academic.desc' },
   { id: 'researchers', labelKey: 'audience.researchers', descKey: 'audience.researchers.desc' },
   { id: 'scholars', labelKey: 'audience.scholars', descKey: 'audience.scholars.desc' },
-  { id: 'writers', labelKey: 'audience.writers', descKey: 'audience.writers.desc' }
+  { id: 'writers', labelKey: 'audience.writers', descKey: 'audience.writers.desc' },
+  { id: 'career', labelKey: 'audience.career', descKey: 'audience.career.desc' },
+  { id: 'analysts', labelKey: 'audience.analysts', descKey: 'audience.analysts.desc' },
+  { id: 'business', labelKey: 'audience.business', descKey: 'audience.business.desc' }
 ];
 
 function getBasePath(): string {
@@ -223,7 +226,7 @@ function initLandingDirectory(): void {
     });
     taskStrip.appendChild(allTaskBtn);
 
-    for (const cat of TOOL_CATEGORIES) {
+    for (const cat of TOOL_CATEGORIES.filter(c => c.toolIds.length > 0)) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = activeCategory === cat.id ? 'pill-btn active' : 'pill-btn';

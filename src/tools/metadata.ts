@@ -1,4 +1,11 @@
-export type ToolAudience = 'academic' | 'researchers' | 'scholars' | 'writers';
+export type ToolAudience =
+  | 'academic'
+  | 'researchers'
+  | 'scholars'
+  | 'writers'
+  | 'career'
+  | 'analysts'
+  | 'business';
 
 export interface ToolFaq {
   q: string;
@@ -25,7 +32,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'count-words',
     name: 'Count words',
     audience: 'writers',
-    audiences: ['academic', 'writers', 'researchers', 'scholars'],
+    audiences: ['academic', 'writers', 'researchers', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Words, characters, sentences, Markdown sections, and limit checks.',
     metaDescription: 'Count words, characters, sentences, reading time, and Markdown sections locally in your browser with zero uploads.',
     explanation: [
@@ -49,7 +56,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'clean-text',
     name: 'Clean text',
     audience: 'writers',
-    audiences: ['writers', 'academic', 'scholars'],
+    audiences: ['writers', 'academic', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Trim lines, collapse extra spaces, and convert smart quotes.',
     metaDescription: 'Clean messy pasted text by removing extra spaces, blank lines, and smart quotes locally in your browser.',
     explanation: [
@@ -73,7 +80,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'images-to-pdf',
     name: 'Images to PDF',
     audience: 'academic',
-    audiences: ['academic', 'scholars', 'writers'],
+    audiences: ['academic', 'scholars', 'writers', 'career', 'business'],
     shortDesc: 'Combine JPG and PNG scans or photos into one PDF.',
     metaDescription: 'Convert JPG and PNG images into a single PDF locally in your browser with A4, Letter, or fit-to-image sizing.',
     explanation: [
@@ -97,7 +104,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'pdf-to-text',
     name: 'PDF to text',
     audience: 'scholars',
-    audiences: ['scholars', 'researchers', 'academic'],
+    audiences: ['scholars', 'researchers', 'academic', 'analysts', 'business'],
     shortDesc: 'Extract selectable text from a PDF page by page (no OCR).',
     metaDescription: 'Extract plain text or Markdown from text-based PDFs page by page inside your browser, fully offline.',
     explanation: [
@@ -121,7 +128,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'word-and-page-limit-checker',
     name: 'Word & page limit checker',
     audience: 'academic',
-    audiences: ['academic', 'researchers', 'writers'],
+    audiences: ['academic', 'researchers', 'writers', 'career', 'business'],
     shortDesc: 'Check over/under word limits (TXT/MD/DOCX) or page limits (PDF).',
     metaDescription: 'Check whether your paper or PDF meets a word limit or page limit locally in your browser.',
     explanation: [
@@ -145,7 +152,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'readability-checker',
     name: 'Readability (English only)',
     audience: 'writers',
-    audiences: ['writers', 'academic', 'researchers'],
+    audiences: ['writers', 'academic', 'researchers', 'career', 'business'],
     shortDesc: 'Flesch Reading Ease, Flesch-Kincaid grade, sentence length, and passive voice for English text.',
     metaDescription: 'Measure Flesch Reading Ease, Flesch-Kincaid grade level, sentence length, and passive voice in English text locally.',
     explanation: [
@@ -169,7 +176,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'merge-pdfs',
     name: 'Merge PDFs',
     audience: 'academic',
-    audiences: ['academic', 'researchers', 'scholars'],
+    audiences: ['academic', 'researchers', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Combine two or more PDFs into one document in chosen order.',
     metaDescription: 'Merge multiple PDF files into a single document locally in your browser without uploading.',
     explanation: [
@@ -193,7 +200,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'extract-pdf-pages',
     name: 'Extract pages',
     audience: 'scholars',
-    audiences: ['scholars', 'academic', 'researchers'],
+    audiences: ['scholars', 'academic', 'researchers', 'career', 'analysts', 'business'],
     shortDesc: 'Pull out specific pages or ranges like 1-3, 5, 8-10.',
     metaDescription: 'Extract specific pages from a PDF using ranges like 1-3, 5, 8-10 locally in your browser.',
     explanation: [
@@ -217,7 +224,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'split-pdf',
     name: 'Split PDF',
     audience: 'scholars',
-    audiences: ['scholars', 'academic'],
+    audiences: ['scholars', 'academic', 'analysts', 'business'],
     shortDesc: 'Split every page of a PDF into its own file inside a ZIP archive.',
     metaDescription: 'Split every page of a PDF into separate single-page PDFs bundled in a ZIP archive locally.',
     explanation: [
@@ -241,7 +248,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'rotate-and-delete-pdf-pages',
     name: 'Rotate & delete pages',
     audience: 'scholars',
-    audiences: ['scholars', 'academic', 'researchers'],
+    audiences: ['scholars', 'academic', 'researchers', 'career', 'business'],
     shortDesc: 'Rotate pages 90°/180°/270° and delete unwanted pages.',
     metaDescription: 'Rotate PDF pages by 90, 180, or 270 degrees and delete specific page ranges locally in your browser.',
     explanation: [
@@ -265,7 +272,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'reorder-pdf-pages',
     name: 'Reorder pages',
     audience: 'scholars',
-    audiences: ['scholars', 'academic'],
+    audiences: ['scholars', 'academic', 'career', 'business'],
     shortDesc: 'Rearrange PDF pages with a list like 3, 1, 2, 4-6.',
     metaDescription: 'Reorder PDF pages in any sequence locally in your browser without uploading files.',
     explanation: [
@@ -289,7 +296,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'text-diff',
     name: 'Text diff',
     audience: 'writers',
-    audiences: ['writers', 'researchers', 'scholars'],
+    audiences: ['writers', 'researchers', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Compare two TXT, MD, or DOCX drafts and export a Markdown diff.',
     metaDescription: 'Compare two text, Markdown, or Word drafts side by side locally in your browser and export a Markdown diff.',
     explanation: [
@@ -313,7 +320,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'redact-helper',
     name: 'Redact helper',
     audience: 'researchers',
-    audiences: ['researchers', 'academic', 'writers'],
+    audiences: ['researchers', 'academic', 'writers', 'career', 'analysts', 'business'],
     shortDesc: 'Find emails, phone numbers, and ID-like patterns and export a masked copy.',
     metaDescription: 'Detect and mask emails, phone numbers, and ID-like patterns in text files locally in your browser.',
     explanation: [
@@ -337,7 +344,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'remove-pdf-metadata',
     name: 'Remove PDF metadata',
     audience: 'researchers',
-    audiences: ['researchers', 'academic'],
+    audiences: ['researchers', 'academic', 'career', 'analysts', 'business'],
     shortDesc: 'Inspect and strip Info and XMP metadata fields for blind review.',
     metaDescription: 'View and remove identifying PDF Info and XMP metadata fields locally in your browser for double-blind peer review.',
     explanation: [
@@ -433,7 +440,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'submission-pack',
     name: 'Submission pack',
     audience: 'academic',
-    audiences: ['academic', 'researchers'],
+    audiences: ['academic', 'researchers', 'business'],
     shortDesc: 'Clean text, merge PDFs, and strip metadata into one ZIP.',
     metaDescription: 'Prepare a coursework or journal submission pack by chaining text cleaning, PDF merging, and metadata removal locally.',
     explanation: [

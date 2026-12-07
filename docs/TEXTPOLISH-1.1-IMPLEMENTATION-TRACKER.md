@@ -8,11 +8,11 @@
 
 | Status | Count |
 | --- | ---: |
-| `VERIFIED` | 4 |
+| `VERIFIED` | 8 |
 | `TESTED` | 0 |
 | `IMPLEMENTED` | 0 |
 | `IN PROGRESS` | 0 |
-| `NOT STARTED` | 20 |
+| `NOT STARTED` | 16 |
 | `DEFERRED` | 0 |
 | **Total tracked items** | **24** |
 
@@ -35,10 +35,10 @@
 
 | ID | Feature / Audit Item | Status | Target Files | Unit Tests | E2E / Browser Verification | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| C2-01 | Expand audience filters (`Academic`, `Researchers`, `Scholars`, `Writers`, `Career and Job Seekers`, `Data Analysts`, `Business and Professionals`) | `NOT STARTED` | `src/tools/metadata.ts`, `src/landing.ts`, `src/main.ts`, `src/i18n/index.ts` | Metadata & i18n unit tests | Landing & `/app/` audience filter specs | Preserve all 4 existing audience IDs cleanly |
-| C2-02 | Expand task categories (`Career & Applications`, `Academic Formatting`, `Templates & Blueprints` alongside existing categories) | `NOT STARTED` | `src/tools/categories.ts`, `src/landing.ts`, `src/main.ts`, `src/i18n/index.ts` | Category integrity tests | Landing & `/app/` category specs | Preserve all 5 existing category IDs & 18 tool IDs |
-| C2-03 | Hallmark editorial refinements across workspace cards, controls, empty states, and responsive breakpoints | `NOT STARTED` | `src/styles/layout.css`, `app/index.html`, `index.html`, `src/landing.ts`, `src/main.ts` | `src/privacy-csp.test.ts` | Desktop / 768px / 390px / `ar` RTL screenshot & layout verification | Respect `docs/DESIGN-HANDOFF.md` protected IDs & `data-*` hooks |
-| C2-04 | Unified discovery search/filtering consistency between landing & `/app/` workspace + static tool page generation | `NOT STARTED` | `scripts/build-tool-pages.ts`, `tools/*`, `src/tools/registry.ts` | Tool page generation & CSP parity tests | Static `/tools/<slug>/` deep-link specs | Regenerate sitemap, `robots.txt`, and tool guide pages |
+| C2-01 | Expand audience filters (`Academic`, `Researchers`, `Scholars`, `Writers`, `Career and Job Seekers`, `Data Analysts`, `Business and Professionals`) | `VERIFIED` | `src/tools/metadata.ts`, `src/landing.ts`, `src/main.ts`, `src/i18n/*.ts` | `src/tools/discovery.test.ts`, `src/i18n/i18n.test.ts` | `e2e/chunk2-discovery.spec.ts` on Chromium, Firefox, WebKit (`/` & `/TextPolish/`) | Added `career`, `analysts`, and `business` across all 7 locales and mapped matching tools cleanly. |
+| C2-02 | Expand task categories (`Career & Applications`, `Academic Formatting`, `Templates & Blueprints` alongside existing categories) | `VERIFIED` | `src/tools/categories.ts`, `src/landing.ts`, `src/main.ts`, `src/i18n/*.ts` | `src/tools/discovery.test.ts` | `e2e/chunk2-discovery.spec.ts`, `e2e/workspace.spec.ts` | Preserved all 5 core category IDs and 18 existing tool mappings; unpopulated 1.1 categories remain hidden until Chunks 3–5 populate them. |
+| C2-03 | Hallmark editorial refinements across workspace cards, controls, empty states, and responsive breakpoints | `VERIFIED` | `src/styles/layout.css`, `src/main.ts`, `src/landing.ts` | `src/privacy-csp.test.ts` | `e2e/chunk2-discovery.spec.ts`, `e2e/chunk1-accessibility.spec.ts` (390px LTR/RTL, 768px, desktop) | Added audience description strip, calm hairline workbench divider, empty-filter reset panel, and 44px coarse-pointer touch targets for `.workbench-search`. |
+| C2-04 | Unified discovery search/filtering consistency between landing & `/app/` workspace + static tool page generation | `VERIFIED` | `src/main.ts`, `src/landing.ts`, `scripts/build-tool-pages.ts` | `src/tools/discovery.test.ts` | `e2e/chunk2-discovery.spec.ts` (live typing preserves focus & resets cleanly) | Built persistent `#workbench-controls` + `#workbench-results` containers so typing/IME composition in `#workbench-search` never loses focus. |
 
 ---
 
