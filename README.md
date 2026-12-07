@@ -1,28 +1,38 @@
-# TextPolish
+# OriginLocal3
 
-**A quiet, browser-based workspace for academic writing, citations, and PDF preparation.**
+**Your work. Your control. No compromises.**
 
-TextPolish brings 18 focused document utilities together in a single offline-capable web application. Everything runs locally in your browser without accounts, telemetry, or file uploads.
+*One origin. Infinite possibilities.*
 
-[Open TextPolish](https://sai-wq-win.github.io/TextPolish/) · [Explore tools](https://sai-wq-win.github.io/TextPolish/#tools) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
+OriginLocal3 is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **26 focused document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
-## Interface preview
+[Open OriginLocal3](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
-Real workspace screenshots (covering the `Paper`, `Light`, `Dark`, `Midnight`, and `High contrast` themes alongside representative tool panels) are not yet committed to this repository and will be added in a follow-up update.
+> **Deployment note:** OriginLocal3 is currently hosted from the `sai-wq-win/TextPolish` repository at `/TextPolish/` to preserve existing bookmarks and installed PWAs. See [docs/GITHUB-PAGES-MIGRATION-PLAN.md](./docs/GITHUB-PAGES-MIGRATION-PLAN.md) for the planned repository and URL transition.
 
-## Tools
+## Workspaces
 
-All 18 tools are organized around common stages of academic work, alongside four guided workflows for preparing a paper, cleaning references, packaging a PDF submission, and checking submission limits.
+OriginLocal3 organizes 26 tools across six dedicated workspaces:
+
+- **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
+- **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
+- **For Students:** Assignment word/page limit verification, PDF page extraction, reordering, rotation, image-to-PDF conversion, and submission packaging.
+- **For Professionals:** Resume & CV Studio, Cover Letter Studio, ATS Resume Analyzer, and Application Tracker.
+- **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
+- **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
+
+## Tools (26 built-in utilities)
 
 ### Text and writing
 
 | Tool | Accepts | What it does |
 | --- | --- | --- |
-| Count words | `TXT`, `MD`, `DOCX` | Reports word, character, and sentence counts (handling space-delimited words and CJK characters), reading time (~225 wpm), Markdown sections, and optional word-limit checks. |
+| Count words | `TXT`, `MD`, `DOCX` | Reports word, character, and sentence counts (space-delimited words and CJK characters), reading time (~225 wpm), Markdown sections, and optional word-limit checks. |
 | Clean text | `TXT`, `MD`, `DOCX` | Removes BOM and zero-width characters, trims trailing whitespace, collapses repeated spaces and blank lines, converts curly quotes to straight quotes, and exports `.txt` or `.md`. |
-| Readability | `TXT`, `MD`, `DOCX` | Calculates English Flesch Reading Ease, Flesch-Kincaid Grade Level, average sentence length, and a passive-voice pattern estimate. |
+| Readability | `TXT`, `MD`, `DOCX` | Calculates English Flesch Reading Ease, Flesch-Kincaid Grade Level, average sentence length, and passive-voice pattern estimates. |
 | Text diff | `TXT`, `MD`, `DOCX` | Compares two manuscript or note drafts inline and exports a `.md` comparison report. |
 | Redact helper | `TXT`, `MD`, `DOCX` | Masks structured email, phone, and ID patterns locally and exports a `.txt` copy. |
+| Document Template Studio | Templates / JSON | Create, customize, preview, and export reusable structured documents (reports, letters, briefs, memos) to `.md` or `.docx`. |
 
 ### PDF tools
 
@@ -35,38 +45,38 @@ All 18 tools are organized around common stages of academic work, alongside four
 | Reorder pages | `PDF` | Rearranges pages into a custom sequence, with an option to keep only a subset. |
 | Images to PDF | `JPG`, `PNG` | Converts validated JPEG and PNG images into an `A4`, `US Letter`, or fit-to-image PDF. |
 | PDF to text | `PDF` | Extracts selectable, embedded page text to `.txt` or `.md` using a local `pdfjs-dist` worker. |
+| Remove PDF metadata | `PDF` | Inspects and strips document metadata, embedded attachments, and reviewer author/date fields while preserving readable page content and links. |
 
-### Citations and references
+### Citations, research, and submissions
 
 | Tool | Accepts | What it does |
 | --- | --- | --- |
 | BibTeX cleaner | `BIB` | Parses `.bib` libraries (including `@string` macros, `#` concatenation, and Unicode normalization), removes duplicate entries by DOI or title, disambiguates duplicate keys, sorts keys, and flags missing fields. |
 | Citation formatter | `BIB`, `TXT`, `MD`, pasted text | Formats bibliographies in APA 7, MLA 9, Harvard, IEEE, and Chicago (Author-Date) via `citeproc`, exporting `.txt`, `.md`, or `.docx`. |
 | Reference list sorter | `TXT`, `MD`, `DOCX`, `BIB` | Sorts reference lists alphabetically, optionally removes exact duplicates, and flags near-duplicates across Latin, CJK, and Hangul text; exports `.txt` or `.md`. |
+| Reference & citation auditor | `TXT`, `MD`, `DOCX`, `BIB` | Cross-checks in-text citations against bibliography entries to surface missing or uncited references. |
+| Research structure checker | `TXT`, `MD`, `DOCX` | Checks academic manuscripts for structural sections, headings, and abstract/conclusion completeness. |
+| Academic formatting studio | `TXT`, `MD`, `DOCX` | Applies clean academic formatting presets and exports `.md` or `.docx`. |
+| Word & page limit checker | `TXT`, `MD`, `DOCX`, `PDF` | Checks a draft against target word limits or a PDF against target page limits before submission. |
+| Submission pack | `PDF`, `TXT`, `MD`, `DOCX` | Cleans manuscript text, optionally merges and strips metadata from supporting PDFs, adds a `manifest.txt` summary, and bundles everything into `submission-pack.zip`. |
 
-### Research and submission preparation
+### Career and productivity
 
 | Tool | Accepts | What it does |
 | --- | --- | --- |
-| Word & page limit checker | `TXT`, `MD`, `DOCX`, `PDF` | Checks a draft against target word limits or a PDF against target page limits before submission. |
-| Remove PDF metadata | `PDF` | Inspects and strips document metadata, embedded attachments, and reviewer author/date fields while preserving readable page content and links. |
-| Submission pack | `PDF`, `TXT`, `MD`, `DOCX` | Cleans manuscript text, optionally merges and strips metadata from supporting PDFs, adds a `manifest.txt` summary, and bundles everything into `submission-pack.zip`. |
-
-## Who it is for
-
-- **Students** verifying essay word counts, cleaning copied text, formatting citation lists, and assembling assignment PDFs without uploading coursework to external services.
-- **Researchers** tidying `.bib` libraries, cross-checking duplicate references, stripping reviewer metadata before peer review, and bundling supplementary files.
-- **Teachers and academics** splitting handouts, rotating scanned packets, extracting embedded text from lecture PDFs, and reviewing draft changes.
-- **Writers** comparing manuscript revisions with `Text diff`, tightening prose readability in English, and stripping distracting formatting noise from plain text.
+| Resume & CV Studio | Structured input | Builds clean, ATS-friendly resumes and CVs locally with `.md` and `.docx` export. |
+| Cover Letter Studio | Structured input | Drafts tailored cover letters locally with `.txt`, `.md`, and `.docx` export. |
+| ATS Resume Analyzer | `TXT`, `MD`, `DOCX`, `PDF` | Compares a resume against a target job description to highlight keyword alignment and formatting readiness. |
+| Application Tracker | Local records | Tracks job and academic applications locally in your browser without cloud sync. |
 
 ## Privacy and architecture
 
-TextPolish is built as a static, browser-only web application with no backend servers or user accounts:
+OriginLocal3 is built as a static, browser-only web application with no backend servers or user accounts:
 
 - **Strict Content Security Policy:** Both the HTML documents and [public/_headers](./public/_headers) enforce `connect-src 'none'`, blocking outbound runtime network requests from application code.
 - **Local document processing:** Parsing, transformation, and archive generation happen strictly in memory on your device using bundled libraries (`pdf-lib`, `pdfjs-dist`, `mammoth`, `citeproc`, `fflate`).
 - **Offline support:** A service worker ([public/sw.js](./public/sw.js)) caches application assets locally for offline use after the first load.
-- **Local storage only:** Theme, language, pinned favourites, goals, onboarding state, and up to 6 recent tools are stored in `localStorage` (`textpolish-*`), and up to 10 recent run entries (tool name, file names, and timestamp — never file contents) are stored in `IndexedDB` (`textpolish-db`).
+- **Local storage only:** Preferences, favorites, recent tools, goals, custom templates, and applications are stored locally in `localStorage` (`textpolish-*` keys preserved for backward compatibility), and recent run entries (tool name, file names, and timestamp — never file contents) are stored in `IndexedDB` (`textpolish-db`).
 
 See [privacy.html](./privacy.html) and [terms.html](./terms.html) for the published project policies.
 
@@ -89,7 +99,7 @@ See [privacy.html](./privacy.html) and [terms.html](./terms.html) for the publis
 
 ### Use online
 
-Open [https://sai-wq-win.github.io/TextPolish/](https://sai-wq-win.github.io/TextPolish/), select an audience or tool, and drop your files into the workspace. Nothing is uploaded, and once cached the workspace continues working offline.
+Open [https://sai-wq-win.github.io/TextPolish/](https://sai-wq-win.github.io/TextPolish/), choose a workspace or tool, and drop your files in. Nothing is uploaded, and once cached the workspace continues working offline.
 
 ### Run locally
 
@@ -121,7 +131,7 @@ npm run test:e2e
 
 ## Contributing
 
-Contributions that improve reliability, accessibility, translations, or test coverage while keeping TextPolish strictly browser-local (`connect-src 'none'`, zero external runtime requests, no accounts) are welcome.
+Contributions that improve reliability, accessibility, translations, or test coverage while keeping OriginLocal3 strictly browser-local (`connect-src 'none'`, zero external runtime requests, no accounts) are welcome.
 
 - **Report a bug:** [Open an issue](https://github.com/sai-wq-win/TextPolish/issues) with your browser version, the tool used, file format/approximate size, and steps to reproduce.
 - **Propose a change:** Open an issue to discuss larger tool changes or new translation coverage before writing code.
