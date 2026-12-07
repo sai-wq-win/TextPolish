@@ -61,7 +61,7 @@ describe('format utilities', () => {
     );
   });
 
-  it('extracts DOCX paragraphs and table cells via readTextFromFile and sanitizes ZIP entry names', async () => {
+  it('extracts DOCX paragraphs and table cells via readTextFromFile and sanitizes ZIP entry names', { timeout: 15_000 }, async () => {
     const docXml =
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +

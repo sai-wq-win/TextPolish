@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { formatLocaleNumber, t } from '../i18n';
 import { countSentencesInString, countWordsInString, extOf, readTextFromFile } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -77,9 +77,9 @@ export const countWordsTool: Tool = {
       perFileLines.push(
         t('prev.wcFileLine', {
           name: file.name,
-          words: words.toLocaleString(),
-          chars: chars.toLocaleString(),
-          sentences: sentences.toLocaleString()
+          words: formatLocaleNumber(words),
+          chars: formatLocaleNumber(chars),
+          sentences: formatLocaleNumber(sentences)
         })
       );
 
@@ -89,7 +89,7 @@ export const countWordsTool: Tool = {
           mdBreakdownLines.push(`\n${t('prev.wcMdSections', { name: file.name })}`);
           for (const sec of sections) {
             mdBreakdownLines.push(
-              t('prev.wcMdSectionLine', { heading: sec.heading, words: sec.words.toLocaleString() })
+              t('prev.wcMdSectionLine', { heading: sec.heading, words: formatLocaleNumber(sec.words) })
             );
           }
         }
@@ -104,20 +104,20 @@ export const countWordsTool: Tool = {
       const diff = totalWords - limitNum;
       if (diff > 0) {
         limitLine = t('prev.wcLimit', {
-          status: t('prev.overByWords', { diff: diff.toLocaleString(), limit: limitNum.toLocaleString() })
+          status: t('prev.overByWords', { diff: formatLocaleNumber(diff), limit: formatLocaleNumber(limitNum) })
         });
-        summaryLimit = t('sum.countWordsOver', { diff: diff.toLocaleString() });
+        summaryLimit = t('sum.countWordsOver', { diff: formatLocaleNumber(diff) });
       } else if (diff < 0) {
         limitLine = t('prev.wcLimit', {
           status: t('prev.underByWords', {
-            diff: Math.abs(diff).toLocaleString(),
-            limit: limitNum.toLocaleString()
+            diff: formatLocaleNumber(Math.abs(diff)),
+            limit: formatLocaleNumber(limitNum)
           })
         });
-        summaryLimit = t('sum.countWordsUnder', { diff: Math.abs(diff).toLocaleString() });
+        summaryLimit = t('sum.countWordsUnder', { diff: formatLocaleNumber(Math.abs(diff)) });
       } else {
         limitLine = t('prev.wcLimit', {
-          status: t('prev.exactWords', { limit: limitNum.toLocaleString() })
+          status: t('prev.exactWords', { limit: formatLocaleNumber(limitNum) })
         });
         summaryLimit = t('sum.countWordsExact');
       }
@@ -127,12 +127,12 @@ export const countWordsTool: Tool = {
       t('prev.wcTitle'),
       t('prev.filesAnalysed', { value: files.length }),
       `----------------------------------------`,
-      t('prev.wcWords', { count: totalWords.toLocaleString() }),
+      t('prev.wcWords', { count: formatLocaleNumber(totalWords) }),
       t('prev.wcChars', {
-        total: totalChars.toLocaleString(),
-        noSpaces: totalCharsNoSpaces.toLocaleString()
+        total: formatLocaleNumber(totalChars),
+        noSpaces: formatLocaleNumber(totalCharsNoSpaces)
       }),
-      t('prev.wcSentences', { count: totalSentences.toLocaleString() }),
+      t('prev.wcSentences', { count: formatLocaleNumber(totalSentences) }),
       t('prev.wcReading', { minutes: readingMinutes }),
       ...(limitLine ? [limitLine] : []),
       ``,
@@ -143,7 +143,7 @@ export const countWordsTool: Tool = {
 
     return {
       summary: t('sum.countWords', {
-        words: totalWords.toLocaleString(),
+        words: formatLocaleNumber(totalWords),
         files: files.length,
         minutes: readingMinutes
       }) + (summaryLimit ? ` (${summaryLimit})` : ''),

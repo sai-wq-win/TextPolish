@@ -8,6 +8,7 @@ import './styles/themes/high-contrast.css';
 import './styles/layout.css';
 
 import {
+  formatLocaleNumber,
   formatRelativeTime,
   initLanguageSwitcher,
   onLocaleChange,
@@ -64,7 +65,18 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const SUPPORTED_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.jpg', '.jpeg', '.png', '.bib']);
+const SUPPORTED_EXTS = new Set([
+  '.pdf',
+  '.txt',
+  '.md',
+  '.docx',
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.bib',
+  '.json',
+  '.csv'
+]);
 const GOALS_KEY = 'textpolish-goals';
 const ONBOARDING_KEY = 'textpolish-onboarding-dismissed';
 const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
@@ -153,10 +165,11 @@ onboardingDismissBtn.addEventListener('click', () => {
 let lastFocusedBeforeShortcuts: HTMLElement | null = null;
 let shortcutsOpenRaf = 0;
 
-function openShortcutsDialog(): void {
+function openShortcutsDialog(fallbackFocus?: HTMLElement): void {
   window.cancelAnimationFrame(shortcutsOpenRaf);
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   lastFocusedBeforeShortcuts =
-    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    active && active !== document.body ? active : (fallbackFocus ?? active);
   shortcutsBackdropEl.hidden = false;
   shortcutsOpenRaf = window.requestAnimationFrame(() => {
     shortcutsOpenRaf = 0;
@@ -181,7 +194,7 @@ function closeShortcutsDialog(): void {
   }, 150);
 }
 
-shortcutsTriggerBtn.addEventListener('click', openShortcutsDialog);
+shortcutsTriggerBtn.addEventListener('click', () => openShortcutsDialog(shortcutsTriggerBtn));
 shortcutsCloseBtn.addEventListener('click', closeShortcutsDialog);
 shortcutsBackdropEl.addEventListener('click', e => {
   if (e.target === shortcutsBackdropEl) closeShortcutsDialog();
@@ -200,6 +213,7 @@ let highlightedToolId: string | null = null;
 let currentView: ViewId = 'home';
 let activeAudience: AudienceFilter = 'all';
 let activeCategory: CategoryFilter = 'all';
+let toolSearchQuery = '';
 let showAllTools = false;
 let activeWorkflow: GuidedWorkflow | null = null;
 const completedWorkflowSteps = new Set<string>();
@@ -227,7 +241,10 @@ function openDB(): Promise<IDBDatabase> {
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
   });
   return dbPromise;
 }
@@ -394,7 +411,7 @@ function renderGoals(): void {
   goalProgressEl.style.width = `${pct}%`;
   goalBarEl.setAttribute('aria-valuenow', String(pct));
   goalCurrentEl.textContent = t('goals.wordsSelected', {
-    count: selectedTextWords.toLocaleString()
+    count: formatLocaleNumber(selectedTextWords)
   });
   goalPctEl.textContent = `${pct}%`;
 
@@ -736,97 +753,200 @@ function buildToolCard(tool: Tool, selected: File[], favSet: Set<string>): HTMLE
   return wrap;
 }
 
-function renderTools(): void {
+const AUDIENCE_CHOICES: Array<{ id: AudienceFilter; key: MessageKey; descKey?: MessageKey }> = [
+  { id: 'all', key: 'audience.all' },
+  { id: 'academic', key: 'audience.academic', descKey: 'audience.academic.desc' },
+  { id: 'researchers', key: 'audience.researchers', descKey: 'audience.researchers.desc' },
+  { id: 'scholars', key: 'audience.scholars', descKey: 'audience.scholars.desc' },
+  { id: 'writers', key: 'audience.writers', descKey: 'audience.writers.desc' },
+  { id: 'career', key: 'audience.career', descKey: 'audience.career.desc' },
+  { id: 'analysts', key: 'audience.analysts', descKey: 'audience.analysts.desc' },
+  { id: 'business', key: 'audience.business', descKey: 'audience.business.desc' }
+];
+
+let workbenchControlsEl: HTMLDivElement | null = null;
+let workbenchResultsEl: HTMLDivElement | null = null;
+let workbenchAudNoteEl: HTMLParagraphElement | null = null;
+let workbenchSearchEl: HTMLInputElement | null = null;
+let workbenchTaskSelectEl: HTMLSelectElement | null = null;
+let workbenchControlsLang = '';
+
+function toolMatchesSearch(tool: Tool, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const localizedName = getToolName(tool.id, tool.name).toLowerCase();
+  const localizedDesc = getToolDesc(tool.id, tool.desc).toLowerCase();
+  const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).join(' ').toLowerCase();
+  return localizedName.includes(q) || localizedDesc.includes(q) || formats.includes(q) || tool.id.includes(q);
+}
+
+function syncWorkbenchControls(): void {
+  const docLang = document.documentElement.lang || 'en';
+  if (!workbenchControlsEl || !workbenchResultsEl || workbenchControlsLang !== docLang) {
+    toolsGridEl.innerHTML = '';
+
+    const controls = document.createElement('div');
+    controls.className = 'workbench-controls';
+
+    const audStrip = document.createElement('div');
+    audStrip.className = 'pill-strip';
+    audStrip.setAttribute('role', 'group');
+    audStrip.setAttribute('aria-label', t('landing.entry.byAudience'));
+
+    for (const aud of AUDIENCE_CHOICES) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.audienceId = aud.id;
+      b.className = activeAudience === aud.id ? 'pill-btn active' : 'pill-btn';
+      b.textContent = t(aud.key);
+      b.setAttribute('aria-pressed', String(activeAudience === aud.id));
+      b.addEventListener('click', () => {
+        activeAudience = aud.id;
+        syncAudienceControlsState();
+        renderToolsResults();
+      });
+      audStrip.appendChild(b);
+    }
+
+    const filterRowRight = document.createElement('div');
+    filterRowRight.className = 'workbench-filter-side';
+
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.id = 'workbench-search';
+    searchInput.className = 'dir-search workbench-search';
+    searchInput.value = toolSearchQuery;
+    searchInput.placeholder = t('landing.entry.searchPlaceholder');
+    searchInput.setAttribute('aria-label', t('landing.entry.searchLabel'));
+    searchInput.addEventListener('input', () => {
+      toolSearchQuery = searchInput.value;
+      renderToolsResults();
+    });
+
+    const taskSelect = document.createElement('select');
+    taskSelect.className = 'lang-select';
+    taskSelect.style.maxWidth = '220px';
+    taskSelect.setAttribute('aria-label', t('landing.entry.byTask'));
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = t('cat.all', { count: TOOLS.length });
+    if (activeCategory === 'all') allOpt.selected = true;
+    taskSelect.appendChild(allOpt);
+    for (const cat of TOOL_CATEGORIES.filter(c => c.toolIds.length > 0)) {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = t(cat.labelKey);
+      if (activeCategory === cat.id) opt.selected = true;
+      taskSelect.appendChild(opt);
+    }
+    taskSelect.addEventListener('change', () => {
+      activeCategory = taskSelect.value as CategoryFilter;
+      renderToolsResults();
+    });
+
+    filterRowRight.append(searchInput, taskSelect);
+
+    const audNote = document.createElement('p');
+    audNote.className = 'workbench-audience-note';
+    audNote.hidden = true;
+
+    controls.append(audStrip, filterRowRight, audNote);
+
+    const results = document.createElement('div');
+    results.id = 'workbench-results';
+    results.className = 'workbench-results';
+
+    workbenchControlsEl = controls;
+    workbenchResultsEl = results;
+    workbenchAudNoteEl = audNote;
+    workbenchSearchEl = searchInput;
+    workbenchTaskSelectEl = taskSelect;
+    workbenchControlsLang = docLang;
+
+    toolsGridEl.append(controls, results);
+  }
+
+  syncAudienceControlsState();
+}
+
+function syncAudienceControlsState(): void {
+  if (!workbenchControlsEl) return;
+  workbenchControlsEl.querySelectorAll<HTMLButtonElement>('button[data-audience-id]').forEach(btn => {
+    const isSelected = btn.dataset.audienceId === activeAudience;
+    btn.classList.toggle('active', isSelected);
+    btn.setAttribute('aria-pressed', String(isSelected));
+  });
+  if (workbenchTaskSelectEl) {
+    workbenchTaskSelectEl.value = activeCategory;
+  }
+  if (workbenchSearchEl && workbenchSearchEl.value !== toolSearchQuery) {
+    workbenchSearchEl.value = toolSearchQuery;
+  }
+  if (workbenchAudNoteEl) {
+    const activeAud = AUDIENCE_CHOICES.find(a => a.id === activeAudience);
+    if (activeAud?.descKey) {
+      workbenchAudNoteEl.textContent = t(activeAud.descKey);
+      workbenchAudNoteEl.hidden = false;
+    } else {
+      workbenchAudNoteEl.textContent = '';
+      workbenchAudNoteEl.hidden = true;
+    }
+  }
+}
+
+function renderToolsResults(): void {
+  if (!workbenchResultsEl) return;
   const selected = getSelectedFiles();
   const favList = readFavourites();
   const favSet = new Set(favList);
   const recentIds = readRecentToolIds();
 
-  toolsGridEl.innerHTML = '';
+  workbenchResultsEl.innerHTML = '';
 
   const readyTools = TOOLS.filter(tool => toolEnabled(tool, selected));
   const readyCount = readyTools.length;
-
-  // Audience & Task discovery controls inside workbench
-  const controls = document.createElement('div');
-  controls.className = 'workbench-controls';
-
-  const audStrip = document.createElement('div');
-  audStrip.className = 'pill-strip';
-  audStrip.setAttribute('role', 'group');
-  audStrip.setAttribute('aria-label', t('landing.entry.byAudience'));
-
-  const audChoices: Array<{ id: AudienceFilter; key: MessageKey }> = [
-    { id: 'all', key: 'audience.all' },
-    { id: 'academic', key: 'audience.academic' },
-    { id: 'researchers', key: 'audience.researchers' },
-    { id: 'scholars', key: 'audience.scholars' },
-    { id: 'writers', key: 'audience.writers' }
-  ];
-
-  for (const aud of audChoices) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = activeAudience === aud.id ? 'pill-btn active' : 'pill-btn';
-    b.textContent = t(aud.key);
-    b.setAttribute('aria-pressed', String(activeAudience === aud.id));
-    b.addEventListener('click', () => {
-      activeAudience = aud.id;
-      renderTools();
-    });
-    audStrip.appendChild(b);
-  }
-
-  const taskSelect = document.createElement('select');
-  taskSelect.className = 'lang-select';
-  taskSelect.style.maxWidth = '220px';
-  taskSelect.setAttribute('aria-label', t('landing.entry.byTask'));
-  const allOpt = document.createElement('option');
-  allOpt.value = 'all';
-  allOpt.textContent = t('cat.all', { count: TOOLS.length });
-  if (activeCategory === 'all') allOpt.selected = true;
-  taskSelect.appendChild(allOpt);
-  for (const cat of TOOL_CATEGORIES) {
-    const opt = document.createElement('option');
-    opt.value = cat.id;
-    opt.textContent = t(cat.labelKey);
-    if (activeCategory === cat.id) opt.selected = true;
-    taskSelect.appendChild(opt);
-  }
-  taskSelect.addEventListener('change', () => {
-    activeCategory = taskSelect.value as CategoryFilter;
-    renderTools();
-  });
-
-  controls.append(audStrip, taskSelect);
-  toolsGridEl.appendChild(controls);
+  const hasSearch = toolSearchQuery.trim().length > 0;
+  let renderedCount = 0;
 
   // 1. If files are selected, surface ready tools immediately (plus any deep-linked tool)
   if (selected.length > 0 && readyTools.length > 0) {
-    const visibleReady = [...readyTools];
-    if (highlightedToolId && !visibleReady.some(x => x.id === highlightedToolId)) {
+    let visibleReady = readyTools.filter(tool => {
+      if (activeCategory !== 'all') {
+        const cat = TOOL_CATEGORIES.find(c => c.id === activeCategory);
+        if (cat && !cat.toolIds.includes(tool.id)) return false;
+      }
+      if (activeAudience !== 'all' && !getToolMetaById(tool.id)?.audiences.includes(activeAudience)) {
+        return false;
+      }
+      return toolMatchesSearch(tool, toolSearchQuery);
+    });
+    if (highlightedToolId && !hasSearch && !visibleReady.some(x => x.id === highlightedToolId)) {
       const hl = getToolById(highlightedToolId);
-      if (hl) visibleReady.unshift(hl);
+      if (hl) visibleReady = [hl, ...visibleReady];
     }
-    const readyGroup = document.createElement('div');
-    readyGroup.className = 'tool-group';
-    const head = document.createElement('div');
-    head.className = 'tool-group-label';
-    head.textContent = t('tools.readySection');
-    const grid = document.createElement('div');
-    grid.className = 'tool-group-grid';
-    for (const tool of visibleReady) {
-      grid.appendChild(buildToolCard(tool, selected, favSet));
+    if (visibleReady.length > 0) {
+      renderedCount += visibleReady.length;
+      const readyGroup = document.createElement('div');
+      readyGroup.className = 'tool-group';
+      const head = document.createElement('div');
+      head.className = 'tool-group-label';
+      head.textContent = t('tools.readySection');
+      const grid = document.createElement('div');
+      grid.className = 'tool-group-grid';
+      for (const tool of visibleReady) {
+        grid.appendChild(buildToolCard(tool, selected, favSet));
+      }
+      readyGroup.append(head, grid);
+      workbenchResultsEl.appendChild(readyGroup);
     }
-    readyGroup.append(head, grid);
-    toolsGridEl.appendChild(readyGroup);
   } else {
     // 2. When no files are selected, keep the surface calm: show favourites, recent, and contextual suggestions
-    if (favList.length > 0 && activeAudience === 'all' && activeCategory === 'all') {
+    if (favList.length > 0 && activeAudience === 'all' && activeCategory === 'all' && !hasSearch) {
       const favTools = favList
         .map(id => getToolById(id))
         .filter((tool): tool is Tool => Boolean(tool));
       if (favTools.length > 0) {
+        renderedCount += favTools.length;
         const grp = document.createElement('div');
         grp.className = 'tool-group';
         const head = document.createElement('div');
@@ -838,16 +958,23 @@ function renderTools(): void {
           grid.appendChild(buildToolCard(tool, selected, favSet));
         }
         grp.append(head, grid);
-        toolsGridEl.appendChild(grp);
+        workbenchResultsEl.appendChild(grp);
       }
     }
 
-    if (recentIds.length > 0 && activeAudience === 'all' && activeCategory === 'all' && !showAllTools) {
+    if (
+      recentIds.length > 0 &&
+      activeAudience === 'all' &&
+      activeCategory === 'all' &&
+      !showAllTools &&
+      !hasSearch
+    ) {
       const recTools = recentIds
         .slice(0, 3)
         .map(id => getToolById(id))
         .filter((tool): tool is Tool => Boolean(tool));
       if (recTools.length > 0) {
+        renderedCount += recTools.length;
         const grp = document.createElement('div');
         grp.className = 'tool-group';
         const head = document.createElement('div');
@@ -859,7 +986,7 @@ function renderTools(): void {
           grid.appendChild(buildToolCard(tool, selected, favSet));
         }
         grp.append(head, grid);
-        toolsGridEl.appendChild(grp);
+        workbenchResultsEl.appendChild(grp);
       }
     }
 
@@ -873,18 +1000,22 @@ function renderTools(): void {
       if (activeAudience !== 'all') {
         if (!meta?.audiences.includes(activeAudience)) return false;
       }
+      if (hasSearch) {
+        return toolMatchesSearch(tool, toolSearchQuery);
+      }
       if (activeAudience === 'all' && activeCategory === 'all') {
         return STARTER_IDS.includes(tool.id) || tool.id === highlightedToolId;
       }
       return true;
     });
 
-    if (highlightedToolId && !suggested.some(x => x.id === highlightedToolId)) {
+    if (highlightedToolId && !hasSearch && !suggested.some(x => x.id === highlightedToolId)) {
       const hl = getToolById(highlightedToolId);
       if (hl) suggested = [hl, ...suggested];
     }
 
-    if (!showAllTools) {
+    if (!showAllTools && suggested.length > 0) {
+      renderedCount += suggested.length;
       const grp = document.createElement('div');
       grp.className = 'tool-group';
       const head = document.createElement('div');
@@ -896,23 +1027,26 @@ function renderTools(): void {
         grid.appendChild(buildToolCard(tool, selected, favSet));
       }
       grp.append(head, grid);
-      toolsGridEl.appendChild(grp);
+      workbenchResultsEl.appendChild(grp);
     }
   }
 
-  // 3. Full 5-category directory when expanded (or if highlighted tool needs visibility when files are selected)
+  // 3. Full directory when expanded
   if (showAllTools) {
-    for (const cat of TOOL_CATEGORIES) {
+    for (const cat of TOOL_CATEGORIES.filter(c => c.toolIds.length > 0)) {
       if (activeCategory !== 'all' && cat.id !== activeCategory) continue;
       const categoryTools = cat.toolIds
         .map(id => getToolById(id))
         .filter((tool): tool is Tool => Boolean(tool))
         .filter(tool => {
-          if (activeAudience === 'all') return true;
-          return getToolMetaById(tool.id)?.audiences.includes(activeAudience) ?? true;
+          if (activeAudience !== 'all' && !getToolMetaById(tool.id)?.audiences.includes(activeAudience)) {
+            return false;
+          }
+          return toolMatchesSearch(tool, toolSearchQuery);
         });
       if (categoryTools.length === 0) continue;
 
+      renderedCount += categoryTools.length;
       const groupEl = document.createElement('div');
       groupEl.className = 'tool-group';
 
@@ -928,11 +1062,31 @@ function renderTools(): void {
       }
 
       groupEl.append(groupHead, groupGrid);
-      toolsGridEl.appendChild(groupEl);
+      workbenchResultsEl.appendChild(groupEl);
     }
   }
 
-  // Disclosure toggle for all 18 tools
+  if (renderedCount === 0) {
+    const emptyState = document.createElement('div');
+    emptyState.className = 'workbench-empty';
+    const msg = document.createElement('span');
+    msg.textContent = t('landing.entry.noMatch');
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn-secondary btn-sm';
+    resetBtn.textContent = t('landing.entry.resetFilters');
+    resetBtn.addEventListener('click', () => {
+      activeAudience = 'all';
+      activeCategory = 'all';
+      toolSearchQuery = '';
+      syncAudienceControlsState();
+      renderToolsResults();
+    });
+    emptyState.append(msg, resetBtn);
+    workbenchResultsEl.appendChild(emptyState);
+  }
+
+  // Disclosure toggle for all tools
   const disclosure = document.createElement('div');
   disclosure.className = 'tools-disclosure';
   const toggleAllBtn = document.createElement('button');
@@ -945,10 +1099,10 @@ function renderTools(): void {
   toggleAllBtn.setAttribute('aria-expanded', String(showAllTools));
   toggleAllBtn.addEventListener('click', () => {
     showAllTools = !showAllTools;
-    renderTools();
+    renderToolsResults();
   });
   disclosure.appendChild(toggleAllBtn);
-  toolsGridEl.appendChild(disclosure);
+  workbenchResultsEl.appendChild(disclosure);
 
   if (navFilesCountEl) navFilesCountEl.textContent = String(entries.length);
   if (navToolsCountEl) navToolsCountEl.textContent = String(readyCount);
@@ -958,6 +1112,11 @@ function renderTools(): void {
   const hint = getToolsStatusHint(selected);
   toolsNoteEl.textContent = hint.text;
   toolsNoteEl.classList.toggle('is-warning', hint.isWarning);
+}
+
+function renderTools(): void {
+  syncWorkbenchControls();
+  renderToolsResults();
 }
 
 function renderAllFileState(): void {
@@ -1016,7 +1175,10 @@ function applyLocationHash(): void {
   setView('tools');
   renderTools();
   const btn = toolsGridEl.querySelector<HTMLButtonElement>(`button[data-tool-id="${tool.id}"]`);
-  btn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const reduceMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
   if (!toolEnabled(tool, getSelectedFiles())) {
     toolsHintEl.textContent = t('tools.addFileToStart');
   }

@@ -1,4 +1,11 @@
-export type ToolAudience = 'academic' | 'researchers' | 'scholars' | 'writers';
+export type ToolAudience =
+  | 'academic'
+  | 'researchers'
+  | 'scholars'
+  | 'writers'
+  | 'career'
+  | 'analysts'
+  | 'business';
 
 export interface ToolFaq {
   q: string;
@@ -25,7 +32,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'count-words',
     name: 'Count words',
     audience: 'writers',
-    audiences: ['academic', 'writers', 'researchers', 'scholars'],
+    audiences: ['academic', 'writers', 'researchers', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Words, characters, sentences, Markdown sections, and limit checks.',
     metaDescription: 'Count words, characters, sentences, reading time, and Markdown sections locally in your browser with zero uploads.',
     explanation: [
@@ -49,7 +56,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'clean-text',
     name: 'Clean text',
     audience: 'writers',
-    audiences: ['writers', 'academic', 'scholars'],
+    audiences: ['writers', 'academic', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Trim lines, collapse extra spaces, and convert smart quotes.',
     metaDescription: 'Clean messy pasted text by removing extra spaces, blank lines, and smart quotes locally in your browser.',
     explanation: [
@@ -73,7 +80,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'images-to-pdf',
     name: 'Images to PDF',
     audience: 'academic',
-    audiences: ['academic', 'scholars', 'writers'],
+    audiences: ['academic', 'scholars', 'writers', 'career', 'business'],
     shortDesc: 'Combine JPG and PNG scans or photos into one PDF.',
     metaDescription: 'Convert JPG and PNG images into a single PDF locally in your browser with A4, Letter, or fit-to-image sizing.',
     explanation: [
@@ -97,7 +104,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'pdf-to-text',
     name: 'PDF to text',
     audience: 'scholars',
-    audiences: ['scholars', 'researchers', 'academic'],
+    audiences: ['scholars', 'researchers', 'academic', 'analysts', 'business'],
     shortDesc: 'Extract selectable text from a PDF page by page (no OCR).',
     metaDescription: 'Extract plain text or Markdown from text-based PDFs page by page inside your browser, fully offline.',
     explanation: [
@@ -121,7 +128,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'word-and-page-limit-checker',
     name: 'Word & page limit checker',
     audience: 'academic',
-    audiences: ['academic', 'researchers', 'writers'],
+    audiences: ['academic', 'researchers', 'writers', 'career', 'business'],
     shortDesc: 'Check over/under word limits (TXT/MD/DOCX) or page limits (PDF).',
     metaDescription: 'Check whether your paper or PDF meets a word limit or page limit locally in your browser.',
     explanation: [
@@ -145,7 +152,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'readability-checker',
     name: 'Readability (English only)',
     audience: 'writers',
-    audiences: ['writers', 'academic', 'researchers'],
+    audiences: ['writers', 'academic', 'researchers', 'career', 'business'],
     shortDesc: 'Flesch Reading Ease, Flesch-Kincaid grade, sentence length, and passive voice for English text.',
     metaDescription: 'Measure Flesch Reading Ease, Flesch-Kincaid grade level, sentence length, and passive voice in English text locally.',
     explanation: [
@@ -169,7 +176,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'merge-pdfs',
     name: 'Merge PDFs',
     audience: 'academic',
-    audiences: ['academic', 'researchers', 'scholars'],
+    audiences: ['academic', 'researchers', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Combine two or more PDFs into one document in chosen order.',
     metaDescription: 'Merge multiple PDF files into a single document locally in your browser without uploading.',
     explanation: [
@@ -193,7 +200,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'extract-pdf-pages',
     name: 'Extract pages',
     audience: 'scholars',
-    audiences: ['scholars', 'academic', 'researchers'],
+    audiences: ['scholars', 'academic', 'researchers', 'career', 'analysts', 'business'],
     shortDesc: 'Pull out specific pages or ranges like 1-3, 5, 8-10.',
     metaDescription: 'Extract specific pages from a PDF using ranges like 1-3, 5, 8-10 locally in your browser.',
     explanation: [
@@ -217,7 +224,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'split-pdf',
     name: 'Split PDF',
     audience: 'scholars',
-    audiences: ['scholars', 'academic'],
+    audiences: ['scholars', 'academic', 'analysts', 'business'],
     shortDesc: 'Split every page of a PDF into its own file inside a ZIP archive.',
     metaDescription: 'Split every page of a PDF into separate single-page PDFs bundled in a ZIP archive locally.',
     explanation: [
@@ -241,7 +248,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'rotate-and-delete-pdf-pages',
     name: 'Rotate & delete pages',
     audience: 'scholars',
-    audiences: ['scholars', 'academic', 'researchers'],
+    audiences: ['scholars', 'academic', 'researchers', 'career', 'business'],
     shortDesc: 'Rotate pages 90°/180°/270° and delete unwanted pages.',
     metaDescription: 'Rotate PDF pages by 90, 180, or 270 degrees and delete specific page ranges locally in your browser.',
     explanation: [
@@ -265,7 +272,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'reorder-pdf-pages',
     name: 'Reorder pages',
     audience: 'scholars',
-    audiences: ['scholars', 'academic'],
+    audiences: ['scholars', 'academic', 'career', 'business'],
     shortDesc: 'Rearrange PDF pages with a list like 3, 1, 2, 4-6.',
     metaDescription: 'Reorder PDF pages in any sequence locally in your browser without uploading files.',
     explanation: [
@@ -289,7 +296,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'text-diff',
     name: 'Text diff',
     audience: 'writers',
-    audiences: ['writers', 'researchers', 'scholars'],
+    audiences: ['writers', 'researchers', 'scholars', 'career', 'analysts', 'business'],
     shortDesc: 'Compare two TXT, MD, or DOCX drafts and export a Markdown diff.',
     metaDescription: 'Compare two text, Markdown, or Word drafts side by side locally in your browser and export a Markdown diff.',
     explanation: [
@@ -313,7 +320,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'redact-helper',
     name: 'Redact helper',
     audience: 'researchers',
-    audiences: ['researchers', 'academic', 'writers'],
+    audiences: ['researchers', 'academic', 'writers', 'career', 'analysts', 'business'],
     shortDesc: 'Find emails, phone numbers, and ID-like patterns and export a masked copy.',
     metaDescription: 'Detect and mask emails, phone numbers, and ID-like patterns in text files locally in your browser.',
     explanation: [
@@ -337,7 +344,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'remove-pdf-metadata',
     name: 'Remove PDF metadata',
     audience: 'researchers',
-    audiences: ['researchers', 'academic'],
+    audiences: ['researchers', 'academic', 'career', 'analysts', 'business'],
     shortDesc: 'Inspect and strip Info and XMP metadata fields for blind review.',
     metaDescription: 'View and remove identifying PDF Info and XMP metadata fields locally in your browser for double-blind peer review.',
     explanation: [
@@ -433,7 +440,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'submission-pack',
     name: 'Submission pack',
     audience: 'academic',
-    audiences: ['academic', 'researchers'],
+    audiences: ['academic', 'researchers', 'business'],
     shortDesc: 'Clean text, merge PDFs, and strip metadata into one ZIP.',
     metaDescription: 'Prepare a coursework or journal submission pack by chaining text cleaning, PDF merging, and metadata removal locally.',
     explanation: [
@@ -451,6 +458,198 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'What is inside the ZIP?', a: 'Cleaned text files, your merged or metadata-stripped PDFs, and a short manifest.txt summary.' }
     ],
     relatedIds: ['remove-pdf-metadata', 'merge-pdfs', 'clean-text']
+  },
+  {
+    id: 'ats-analyzer',
+    slug: 'ats-resume-analyzer',
+    name: 'ATS resume analyzer',
+    audience: 'career',
+    audiences: ['career', 'academic', 'business'],
+    shortDesc: 'Rule-based resume structure, parseability, and keyword audit.',
+    metaDescription: 'Audit resumes for extractable text, contact info, quantified impact, and job-description keyword overlap locally in your browser.',
+    explanation: [
+      'ATS resume analyzer runs deterministic local checks on plain text, Word (.docx), or PDF resumes without predicting proprietary employer scores.',
+      'It verifies extractable text layers, standard section headings, measurable bullet points, and single-column text ordering.',
+      'Optionally paste a job description to see matched and missing terms.'
+    ],
+    steps: [
+      'Select a resume (.pdf, .docx, .md, or .txt) or paste resume text directly.',
+      'Optionally paste a job description to inspect exact keyword overlap.',
+      'Review the checklist and export a Markdown or plain-text audit report.'
+    ],
+    faqs: [
+      { q: 'Does this simulate a specific company ATS?', a: 'No. It performs transparent rule-based structural and keyword checks rather than fabricating vendor scores.' },
+      { q: 'Are resumes uploaded to any server?', a: 'No. All parsing and comparison happen locally in your browser tab.' }
+    ],
+    relatedIds: ['resume-studio', 'cover-letter-studio', 'application-tracker']
+  },
+  {
+    id: 'resume-studio',
+    slug: 'resume-cv-studio',
+    name: 'Resume / CV studio',
+    audience: 'career',
+    audiences: ['career', 'academic', 'researchers'],
+    shortDesc: 'Build a clean single-column resume or academic CV and export PDF or DOCX.',
+    metaDescription: 'Create clean single-column industry resumes and academic CVs with live preview and local PDF or DOCX export.',
+    explanation: [
+      'Resume / CV studio helps you draft a crisp single-column industry resume or academic CV inside your browser.',
+      'Switch between Chronological Resume and Academic CV headings, US Letter or A4 page size, and inspect the live structured sheet.',
+      'Export directly as PDF, Word (.docx), or Markdown without external templates or accounts.'
+    ],
+    steps: [
+      'Open Resume / CV studio (with or without a starter file) and fill in your sections.',
+      'Select Chronological resume or Academic CV layout and page size.',
+      'Review the formatted preview and export as PDF, DOCX, or Markdown.'
+    ],
+    faqs: [
+      { q: 'Which page sizes are supported?', a: 'US Letter and A4 are both supported for PDF and DOCX exports.' },
+      { q: 'Why single-column layout?', a: 'Clean single-column documents remain readable for both human reviewers and automated text extractors.' }
+    ],
+    relatedIds: ['ats-analyzer', 'cover-letter-studio', 'application-tracker']
+  },
+  {
+    id: 'cover-letter-studio',
+    slug: 'cover-letter-studio',
+    name: 'Cover letter studio',
+    audience: 'career',
+    audiences: ['career', 'academic', 'business'],
+    shortDesc: 'Compose structured cover letters and export clean PDF, DOCX, or TXT.',
+    metaDescription: 'Draft concise, academic, or executive cover letters locally and export PDF, DOCX, or plain text.',
+    explanation: [
+      'Cover letter studio frames your contact header, recipient details, tone, and concrete evidence lines into a structured letter.',
+      'Switch cleanly between concise industry, scholarly academic, and executive framing.',
+      'Export directly as PDF, DOCX, or plain text.'
+    ],
+    steps: [
+      'Open Cover letter studio and fill in applicant, organization, and role details.',
+      'List measurable achievements or evidence lines one per line.',
+      'Choose PDF, DOCX, or TXT output and click Export.'
+    ],
+    faqs: [
+      { q: 'Can I load draft bullet points from a file?', a: 'Yes. Select a .txt, .md, or .docx file and clear the Highlights box to import up to 1,200 characters automatically.' },
+      { q: 'Is my cover letter saved externally?', a: 'No. Everything executes locally in your browser.' }
+    ],
+    relatedIds: ['resume-studio', 'ats-analyzer', 'application-tracker']
+  },
+  {
+    id: 'application-tracker',
+    slug: 'application-tracker',
+    name: 'Application tracker',
+    audience: 'career',
+    audiences: ['career', 'academic', 'business'],
+    shortDesc: 'Track applications locally with status, deadlines, and CSV/JSON export.',
+    metaDescription: 'Organize job, fellowship, and grant applications locally in your browser with CSV formula protection and JSON backup.',
+    explanation: [
+      'Application tracker stores your role pipeline in local browser storage with status tags, deadlines, and notes.',
+      'Import existing CSV or JSON lists, update individual statuses, and export spreadsheets safely.',
+      'CSV exports neutralize leading formula characters (=, +, -, @) to protect spreadsheet users.'
+    ],
+    steps: [
+      'Open Application tracker and choose Save / update application or Import.',
+      'Update organization, role title, status, deadline, and notes.',
+      'Export a CSV spreadsheet, JSON backup, or Markdown summary anytime.'
+    ],
+    faqs: [
+      { q: 'Where are tracked applications stored?', a: 'In your browser localStorage on this device only.' },
+      { q: 'Can I back up and restore the list?', a: 'Yes. Export JSON or CSV anytime and re-import it later on any device.' }
+    ],
+    relatedIds: ['ats-analyzer', 'resume-studio', 'cover-letter-studio']
+  },
+  {
+    id: 'academic-formatter',
+    slug: 'academic-formatting-studio',
+    name: 'Academic formatting studio',
+    audience: 'academic',
+    audiences: ['academic', 'researchers', 'scholars', 'writers'],
+    shortDesc: 'Format theses, papers & essays with margins, TOC, and page numbering.',
+    metaDescription: 'Format theses, dissertations, journal manuscripts, and coursework with configurable margins, Table of Contents, and page numbering locally.',
+    explanation: [
+      'Academic formatting studio compiles Markdown manuscripts, plain text drafts, or uploaded Word files into structured thesis, journal, or essay layouts.',
+      'Choose US Letter or A4 page geometry, thesis-binding (1.5 in left) or standard margins, automatic Table of Contents extraction, and footer page numbering.',
+      'Export directly as a paginated PDF, Word (.docx), or clean Markdown file inside your browser.'
+    ],
+    steps: [
+      'Select a manuscript file or paste Markdown text with # headings.',
+      'Pick Thesis, Journal, or Essay preset, margins, and line spacing.',
+      'Check the compiled outline and export as PDF, DOCX, or Markdown.'
+    ],
+    faqs: [
+      { q: 'How are Table of Contents headings built?', a: 'All #, ##, and ### Markdown headings are numbered sequentially and listed at the front of the document.' },
+      { q: 'Are non-Latin scripts supported in DOCX?', a: 'Yes. DOCX and Markdown outputs preserve full UTF-8 Unicode; PDF export uses built-in WinAnsi serif fonts.' }
+    ],
+    relatedIds: ['research-audit', 'reference-audit', 'submission-pack']
+  },
+  {
+    id: 'reference-audit',
+    slug: 'reference-citation-auditor',
+    name: 'Citation & reference auditor',
+    audience: 'researchers',
+    audiences: ['researchers', 'scholars', 'academic'],
+    shortDesc: 'Cross-check manuscript citations against .bib entries and validate DOIs.',
+    metaDescription: 'Find missing citations, uncited bibliography entries, malformed DOIs, and missing BibTeX fields locally in your browser.',
+    explanation: [
+      'Citation & reference auditor parses inline Markdown (@key) and LaTeX (\\cite{key}) references alongside your .bib bibliography.',
+      'It immediately identifies citation keys missing from the bibliography, uncited entries, malformed DOI strings, and missing required BibTeX fields.',
+      'Export the full audit summary as Markdown or plain text.'
+    ],
+    steps: [
+      'Select your manuscript and/or .bib file (or paste them into the fields).',
+      'Review the pass/check cards for missing keys, uncited entries, and DOI validation.',
+      'Download the reference audit report.'
+    ],
+    faqs: [
+      { q: 'Which citation syntaxes are scanned?', a: 'Both Pandoc/Markdown @key citations and LaTeX \\cite{...}, \\citep{...}, and \\citet{...} commands.' },
+      { q: 'Does DOI validation contact doi.org?', a: 'No. Strict CSP blocks all network calls; DOI validation checks structural 10.xxxx syntax locally.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'citation-formatter', 'research-audit']
+  },
+  {
+    id: 'research-audit',
+    slug: 'research-structure-checker',
+    name: 'Research structure checker',
+    audience: 'researchers',
+    audiences: ['researchers', 'scholars', 'academic', 'analysts'],
+    shortDesc: 'Check abstract length, IMRaD sections, figure/table numbering, and headings.',
+    metaDescription: 'Verify manuscript abstract word limits, IMRaD section coverage, Figure/Table numbering continuity, and heading depth locally.',
+    explanation: [
+      'Research structure checker inspects draft manuscripts (.txt, .md, .docx) for core academic organization prior to peer review.',
+      'It measures Abstract word length against a configurable limit, detects IMRaD sections, spots missing numbers in Table/Figure sequences, and flags skipped heading levels.',
+      'Export a concise Markdown or text checklist report.'
+    ],
+    steps: [
+      'Select a manuscript file or paste draft text.',
+      'Set your target Abstract maximum word limit.',
+      'Inspect IMRaD, numbering, and heading continuity cards and export the report.'
+    ],
+    faqs: [
+      { q: 'Does it check Table and Figure numbering order?', a: 'Yes. It scans Table N and Figure/Fig. N references to detect skipped sequence numbers like Table 1 followed by Table 3.' },
+      { q: 'Does it modify my manuscript?', a: 'No. Your draft is inspected read-only inside your browser tab.' }
+    ],
+    relatedIds: ['academic-formatter', 'reference-audit', 'limit-checker']
+  },
+  {
+    id: 'template-studio',
+    slug: 'document-template-studio',
+    name: 'Template studio',
+    audience: 'writers',
+    audiences: ['academic', 'researchers', 'scholars', 'writers', 'career', 'analysts', 'business'],
+    shortDesc: 'Generate academic, career, analysis & business docs from versioned blueprints.',
+    metaDescription: 'Use versioned, community-extensible document blueprints with schema validation, attribution, and local PDF/DOCX/Markdown/JSON export.',
+    explanation: [
+      'Template studio compiles versioned document blueprints covering academic manuscripts, peer-review rebuttals, career onboarding briefs, data analysis memos, and executive briefs.',
+      'Override any field locally, inspect attribution and license metadata, or import custom .template.json blueprints into local browser storage.',
+      'Export finished outputs directly as PDF, Word (.docx), Markdown, or portable .template.json blueprints.'
+    ],
+    steps: [
+      'Choose a built-in blueprint (or import a custom .template.json blueprint).',
+      'Customize title, author, summary, or body overrides cleanly.',
+      'Review the formatted document sheet and export PDF, DOCX, MD, or JSON.'
+    ],
+    faqs: [
+      { q: 'Can contributors share custom blueprints?', a: 'Yes. Every blueprint follows versioned JSON schema v1.0.0 with author and license attribution and validates safely on import.' },
+      { q: 'Are custom templates saved across sessions?', a: 'Yes. Imported blueprints persist in browser localStorage on your device only.' }
+    ],
+    relatedIds: ['academic-formatter', 'resume-studio', 'cover-letter-studio']
   }
 ];
 

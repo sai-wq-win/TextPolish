@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { uint8ToBlob, uniqueZipName } from '../utils/format';
 import { copyPagesSafely, loadPdfLib, loadPdfSafely, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
+import { zipEntriesOffThread } from '../workers/worker-client';
 import type { Tool } from './types';
 
 /**
@@ -62,8 +63,7 @@ export const splitPdfTool: Tool = {
 
     throwIfAborted(options.signal);
     options.onProgress?.(t('engine.zip'));
-    const { zipSync } = await import('fflate');
-    const zipped = zipSync(zipEntries, { level: 6 });
+    const zipped = await zipEntriesOffThread(zipEntries, { level: 6, signal: options.signal });
 
     return {
       summary: t('sum.splitPdf', { name: file.name, total: totalPages }),

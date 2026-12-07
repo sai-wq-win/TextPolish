@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { formatLocaleNumber, t } from '../i18n';
 import { countWordsInString, extOf, readTextFromFile } from '../utils/format';
 import { FieldValidationError, loadPdfSafely } from '../utils/pdf-utils';
 import type { Tool } from './types';
@@ -75,11 +75,11 @@ export const limitCheckerTool: Tool = {
         const diff = words - limit;
         const status =
           diff > 0
-            ? t('prev.lcOverBy', { diff: diff.toLocaleString() })
+            ? t('prev.lcOverBy', { diff: formatLocaleNumber(diff) })
             : diff < 0
-              ? t('prev.lcUnderBy', { diff: Math.abs(diff).toLocaleString() })
+              ? t('prev.lcUnderBy', { diff: formatLocaleNumber(Math.abs(diff)) })
               : t('prev.lcExact');
-        rows.push(t('prev.lcWordRow', { name: file.name, words: words.toLocaleString(), status }));
+        rows.push(t('prev.lcWordRow', { name: file.name, words: formatLocaleNumber(words), status }));
       }
     }
 
@@ -90,38 +90,38 @@ export const limitCheckerTool: Tool = {
         ? t('prev.lcOverallNone', { mode: modeLabel })
         : totalDiff > 0
           ? t('prev.lcOverallOver', {
-              diff: totalDiff.toLocaleString(),
-              total: totalMeasured.toLocaleString(),
-              limit: limit.toLocaleString()
+              diff: formatLocaleNumber(totalDiff),
+              total: formatLocaleNumber(totalMeasured),
+              limit: formatLocaleNumber(limit)
             })
           : totalDiff < 0
             ? t('prev.lcOverallUnder', {
-                diff: Math.abs(totalDiff).toLocaleString(),
-                total: totalMeasured.toLocaleString(),
-                limit: limit.toLocaleString()
+                diff: formatLocaleNumber(Math.abs(totalDiff)),
+                total: formatLocaleNumber(totalMeasured),
+                limit: formatLocaleNumber(limit)
               })
-            : t('prev.lcOverallExact', { limit: limit.toLocaleString() });
+            : t('prev.lcOverallExact', { limit: formatLocaleNumber(limit) });
 
     const localizedSummary =
       matchedCount === 0
         ? t('sum.limitNone', { limitType: t(limitType === 'pages' ? 'filter.pdf' : 'filter.text') })
         : totalDiff > 0
           ? t('sum.limitOver', {
-              diff: totalDiff.toLocaleString(),
-              total: totalMeasured.toLocaleString(),
-              limit: limit.toLocaleString()
+              diff: formatLocaleNumber(totalDiff),
+              total: formatLocaleNumber(totalMeasured),
+              limit: formatLocaleNumber(limit)
             })
           : totalDiff < 0
             ? t('sum.limitUnder', {
-                diff: Math.abs(totalDiff).toLocaleString(),
-                total: totalMeasured.toLocaleString(),
-                limit: limit.toLocaleString()
+                diff: formatLocaleNumber(Math.abs(totalDiff)),
+                total: formatLocaleNumber(totalMeasured),
+                limit: formatLocaleNumber(limit)
               })
-            : t('sum.limitExact', { limit: limit.toLocaleString() });
+            : t('sum.limitExact', { limit: formatLocaleNumber(limit) });
 
     const report = [
       t('prev.lcTitle'),
-      t('prev.lcModeLine', { mode: modeLabel, limit: limit.toLocaleString() }),
+      t('prev.lcModeLine', { mode: modeLabel, limit: formatLocaleNumber(limit) }),
       t('prev.lcTotalLine', { overall }),
       `----------------------------------------`,
       ...rows

@@ -9,13 +9,21 @@ const cspOf = (html: string) => html.match(/http-equiv="Content-Security-Policy"
 describe('privacy guarantees that must not regress', () => {
   for (const file of HTML) {
     it(`${file} ships the strict CSP (no network, no inline script, no objects)`, () => {
-      const csp = cspOf(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+      const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      const csp = cspOf(html);
       expect(csp, 'CSP meta tag missing').not.toBe('');
       expect(csp).toContain("connect-src 'none'");
       expect(csp).toContain("script-src 'self'");
       expect(csp).not.toMatch(/unsafe-eval|unsafe-inline.*script-src|script-src[^;]*unsafe-inline/);
       expect(csp).toContain("object-src 'none'");
       expect(csp).toContain("form-action 'none'");
+    });
+
+    it(`${file} includes a skip link, main landmark, and h1 heading`, () => {
+      const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      expect(html).toMatch(/class="skip-link"\s+href="#(main|main-content)"/);
+      expect(html).toMatch(/<main[^>]+id="(main|main-content)"/);
+      expect(html).toMatch(/<h1[\s>]/);
     });
 
     it(`${file} loads no third-party scripts, styles or images`, () => {

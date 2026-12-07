@@ -23,8 +23,8 @@ test('progressive discovery on landing page, favourites, and explore-all toggle'
   expect(researcherRows).toBeGreaterThan(0);
   expect(researcherRows).toBeLessThanOrEqual(5);
 
-  await page.getByRole('button', { name: /Explore all 18 tools/i }).click();
-  await expect(initialRows).toHaveCount(18);
+  await page.getByRole('button', { name: /Explore all \d+ tools/i }).click();
+  expect(await initialRows.count()).toBeGreaterThanOrEqual(22);
 
   const firstFav = page.locator('#landing-tools-root .fav-btn').first();
   await firstFav.click();

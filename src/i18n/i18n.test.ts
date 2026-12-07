@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DICTIONARIES, SUPPORTED_LOCALES, t } from './index';
+import { DICTIONARIES, SUPPORTED_LOCALES, formatLocaleDate, formatLocaleNumber, t } from './index';
 import { en, type MessageKey } from './en';
+import { TOOLS } from '../tools/registry';
 
 function extractPlaceholders(str: string): string[] {
   const matches = str.match(/\{[a-zA-Z0-9_]+\}/g) ?? [];
@@ -47,5 +48,30 @@ describe('i18n completeness and integrity', () => {
       const name = t('tool.readability.name', undefined, loc.code);
       expect(name).toMatch(/English|英語|영어|英语|إنجليزية|anglais|inglés/i);
     }
+  });
+
+  it('localizes all 26 tool titles and descriptions across all 7 languages without leaving English descriptions unlocalized', () => {
+    for (const tool of TOOLS) {
+      const nameKey = `tool.${tool.id}.name` as MessageKey;
+      const descKey = `tool.${tool.id}.desc` as MessageKey;
+      expect(en[nameKey], `Missing en name for ${tool.id}`).toBeTruthy();
+      expect(en[descKey], `Missing en desc for ${tool.id}`).toBeTruthy();
+
+      for (const loc of SUPPORTED_LOCALES.filter(l => l.code !== 'en')) {
+        const localizedDesc = DICTIONARIES[loc.code][descKey];
+        expect(localizedDesc, `Missing ${loc.code}:${descKey}`).toBeTruthy();
+        expect(
+          localizedDesc,
+          `Fallback English leak detected on ${loc.code}:${descKey}`
+        ).not.toBe(en[descKey]);
+      }
+    }
+  });
+
+  it('formats numbers and dates according to selected locale', () => {
+    expect(formatLocaleNumber(12500, 'en')).toBe('12,500');
+    expect(formatLocaleNumber(12500, 'fr')).not.toBe('12,500');
+    expect(formatLocaleDate('2026-12-07T00:00:00Z', 'en')).toContain('2026');
+    expect(formatLocaleDate('not-a-date', 'en')).toBe('—');
   });
 });

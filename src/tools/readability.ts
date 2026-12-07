@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { formatLocaleNumber, t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
@@ -90,8 +90,8 @@ export const readabilityTool: Tool = {
       t('prev.rbGrade', { grade: stats.fleschKincaidGrade }),
       t('prev.rbAvgSentence', { avg: stats.avgSentenceLength }),
       t('prev.rbPassive', { count: stats.passiveVoiceCount }),
-      t('prev.rbTotalWords', { count: stats.words.toLocaleString() }),
-      t('prev.rbTotalSentences', { count: stats.sentences.toLocaleString() }),
+      t('prev.rbTotalWords', { count: formatLocaleNumber(stats.words) }),
+      t('prev.rbTotalSentences', { count: formatLocaleNumber(stats.sentences) }),
       ``,
       t('prev.rbNote')
     ].join('\n');

@@ -1,9 +1,13 @@
 import { t } from '../i18n';
 import { categoryOf, extOf } from '../utils/format';
+import { academicFormatterTool } from './academic-formatter';
+import { atsAnalyzerTool } from './ats-analyzer';
+import { applicationTrackerTool } from './application-tracker';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
+import { coverLetterStudioTool } from './cover-letter-studio';
 import { extractPagesTool } from './extract-pages';
 import { imagesToPdfTool } from './images-to-pdf';
 import { limitCheckerTool } from './limit-checker';
@@ -11,12 +15,16 @@ import { mergePdfsTool } from './merge-pdfs';
 import { pdfToTextTool } from './pdf-to-text';
 import { readabilityTool } from './readability';
 import { redactHelperTool } from './redact-helper';
+import { referenceAuditTool } from './reference-audit';
 import { referenceSorterTool } from './reference-sorter';
 import { removePdfMetadataTool } from './remove-pdf-metadata';
 import { reorderPagesTool } from './reorder-pages';
+import { researchAuditTool } from './research-audit';
+import { resumeStudioTool } from './resume-studio';
 import { rotateDeletePagesTool } from './rotate-delete-pages';
 import { splitPdfTool } from './split-pdf';
 import { submissionPackTool } from './submission-pack';
+import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import type { Tool } from './types';
 
@@ -38,7 +46,15 @@ export const TOOLS: Tool[] = [
   bibtexCleanerTool,
   citationFormatterTool,
   referenceSorterTool,
-  submissionPackTool
+  submissionPackTool,
+  atsAnalyzerTool,
+  resumeStudioTool,
+  coverLetterStudioTool,
+  applicationTrackerTool,
+  academicFormatterTool,
+  referenceAuditTool,
+  researchAuditTool,
+  templateStudioTool
 ];
 
 export function getToolById(id: string): Tool | undefined {

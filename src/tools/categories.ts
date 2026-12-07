@@ -5,7 +5,10 @@ export type ToolCategoryId =
   | 'research-citations'
   | 'documents-pdfs'
   | 'academic-submission'
-  | 'utilities';
+  | 'utilities'
+  | 'career-applications'
+  | 'academic-formatting'
+  | 'templates-blueprints';
 
 export interface ToolCategoryMeta {
   id: ToolCategoryId;
@@ -69,6 +72,33 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling and local pattern redaction.',
     toolIds: ['images-to-pdf', 'redact-helper']
+  },
+  {
+    id: 'career-applications',
+    labelKey: 'cat.careerApplications',
+    descKey: 'cat.careerApplications.desc',
+    label: 'Career & Applications',
+    shortLabel: 'Career',
+    description: 'ATS checks, resume/CV preparation, cover letters, and application tracking.',
+    toolIds: ['ats-analyzer', 'resume-studio', 'cover-letter-studio', 'application-tracker']
+  },
+  {
+    id: 'academic-formatting',
+    labelKey: 'cat.academicFormatting',
+    descKey: 'cat.academicFormatting.desc',
+    label: 'Academic Formatting',
+    shortLabel: 'Academic Formatting',
+    description: 'Thesis, dissertation, paper formatting, citation audit, and research checks.',
+    toolIds: ['academic-formatter', 'reference-audit', 'research-audit']
+  },
+  {
+    id: 'templates-blueprints',
+    labelKey: 'cat.templatesBlueprints',
+    descKey: 'cat.templatesBlueprints.desc',
+    label: 'Templates & Blueprints',
+    shortLabel: 'Templates',
+    description: 'Reusable structured document blueprints with local preview and export.',
+    toolIds: ['template-studio']
   }
 ];
 
@@ -90,7 +120,15 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'bibtex-cleaner': ['BIB'],
   'citation-formatter': ['BIB', 'TXT', 'MD', 'Paste'],
   'reference-sorter': ['TXT', 'MD', 'DOCX', 'BIB'],
-  'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX']
+  'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX'],
+  'ats-analyzer': ['PDF', 'DOCX', 'MD', 'TXT'],
+  'resume-studio': ['PDF', 'DOCX', 'MD'],
+  'cover-letter-studio': ['PDF', 'DOCX', 'TXT'],
+  'application-tracker': ['CSV', 'JSON', 'MD'],
+  'academic-formatter': ['PDF', 'DOCX', 'MD'],
+  'reference-audit': ['BIB', 'TXT', 'MD', 'DOCX'],
+  'research-audit': ['TXT', 'MD', 'DOCX'],
+  'template-studio': ['PDF', 'DOCX', 'MD', 'JSON']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {
