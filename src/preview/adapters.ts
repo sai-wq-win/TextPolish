@@ -1,0 +1,370 @@
+import type { ToolResult } from '../tools/types';
+import { extOf } from '../utils/format';
+import type { PreviewAdapterDescriptor, PreviewFidelity, PreviewMode } from './types';
+
+function resolveDocumentStudioMode(
+  result: ToolResult | null,
+  optionValues: Record<string, string | boolean>
+): { mode: PreviewMode; fidelity: PreviewFidelity } {
+  const firstOut = result?.outputs[0]?.name;
+  const outExt = firstOut ? extOf(firstOut) : '';
+  const fmt = String(
+    optionValues.format ?? optionValues.outputFormat ?? optionValues.exportFormat ?? ''
+  ).toLowerCase();
+
+  if (outExt === '.pdf' || (!firstOut && fmt === 'pdf')) {
+    return { mode: 'paginated-pdf', fidelity: 'exact' };
+  }
+  if (outExt === '.docx' || fmt === 'docx') {
+    return { mode: 'rich-document', fidelity: 'approximate' };
+  }
+  return { mode: 'rich-document', fidelity: 'exact' };
+}
+
+export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
+  {
+    toolId: 'count-words',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'DOCX formatting is stripped to plain text during word and heading counting.'
+  },
+  {
+    toolId: 'clean-text',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Normalizes whitespace, smart quotes, and BOM; DOCX inputs export as plain text or Markdown.'
+  },
+  {
+    toolId: 'limit-checker',
+    supportedInputs: ['.txt', '.md', '.docx', '.pdf'],
+    mode: 'structured-data',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Checks word limits for TXT/MD/DOCX and page count limits for PDF files.'
+  },
+  {
+    toolId: 'readability',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Calibrated for English prose only; passive-voice counts use local pattern heuristics.'
+  },
+  {
+    toolId: 'text-diff',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Compares extracted plain text line by line; visual styling changes inside DOCX are not tracked.'
+  },
+  {
+    toolId: 'redact-helper',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations:
+      'Masks structured email, phone, and ID patterns only. Does not detect names/addresses and cannot redact PDFs.'
+  },
+  {
+    toolId: 'merge-pdfs',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Password-protected or corrupted PDFs cannot be merged.'
+  },
+  {
+    toolId: 'extract-pages',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Copies selected pages cleanly from the original without altering the source file.'
+  },
+  {
+    toolId: 'split-pdf',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Exports single-page PDFs inside a ZIP archive; preview inspects generated pages directly from the ZIP.'
+  },
+  {
+    toolId: 'rotate-delete-pages',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Applies clockwise rotation (0°, 90°, 180°, 270°) and deletes listed ranges in the output PDF.'
+  },
+  {
+    toolId: 'reorder-pages',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Renders the reordered page sequence directly from the generated output PDF.'
+  },
+  {
+    toolId: 'images-to-pdf',
+    supportedInputs: ['.jpg', '.jpeg', '.png'],
+    mode: 'paginated-pdf',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Supports JPEG and PNG images up to 200 MB per file; renders exact PDF page layout and margins.'
+  },
+  {
+    toolId: 'pdf-to-text',
+    supportedInputs: ['.pdf'],
+    mode: 'extracted-text',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Extracts embedded text layers only (no OCR on scanned image-only PDFs).'
+  },
+  {
+    toolId: 'remove-pdf-metadata',
+    supportedInputs: ['.pdf'],
+    mode: 'metadata',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations:
+      'Strips Info dictionary, XMP, PieceInfo, attachments, and annotation identity fields; visible page body text remains unchanged.'
+  },
+  {
+    toolId: 'bibtex-cleaner',
+    supportedInputs: ['.bib'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Deduplicates by DOI and normalized Unicode title while preserving @string/@preamble/@comment blocks.'
+  },
+  {
+    toolId: 'citation-formatter',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'rich-document',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Uses bundled en-US CSL styles; verify punctuation against your institution style guide.',
+    resolveOutputMode: resolveDocumentStudioMode
+  },
+  {
+    toolId: 'reference-sorter',
+    supportedInputs: ['.txt', '.md', '.docx', '.bib'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Exact duplicates can be removed automatically; near-duplicates are flagged for manual review.'
+  },
+  {
+    toolId: 'submission-pack',
+    supportedInputs: ['.pdf', '.txt', '.md', '.docx'],
+    mode: 'structured-data',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Inspects manifest and bundled PDF/text artifacts directly inside the generated submission-pack.zip.'
+  },
+  {
+    toolId: 'ats-analyzer',
+    supportedInputs: ['.pdf', '.docx', '.md', '.txt'],
+    mode: 'structured-data',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Deterministic structural and keyword audit; does not simulate proprietary employer scoring algorithms.'
+  },
+  {
+    toolId: 'resume-studio',
+    supportedInputs: ['.pdf', '.docx', '.md', '.txt'],
+    mode: 'paginated-pdf',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'PDF preview renders exact paginated output; DOCX styling is approximated in browser preview.',
+    resolveOutputMode: resolveDocumentStudioMode
+  },
+  {
+    toolId: 'cover-letter-studio',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'paginated-pdf',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'PDF preview renders exact paginated output; DOCX styling is approximated in browser preview.',
+    resolveOutputMode: resolveDocumentStudioMode
+  },
+  {
+    toolId: 'application-tracker',
+    supportedInputs: ['.csv', '.json', '.md'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'sync',
+    reversible: true,
+    limitations: 'Stored locally in browser localStorage; CSV exports neutralize leading formula characters.'
+  },
+  {
+    toolId: 'academic-formatter',
+    supportedInputs: ['.pdf', '.docx', '.md', '.txt'],
+    mode: 'paginated-pdf',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'PDF output uses WinAnsi serif fonts; DOCX and Markdown preserve full UTF-8 Unicode.',
+    resolveOutputMode: resolveDocumentStudioMode
+  },
+  {
+    toolId: 'reference-audit',
+    supportedInputs: ['.bib', '.txt', '.md', '.docx'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Checks DOI syntax locally (10.xxxx/...) without making external network requests.'
+  },
+  {
+    toolId: 'research-audit',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Scans IMRaD headings, abstract word limits, and Table/Figure numbering heuristics locally.'
+  },
+  {
+    toolId: 'template-studio',
+    supportedInputs: ['.json'],
+    mode: 'paginated-pdf',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'PDF preview renders exact paginated blueprint output; DOCX styling is approximated.',
+    resolveOutputMode: resolveDocumentStudioMode
+  }
+];
+
+export function getPreviewAdapter(toolId: string): PreviewAdapterDescriptor {
+  return (
+    PREVIEW_ADAPTERS.find(a => a.toolId === toolId) ?? {
+      toolId,
+      supportedInputs: ['*'],
+      mode: 'structured-data',
+      hasOriginalPreview: false,
+      hasOutputPreview: true,
+      fidelity: 'exact',
+      execution: 'async',
+      reversible: true
+    }
+  );
+}
+
+export function resolveAdapterState(
+  adapter: PreviewAdapterDescriptor,
+  result: ToolResult | null,
+  optionValues: Record<string, string | boolean>
+): { mode: PreviewMode; fidelity: PreviewFidelity } {
+  if (adapter.resolveOutputMode) {
+    return adapter.resolveOutputMode(result, optionValues);
+  }
+  return { mode: adapter.mode, fidelity: adapter.fidelity };
+}
