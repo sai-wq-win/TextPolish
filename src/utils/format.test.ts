@@ -86,4 +86,45 @@ describe('format utilities', () => {
     expect(sanitizeZipEntryName('../../evil\\secret.pdf')).toBe('secret.pdf');
     expect(sanitizeZipEntryName('..')).toBe('file');
   });
+
+  it('extracts DOCX body & XML entities and confirms mammoth omits headers and footnotes', async () => {
+    const docXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+      '<w:p><w:r><w:t>Body &amp; Entities</w:t><w:footnoteReference w:id="1"/></w:r></w:p>' +
+      '</w:body></w:document>';
+    const fnXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:footnote w:id="1"><w:p><w:r><w:t>FootnoteTextOnly</w:t></w:r></w:p></w:footnote></w:footnotes>';
+    const hdrXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:p><w:r><w:t>HeaderTextOnly</w:t></w:r></w:p></w:hdr>';
+    const ctXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>' +
+      '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>';
+    const relsXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+    const docRelsXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>' +
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>';
+    const bytes = zipSync({
+      '[Content_Types].xml': strToU8(ctXml),
+      '_rels/.rels': strToU8(relsXml),
+      'word/_rels/document.xml.rels': strToU8(docRelsXml),
+      'word/document.xml': strToU8(docXml),
+      'word/footnotes.xml': strToU8(fnXml),
+      'word/header1.xml': strToU8(hdrXml)
+    });
+    const extracted = await readTextFromFile(new File([bytes.slice().buffer], 'notes.docx'));
+    expect(extracted).toContain('Body & Entities');
+    expect(extracted).not.toContain('HeaderTextOnly');
+    expect(extracted).not.toContain('FootnoteTextOnly');
+  });
 });

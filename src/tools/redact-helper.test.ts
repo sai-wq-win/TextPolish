@@ -54,3 +54,70 @@ describe('redactText', () => {
     expect(result.samples.join('\n')).not.toContain('210');
   });
 });
+
+describe('redactText regressions (confirmed misses in the audited build)', () => {
+  const all = { emails: true, phones: true, ids: true };
+
+  it('masks Indian-style +91 numbers split 5+5, which the old pattern left in clear', () => {
+    const r = redactText('Call +91 98765 43210 now', all);
+    expect(r.maskedText).toBe('Call [REDACTED-PHONE] now');
+  });
+
+  it('masks Unicode email addresses (accented and CJK domains)', () => {
+    const r = redactText('José@exämple.com and jane@例え.jp', all);
+    expect(r.emailCount).toBe(2);
+    expect(r.maskedText).not.toMatch(/@/);
+  });
+
+  it('masks numbers written with fullwidth, Devanagari, Odia or Arabic-Indic digits without altering other text', () => {
+    const r = redactText('９８７６５４３２１０ and ९८७६५४३२१० and ୯୮୭୬୫୪୩୨୧୦ ٩٨٧٦٥٤٣٢١٠ keep ٣ here', all);
+    expect(r.idCount).toBe(4);
+    expect(r.maskedText).toBe('[REDACTED-ID] and [REDACTED-ID] and [REDACTED-ID] [REDACTED-ID] keep ٣ here');
+  });
+
+  it('masks card-like and IBAN numbers whole instead of leaving fragments behind', () => {
+    const card = redactText('card 4111 1111 1111 1111 end', all);
+    expect(card.maskedText).toBe('card [REDACTED-ID] end');
+    const iban = redactText('IBAN GB82 WEST 1234 5698 7654 32 end', all);
+    expect(iban.maskedText).toBe('IBAN [REDACTED-ID] end');
+  });
+
+  it('does not mask ordinary years or short counts', () => {
+    const r = redactText('In 2024 we ran 350 trials across 12 sites.', all);
+    expect(r.maskedText).toBe('In 2024 we ran 350 trials across 12 sites.');
+  });
+
+  it('keeps the exported text free of every masked original (no leakage through samples-independent output)', () => {
+    const input = 'a@b.co +44 20 7946 0958 123-45-6789 4111111111111111';
+    const r = redactText(input, all);
+    for (const secret of ['a@b.co', '7946', '123-45-6789', '4111']) expect(r.maskedText).not.toContain(secret);
+  });
+});
+
+describe('redactText regressions found in independent review', () => {
+  const all = { emails: true, phones: true, ids: true };
+
+  it('masks dashed 16-digit cards (ORCID exemption must not cover them) but keeps ORCIDs', () => {
+    expect(redactText('Card 4111-1111-1111-1111 end', all).maskedText).toBe('Card [REDACTED-ID] end');
+    const orcid = redactText('ORCID 0000-0002-1825-0097 and 0000-0001-2345-678X', all);
+    expect(orcid.maskedText).toBe('ORCID 0000-0002-1825-0097 and 0000-0001-2345-678X');
+  });
+
+  it('masks Japanese phone numbers written with fullwidth hyphens', () => {
+    const r = redactText('＋８１－３－１２３４－５６７８ and ０９０－１２３４－５６７８', all);
+    expect(r.maskedText).toBe('[REDACTED-PHONE] and [REDACTED-PHONE]');
+  });
+
+  it('masks cards separated by ideographic spaces without leaking the last group', () => {
+    const r = redactText('４１１１　１１１１　１１１１　１１１１', all);
+    expect(r.maskedText).toBe('[REDACTED-ID]');
+  });
+
+  it('masks lowercase IBANs', () => {
+    expect(redactText('IBAN de89 3704 0044 0532 0130 00 end', all).maskedText).toBe('IBAN [REDACTED-ID] end');
+  });
+
+  it('reports digit counts for fullwidth numbers in samples', () => {
+    expect(redactText('９８７６５４３２１０', all).samples[0]).toContain('10 digits');
+  });
+});
