@@ -4,7 +4,7 @@ import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID, getCategoryForToolId } from './cat
 import { TOOL_METADATA, WORKSPACES, normalizeAudienceId, type ToolAudience } from './metadata';
 import { TOOLS } from './registry';
 
-describe('TextPolish unified 6-workspace taxonomy & discovery', () => {
+describe('OriginLocal3 unified 6-workspace taxonomy & discovery', () => {
   const EXPECTED_AUDIENCES: ToolAudience[] = [
     'writers',
     'researchers',

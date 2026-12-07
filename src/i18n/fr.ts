@@ -1,11 +1,11 @@
 import type { TranslationDict } from './en';
 
 export const fr: TranslationDict = {
-  'app.name': 'TextPolish',
+  'app.name': 'OriginLocal3',
   'app.badge.zeroBytes': '0 octet envoyé',
   'app.skipToContent': 'Aller au contenu',
   'app.skipToWorkspace': "Aller à l'espace de travail",
-  'app.noscript': 'TextPolish s’exécute dans votre navigateur et nécessite JavaScript pour traiter vos fichiers localement.',
+  'app.noscript': 'OriginLocal3 s’exécute dans votre navigateur et nécessite JavaScript pour traiter vos fichiers localement.',
   'app.openWorkspace': "Ouvrir l'espace",
   'app.language': 'Langue',
   'app.search.placeholder': 'Rechercher une vue ou un outil…',
@@ -141,7 +141,7 @@ export const fr: TranslationDict = {
 
   'landing.support.title': 'Code source et soutien',
   'landing.support.body':
-    'TextPolish est un logiciel libre sous licence MIT maintenu de façon indépendante. Vous pouvez consulter le code, signaler un bogue ou proposer une amélioration sur GitHub.',
+    'OriginLocal3 est un logiciel libre sous licence MIT maintenu de façon indépendante. Vous pouvez consulter le code, signaler un bogue ou proposer une amélioration sur GitHub.',
   'landing.support.githubLink': 'Voir le dépôt sur GitHub',
   'landing.support.donateNote': 'Projet open source indépendant sous licence MIT sur GitHub.',
   'landing.footer.tagline': 'Espace documentaire local · Licence MIT',
@@ -303,7 +303,7 @@ export const fr: TranslationDict = {
   'settings.clearRecent': "Effacer l'historique",
   'settings.installApp': "Installer l'application",
   'offline.readySub': "L'application et ses outils sont mis en cache sur cet appareil.",
-  'offline.installed': 'TextPolish installé pour une utilisation hors ligne.',
+  'offline.installed': 'OriginLocal3 installé pour une utilisation hors ligne.',
 
   'palette.trigger': 'Aller à une vue ou un outil',
   'palette.triggerAria': 'Ouvrir la palette de commandes (Ctrl+K)',
@@ -442,7 +442,7 @@ export const fr: TranslationDict = {
   'opt.mergePdfs.label': 'Fusionner les PDF sélectionnés en un fichier',
   'opt.stripMetadata.label': 'Supprimer les métadonnées des PDF',
 
-  'nav.homeAria': 'Accueil TextPolish',
+  'nav.homeAria': 'Accueil OriginLocal3',
   'nav.breadcrumbAria': "Fil d'Ariane",
   'onboarding.ariaLabel': 'Guide de démarrage rapide',
   'files.addedListAria': 'Fichiers ajoutés',
@@ -468,7 +468,7 @@ export const fr: TranslationDict = {
   'engine.docxBuild': 'Création du fichier Word (.docx)…',
   'err.docxRead': 'Impossible de lire « {name} ». Le fichier est peut-être corrompu ou invalide.',
   'err.unsupportedText': 'Format de fichier texte non pris en charge : {name}',
-  'err.pdfEncrypted': '« {name} » est chiffré ou soumis à des restrictions d’autorisation, ce que TextPolish ne peut pas traiter. Si vous pouvez l’ouvrir sans mot de passe, réenregistrez-le via « Imprimer → Enregistrer au format PDF » ou levez les restrictions avec un outil PDF, puis réessayez.',
+  'err.pdfEncrypted': '« {name} » est chiffré ou soumis à des restrictions d’autorisation, ce que OriginLocal3 ne peut pas traiter. Si vous pouvez l’ouvrir sans mot de passe, réenregistrez-le via « Imprimer → Enregistrer au format PDF » ou levez les restrictions avec un outil PDF, puis réessayez.',
   'err.splitTooLarge': 'Diviser « {name} » produirait plus de {limit} Mo, car chaque fichier de page répète les polices et images du document. Utilisez plutôt « Extraire des pages » pour les pages voulues.',
   'err.pdfInvalid': '« {name} » semble corrompu ou n’est pas un PDF valide.',
   'err.pdfZeroPages': '« {name} » contient 0 page.',
@@ -522,18 +522,18 @@ export const fr: TranslationDict = {
   'sum.referenceSorter': '{kept} référence(s) triée(s) ({near} paire(s) similaire(s) signalée(s)).',
   'sum.submissionPack': '{count} sortie(s) regroupée(s) dans submission-pack.zip.',
 
-  'about.title': 'À propos de TextPolish',
+  'about.title': 'À propos de OriginLocal3',
   'about.p1': 'La plupart des outils PDF et texte en ligne demandent d’envoyer vos articles, copies ou manuscrits sur des serveurs distants.',
-  'about.p2': 'TextPolish est un projet open source indépendant conçu sur un principe simple : votre navigateur peut tout traiter localement sur votre appareil.',
+  'about.p2': 'OriginLocal3 est un projet open source indépendant conçu sur un principe simple : votre navigateur peut tout traiter localement sur votre appareil.',
   'about.principlesTitle': 'Principes de conception',
   'about.principle1': "Local d'abord : zéro envoi, garanti par la politique Content-Security-Policy (connect-src 'none').",
   'about.principle2': 'Limites honnêtes : aucune promesse d’IA ni OCR caché, et alertes claires pour fichiers volumineux ou numérisés.',
   'about.principle3': 'Accessible et hors ligne : navigation au clavier, cinq thèmes dont contraste élevé, sept langues et fonctionnement hors connexion.',
   'about.sourceTitle': 'Code source et soutien',
-  'about.sourceP': 'TextPolish est un logiciel libre sous licence MIT hébergé sur GitHub. Les signalements de bogues et traductions sont bienvenus.',
+  'about.sourceP': 'OriginLocal3 est un logiciel libre sous licence MIT hébergé sur GitHub. Les signalements de bogues et traductions sont bienvenus.',
 
   'privacy.title': 'Politique de confidentialité',
-  'privacy.lead': 'TextPolish exécute chaque outil localement dans votre navigateur. Vos fichiers, textes et citations ne sont jamais transmis à un serveur.',
+  'privacy.lead': 'OriginLocal3 exécute chaque outil localement dans votre navigateur. Vos fichiers, textes et citations ne sont jamais transmis à un serveur.',
   'privacy.enforceTitle': 'Garanties techniques',
   'privacy.enforce1': "Notre Content-Security-Policy définit connect-src 'none', bloquant toute requête fetch ou XHR sortante.",
   'privacy.enforce2': "Aucun script d'analyse, aucune publicité, aucun CDN tiers ni police externe.",
@@ -545,23 +545,23 @@ export const fr: TranslationDict = {
   'privacy.reportP': 'Le bouton « Signaler un problème » ouvre le suivi GitHub dans un nouvel onglet sans joindre aucun fichier.',
 
   'terms.title': "Conditions d'utilisation",
-  'terms.lead': 'TextPolish est fourni gratuitement pour les étudiants, chercheurs, érudits et auteurs souhaitant des outils locaux.',
+  'terms.lead': 'OriginLocal3 est fourni gratuitement pour les étudiants, chercheurs, érudits et auteurs souhaitant des outils locaux.',
   'terms.ownershipTitle': 'Vos fichiers vous appartiennent',
-  'terms.ownershipP': 'Les fichiers ouverts dans TextPolish ne quittent jamais votre appareil. Nous ne recevons ni ne conservons aucune donnée.',
+  'terms.ownershipP': 'Les fichiers ouverts dans OriginLocal3 ne quittent jamais votre appareil. Nous ne recevons ni ne conservons aucune donnée.',
   'terms.warrantyTitle': 'Absence de garantie',
   'terms.warrantyP':
-    'TextPolish est fourni « tel quel » sous licence MIT, sans garantie. Conservez des sauvegardes et vérifiez vos PDF, citations et comptages avant envoi.',
+    'OriginLocal3 est fourni « tel quel » sous licence MIT, sans garantie. Conservez des sauvegardes et vérifiez vos PDF, citations et comptages avant envoi.',
   'terms.respTitle': 'Responsabilité',
   'terms.respP': 'Vous êtes responsable de vos droits sur les fichiers traités et de la relecture des sorties avant partage.',
 
   'contact.title': 'Contact',
-  'contact.lead': 'TextPolish ne comporte ni formulaire ni requête réseau. Pour signaler un bogue ou proposer une amélioration, ouvrez un ticket sur GitHub.',
+  'contact.lead': 'OriginLocal3 ne comporte ni formulaire ni requête réseau. Pour signaler un bogue ou proposer une amélioration, ouvrez un ticket sur GitHub.',
   'contact.issueBtn': 'Ouvrir un ticket GitHub',
   'contact.repoBtn': 'Voir le code sur GitHub',
   'contact.note': 'Ne publiez jamais de documents privés non anonymisés dans un ticket public.',
 
   'changelog.title': 'Historique des versions',
-  'changelog.lead': 'Principales évolutions de TextPolish.',
+  'changelog.lead': 'Principales évolutions de OriginLocal3.',
 
   'notfound.title': 'Page introuvable',
   'notfound.lead': 'La page demandée n’existe pas sur ce site.',
@@ -583,7 +583,7 @@ export const fr: TranslationDict = {
   'prog.cleaningFile': 'Nettoyage de {name}…',
   'prog.processingFile': 'Traitement de {name}…',
   'note.scannedPdfPreview':
-    'Aucun texte trouvé dans ce PDF.\n\nIl s’agit peut-être d’un PDF scanné (images uniquement). TextPolish extrait uniquement le texte intégré et n’effectue pas d’OCR.',
+    'Aucun texte trouvé dans ce PDF.\n\nIl s’agit peut-être d’un PDF scanné (images uniquement). OriginLocal3 extrait uniquement le texte intégré et n’effectue pas d’OCR.',
   'note.citationEmptyPrompt':
     'Collez des entrées BibTeX ou une référence par ligne dans le champ ci-dessus.\n\nRappel : vérifiez toujours vos citations selon le guide officiel de votre établissement.',
   'note.citationNotice':
@@ -602,7 +602,7 @@ export const fr: TranslationDict = {
   'prev.identical': '(Les fichiers sont identiques.)',
   'prev.truncated': '… (tronqué dans l’aperçu)',
   'prev.moreDiffLines': '… ({count} lignes supplémentaires dans le rapport exporté)',
-  'prev.wcTitle': 'TextPolish — Rapport de comptage de mots',
+  'prev.wcTitle': 'OriginLocal3 — Rapport de comptage de mots',
   'prev.filesAnalysed': 'Fichiers analysés : {value}',
   'prev.wcWords': 'Mots :             {count}',
   'prev.wcChars': 'Caractères :       {total} ({noSpaces} sans espaces)',
@@ -616,7 +616,7 @@ export const fr: TranslationDict = {
   'prev.overByWords': 'DÉPASSÉ de {diff} mots (limite : {limit})',
   'prev.underByWords': 'SOUS la limite de {diff} mots (limite : {limit})',
   'prev.exactWords': 'Correspondance EXACTE ({limit} mots)',
-  'prev.lcTitle': 'TextPolish — Rapport de limite',
+  'prev.lcTitle': 'OriginLocal3 — Rapport de limite',
   'prev.lcModePages': 'Limite de pages',
   'prev.lcModeWords': 'Limite de mots',
   'prev.lcModeLine': 'Mode :  {mode} (max {limit})',
@@ -632,7 +632,7 @@ export const fr: TranslationDict = {
   'prev.lcOverallOver': 'DÉPASSÉ de {diff} ({total} / {limit}).',
   'prev.lcOverallUnder': 'SOUS la limite de {diff} ({total} / {limit}).',
   'prev.lcOverallExact': 'Correspondance EXACTE ({limit}).',
-  'prev.rbTitle': 'TextPolish — Rapport de lisibilité (anglais uniquement)',
+  'prev.rbTitle': 'OriginLocal3 — Rapport de lisibilité (anglais uniquement)',
   'prev.rbEase': 'Facilité Flesch :       {score} (plus élevé = plus lisible)',
   'prev.rbGrade': 'Niveau Flesch-Kincaid : {grade}',
   'prev.rbAvgSentence': 'Longueur moy. phrase :  {avg} mots',
@@ -693,7 +693,7 @@ export const fr: TranslationDict = {
   'prev.refSimilar': '- [{pct}% similaire]',
   'prev.refSortedHeader': '=== LISTE TRIÉE (aperçu) ===',
   'prev.refScanCap': '… (analyse limitée aux {limit} premières références)',
-  'prev.packManifestTitle': 'TextPolish — Manifeste du dossier de soumission',
+  'prev.packManifestTitle': 'OriginLocal3 — Manifeste du dossier de soumission',
   'prev.packLocal': 'Traité 100% localement dans votre navigateur.',
   'prev.packIncluded': 'Fichiers inclus :',
   'prev.packCleanedText': '- Texte nettoyé : {name}',

@@ -1,12 +1,12 @@
 {
-  "name": "TextPolish — Local Document Tools",
-  "short_name": "TextPolish",
-  "description": "Privacy-first, browser-only academic document workspace.",
+  "name": "OriginLocal3 — Local Document Workspace",
+  "short_name": "OriginLocal3",
+  "description": "Your work. Your control. No compromises. Free, open-source, local-first document workspace.",
   "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f4ee",
-  "theme_color": "#b83714",
+  "background_color": "#f8f6f2",
+  "theme_color": "#162138",
   "icons": [
     {
       "src": "./icon.svg",

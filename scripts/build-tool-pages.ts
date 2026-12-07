@@ -52,15 +52,15 @@ function renderToolPage(tool: ToolMeta): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="${CSP}" />
-  <title>${esc(tool.name)} — TextPolish (Local &amp; Offline)</title>
+  <title>${esc(tool.name)} — OriginLocal3 (Local &amp; Offline)</title>
   <meta name="description" content="${esc(tool.metaDescription)}" />
   <link rel="canonical" href="${esc(canonical)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="${esc(tool.name)} — TextPolish" />
+  <meta property="og:title" content="${esc(tool.name)} — OriginLocal3" />
   <meta property="og:description" content="${esc(tool.metaDescription)}" />
   <meta property="og:url" content="${esc(canonical)}" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="${esc(tool.name)} — TextPolish" />
+  <meta name="twitter:title" content="${esc(tool.name)} — OriginLocal3" />
   <meta name="twitter:description" content="${esc(tool.metaDescription)}" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <script type="application/ld+json">${safeJsonLd(faqJsonLd)}</script>
@@ -68,13 +68,13 @@ function renderToolPage(tool: ToolMeta): string {
 <body class="editorial-page">
   <a class="skip-link" href="#main-content" data-i18n="app.skipToContent">Skip to content</a>
   <noscript>
-    <div class="noscript-banner" data-i18n="app.noscript">TextPolish runs in your browser and requires JavaScript to process files locally.</div>
+    <div class="noscript-banner" data-i18n="app.noscript">OriginLocal3 runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.4 3.2c-4.7.2-9.6 2.8-12.5 7.4L4 19.6c-.2.5.3 1 .8.8l3.7-1.6c4.2-1.8 7.5-5.6 9.1-10.1l2.8-5.5ZM7.3 17.5l2.6-5.2c1.1 1.1 2.5 1.8 4.1 2l-6.7 3.2Z"/></svg>
-        <span>TextPolish</span>
+      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="OriginLocal3 home">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <span>OriginLocal3</span>
       </a>
       <nav class="site-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
         <a href="/" data-i18n="nav.home">Home</a>
@@ -163,7 +163,7 @@ function renderToolPage(tool: ToolMeta): string {
   <footer class="site-footer">
     <div class="site-footer-inner">
       <div class="footer-brand">
-        <strong>TextPolish</strong>
+        <strong>OriginLocal3</strong>
         <span data-i18n="landing.footer.tagline">Local-only academic document workspace · MIT Open Source</span>
       </div>
       <nav class="footer-links" data-i18n-aria-label="nav.footerAria" aria-label="Footer navigation">

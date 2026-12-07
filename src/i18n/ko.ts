@@ -1,11 +1,11 @@
 import type { TranslationDict } from './en';
 
 export const ko: TranslationDict = {
-  'app.name': 'TextPolish',
+  'app.name': 'OriginLocal3',
   'app.badge.zeroBytes': '업로드 0바이트',
   'app.skipToContent': '본문으로 건너뛰기',
   'app.skipToWorkspace': '작업 공간으로 건너뛰기',
-  'app.noscript': 'TextPolish는 브라우저에서 파일을 로컬 처리하므로 JavaScript가 필요합니다.',
+  'app.noscript': 'OriginLocal3는 브라우저에서 파일을 로컬 처리하므로 JavaScript가 필요합니다.',
   'app.openWorkspace': '작업 공간 열기',
   'app.language': '언어',
   'app.search.placeholder': '화면 또는 도구 검색…',
@@ -141,7 +141,7 @@ export const ko: TranslationDict = {
 
   'landing.support.title': '오픈 소스 및 후원',
   'landing.support.body':
-    'TextPolish는 MIT 라이선스로 독립 유지되는 무료 오픈 소스 소프트웨어입니다. GitHub에서 소스를 확인하고 버그 제보나 개선 제안을 남길 수 있습니다.',
+    'OriginLocal3는 MIT 라이선스로 독립 유지되는 무료 오픈 소스 소프트웨어입니다. GitHub에서 소스를 확인하고 버그 제보나 개선 제안을 남길 수 있습니다.',
   'landing.support.githubLink': 'GitHub 저장소 보기',
   'landing.support.donateNote': 'GitHub에서 관리되는 MIT 라이선스 독립 오픈 소스 프로젝트입니다.',
   'landing.footer.tagline': '로컬 브라우저 문서 작업 공간 · MIT 오픈 소스',
@@ -303,7 +303,7 @@ export const ko: TranslationDict = {
   'settings.clearRecent': '기록 지우기',
   'settings.installApp': '앱 설치',
   'offline.readySub': '앱과 도구가 이 기기에 캐시되어 있습니다.',
-  'offline.installed': 'TextPolish가 오프라인 사용을 위해 설치되었습니다.',
+  'offline.installed': 'OriginLocal3가 오프라인 사용을 위해 설치되었습니다.',
 
   'palette.trigger': '화면 또는 도구로 이동',
   'palette.triggerAria': '명령 팔레트 열기 (Ctrl+K)',
@@ -442,7 +442,7 @@ export const ko: TranslationDict = {
   'opt.mergePdfs.label': '선택한 PDF를 하나의 파일로 병합',
   'opt.stripMetadata.label': 'PDF에서 식별 메타데이터 제거',
 
-  'nav.homeAria': 'TextPolish 홈',
+  'nav.homeAria': 'OriginLocal3 홈',
   'nav.breadcrumbAria': '이동 경로',
   'onboarding.ariaLabel': '빠른 시작 안내',
   'files.addedListAria': '추가된 파일',
@@ -468,7 +468,7 @@ export const ko: TranslationDict = {
   'engine.docxBuild': 'Word (.docx) 파일 생성 중…',
   'err.docxRead': '"{name}" 파일을 읽을 수 없습니다. 손상되었거나 올바른 .docx 파일이 아닙니다.',
   'err.unsupportedText': '지원하지 않는 텍스트 형식: {name}',
-  'err.pdfEncrypted': '"{name}" 파일은 암호화되었거나 권한 제한이 있어 TextPolish에서 처리할 수 없습니다. 비밀번호 없이 열 수 있다면 "인쇄 → PDF로 저장"으로 다시 저장하거나 PDF 도구에서 제한을 해제한 뒤 다시 시도하세요.',
+  'err.pdfEncrypted': '"{name}" 파일은 암호화되었거나 권한 제한이 있어 OriginLocal3에서 처리할 수 없습니다. 비밀번호 없이 열 수 있다면 "인쇄 → PDF로 저장"으로 다시 저장하거나 PDF 도구에서 제한을 해제한 뒤 다시 시도하세요.',
   'err.splitTooLarge': '"{name}" 파일을 분할하면 각 페이지 파일에 글꼴과 이미지가 반복 포함되어 출력이 {limit}MB를 초과합니다. 필요한 페이지만 "페이지 추출"로 가져오세요.',
   'err.pdfInvalid': '"{name}" 파일이 손상되었거나 올바른 PDF가 아닙니다.',
   'err.pdfZeroPages': '"{name}" 파일에 페이지가 없습니다(0페이지).',
@@ -522,20 +522,20 @@ export const ko: TranslationDict = {
   'sum.referenceSorter': '{kept}개 참고문헌을 정렬했습니다(유사 중복 {near}쌍 표시).',
   'sum.submissionPack': '{count}개 결과물을 submission-pack.zip으로 묶었습니다.',
 
-  'about.title': 'TextPolish 소개',
+  'about.title': 'OriginLocal3 소개',
   'about.p1':
     '대부분의 온라인 PDF 및 문서 유틸리티는 미발표 논문, 채점용 과제, 원고 초안을 알 수 없는 원격 서버에 업로드하도록 요구합니다.',
   'about.p2':
-    'TextPolish는 최신 브라우저만으로 이러한 작업을 사용자의 기기에서 직접 수행할 수 있다는 단순한 전제 위에 만들어진 독립 오픈 소스 프로젝트입니다.',
+    'OriginLocal3는 최신 브라우저만으로 이러한 작업을 사용자의 기기에서 직접 수행할 수 있다는 단순한 전제 위에 만들어진 독립 오픈 소스 프로젝트입니다.',
   'about.principlesTitle': '설계 원칙',
   'about.principle1': "로컬 우선: 브라우저 Content-Security-Policy(connect-src 'none')로 업로드 0바이트를 강제합니다.",
   'about.principle2': '정직한 한계 표시: 과장된 AI 주장이나 숨겨진 OCR 없이 용량 초과 및 스캔 PDF 경고를 명확히 알립니다.',
   'about.principle3': '접근성과 오프라인 지원: 키보드 탐색, 고대비를 포함한 5가지 테마, 7개 언어 및 오프라인 사용을 지원합니다.',
   'about.sourceTitle': '소스 코드 및 후원',
-  'about.sourceP': 'TextPolish는 GitHub에서 MIT 라이선스로 공개된 오픈 소스 소프트웨어입니다. 버그 제보, 번역 및 기여를 환영합니다.',
+  'about.sourceP': 'OriginLocal3는 GitHub에서 MIT 라이선스로 공개된 오픈 소스 소프트웨어입니다. 버그 제보, 번역 및 기여를 환영합니다.',
 
   'privacy.title': '개인정보 처리방침',
-  'privacy.lead': 'TextPolish는 모든 문서 도구를 웹 브라우저 내부에서 로컬로 실행합니다. 파일, 텍스트, 인용 데이터는 어떤 서버로도 전송되지 않습니다.',
+  'privacy.lead': 'OriginLocal3는 모든 문서 도구를 웹 브라우저 내부에서 로컬로 실행합니다. 파일, 텍스트, 인용 데이터는 어떤 서버로도 전송되지 않습니다.',
   'privacy.enforceTitle': '기술적 보장 방식',
   'privacy.enforce1': "Content-Security-Policy에서 connect-src 'none'을 설정해 브라우저가 외부 fetch 및 XHR 요청을 차단합니다.",
   'privacy.enforce2': '분석 스크립트, 광고, 서드파티 CDN, 외부 폰트 요청이 전혀 없습니다.',
@@ -547,24 +547,24 @@ export const ko: TranslationDict = {
   'privacy.reportP': '"문제 신고" 링크는 파일이나 개인정보를 첨부하지 않고 새 탭에서 GitHub 이슈 페이지를 엽니다.',
 
   'terms.title': '이용약관',
-  'terms.lead': 'TextPolish는 로컬 문서 도구가 필요한 학생, 연구자, 학자, 저술가에게 무료로 제공됩니다.',
+  'terms.lead': 'OriginLocal3는 로컬 문서 도구가 필요한 학생, 연구자, 학자, 저술가에게 무료로 제공됩니다.',
   'terms.ownershipTitle': '파일 소유권',
-  'terms.ownershipP': 'TextPolish에서 연 파일은 기기를 벗어나지 않습니다. 프로젝트는 사용자의 문서를 수신·저장하거나 권리를 주장하지 않습니다.',
+  'terms.ownershipP': 'OriginLocal3에서 연 파일은 기기를 벗어나지 않습니다. 프로젝트는 사용자의 문서를 수신·저장하거나 권리를 주장하지 않습니다.',
   'terms.warrantyTitle': '무보증',
   'terms.warrantyP':
-    'TextPolish는 MIT 라이선스에 따라 어떤 보증도 없이 "있는 그대로" 제공됩니다. 원본 파일 백업을 유지하고 제출 전 내보낸 PDF, 인용, 가리기 결과 및 분량을 직접 확인하세요.',
+    'OriginLocal3는 MIT 라이선스에 따라 어떤 보증도 없이 "있는 그대로" 제공됩니다. 원본 파일 백업을 유지하고 제출 전 내보낸 PDF, 인용, 가리기 결과 및 분량을 직접 확인하세요.',
   'terms.respTitle': '사용자 책임',
   'terms.respP': '처리하는 파일에 대한 권한 확인과 결과물 검토는 사용자의 책임입니다.',
 
   'contact.title': '문의',
   'contact.lead':
-    'TextPolish에는 웹 양식이나 외부 네트워크 요청이 없습니다. 버그 제보, 기능 제안 또는 번역 기여는 GitHub 이슈를 이용해 주세요.',
+    'OriginLocal3에는 웹 양식이나 외부 네트워크 요청이 없습니다. 버그 제보, 기능 제안 또는 번역 기여는 GitHub 이슈를 이용해 주세요.',
   'contact.issueBtn': 'GitHub 이슈 열기',
   'contact.repoBtn': 'GitHub에서 소스 보기',
   'contact.note': '비공개 학생 과제나 연구 문서는 민감 정보를 가리지 않은 채로 이슈에 첨부하지 마세요.',
 
   'changelog.title': '변경 이력',
-  'changelog.lead': 'TextPolish의 주요 업데이트 내역입니다.',
+  'changelog.lead': 'OriginLocal3의 주요 업데이트 내역입니다.',
 
   'notfound.title': '페이지를 찾을 수 없습니다',
   'notfound.lead': '요청하신 페이지가 이 사이트에 존재하지 않습니다.',
@@ -586,7 +586,7 @@ export const ko: TranslationDict = {
   'prog.cleaningFile': '{name} 정리 중…',
   'prog.processingFile': '{name} 처리 중…',
   'note.scannedPdfPreview':
-    '이 PDF에서 텍스트를 찾지 못했습니다.\n\n이미지로 구성된 스캔 PDF일 수 있습니다. TextPolish는 내장된 텍스트 레이어만 추출하며 OCR을 실행하지 않습니다.',
+    '이 PDF에서 텍스트를 찾지 못했습니다.\n\n이미지로 구성된 스캔 PDF일 수 있습니다. OriginLocal3는 내장된 텍스트 레이어만 추출하며 OCR을 실행하지 않습니다.',
   'note.citationEmptyPrompt':
     '위 설정란에 BibTeX 항목 또는 한 줄당 하나의 참고문헌을 붙여넣으세요.\n\n참고: 생성된 인용문은 항상 소속 기관의 공식 스타일 가이드로 검토하세요.',
   'note.citationNotice':
@@ -605,7 +605,7 @@ export const ko: TranslationDict = {
   'prev.identical': '(두 파일이 동일합니다.)',
   'prev.truncated': '… (미리보기에서 생략됨)',
   'prev.moreDiffLines': '… (내보낸 보고서에 {count}줄 더 있음)',
-  'prev.wcTitle': 'TextPolish — 단어 수 보고서',
+  'prev.wcTitle': 'OriginLocal3 — 단어 수 보고서',
   'prev.filesAnalysed': '분석 파일 수: {value}',
   'prev.wcWords': '단어 수:      {count}',
   'prev.wcChars': '문자 수:      {total} (공백 제외 {noSpaces})',
@@ -619,7 +619,7 @@ export const ko: TranslationDict = {
   'prev.overByWords': '{diff}단어 초과 (한도: {limit})',
   'prev.underByWords': '{diff}단어 미만 (한도: {limit})',
   'prev.exactWords': '정확히 일치 ({limit}단어)',
-  'prev.lcTitle': 'TextPolish — 분량 한도 보고서',
+  'prev.lcTitle': 'OriginLocal3 — 분량 한도 보고서',
   'prev.lcModePages': '페이지 한도',
   'prev.lcModeWords': '단어 한도',
   'prev.lcModeLine': '모드: {mode} (최대 {limit})',
@@ -635,7 +635,7 @@ export const ko: TranslationDict = {
   'prev.lcOverallOver': '한도를 {diff} 초과 ({total} / {limit}).',
   'prev.lcOverallUnder': '한도보다 {diff} 여유 ({total} / {limit}).',
   'prev.lcOverallExact': '한도와 일치 ({limit}).',
-  'prev.rbTitle': 'TextPolish — 가독성 보고서 (영어 전용)',
+  'prev.rbTitle': 'OriginLocal3 — 가독성 보고서 (영어 전용)',
   'prev.rbEase': 'Flesch 읽기 지수:   {score} (높을수록 읽기 쉬움)',
   'prev.rbGrade': 'Flesch-Kincaid 등급:{grade}',
   'prev.rbAvgSentence': '평균 문장 길이:     {avg}단어',
@@ -696,7 +696,7 @@ export const ko: TranslationDict = {
   'prev.refSimilar': '- [{pct}% 유사]',
   'prev.refSortedHeader': '=== 정렬된 목록 (미리보기) ===',
   'prev.refScanCap': '… (유사도 검사는 처음 {limit}개 항목으로 제한됨)',
-  'prev.packManifestTitle': 'TextPolish — 제출 패키지 목록',
+  'prev.packManifestTitle': 'OriginLocal3 — 제출 패키지 목록',
   'prev.packLocal': '브라우저에서 100% 로컬 처리됨.',
   'prev.packIncluded': '포함된 파일:',
   'prev.packCleanedText': '- 정리된 텍스트: {name}',

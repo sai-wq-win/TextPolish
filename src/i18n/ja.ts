@@ -1,11 +1,11 @@
 import type { TranslationDict } from './en';
 
 export const ja: TranslationDict = {
-  'app.name': 'TextPolish',
+  'app.name': 'OriginLocal3',
   'app.badge.zeroBytes': 'アップロード 0 バイト',
   'app.skipToContent': '本文へ移動',
   'app.skipToWorkspace': 'ワークスペースへ移動',
-  'app.noscript': 'TextPolish はブラウザ内でファイルをローカル処理するため、JavaScript が必要です。',
+  'app.noscript': 'OriginLocal3 はブラウザ内でファイルをローカル処理するため、JavaScript が必要です。',
   'app.openWorkspace': 'ワークスペースを開く',
   'app.language': '言語',
   'app.search.placeholder': '画面やツールを検索…',
@@ -141,7 +141,7 @@ export const ja: TranslationDict = {
 
   'landing.support.title': 'オープンソースと支援',
   'landing.support.body':
-    'TextPolish は MIT ライセンスのもと独立して維持されている無料のオープンソースソフトウェアです。ソースコードの確認、バグ報告、改善提案を GitHub で受け付けています。',
+    'OriginLocal3 は MIT ライセンスのもと独立して維持されている無料のオープンソースソフトウェアです。ソースコードの確認、バグ報告、改善提案を GitHub で受け付けています。',
   'landing.support.githubLink': 'GitHub リポジトリを見る',
   'landing.support.donateNote': 'MIT ライセンスのもと GitHub で維持されている独立オープンソースプロジェクトです。',
   'landing.footer.tagline': 'ローカルブラウザ文書ワークスペース · MIT オープンソース',
@@ -303,7 +303,7 @@ export const ja: TranslationDict = {
   'settings.clearRecent': '履歴を消去',
   'settings.installApp': 'アプリをインストール',
   'offline.readySub': 'アプリ本体とツールはこの端末にキャッシュされています。',
-  'offline.installed': 'TextPolish をオフライン用アプリとしてインストールしました。',
+  'offline.installed': 'OriginLocal3 をオフライン用アプリとしてインストールしました。',
 
   'palette.trigger': '画面やツールへ移動',
   'palette.triggerAria': 'コマンドパレットを開く (Ctrl+K)',
@@ -442,7 +442,7 @@ export const ja: TranslationDict = {
   'opt.mergePdfs.label': '選択した PDF を 1 つに結合する',
   'opt.stripMetadata.label': 'PDF の識別用メタデータを削除する',
 
-  'nav.homeAria': 'TextPolish ホーム',
+  'nav.homeAria': 'OriginLocal3 ホーム',
   'nav.breadcrumbAria': 'パンくずリスト',
   'onboarding.ariaLabel': 'クイックスタートガイド',
   'files.addedListAria': '追加されたファイル',
@@ -468,7 +468,7 @@ export const ja: TranslationDict = {
   'engine.docxBuild': 'Word (.docx) を生成中…',
   'err.docxRead': '「{name}」を読み込めませんでした。破損しているか、有効な .docx ファイルではありません。',
   'err.unsupportedText': '未対応のテキスト形式です: {name}',
-  'err.pdfEncrypted': '「{name}」は暗号化されているか権限制限が設定されており、TextPolish では処理できません。パスワードなしで開ける場合は「印刷 → PDF として保存」で保存し直すか、PDF ツールで制限を解除してからもう一度お試しください。',
+  'err.pdfEncrypted': '「{name}」は暗号化されているか権限制限が設定されており、OriginLocal3 では処理できません。パスワードなしで開ける場合は「印刷 → PDF として保存」で保存し直すか、PDF ツールで制限を解除してからもう一度お試しください。',
   'err.splitTooLarge': '「{name}」を分割すると出力が {limit} MB を超えます。各ページのファイルにフォントや画像が重複して含まれるためです。必要なページだけを「ページ抽出」で取り出してください。',
   'err.pdfInvalid': '「{name}」は破損しているか、有効な PDF ではありません。',
   'err.pdfZeroPages': '「{name}」にはページがありません（0 ページ）。',
@@ -522,20 +522,20 @@ export const ja: TranslationDict = {
   'sum.referenceSorter': '{kept} 件の文献を並べ替えました（類似候補 {near} 組）。',
   'sum.submissionPack': '{count} 件の出力を submission-pack.zip にまとめました。',
 
-  'about.title': 'TextPolish について',
+  'about.title': 'OriginLocal3 について',
   'about.p1':
     '多くのオンライン PDF・文書ツールでは、未発表の論文や採点前の課題、執筆中の原稿を外部サーバーへアップロードする必要があります。',
   'about.p2':
-    'TextPolish は「現代のブラウザならこれらの処理をすべて端末内で完結できる」という前提で構築された、独立したオープンソースの作業空間です。',
+    'OriginLocal3 は「現代のブラウザならこれらの処理をすべて端末内で完結できる」という前提で構築された、独立したオープンソースの作業空間です。',
   'about.principlesTitle': '設計方針',
   'about.principle1': 'ローカル優先: Content-Security-Policy (connect-src \'none\') により外部送信を行いません。',
   'about.principle2': '誠実な仕様表示: 根拠のない AI 表記や隠れた OCR は行わず、容量超過やスキャン PDF には明確な警告を表示します。',
   'about.principle3': 'アクセシブルかつオフライン対応: キーボード操作、ハイコントラストを含む5つのテーマ、7言語、オフライン利用に対応しています。',
   'about.sourceTitle': 'ソースコードと支援',
-  'about.sourceP': 'TextPolish は GitHub で公開されている MIT ライセンスのオープンソースソフトウェアです。バグ報告や翻訳への貢献を歓迎します。',
+  'about.sourceP': 'OriginLocal3 は GitHub で公開されている MIT ライセンスのオープンソースソフトウェアです。バグ報告や翻訳への貢献を歓迎します。',
 
   'privacy.title': 'プライバシーポリシー',
-  'privacy.lead': 'TextPolish はすべての文書ツールをブラウザ内でローカル実行します。ファイルや文章、引用データがサーバーへ送信されることはありません。',
+  'privacy.lead': 'OriginLocal3 はすべての文書ツールをブラウザ内でローカル実行します。ファイルや文章、引用データがサーバーへ送信されることはありません。',
   'privacy.enforceTitle': '仕組みと技術的保証',
   'privacy.enforce1': 'Content-Security-Policy で connect-src \'none\' を指定し、ブラウザレベルで外部への fetch / XHR 通信を遮断しています。',
   'privacy.enforce2': 'アクセス解析スクリプト、広告、外部 CDN、外部フォントリクエストは一切含まれていません。',
@@ -547,24 +547,24 @@ export const ja: TranslationDict = {
   'privacy.reportP': '「問題を報告」リンクは、ファイルや個人情報を添付せずに GitHub の Issue 画面を新しいタブで開きます。',
 
   'terms.title': '利用規約',
-  'terms.lead': 'TextPolish は、ローカルで文書を処理したい学生、研究者、学者、執筆者のために無償で提供されています。',
+  'terms.lead': 'OriginLocal3 は、ローカルで文書を処理したい学生、研究者、学者、執筆者のために無償で提供されています。',
   'terms.ownershipTitle': 'ファイルの所有権',
-  'terms.ownershipP': 'TextPolish で開いたファイルは端末外に出ません。当プロジェクトが文書を受信・保存したり権利を主張したりすることはありません。',
+  'terms.ownershipP': 'OriginLocal3 で開いたファイルは端末外に出ません。当プロジェクトが文書を受信・保存したり権利を主張したりすることはありません。',
   'terms.warrantyTitle': '無保証',
   'terms.warrantyP':
-    'TextPolish は MIT ライセンスのもと「現状のまま」無保証で提供されます。元ファイルのバックアップを保ち、提出前に書き出した PDF・引用・マスク結果・語数を必ずご自身で確認してください。',
+    'OriginLocal3 は MIT ライセンスのもと「現状のまま」無保証で提供されます。元ファイルのバックアップを保ち、提出前に書き出した PDF・引用・マスク結果・語数を必ずご自身で確認してください。',
   'terms.respTitle': '利用者の責任',
   'terms.respP': '処理するファイルの権利確認および出力結果の最終確認は利用者ご自身の責任で行ってください。',
 
   'contact.title': 'お問い合わせ',
   'contact.lead':
-    'TextPolish には問い合わせフォームや外部通信機能がありません。不具合報告、機能提案、翻訳の提供は GitHub の Issue からお寄せください。',
+    'OriginLocal3 には問い合わせフォームや外部通信機能がありません。不具合報告、機能提案、翻訳の提供は GitHub の Issue からお寄せください。',
   'contact.issueBtn': 'GitHub Issue を開く',
   'contact.repoBtn': 'GitHub でソースを見る',
   'contact.note': '公開の Issue には個人情報や未公開の学生・研究文書を貼り付けないようご注意ください。',
 
   'changelog.title': '更新履歴',
-  'changelog.lead': 'TextPolish の主な変更点。',
+  'changelog.lead': 'OriginLocal3 の主な変更点。',
 
   'notfound.title': 'ページが見つかりません',
   'notfound.lead': '指定されたページはこのサイトに存在しません。',
@@ -586,7 +586,7 @@ export const ja: TranslationDict = {
   'prog.cleaningFile': '{name} を整形しています…',
   'prog.processingFile': '{name} を処理しています…',
   'note.scannedPdfPreview':
-    'この PDF からテキストが見つかりませんでした。\n\n画像のみのスキャン PDF の可能性があります。TextPolish は埋め込みテキストのみを抽出し、OCR 処理は行いません。',
+    'この PDF からテキストが見つかりませんでした。\n\n画像のみのスキャン PDF の可能性があります。OriginLocal3 は埋め込みテキストのみを抽出し、OCR 処理は行いません。',
   'note.citationEmptyPrompt':
     '上の設定欄に BibTeX または 1 行 1 件の参考文献を貼り付けてください。\n\n注意: 出力結果は所属機関のスタイルガイドと照合してください。',
   'note.citationNotice':
@@ -605,7 +605,7 @@ export const ja: TranslationDict = {
   'prev.identical': '（ファイルの内容は同一です）',
   'prev.truncated': '…（プレビューでは省略されています）',
   'prev.moreDiffLines': '…（書き出しレポートにはさらに {count} 行あります）',
-  'prev.wcTitle': 'TextPolish — 単語数レポート',
+  'prev.wcTitle': 'OriginLocal3 — 単語数レポート',
   'prev.filesAnalysed': '解析ファイル数: {value}',
   'prev.wcWords': '単語数:         {count}',
   'prev.wcChars': '文字数:         {total}（空白なし {noSpaces}）',
@@ -619,7 +619,7 @@ export const ja: TranslationDict = {
   'prev.overByWords': '{diff} 語超過（上限: {limit}）',
   'prev.underByWords': '上限まで残り {diff} 語（上限: {limit}）',
   'prev.exactWords': '上限ちょうど（{limit} 語）',
-  'prev.lcTitle': 'TextPolish — 上限チェックレポート',
+  'prev.lcTitle': 'OriginLocal3 — 上限チェックレポート',
   'prev.lcModePages': 'ページ上限',
   'prev.lcModeWords': '単語数上限',
   'prev.lcModeLine': 'モード: {mode}（上限 {limit}）',
@@ -635,7 +635,7 @@ export const ja: TranslationDict = {
   'prev.lcOverallOver': '上限を {diff} 超過（{total} / {limit}）。',
   'prev.lcOverallUnder': '上限まで {diff} の余裕（{total} / {limit}）。',
   'prev.lcOverallExact': '上限と一致（{limit}）。',
-  'prev.rbTitle': 'TextPolish — 可読性レポート（英語のみ）',
+  'prev.rbTitle': 'OriginLocal3 — 可読性レポート（英語のみ）',
   'prev.rbEase': 'Flesch 読みやすさ:   {score}（高いほど読みやすい）',
   'prev.rbGrade': 'Flesch-Kincaid 学年: {grade}',
   'prev.rbAvgSentence': '平均文長:            {avg} 語',
@@ -696,7 +696,7 @@ export const ja: TranslationDict = {
   'prev.refSimilar': '- [一致度 {pct}%]',
   'prev.refSortedHeader': '=== 並び替え後リスト（抜粋） ===',
   'prev.refScanCap': '…（類似判定は先頭 {limit} 件までに制限されています）',
-  'prev.packManifestTitle': 'TextPolish — 提出パッケージ一覧',
+  'prev.packManifestTitle': 'OriginLocal3 — 提出パッケージ一覧',
   'prev.packLocal': 'ブラウザ内ローカル処理（100% オフライン）。',
   'prev.packIncluded': '収録ファイル:',
   'prev.packCleanedText': '- 整形済みテキスト: {name}',
