@@ -45,4 +45,25 @@
   --toast-text: oklch(15% 0.028 266);
   --grid-tint: rgb(160 190 255 / 0.045);
   --glow-tint: rgb(125 165 255 / 0.08);
+
+  --hero-wash-1: rgb(125 165 255 / 0.09);
+  --hero-wash-2: rgb(190 210 255 / 0.05);
+  --hero-sheet-bg: oklch(25.5% 0.02 266);
+  --hero-sheet-border: oklch(34% 0.025 264);
+  --hero-sheet-line: oklch(45% 0.025 264);
+  --hero-quill-body: #e2e8ff;
+  --hero-quill-rib: #8b9bc4;
+
+  --tone-writers-bg: rgb(167 139 250 / 0.18);
+  --tone-writers-fg: #c4b5fd;
+  --tone-researchers-bg: rgb(74 222 154 / 0.16);
+  --tone-researchers-fg: #6ee7b7;
+  --tone-students-bg: rgb(125 165 255 / 0.18);
+  --tone-students-fg: #a5c0ff;
+  --tone-professionals-bg: rgb(245 185 99 / 0.18);
+  --tone-professionals-fg: #fcd34d;
+  --tone-analysts-bg: rgb(56 189 248 / 0.16);
+  --tone-analysts-fg: #7dd3fc;
+  --tone-business-bg: rgb(147 197 253 / 0.16);
+  --tone-business-fg: #bfdbfe;
 }

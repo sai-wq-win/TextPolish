@@ -1,50 +1,70 @@
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Hallmark stone paper ladder (#FAFAF9 / #F2F2F0 / #E9E9E6) + vermilion accent */
-  --bg: #fafaf9;
-  --surface: #fafaf9;
+  --bg: #f8f6f2;
+  --surface: #fcfbf9;
   --surface-elevated: #ffffff;
-  --surface-subtle: #f2f2f0;
-  --surface-hover: #e9e9e6;
-  --border: #e4e4e0;
-  --border-strong: #d4d4cf;
-  --text: #0f0f0e;
-  --text-2: #3a3a37;
-  --muted: #5c5c57;
+  --surface-subtle: #f1efe9;
+  --surface-hover: #e9e6de;
+  --border: #e6e3da;
+  --border-strong: #d3cfc4;
+  --text: #162138;
+  --text-2: #4c5568;
+  --muted: #687082;
 
-  /* Darkened vermilion for WCAG AA button/link text, vivid #FC4C02 for brand slash/caret/focus */
-  --accent: #c93b00;
-  --accent-hover: #ab3200;
-  --accent-signal: #fc4c02;
-  --accent-soft: rgb(252 76 2 / 0.1);
+  /* Dark navy editorial accent with WCAG AA contrast */
+  --accent: #1b3879;
+  --accent-hover: #132a5e;
+  --accent-signal: #23458f;
+  --accent-soft: rgb(27 56 121 / 0.08);
   --on-accent: #ffffff;
-  --focus-ring: #fc4c02;
+  --focus-ring: #23458f;
 
-  /* Seamless dark ink band (for landing showcase / footer matching Hallmark) */
-  --ink-band: #121211;
-  --ink-band-raise: #1c1c1a;
-  --ink-band-hover: #262624;
-  --on-ink: #f5f5f3;
-  --on-ink-2: #c9c9c4;
-  --on-ink-muted: #989892;
-  --on-ink-line: rgb(245 245 243 / 0.14);
-  --on-ink-line-2: rgb(245 245 243 / 0.24);
+  --ink-band: #162138;
+  --ink-band-raise: #1e2b47;
+  --ink-band-hover: #273759;
+  --on-ink: #f8f6f2;
+  --on-ink-2: #cfd5e2;
+  --on-ink-muted: #98a2b7;
+  --on-ink-line: rgb(248 246 242 / 0.14);
+  --on-ink-line-2: rgb(248 246 242 / 0.24);
 
   --danger: #b4232a;
   --danger-soft: rgb(229 72 77 / 0.11);
-  --success: #13703b;
-  --success-soft: rgb(31 157 85 / 0.12);
-  --warning: #8f4700;
+  --success: #18794e;
+  --success-soft: rgb(24 121 78 / 0.12);
+  --warning: #924b08;
   --warning-soft: rgb(217 119 6 / 0.12);
 
-  --shadow-sm: 0 1px 2px rgb(15 15 14 / 0.06), 0 0 0 1px rgb(15 15 14 / 0.06);
-  --shadow-md: 0 1px 2px rgb(15 15 14 / 0.05), 0 18px 40px -22px rgb(15 15 14 / 0.28), 0 0 0 1px rgb(15 15 14 / 0.06);
-  --shadow-card: 0 2px 4px rgb(15 15 14 / 0.06), 0 26px 52px -26px rgb(15 15 14 / 0.34), 0 0 0 1px rgb(15 15 14 / 0.07);
-  --inset-lit: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  --shadow-sm: 0 1px 2px rgb(22 33 56 / 0.04), 0 0 0 1px rgb(22 33 56 / 0.04);
+  --shadow-md: 0 2px 6px rgb(22 33 56 / 0.05), 0 12px 28px -16px rgb(22 33 56 / 0.14);
+  --shadow-card: 0 1px 3px rgb(22 33 56 / 0.04), 0 8px 20px -12px rgb(22 33 56 / 0.08);
+  --inset-lit: inset 0 1px 0 rgb(255 255 255 / 0.9);
 
-  --backdrop: rgb(15 15 14 / 0.46);
-  --toast-bg: #121211;
-  --toast-text: #f5f5f3;
-  --grid-tint: rgb(15 15 14 / 0.045);
-  --glow-tint: rgb(252 76 2 / 0.075);
+  --backdrop: rgb(22 33 56 / 0.42);
+  --toast-bg: #162138;
+  --toast-text: #f8f6f2;
+  --grid-tint: rgb(22 33 56 / 0.04);
+  --glow-tint: rgb(199 170 132 / 0.16);
+
+  /* Hero artwork & pastel workspace icon badges */
+  --hero-wash-1: #efe7dc;
+  --hero-wash-2: #f4eee4;
+  --hero-sheet-bg: #ffffff;
+  --hero-sheet-border: #e5e1d8;
+  --hero-sheet-line: #d4d7de;
+  --hero-quill-body: #162138;
+  --hero-quill-rib: #42516e;
+
+  --tone-writers-bg: #ede9fc;
+  --tone-writers-fg: #4b39a8;
+  --tone-researchers-bg: #e5f4ec;
+  --tone-researchers-fg: #1b7449;
+  --tone-students-bg: #e8eefb;
+  --tone-students-fg: #2b4aa3;
+  --tone-professionals-bg: #fcecd9;
+  --tone-professionals-fg: #bf5a18;
+  --tone-analysts-bg: #e4f2f1;
+  --tone-analysts-fg: #1b6b64;
+  --tone-business-bg: #e6ecf7;
+  --tone-business-fg: #243f75;
 }

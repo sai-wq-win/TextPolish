@@ -1,5 +1,4 @@
-/* Hallmark · job: process text, PDFs, and citations locally · shape: Studio Workbench · genre: modern-minimal · theme: TextPolish Light (Hallmark paper + vermilion), Paper, Dark (Console), Midnight (Dusk), High Contrast · axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.8.0
- * Reference architecture adapted from https://github.com/nutlope/hallmark (MIT). Self-hosted OFL fonts for CSP connect-src 'none'; workspace sidebar + mobile tabbar kept for 5-view / 18-tool state parity. */
+/* Self-hosted OFL fonts for CSP connect-src 'none' */
 
 :root {
   /* Typography with local CJK and Arabic fallbacks (no external font CDNs) */
@@ -40,7 +39,7 @@
   --section-gap: clamp(88px, 5vw + 3.5rem, 152px);
 
   /* Shell layout tracks */
-  --sidebar-width: 236px;
+  --sidebar-width: 224px;
   --topbar-height: 60px;
   --site-nav-h: 72px;
 

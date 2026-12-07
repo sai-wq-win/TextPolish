@@ -45,4 +45,25 @@
   --toast-text: #f6f3eb;
   --grid-tint: rgb(28 24 18 / 0.05);
   --glow-tint: rgb(27 94 56 / 0.06);
+
+  --hero-wash-1: rgb(212 203 184 / 0.52);
+  --hero-wash-2: rgb(224 216 200 / 0.42);
+  --hero-sheet-bg: #fbf9f3;
+  --hero-sheet-border: #dad2c1;
+  --hero-sheet-line: #c7bfae;
+  --hero-quill-body: #1f241f;
+  --hero-quill-rib: #4e594f;
+
+  --tone-writers-bg: #eae6f5;
+  --tone-writers-fg: #4a3b8c;
+  --tone-researchers-bg: #e1efe5;
+  --tone-researchers-fg: #1b5e38;
+  --tone-students-bg: #e4eaf3;
+  --tone-students-fg: #2b477d;
+  --tone-professionals-bg: #f6e7d4;
+  --tone-professionals-fg: #9c4a12;
+  --tone-analysts-bg: #dfecea;
+  --tone-analysts-fg: #1d5d56;
+  --tone-business-bg: #e3e8f0;
+  --tone-business-fg: #263c63;
 }
