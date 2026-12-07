@@ -80,7 +80,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Career & Applications',
     shortLabel: 'Career',
     description: 'ATS checks, resume/CV preparation, cover letters, and application tracking.',
-    toolIds: []
+    toolIds: ['ats-analyzer', 'resume-studio', 'cover-letter-studio', 'application-tracker']
   },
   {
     id: 'academic-formatting',
@@ -120,7 +120,11 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'bibtex-cleaner': ['BIB'],
   'citation-formatter': ['BIB', 'TXT', 'MD', 'Paste'],
   'reference-sorter': ['TXT', 'MD', 'DOCX', 'BIB'],
-  'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX']
+  'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX'],
+  'ats-analyzer': ['PDF', 'DOCX', 'MD', 'TXT'],
+  'resume-studio': ['PDF', 'DOCX', 'MD'],
+  'cover-letter-studio': ['PDF', 'DOCX', 'TXT'],
+  'application-tracker': ['CSV', 'JSON', 'MD']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

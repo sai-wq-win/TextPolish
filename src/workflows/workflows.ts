@@ -4,7 +4,8 @@ export type WorkflowId =
   | 'prepare-paper'
   | 'clean-references'
   | 'prepare-pdf-submission'
-  | 'check-limits';
+  | 'check-limits'
+  | 'career-application';
 
 export interface WorkflowStep {
   toolId: string;
@@ -58,6 +59,17 @@ export const GUIDED_WORKFLOWS: GuidedWorkflow[] = [
     steps: [
       { toolId: 'count-words', labelKey: 'workflow.checkLimits.step1' },
       { toolId: 'limit-checker', labelKey: 'workflow.checkLimits.step2' }
+    ]
+  },
+  {
+    id: 'career-application',
+    titleKey: 'workflow.careerApp.title',
+    descKey: 'workflow.careerApp.desc',
+    steps: [
+      { toolId: 'resume-studio', labelKey: 'workflow.careerApp.step1' },
+      { toolId: 'ats-analyzer', labelKey: 'workflow.careerApp.step2' },
+      { toolId: 'cover-letter-studio', labelKey: 'workflow.careerApp.step3' },
+      { toolId: 'application-tracker', labelKey: 'workflow.careerApp.step4' }
     ]
   }
 ];

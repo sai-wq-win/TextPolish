@@ -64,7 +64,18 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const SUPPORTED_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.jpg', '.jpeg', '.png', '.bib']);
+const SUPPORTED_EXTS = new Set([
+  '.pdf',
+  '.txt',
+  '.md',
+  '.docx',
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.bib',
+  '.json',
+  '.csv'
+]);
 const GOALS_KEY = 'textpolish-goals';
 const ONBOARDING_KEY = 'textpolish-onboarding-dismissed';
 const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];

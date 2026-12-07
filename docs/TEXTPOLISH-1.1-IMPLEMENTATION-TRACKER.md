@@ -8,11 +8,11 @@
 
 | Status | Count |
 | --- | ---: |
-| `VERIFIED` | 8 |
+| `VERIFIED` | 12 |
 | `TESTED` | 0 |
 | `IMPLEMENTED` | 0 |
 | `IN PROGRESS` | 0 |
-| `NOT STARTED` | 16 |
+| `NOT STARTED` | 12 |
 | `DEFERRED` | 0 |
 | **Total tracked items** | **24** |
 
@@ -46,10 +46,10 @@
 
 | ID | Feature / Audit Item | Status | Target Files | Unit Tests | E2E / Browser Verification | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| C3-01 | ATS Resume Analyzer (transparent rule-based section, keyword coverage, quantify/action-verb, formatting/extractability audit — zero fabricated predictions) | `NOT STARTED` | `src/tools/ats-analyzer.ts`, `src/tools/ats-analyzer.test.ts` | Unit tests for JD matching, section checks & edge cases | Playwright E2E ATS analysis + report download | Supports pasted resume + JD or uploaded `.txt`/`.md`/`.docx`/`.pdf` |
-| C3-02 | Resume / CV Studio (structured sections, chronological & academic CV modes, live preview, PDF & DOCX export) | `NOT STARTED` | `src/tools/resume-studio.ts`, `src/tools/resume-studio.test.ts`, `src/utils/docx-writer.ts` | Unit tests for layout, PDF validity & DOCX export | Playwright E2E resume export + PDF readability check | Single/multi-page PDF + clean DOCX via `pdf-lib` & `fflate` |
-| C3-03 | Cover Letter Studio (structured role/company/tone builder + preview & TXT/DOCX/PDF export) | `NOT STARTED` | `src/tools/cover-letter-studio.ts`, `src/tools/cover-letter-studio.test.ts` | Unit tests for field validation & output formats | Playwright E2E cover letter export | No fake AI claims; deterministic structured templates |
-| C3-04 | Application Toolkit & local Job Application Tracker (IndexedDB/localStorage persisted pipeline, CSV/JSON export & import) | `NOT STARTED` | `src/tools/application-tracker.ts`, `src/tools/application-tracker.test.ts` | Unit tests for CRUD/export/import sanitization | Playwright E2E persistence across reload | Strict schema validation, CSV formula injection protection |
+| C3-01 | ATS Resume Analyzer (transparent rule-based section, keyword coverage, quantify/action-verb, formatting/extractability audit — zero fabricated predictions) | `VERIFIED` | `src/tools/ats-analyzer.ts`, `src/tools/pdf-to-text.ts`, `src/tools/career-studio.test.ts` | `src/tools/career-studio.test.ts` | `e2e/chunk3-career-studio.spec.ts` on Chromium, Firefox, WebKit (`/` & `/TextPolish/`) | Shares `extractPdfTextPages` with `pdf-to-text` for offline CMap-bundled PDF parsing; transparent rule checklist + optional JD keyword match %. |
+| C3-02 | Resume / CV Studio (structured sections, chronological & academic CV modes, live preview, PDF & DOCX export) | `VERIFIED` | `src/tools/resume-studio.ts`, `src/utils/document-pdf.ts`, `src/utils/docx-writer.ts` | `src/tools/career-studio.test.ts` | `e2e/chunk3-career-studio.spec.ts` (PDF parsed & validated via `pdf-lib`) | Single-column US Letter & A4 PDF/DOCX/MD exports with `sanitizeForWinAnsi` guard and HTML-escaped sheet preview. |
+| C3-03 | Cover Letter Studio (structured role/company/tone builder + preview & TXT/DOCX/PDF export) | `VERIFIED` | `src/tools/cover-letter-studio.ts`, `src/utils/document-pdf.ts`, `src/utils/docx-writer.ts` | `src/tools/career-studio.test.ts` | `e2e/chunk3-career-studio.spec.ts` on all 3 engines (`/` & `/TextPolish/`) | Supports Concise, Academic, and Executive tones with `FieldValidationError` checks and PDF/DOCX/TXT export. |
+| C3-04 | Application Toolkit & local Job Application Tracker (localStorage persisted pipeline, CSV/JSON/MD export & import) | `VERIFIED` | `src/tools/application-tracker.ts`, `app/index.html`, `src/main.ts`, `src/workflows/workflows.ts` | `src/tools/career-studio.test.ts` | `e2e/chunk3-career-studio.spec.ts` (persistence across reload + CSV injection protection) | Neutralizes CSV formula prefixes (`=`, `+`, `-`, `@`), parses JSON/CSV safely, adds `#workflow=career-application`. |
 
 ---
 

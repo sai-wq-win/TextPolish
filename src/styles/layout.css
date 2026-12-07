@@ -3091,6 +3091,145 @@ body,
   font-style: italic;
 }
 
+/* Studio Previews (Career, Academic Formatting & Templates) */
+.studio-preview {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
+.studio-disclaimer {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-in);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.studio-check-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.studio-check {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--r-in);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-size: var(--text-xs);
+}
+
+.studio-check.is-pass {
+  border-inline-start: 3px solid var(--success);
+}
+
+.studio-check.is-warn {
+  border-inline-start: 3px solid var(--warning);
+}
+
+.studio-check span {
+  color: var(--text-2);
+}
+
+.studio-block {
+  font-size: var(--text-xs);
+  display: grid;
+  gap: 4px;
+}
+
+.studio-block p,
+.studio-block ul {
+  margin: 0;
+}
+
+.studio-block ul {
+  padding-inline-start: 1.25rem;
+}
+
+.studio-sheet {
+  padding: var(--space-4);
+  border-radius: var(--r-in);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  white-space: normal;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.studio-sheet .cv-head {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+}
+
+.studio-sheet h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.studio-sheet .cv-sub {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.studio-sheet .cv-sec {
+  display: grid;
+  gap: 6px;
+}
+
+.studio-sheet h4 {
+  margin: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+
+.studio-sheet .cv-role {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.studio-sheet ul {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.studio-table-wrap {
+  overflow-x: auto;
+  white-space: normal;
+  font-family: var(--font-sans);
+}
+
+.studio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.studio-table th,
+.studio-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+
+.studio-table th {
+  font-weight: 600;
+  color: var(--muted);
+}
+
 /* Support section */
 .support-section {
   border-top: 1px solid var(--border);

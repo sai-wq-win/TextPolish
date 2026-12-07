@@ -1,9 +1,12 @@
 import { t } from '../i18n';
 import { categoryOf, extOf } from '../utils/format';
+import { atsAnalyzerTool } from './ats-analyzer';
+import { applicationTrackerTool } from './application-tracker';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
+import { coverLetterStudioTool } from './cover-letter-studio';
 import { extractPagesTool } from './extract-pages';
 import { imagesToPdfTool } from './images-to-pdf';
 import { limitCheckerTool } from './limit-checker';
@@ -14,6 +17,7 @@ import { redactHelperTool } from './redact-helper';
 import { referenceSorterTool } from './reference-sorter';
 import { removePdfMetadataTool } from './remove-pdf-metadata';
 import { reorderPagesTool } from './reorder-pages';
+import { resumeStudioTool } from './resume-studio';
 import { rotateDeletePagesTool } from './rotate-delete-pages';
 import { splitPdfTool } from './split-pdf';
 import { submissionPackTool } from './submission-pack';
@@ -38,7 +42,11 @@ export const TOOLS: Tool[] = [
   bibtexCleanerTool,
   citationFormatterTool,
   referenceSorterTool,
-  submissionPackTool
+  submissionPackTool,
+  atsAnalyzerTool,
+  resumeStudioTool,
+  coverLetterStudioTool,
+  applicationTrackerTool
 ];
 
 export function getToolById(id: string): Tool | undefined {

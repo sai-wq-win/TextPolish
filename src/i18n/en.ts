@@ -160,6 +160,12 @@ export const en = {
   'workflow.checkLimits.desc': 'Measure detailed counts and verify exact over/under status against submission rules.',
   'workflow.checkLimits.step1': 'Count words, sentences, and Markdown sections',
   'workflow.checkLimits.step2': 'Verify word limits (TXT/MD/DOCX) or page limits (PDF)',
+  'workflow.careerApp.title': 'Prepare a job or fellowship application',
+  'workflow.careerApp.desc': 'Structure your resume or CV, run local ATS rule checks, write a cover letter, and log applications.',
+  'workflow.careerApp.step1': 'Build or format your Resume / CV in PDF or DOCX',
+  'workflow.careerApp.step2': 'Audit structure, quantified metrics, and JD keywords',
+  'workflow.careerApp.step3': 'Compose a tailored cover letter (.pdf, .docx, or .txt)',
+  'workflow.careerApp.step4': 'Save status and deadline in local Application tracker',
 
   // Workspace views
   'view.home.title': 'Home',
@@ -359,6 +365,14 @@ export const en = {
   'tool.reference-sorter.desc': 'Sort reference lists alphabetically and flag near-duplicates.',
   'tool.submission-pack.name': 'Submission pack',
   'tool.submission-pack.desc': 'Clean text, merge PDFs, and strip metadata into one ZIP.',
+  'tool.ats-analyzer.name': 'ATS resume analyzer',
+  'tool.ats-analyzer.desc': 'Rule-based resume structure, parseability, and keyword audit.',
+  'tool.resume-studio.name': 'Resume / CV studio',
+  'tool.resume-studio.desc': 'Build a clean single-column resume or academic CV and export PDF or DOCX.',
+  'tool.cover-letter-studio.name': 'Cover letter studio',
+  'tool.cover-letter-studio.desc': 'Compose structured cover letters and export clean PDF, DOCX, or TXT.',
+  'tool.application-tracker.name': 'Application tracker',
+  'tool.application-tracker.desc': 'Track applications locally with status, deadlines, and CSV/JSON export.',
 
   // Tool options (labels & choices)
   'opt.wordLimit.label': 'Word limit check (optional)',
