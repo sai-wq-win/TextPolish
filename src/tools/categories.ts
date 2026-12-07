@@ -95,9 +95,9 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     id: 'templates-blueprints',
     labelKey: 'cat.templatesBlueprints',
     descKey: 'cat.templatesBlueprints.desc',
-    label: 'Templates & Blueprints',
+    label: 'Templates',
     shortLabel: 'Templates',
-    description: 'Reusable structured document blueprints with local preview and export.',
+    description: 'Structured document templates with local preview and export.',
     toolIds: ['template-studio']
   }
 ];

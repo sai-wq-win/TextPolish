@@ -27,7 +27,7 @@ test('extracts PDF pages locally with zero external network requests', async ({ 
   });
 
   await page.goto('app/');
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
 
   const pdfBuffer = await buildSamplePdfBuffer(3);
   await page.locator('#file-input').setInputFiles({
@@ -59,7 +59,7 @@ test('extracts PDF pages locally with zero external network requests', async ({ 
 
 test('merges two PDFs after the production app has loaded and gone offline', async ({ page, context }) => {
   await page.goto('app/');
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
 
   // Allow the production service worker to install and cache the generated asset manifest.
   await page.evaluate(async () => {

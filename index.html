@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
-  <title>TextPolish — Local academic workspace for texts, PDFs, and references</title>
-  <meta name="description" content="A quiet, browser-only workspace for academic writing, citations, PDFs, and submission checks. Runs locally with no accounts and no uploads." />
+  <title>TextPolish — A better way to work with documents</title>
+  <meta name="description" content="Writing, research, careers and everyday document work. One focused local workspace with zero uploads." />
   <link rel="canonical" href="https://sai-wq-win.github.io/TextPolish/" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -16,119 +16,129 @@
     <div class="noscript-banner" data-i18n="app.noscript">TextPolish runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
 
-  <header class="site-header">
-    <div class="site-header-inner">
-      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
-        <span class="logo-slash" aria-hidden="true">/</span>
-        <span>TextPolish</span>
-      </a>
-      <nav class="site-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
-        <a href="#tools" data-i18n="nav.tools">Tools</a>
-        <a href="#workflows" data-i18n="nav.workflows">Workflows</a>
-        <a href="/about.html" data-i18n="nav.about">About</a>
-        <a href="/privacy.html" data-i18n="nav.privacy">Privacy</a>
-        <select class="lang-select" data-lang-select aria-label="Language"></select>
-        <a class="btn-primary" href="/app/" data-i18n="app.openWorkspace">Open workspace</a>
+  <div class="shell-frame">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="topbar-brand" href="/" data-i18n-aria-label="nav.homeAria" aria-label="TextPolish home">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.4 3.2c-4.7.2-9.6 2.8-12.5 7.4L4 19.6c-.2.5.3 1 .8.8l3.7-1.6c4.2-1.8 7.5-5.6 9.1-10.1l2.8-5.5ZM7.3 17.5l2.6-5.2c1.1 1.1 2.5 1.8 4.1 2l-6.7 3.2Z" />
+          </svg>
+          <span>TextPolish</span>
+        </a>
+
+        <nav class="topbar-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
+          <div class="header-dropdown-wrap">
+            <button id="nav-workspaces-btn" class="topbar-link" type="button" aria-haspopup="menu" aria-expanded="false">
+              <span data-i18n="nav.workspaces">Workspaces</span>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+            </button>
+            <div id="nav-workspaces-menu" class="header-dropdown-menu" role="menu" hidden></div>
+          </div>
+          <a class="topbar-link" href="/app/#view=tools" data-i18n="nav.allTools">All tools</a>
+          <a class="topbar-link" href="/app/#tool=template-studio" data-i18n="nav.templates">Templates</a>
+        </nav>
+      </div>
+
+      <div class="topbar-search-slot">
+        <div class="header-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="landing-header-search"
+            class="header-search-input"
+            type="search"
+            autocomplete="off"
+            data-i18n-placeholder="dash.search.headerPlaceholder"
+            placeholder="Search tools..."
+            data-i18n-aria-label="dash.search.headerPlaceholder"
+            aria-label="Search tools..."
+          />
+        </div>
+        <div id="landing-header-search-results" class="hero-search-dropdown" hidden></div>
+      </div>
+
+      <div class="topbar-actions">
         <button id="theme-toggle" class="icon-btn" type="button" data-i18n-aria-label="theme.switch" aria-label="Switch theme">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
+
+        <label class="lang-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <select class="lang-select" data-lang-select aria-label="Language"></select>
+        </label>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
+        <div class="side-group">
+          <a class="nav-item active" href="/" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span class="nav-label" data-i18n="nav.home">Home</span>
+          </a>
+          <a class="nav-item" href="/app/#view=recent">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="nav-label" data-i18n="nav.recent">Recent</span>
+          </a>
+          <a class="nav-item" href="/app/#view=favorites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span class="nav-label" data-i18n="nav.favorites">Favorites</span>
+          </a>
+        </div>
+
+        <hr class="side-divider" />
+
+        <div class="side-group">
+          <a class="nav-item" href="/app/#view=settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-label" data-i18n="nav.settings">Settings</span>
+          </a>
+          <button id="landing-help-btn" class="nav-item" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span class="nav-label" data-i18n="nav.help">Help</span>
+          </button>
+          <a class="nav-item" href="/about.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span class="nav-label" data-i18n="nav.about">About</span>
+          </a>
+        </div>
       </nav>
-    </div>
-  </header>
 
-  <main id="main-content" class="site-main">
-    <section class="hero-band hero-band--calm">
-      <div class="container">
-        <div class="hero-stack">
-          <h1 data-i18n="landing.hero.title">A quiet workspace for texts, PDFs, and references.</h1>
-          <p class="hero-lead" data-i18n="landing.hero.lead">Local browser tools for academic writing, citations, and PDF preparation. Everything runs on your device with no accounts and no uploads.</p>
-          <div class="hero-actions">
-            <a class="btn-primary" href="/app/" data-i18n="landing.hero.ctaPrimary">Open workspace</a>
-            <a class="btn-secondary" href="#workflows" data-i18n="landing.hero.ctaSecondary">Guided workflows</a>
-          </div>
-          <p class="hero-privacy-line">
-            <span data-i18n="landing.hero.privacyNote">Runs offline in your browser · No data leaves this tab</span>
-            <span aria-hidden="true">·</span>
-            <a href="/privacy.html" data-i18n="landing.hero.privacyLink">Read privacy policy</a>
-          </p>
-        </div>
-      </div>
-    </section>
+      <main id="main-content" class="main dash-main" data-view="home">
+        <section id="dash-home-section" class="dash-home-section">
+          <div class="dash-hero">
+            <div class="dash-hero-copy">
+              <h1 id="hero-title" class="dash-hero-title" data-i18n="dash.hero.title">A better way to work with documents.</h1>
+              <p class="dash-hero-sub" data-i18n="dash.hero.subtitle">Writing, research, careers and everyday document work. One focused workspace.</p>
 
-    <section id="tools" class="sec-band sec-band--tight">
-      <div class="container">
-        <div class="sec-head">
-          <h2 data-i18n="landing.entry.title">Find what fits your task</h2>
-          <p class="sec-head-sub" data-i18n="landing.entry.sub">Choose a role or task area to see relevant tools, or open the full list when needed.</p>
-        </div>
-        <div id="landing-tools-root"></div>
-      </div>
-    </section>
+              <div class="hero-search-wrap">
+                <div class="hero-search-field">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input
+                    id="hero-search"
+                    class="hero-search-input"
+                    type="search"
+                    autocomplete="off"
+                    data-i18n-placeholder="dash.search.heroPlaceholder"
+                    placeholder="Search tools, workflows and templates..."
+                    data-i18n-aria-label="dash.search.heroPlaceholder"
+                    aria-label="Search tools, workflows and templates..."
+                  />
+                </div>
+                <div id="hero-search-results" class="hero-search-dropdown" hidden></div>
+              </div>
+            </div>
 
-    <section id="workflows" class="sec-band sec-band--tight">
-      <div class="container">
-        <div class="sec-head">
-          <h2 data-i18n="landing.workflows.title">Guided workflows</h2>
-          <p class="sec-head-sub" data-i18n="landing.workflows.sub">Step-by-step sequences that combine existing tools for common academic tasks.</p>
-        </div>
-        <div id="landing-workflows-root"></div>
-      </div>
-    </section>
+            <div id="hero-illustration" class="dash-hero-art" aria-hidden="true"></div>
+          </div>
 
-    <section id="support" class="support-section">
-      <div class="container">
-        <div class="support-box">
-          <div class="support-copy">
-            <h2 data-i18n="landing.support.title">Open source &amp; support</h2>
-            <p data-i18n="landing.support.body">TextPolish is free, MIT-licensed open-source software maintained independently. You can inspect the source code, report bugs, or suggest improvements on GitHub.</p>
-            <p id="support-donate-note" class="dir-group-desc" data-i18n="landing.support.donateNote">A direct project support link can be configured here once available.</p>
-          </div>
-          <div class="support-actions">
-            <a class="btn-secondary" href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="landing.support.githubLink">View repository on GitHub</a>
-            <a id="support-donate-link" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
-          </div>
-        </div>
-      </div>
-    </section>
+          <div id="dash-workspaces-root"></div>
+          <div id="dash-recent-root"></div>
+        </section>
 
-    <div class="band-ink">
-      <section class="trust-section" aria-labelledby="trust-heading">
-        <div class="trust-head">
-          <h2 id="trust-heading" data-i18n="landing.trust.title">Private by browser policy, ready offline.</h2>
-          <p data-i18n="landing.trust.sub">Verify these guarantees in browser DevTools. No accounts, tracking scripts, or remote file uploads exist in the bundle.</p>
-        </div>
-        <dl class="spec-rows">
-          <div class="spec-row">
-            <dt data-i18n="landing.trust.networkLabel">Network policy</dt>
-            <dd data-i18n="landing.trust.networkVal">connect-src 'none'; object-src 'none'; form-action 'none'</dd>
-            <span class="spec-tag" data-i18n="landing.trust.networkTag">Enforced by CSP</span>
-          </div>
-          <div class="spec-row">
-            <dt data-i18n="landing.trust.enginesLabel">Document engines</dt>
-            <dd data-i18n="landing.trust.enginesVal">pdf-lib, pdfjs-dist, mammoth, citeproc, fflate</dd>
-            <span class="spec-tag" data-i18n="landing.trust.enginesTag">Loaded on demand</span>
-          </div>
-          <div class="spec-row">
-            <dt data-i18n="landing.trust.storageLabel">Local storage</dt>
-            <dd data-i18n="landing.trust.storageVal">IndexedDB (last 10 runs) + localStorage preferences</dd>
-            <span class="spec-tag" data-i18n="landing.trust.storageTag">Clearable anytime</span>
-          </div>
-          <div class="spec-row">
-            <dt data-i18n="landing.trust.accessLabel">Themes &amp; languages</dt>
-            <dd data-i18n="landing.trust.accessVal">5 themes (incl. high contrast) · 7 languages with Arabic RTL</dd>
-            <span class="spec-tag" data-i18n="landing.trust.accessTag">Offline ready</span>
-          </div>
-        </dl>
-      </section>
-
-      <footer class="site-footer">
-        <div class="site-footer-inner">
-          <div class="footer-brand">
-            <strong>TextPolish</strong>
-            <span data-i18n="landing.footer.tagline">Local-only academic document workspace · MIT Open Source</span>
-          </div>
-          <nav class="footer-links" data-i18n-aria-label="nav.footerAria" aria-label="Footer navigation">
+        <footer class="dash-footer">
+          <span data-i18n="landing.footer.tagline">Local browser document workspace · MIT Open Source</span>
+          <nav class="dash-footer-links" data-i18n-aria-label="nav.footerAria" aria-label="Footer navigation">
             <a href="/app/" data-i18n="nav.workspace">Workspace</a>
             <a href="/privacy.html" data-i18n="nav.privacy">Privacy</a>
             <a href="/terms.html" data-i18n="nav.terms">Terms</a>
@@ -137,10 +147,52 @@
             <a href="/contact.html" data-i18n="nav.contact">Contact</a>
             <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
           </nav>
-        </div>
-      </footer>
+        </footer>
+      </main>
     </div>
-  </main>
+  </div>
+
+  <nav class="tabbar" data-i18n-aria-label="nav.mobileAria" aria-label="Mobile navigation">
+    <a class="active" href="/" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="nav.home">Home</span>
+    </a>
+    <a href="/app/#view=tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span data-i18n="nav.allTools">All tools</span>
+    </a>
+    <a href="/app/#view=recent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span data-i18n="nav.recent">Recent</span>
+    </a>
+    <a href="/app/#view=favorites">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span data-i18n="nav.favorites">Favorites</span>
+    </a>
+    <a href="/app/#view=settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="nav.settings">Settings</span>
+    </a>
+  </nav>
+
+  <!-- Help & Keyboard Shortcuts Dialog -->
+  <div class="dialog-backdrop" id="shortcuts-backdrop" hidden>
+    <div class="dialog" id="shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="dialog-head">
+        <h2 id="shortcuts-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+        <button id="shortcuts-close" class="icon-btn" type="button" data-i18n-aria-label="shortcuts.close" aria-label="Close keyboard shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <ul class="shortcuts-list">
+          <li><span data-i18n="shortcuts.openPalette">Open command palette</span><kbd class="kbd">Ctrl / ⌘ + K</kbd></li>
+          <li><span data-i18n="shortcuts.showShortcuts">Show keyboard shortcuts</span><kbd class="kbd">?</kbd></li>
+          <li><span data-i18n="shortcuts.closePanel">Close open panel or dialog</span><kbd class="kbd">Esc</kbd></li>
+        </ul>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="/src/landing.ts"></script>
 </body>

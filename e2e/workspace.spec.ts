@@ -8,33 +8,32 @@ async function buildBlankPdfBuffer(): Promise<Buffer> {
   return Buffer.from(bytes);
 }
 
-test('progressive discovery on landing page, favourites, and explore-all toggle', async ({ page }) => {
+test('dashboard hero search, 6 workspace cards, recently used strip, and favourites view', async ({ page }) => {
   await page.goto('');
 
-  const initialRows = page.locator('#landing-tools-root .tool-row');
-  await expect(initialRows).toHaveCount(4);
+  await expect(page.locator('.workspace-card')).toHaveCount(6);
 
-  // Selecting Documents & PDFs shows all 6 tools in that category without truncation.
-  await page.getByRole('button', { name: 'Documents & PDFs' }).click();
-  await expect(initialRows).toHaveCount(6);
+  // Hero search surfaces tools, workflows, and templates cleanly.
+  const heroSearch = page.locator('#hero-search');
+  await heroSearch.fill('BibTeX');
+  await expect(page.locator('#hero-search-results .hero-search-item').first()).toContainText('BibTeX cleaner');
 
-  await page.getByRole('button', { name: 'Researchers' }).click();
-  const researcherRows = await initialRows.count();
-  expect(researcherRows).toBeGreaterThan(0);
-  expect(researcherRows).toBeLessThanOrEqual(5);
-
-  await page.getByRole('button', { name: /Explore all \d+ tools/i }).click();
-  expect(await initialRows.count()).toBeGreaterThanOrEqual(22);
-
-  const firstFav = page.locator('#landing-tools-root .fav-btn').first();
-  await firstFav.click();
-  await expect(firstFav).toHaveAttribute('aria-pressed', 'true');
-
-  await page.reload();
-  await expect(page.locator('.entry-saved-strip')).toContainText('Saved favourites');
+  // Toggle Recently used drawer cleanly.
+  const recentTrigger = page.locator('.recent-strip-trigger');
+  await expect(recentTrigger).toHaveAttribute('aria-expanded', 'false');
+  await recentTrigger.click();
+  await expect(recentTrigger).toHaveAttribute('aria-expanded', 'true');
 
   await expect(page.locator('footer a[href="https://github.com/sai-wq-win/TextPolish"]')).toBeVisible();
-  await expect(page.locator('#support-donate-link')).toBeHidden();
+
+  // Star a tool in /app/ and verify it appears under the Favorites sidebar view.
+  await page.goto('app/#view=tools');
+  const firstFav = page.locator('#workbench-results .fav-btn').first();
+  await firstFav.click();
+  await expect(firstFav).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.sidebar button[data-view="favorites"]').click();
+  await expect(page.locator('#favorites-card')).toBeVisible();
+  await expect(page.locator('#favorites-list .tool-btn')).toHaveCount(1);
 });
 
 test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
@@ -42,20 +41,20 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   const langSelect = page.locator('header select[data-lang-select]');
 
   const cases: Array<{ code: string; dir: 'ltr' | 'rtl'; expectedHeading: string }> = [
-    { code: 'ja', dir: 'ltr', expectedHeading: 'ホーム' },
-    { code: 'ko', dir: 'ltr', expectedHeading: '홈' },
-    { code: 'zh-CN', dir: 'ltr', expectedHeading: '首页' },
-    { code: 'ar', dir: 'rtl', expectedHeading: 'الرئيسية' },
-    { code: 'fr', dir: 'ltr', expectedHeading: 'Accueil' },
-    { code: 'es', dir: 'ltr', expectedHeading: 'Inicio' },
-    { code: 'en', dir: 'ltr', expectedHeading: 'Home' }
+    { code: 'ja', dir: 'ltr', expectedHeading: '文書と向き合う、より良い作業空間。' },
+    { code: 'ko', dir: 'ltr', expectedHeading: '문서를 다루는 더 나은 방법.' },
+    { code: 'zh-CN', dir: 'ltr', expectedHeading: '更专注于文档的工作方式。' },
+    { code: 'ar', dir: 'rtl', expectedHeading: 'طريقة أفضل للعمل مع المستندات.' },
+    { code: 'fr', dir: 'ltr', expectedHeading: 'Une meilleure façon de travailler vos documents.' },
+    { code: 'es', dir: 'ltr', expectedHeading: 'Una mejor forma de trabajar con documentos.' },
+    { code: 'en', dir: 'ltr', expectedHeading: 'A better way to work with documents.' }
   ];
 
   for (const c of cases) {
     await langSelect.selectOption(c.code);
     await expect(page.locator('html')).toHaveAttribute('lang', c.code);
     await expect(page.locator('html')).toHaveAttribute('dir', c.dir);
-    await expect(page.locator('#view-title')).toHaveText(c.expectedHeading);
+    await expect(page.locator('#hero-title')).toHaveText(c.expectedHeading);
   }
 
   // Verify Arabic RTL persists across reload and translates error/validation strings.
@@ -63,7 +62,7 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('#view-title')).toHaveText('الرئيسية');
+  await expect(page.locator('#hero-title')).toHaveText('طريقة أفضل للعمل مع المستندات.');
 
   // Verify static tool guide page also renders in Arabic RTL cleanly, including FAQ heading.
   await page.goto('tools/count-words/');

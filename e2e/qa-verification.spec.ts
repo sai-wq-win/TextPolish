@@ -82,7 +82,7 @@ test('runs Remove metadata, Images to PDF, and PDF to text (CJK) with zero exter
   });
 
   await page.goto('app/');
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
 
   // 1) Remove PDF metadata
   const leakyPdf = await buildLeakyPdfBuffer();
@@ -201,7 +201,7 @@ test('runs Remove metadata, Images to PDF, and PDF to text (CJK) with zero exter
 test('reloads offline after service worker install and runs CJK PDF to text offline', async ({ page, context }) => {
   test.slow();
   await page.goto('app/');
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
 
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -226,7 +226,7 @@ test('reloads offline after service worker install and runs CJK PDF to text offl
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+  await expect(page.locator('#hero-title')).toBeVisible();
 
   // Even CJK PDF extraction (lazy cmaps chunk + worker) must work after an offline reload.
   await page.locator('#file-input').setInputFiles({
@@ -275,7 +275,7 @@ test('returning tab picks up a new build when sw.js cache name changes', async (
 
   try {
     await page.goto(originUrl);
-    await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+    await expect(page.locator('#hero-title')).toBeVisible();
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
@@ -329,7 +329,7 @@ test.describe('390px mobile viewport with ar locale', () => {
     await page.locator('header select[data-lang-select]').selectOption('ar');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('#view-title')).toHaveText('الرئيسية');
+    await expect(page.locator('#hero-title')).toHaveText('طريقة أفضل للعمل مع المستندات.');
 
     const appOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1

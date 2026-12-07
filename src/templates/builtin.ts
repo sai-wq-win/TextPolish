@@ -8,7 +8,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     title: 'IMRaD Research Paper Blueprint',
     summary: 'Structured academic paper scaffold covering Abstract, Introduction, Methods, Results, and Discussion.',
     category: 'research',
-    audiences: ['academic', 'researchers', 'scholars'],
+    audiences: ['students', 'researchers'],
     attribution: {
       author: 'TextPolish Contributors',
       license: 'MIT'
@@ -42,7 +42,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     title: 'Peer Review Response Matrix',
     summary: 'Structured point-by-point response letter to editors and reviewers.',
     category: 'academic',
-    audiences: ['researchers', 'scholars', 'academic'],
+    audiences: ['researchers', 'students'],
     attribution: {
       author: 'TextPolish Contributors',
       license: 'CC-BY-4.0'
@@ -74,7 +74,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     title: '30-60-90 Day Role Plan Brief',
     summary: 'Concise onboarding and impact roadmap for interviews or role proposals.',
     category: 'career',
-    audiences: ['career', 'business'],
+    audiences: ['professionals', 'business'],
     attribution: {
       author: 'TextPolish Contributors',
       license: 'MIT'
@@ -138,7 +138,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     title: 'Executive Decision Memo',
     summary: 'Compact decision brief weighing options, risks, cost impact, and recommended action.',
     category: 'business',
-    audiences: ['business', 'career', 'analysts'],
+    audiences: ['business', 'professionals', 'analysts'],
     attribution: {
       author: 'TextPolish Contributors',
       license: 'MIT'

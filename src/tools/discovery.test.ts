@@ -1,24 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { DICTIONARIES, SUPPORTED_LOCALES } from '../i18n';
 import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID, getCategoryForToolId } from './categories';
-import { TOOL_METADATA, type ToolAudience } from './metadata';
+import { TOOL_METADATA, WORKSPACES, normalizeAudienceId, type ToolAudience } from './metadata';
 import { TOOLS } from './registry';
 
-describe('TextPolish 1.1 unified taxonomy & audience discovery', () => {
+describe('TextPolish unified 6-workspace taxonomy & discovery', () => {
   const EXPECTED_AUDIENCES: ToolAudience[] = [
-    'academic',
-    'researchers',
-    'scholars',
     'writers',
-    'career',
+    'researchers',
+    'students',
+    'professionals',
     'analysts',
     'business'
   ];
 
-  it('maps every supported audience to multiple relevant tools', () => {
+  it('maps every workspace card cleanly to multiple tools and resolves legacy aliases', () => {
+    expect(WORKSPACES.map(w => w.id)).toEqual(EXPECTED_AUDIENCES);
+    expect(normalizeAudienceId('academic')).toBe('students');
+    expect(normalizeAudienceId('scholars')).toBe('students');
+    expect(normalizeAudienceId('career')).toBe('professionals');
     for (const aud of EXPECTED_AUDIENCES) {
       const matching = TOOL_METADATA.filter(meta => meta.audiences.includes(aud));
-      expect(matching.length, `Audience "${aud}" should map at least 4 tools`).toBeGreaterThanOrEqual(4);
+      expect(matching.length, `Workspace "${aud}" should map at least 4 tools`).toBeGreaterThanOrEqual(4);
     }
   });
 
