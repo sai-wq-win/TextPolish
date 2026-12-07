@@ -1,11 +1,75 @@
 export type ToolAudience =
-  | 'academic'
-  | 'researchers'
-  | 'scholars'
   | 'writers'
-  | 'career'
+  | 'researchers'
+  | 'students'
+  | 'professionals'
   | 'analysts'
   | 'business';
+
+export interface WorkspaceDefinition {
+  id: ToolAudience;
+  titleKey: string;
+  descKey: string;
+  accentTone: 'writers' | 'researchers' | 'students' | 'professionals' | 'analysts' | 'business';
+}
+
+export const WORKSPACES: WorkspaceDefinition[] = [
+  {
+    id: 'writers',
+    titleKey: 'audience.writers',
+    descKey: 'audience.writers.desc',
+    accentTone: 'writers'
+  },
+  {
+    id: 'researchers',
+    titleKey: 'audience.researchers',
+    descKey: 'audience.researchers.desc',
+    accentTone: 'researchers'
+  },
+  {
+    id: 'students',
+    titleKey: 'audience.students',
+    descKey: 'audience.students.desc',
+    accentTone: 'students'
+  },
+  {
+    id: 'professionals',
+    titleKey: 'audience.professionals',
+    descKey: 'audience.professionals.desc',
+    accentTone: 'professionals'
+  },
+  {
+    id: 'analysts',
+    titleKey: 'audience.analysts',
+    descKey: 'audience.analysts.desc',
+    accentTone: 'analysts'
+  },
+  {
+    id: 'business',
+    titleKey: 'audience.business',
+    descKey: 'audience.business.desc',
+    accentTone: 'business'
+  }
+];
+
+export function normalizeAudienceId(raw: string | null | undefined): ToolAudience | null {
+  switch (raw) {
+    case 'writers':
+    case 'researchers':
+    case 'students':
+    case 'professionals':
+    case 'analysts':
+    case 'business':
+      return raw;
+    case 'academic':
+    case 'scholars':
+      return 'students';
+    case 'career':
+      return 'professionals';
+    default:
+      return null;
+  }
+}
 
 export interface ToolFaq {
   q: string;
@@ -32,7 +96,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'count-words',
     name: 'Count words',
     audience: 'writers',
-    audiences: ['academic', 'writers', 'researchers', 'scholars', 'career', 'analysts', 'business'],
+    audiences: ['writers', 'students', 'researchers', 'professionals', 'analysts', 'business'],
     shortDesc: 'Words, characters, sentences, Markdown sections, and limit checks.',
     metaDescription: 'Count words, characters, sentences, reading time, and Markdown sections locally in your browser with zero uploads.',
     explanation: [
@@ -56,7 +120,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'clean-text',
     name: 'Clean text',
     audience: 'writers',
-    audiences: ['writers', 'academic', 'scholars', 'career', 'analysts', 'business'],
+    audiences: ['writers', 'students', 'professionals', 'analysts', 'business'],
     shortDesc: 'Trim lines, collapse extra spaces, and convert smart quotes.',
     metaDescription: 'Clean messy pasted text by removing extra spaces, blank lines, and smart quotes locally in your browser.',
     explanation: [
@@ -79,8 +143,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'images-to-pdf',
     slug: 'images-to-pdf',
     name: 'Images to PDF',
-    audience: 'academic',
-    audiences: ['academic', 'scholars', 'writers', 'career', 'business'],
+    audience: 'students',
+    audiences: ['students', 'writers', 'professionals', 'business'],
     shortDesc: 'Combine JPG and PNG scans or photos into one PDF.',
     metaDescription: 'Convert JPG and PNG images into a single PDF locally in your browser with A4, Letter, or fit-to-image sizing.',
     explanation: [
@@ -103,8 +167,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'pdf-to-text',
     slug: 'pdf-to-text',
     name: 'PDF to text',
-    audience: 'scholars',
-    audiences: ['scholars', 'researchers', 'academic', 'analysts', 'business'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'analysts', 'business'],
     shortDesc: 'Extract selectable text from a PDF page by page (no OCR).',
     metaDescription: 'Extract plain text or Markdown from text-based PDFs page by page inside your browser, fully offline.',
     explanation: [
@@ -127,8 +191,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'limit-checker',
     slug: 'word-and-page-limit-checker',
     name: 'Word & page limit checker',
-    audience: 'academic',
-    audiences: ['academic', 'researchers', 'writers', 'career', 'business'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'writers', 'professionals', 'business'],
     shortDesc: 'Check over/under word limits (TXT/MD/DOCX) or page limits (PDF).',
     metaDescription: 'Check whether your paper or PDF meets a word limit or page limit locally in your browser.',
     explanation: [
@@ -152,7 +216,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'readability-checker',
     name: 'Readability (English only)',
     audience: 'writers',
-    audiences: ['writers', 'academic', 'researchers', 'career', 'business'],
+    audiences: ['writers', 'students', 'researchers', 'professionals', 'business'],
     shortDesc: 'Flesch Reading Ease, Flesch-Kincaid grade, sentence length, and passive voice for English text.',
     metaDescription: 'Measure Flesch Reading Ease, Flesch-Kincaid grade level, sentence length, and passive voice in English text locally.',
     explanation: [
@@ -175,8 +239,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'merge-pdfs',
     slug: 'merge-pdfs',
     name: 'Merge PDFs',
-    audience: 'academic',
-    audiences: ['academic', 'researchers', 'scholars', 'career', 'analysts', 'business'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'professionals', 'analysts', 'business'],
     shortDesc: 'Combine two or more PDFs into one document in chosen order.',
     metaDescription: 'Merge multiple PDF files into a single document locally in your browser without uploading.',
     explanation: [
@@ -199,8 +263,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'extract-pages',
     slug: 'extract-pdf-pages',
     name: 'Extract pages',
-    audience: 'scholars',
-    audiences: ['scholars', 'academic', 'researchers', 'career', 'analysts', 'business'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'professionals', 'analysts', 'business'],
     shortDesc: 'Pull out specific pages or ranges like 1-3, 5, 8-10.',
     metaDescription: 'Extract specific pages from a PDF using ranges like 1-3, 5, 8-10 locally in your browser.',
     explanation: [
@@ -223,8 +287,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'split-pdf',
     slug: 'split-pdf',
     name: 'Split PDF',
-    audience: 'scholars',
-    audiences: ['scholars', 'academic', 'analysts', 'business'],
+    audience: 'students',
+    audiences: ['students', 'analysts', 'business'],
     shortDesc: 'Split every page of a PDF into its own file inside a ZIP archive.',
     metaDescription: 'Split every page of a PDF into separate single-page PDFs bundled in a ZIP archive locally.',
     explanation: [
@@ -247,8 +311,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'rotate-delete-pages',
     slug: 'rotate-and-delete-pdf-pages',
     name: 'Rotate & delete pages',
-    audience: 'scholars',
-    audiences: ['scholars', 'academic', 'researchers', 'career', 'business'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'professionals', 'business'],
     shortDesc: 'Rotate pages 90°/180°/270° and delete unwanted pages.',
     metaDescription: 'Rotate PDF pages by 90, 180, or 270 degrees and delete specific page ranges locally in your browser.',
     explanation: [
@@ -271,8 +335,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'reorder-pages',
     slug: 'reorder-pdf-pages',
     name: 'Reorder pages',
-    audience: 'scholars',
-    audiences: ['scholars', 'academic', 'career', 'business'],
+    audience: 'students',
+    audiences: ['students', 'professionals', 'business'],
     shortDesc: 'Rearrange PDF pages with a list like 3, 1, 2, 4-6.',
     metaDescription: 'Reorder PDF pages in any sequence locally in your browser without uploading files.',
     explanation: [
@@ -296,7 +360,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'text-diff',
     name: 'Text diff',
     audience: 'writers',
-    audiences: ['writers', 'researchers', 'scholars', 'career', 'analysts', 'business'],
+    audiences: ['writers', 'researchers', 'students', 'professionals', 'analysts', 'business'],
     shortDesc: 'Compare two TXT, MD, or DOCX drafts and export a Markdown diff.',
     metaDescription: 'Compare two text, Markdown, or Word drafts side by side locally in your browser and export a Markdown diff.',
     explanation: [
@@ -319,8 +383,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'redact-helper',
     slug: 'redact-helper',
     name: 'Redact helper',
-    audience: 'researchers',
-    audiences: ['researchers', 'academic', 'writers', 'career', 'analysts', 'business'],
+    audience: 'analysts',
+    audiences: ['analysts', 'researchers', 'students', 'writers', 'professionals', 'business'],
     shortDesc: 'Find emails, phone numbers, and ID-like patterns and export a masked copy.',
     metaDescription: 'Detect and mask emails, phone numbers, and ID-like patterns in text files locally in your browser.',
     explanation: [
@@ -344,7 +408,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'remove-pdf-metadata',
     name: 'Remove PDF metadata',
     audience: 'researchers',
-    audiences: ['researchers', 'academic', 'career', 'analysts', 'business'],
+    audiences: ['researchers', 'students', 'professionals', 'analysts', 'business'],
     shortDesc: 'Inspect and strip Info and XMP metadata fields for blind review.',
     metaDescription: 'View and remove identifying PDF Info and XMP metadata fields locally in your browser for double-blind peer review.',
     explanation: [
@@ -368,7 +432,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'bibtex-cleaner',
     name: 'BibTeX cleaner',
     audience: 'researchers',
-    audiences: ['researchers', 'scholars'],
+    audiences: ['researchers', 'students'],
     shortDesc: 'Tidy, sort, and deduplicate .bib reference files.',
     metaDescription: 'Clean, sort, and deduplicate BibTeX (.bib) files locally in your browser with zero uploads.',
     explanation: [
@@ -392,7 +456,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'citation-formatter',
     name: 'Citation formatter',
     audience: 'researchers',
-    audiences: ['researchers', 'scholars', 'academic'],
+    audiences: ['researchers', 'students'],
     shortDesc: 'Format .bib or pasted references in APA 7, MLA 9, Harvard, IEEE, and Chicago (en-US CSL).',
     metaDescription: 'Format BibTeX or pasted references into APA 7, MLA 9, Harvard, IEEE, or Chicago author-date locally offline.',
     explanation: [
@@ -415,8 +479,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'reference-sorter',
     slug: 'reference-list-sorter',
     name: 'Reference list sorter',
-    audience: 'scholars',
-    audiences: ['scholars', 'researchers', 'academic'],
+    audience: 'students',
+    audiences: ['students', 'researchers'],
     shortDesc: 'Sort reference lists alphabetically and flag near-duplicates.',
     metaDescription: 'Sort a reference list alphabetically and detect near-duplicate citations locally in your browser.',
     explanation: [
@@ -439,8 +503,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'submission-pack',
     slug: 'submission-pack',
     name: 'Submission pack',
-    audience: 'academic',
-    audiences: ['academic', 'researchers', 'business'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'business'],
     shortDesc: 'Clean text, merge PDFs, and strip metadata into one ZIP.',
     metaDescription: 'Prepare a coursework or journal submission pack by chaining text cleaning, PDF merging, and metadata removal locally.',
     explanation: [
@@ -463,8 +527,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'ats-analyzer',
     slug: 'ats-resume-analyzer',
     name: 'ATS resume analyzer',
-    audience: 'career',
-    audiences: ['career', 'academic', 'business'],
+    audience: 'professionals',
+    audiences: ['professionals', 'students', 'business'],
     shortDesc: 'Rule-based resume structure, parseability, and keyword audit.',
     metaDescription: 'Audit resumes for extractable text, contact info, quantified impact, and job-description keyword overlap locally in your browser.',
     explanation: [
@@ -487,8 +551,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'resume-studio',
     slug: 'resume-cv-studio',
     name: 'Resume / CV studio',
-    audience: 'career',
-    audiences: ['career', 'academic', 'researchers'],
+    audience: 'professionals',
+    audiences: ['professionals', 'students', 'researchers'],
     shortDesc: 'Build a clean single-column resume or academic CV and export PDF or DOCX.',
     metaDescription: 'Create clean single-column industry resumes and academic CVs with live preview and local PDF or DOCX export.',
     explanation: [
@@ -511,8 +575,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'cover-letter-studio',
     slug: 'cover-letter-studio',
     name: 'Cover letter studio',
-    audience: 'career',
-    audiences: ['career', 'academic', 'business'],
+    audience: 'professionals',
+    audiences: ['professionals', 'students', 'business'],
     shortDesc: 'Compose structured cover letters and export clean PDF, DOCX, or TXT.',
     metaDescription: 'Draft concise, academic, or executive cover letters locally and export PDF, DOCX, or plain text.',
     explanation: [
@@ -535,8 +599,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'application-tracker',
     slug: 'application-tracker',
     name: 'Application tracker',
-    audience: 'career',
-    audiences: ['career', 'academic', 'business'],
+    audience: 'professionals',
+    audiences: ['professionals', 'students', 'business'],
     shortDesc: 'Track applications locally with status, deadlines, and CSV/JSON export.',
     metaDescription: 'Organize job, fellowship, and grant applications locally in your browser with CSV formula protection and JSON backup.',
     explanation: [
@@ -559,8 +623,8 @@ export const TOOL_METADATA: ToolMeta[] = [
     id: 'academic-formatter',
     slug: 'academic-formatting-studio',
     name: 'Academic formatting studio',
-    audience: 'academic',
-    audiences: ['academic', 'researchers', 'scholars', 'writers'],
+    audience: 'students',
+    audiences: ['students', 'researchers', 'writers'],
     shortDesc: 'Format theses, papers & essays with margins, TOC, and page numbering.',
     metaDescription: 'Format theses, dissertations, journal manuscripts, and coursework with configurable margins, Table of Contents, and page numbering locally.',
     explanation: [
@@ -584,7 +648,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'reference-citation-auditor',
     name: 'Citation & reference auditor',
     audience: 'researchers',
-    audiences: ['researchers', 'scholars', 'academic'],
+    audiences: ['researchers', 'students'],
     shortDesc: 'Cross-check manuscript citations against .bib entries and validate DOIs.',
     metaDescription: 'Find missing citations, uncited bibliography entries, malformed DOIs, and missing BibTeX fields locally in your browser.',
     explanation: [
@@ -608,7 +672,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'research-structure-checker',
     name: 'Research structure checker',
     audience: 'researchers',
-    audiences: ['researchers', 'scholars', 'academic', 'analysts'],
+    audiences: ['researchers', 'students', 'analysts'],
     shortDesc: 'Check abstract length, IMRaD sections, figure/table numbering, and headings.',
     metaDescription: 'Verify manuscript abstract word limits, IMRaD section coverage, Figure/Table numbering continuity, and heading depth locally.',
     explanation: [
@@ -632,7 +696,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     slug: 'document-template-studio',
     name: 'Template studio',
     audience: 'writers',
-    audiences: ['academic', 'researchers', 'scholars', 'writers', 'career', 'analysts', 'business'],
+    audiences: ['writers', 'researchers', 'students', 'professionals', 'analysts', 'business'],
     shortDesc: 'Generate academic, career, analysis & business docs from versioned blueprints.',
     metaDescription: 'Use versioned, community-extensible document blueprints with schema validation, attribution, and local PDF/DOCX/Markdown/JSON export.',
     explanation: [

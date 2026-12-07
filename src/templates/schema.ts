@@ -1,4 +1,4 @@
-import type { ToolAudience } from '../tools/metadata';
+import { normalizeAudienceId, type ToolAudience } from '../tools/metadata';
 import { createStructuredDocxBlob, type StructuredDocBlock } from '../utils/docx-writer';
 import { renderStructuredPdf, type PdfBlock } from '../utils/document-pdf';
 import { escapeHtml } from '../utils/format';
@@ -39,15 +39,6 @@ const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const FIELD_KEY_RE = /^[a-zA-Z][a-zA-Z0-9_]{0,40}$/;
 const ALLOWED_CATEGORIES: TemplateCategory[] = ['academic', 'career', 'research', 'analysis', 'business'];
-const ALLOWED_AUDIENCES: ToolAudience[] = [
-  'academic',
-  'researchers',
-  'scholars',
-  'writers',
-  'career',
-  'analysts',
-  'business'
-];
 
 export function validateDocumentTemplate(raw: unknown): DocumentTemplate {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -115,8 +106,14 @@ export function validateDocumentTemplate(raw: unknown): DocumentTemplate {
   });
 
   const audiences = Array.isArray(obj.audiences)
-    ? (obj.audiences.filter(a => typeof a === 'string' && (ALLOWED_AUDIENCES as string[]).includes(a)) as ToolAudience[])
-    : ['academic' as ToolAudience];
+    ? Array.from(
+        new Set(
+          obj.audiences
+            .map(a => (typeof a === 'string' ? normalizeAudienceId(a) : null))
+            .filter((a): a is ToolAudience => a !== null)
+        )
+      )
+    : ['students' as ToolAudience];
 
   return {
     schemaVersion,
@@ -125,7 +122,7 @@ export function validateDocumentTemplate(raw: unknown): DocumentTemplate {
     title,
     summary,
     category,
-    audiences: audiences.length > 0 ? audiences : ['academic'],
+    audiences: audiences.length > 0 ? audiences : ['students'],
     attribution: { author, license, ...(sourceUrl ? { sourceUrl } : {}) },
     fields,
     bodyTemplate
