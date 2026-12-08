@@ -730,6 +730,7 @@ export const ja: TranslationDict = {
   'preview.zoomIn': '拡大',
   'preview.zoomOut': '縮小',
   'preview.fitWidth': '幅に合わせる',
+  'preview.syncZoom': 'ズームを同期',
   'preview.rotateLeft': '表示を左へ回転',
   'preview.rotateRight': '表示を右へ回転',
   'preview.thumbs': 'ページ一覧',

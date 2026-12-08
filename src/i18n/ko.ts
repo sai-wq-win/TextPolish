@@ -730,6 +730,7 @@ export const ko: TranslationDict = {
   'preview.zoomIn': '확대',
   'preview.zoomOut': '축소',
   'preview.fitWidth': '너비 맞춤',
+  'preview.syncZoom': '확대/축소 동기화',
   'preview.rotateLeft': '보기 왼쪽 회전',
   'preview.rotateRight': '보기 오른쪽 회전',
   'preview.thumbs': '페이지 목록',

@@ -754,6 +754,7 @@ export const en = {
   'preview.zoomIn': 'Zoom in',
   'preview.zoomOut': 'Zoom out',
   'preview.fitWidth': 'Fit width',
+  'preview.syncZoom': 'Synchronize zoom',
   'preview.rotateLeft': 'Rotate view left',
   'preview.rotateRight': 'Rotate view right',
   'preview.thumbs': 'Pages',

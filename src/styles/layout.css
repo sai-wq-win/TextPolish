@@ -4363,7 +4363,7 @@ body,
   overflow: auto;
   padding: 16px;
   display: grid;
-  justify-items: center;
+  justify-items: safe center;
   align-items: start;
   gap: 10px;
 }
@@ -4372,7 +4372,7 @@ body,
   background: #ffffff;
   border-radius: 4px;
   box-shadow: var(--shadow-md);
-  max-width: 100%;
+  max-width: none;
   height: auto;
   display: block;
 }
@@ -4439,6 +4439,20 @@ body,
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-2);
+}
+
+.preview-sync-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.preview-sync-zoom input {
+  accent-color: var(--accent);
 }
 
 .compare-text-box {
