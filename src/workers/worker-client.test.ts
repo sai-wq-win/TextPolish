@@ -1,6 +1,11 @@
-import { strFromU8, strToU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { computeLineDiffOffThread, zipEntriesOffThread } from './worker-client';
+import {
+  computeLineDiffOffThread,
+  extractZipPreviewEntry,
+  inspectZipPreviewEntries,
+  zipEntriesOffThread
+} from './worker-client';
 
 describe('Web Worker offloading client & fallback pipeline', () => {
   it('compresses multiple entries into a valid ZIP via zipEntriesOffThread', async () => {
@@ -36,5 +41,11 @@ describe('Web Worker offloading client & fallback pipeline', () => {
     await expect(
       computeLineDiffOffThread(['a'], ['b'], controller.signal)
     ).rejects.toThrow(/Cancelled/i);
+  });
+
+  it('does not fall back to main-thread ZIP inspection or extraction when workers are unavailable', async () => {
+    const blob = new Blob([zipSync({ 'file.txt': strToU8('content') })]);
+    await expect(inspectZipPreviewEntries(blob)).rejects.toMatchObject({ code: 'worker' });
+    await expect(extractZipPreviewEntry(blob, 0)).rejects.toMatchObject({ code: 'worker' });
   });
 });

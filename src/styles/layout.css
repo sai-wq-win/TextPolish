@@ -2053,6 +2053,13 @@ img, svg {
   color: var(--muted);
 }
 
+.file-format-warning {
+  margin-top: 2px;
+  color: var(--warning);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+
 .file-remove {
   display: inline-grid;
   place-items: center;

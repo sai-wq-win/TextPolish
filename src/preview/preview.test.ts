@@ -45,22 +45,18 @@ describe('Universal Live Preview System', () => {
     ).toEqual({ mode: 'rich-document', fidelity: 'exact' });
   });
 
-  it('unpacks ZIP outputs cleanly to expose individual PDF and text artifacts for inspection', async () => {
-    const pdf = await PDFDocument.create();
-    pdf.addPage([200, 300]);
-    const pdfBytes = new Uint8Array(await pdf.save());
-    const archive = zipSync({
-      'page-001.pdf': pdfBytes,
-      'manifest.txt': new TextEncoder().encode('Manifest summary')
-    });
-
+  it('reports a worker failure instead of silently accepting a ZIP preview on the main thread', async () => {
+    const archive = zipSync({ 'manifest.txt': new TextEncoder().encode('Manifest summary') });
     const choices = await collectInspectableOutputs([
       { name: 'split-pages.zip', blob: new Blob([archive], { type: 'application/zip' }) }
     ]);
 
-    expect(choices.map(c => c.label)).toEqual(['page-001.pdf', 'manifest.txt']);
-    expect(choices[0].kind).toBe('pdf');
-    expect(choices[1].kind).toBe('text');
+    expect(choices).toHaveLength(1);
+    expect(choices[0]).toMatchObject({
+      label: 'split-pages.zip',
+      kind: 'other',
+      zipErrorCode: 'worker'
+    });
   });
 
   it('preserves the original File bytes unchanged while generating rotated output preview bytes', async () => {

@@ -1,4 +1,5 @@
 import type { ToolOutput, ToolResult } from '../tools/types';
+import type { ZipPreviewErrorCode } from '../utils/zip-limits';
 
 export type PreviewMode =
   | 'paginated-pdf'
@@ -46,6 +47,7 @@ export interface ZipEntryBinary {
 export interface OutputArtifactChoice {
   label: string;
   output?: ToolOutput;
-  bytes?: Uint8Array;
+  loadBlob?: (signal?: AbortSignal) => Promise<Blob>;
+  zipErrorCode?: ZipPreviewErrorCode;
   kind: 'pdf' | 'text' | 'image' | 'other';
 }
