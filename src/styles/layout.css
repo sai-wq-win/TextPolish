@@ -4112,6 +4112,374 @@ body,
   }
 }
 
+/* Drop-first workspace dashboard */
+.workspace-page {
+  overflow-x: clip;
+}
+
+.workspace-page .sidebar-controls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+}
+
+.workspace-page .sidebar-workspace-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+}
+
+.workspace-page .sidebar-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-in);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.workspace-page .sidebar-collapse-toggle:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.workspace-page .sidebar-collapse-toggle svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+[dir="rtl"] .workspace-page .sidebar-collapse-toggle svg {
+  transform: scaleX(-1);
+}
+
+.workspace-page .mobile-nav-toggle,
+.workspace-page .mobile-nav-close,
+.workspace-page .mobile-nav-backdrop {
+  display: none;
+}
+
+.workspace-page .sidebar-collapsed {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+
+.workspace-page .sidebar-collapsed .sidebar {
+  align-items: center;
+  padding-inline: 8px;
+}
+
+.workspace-page .sidebar-collapsed .sidebar-controls {
+  justify-content: center;
+  width: 100%;
+}
+
+.workspace-page .sidebar-collapsed .sidebar-toggle-label,
+.workspace-page .sidebar-collapsed .side-section-label,
+.workspace-page .sidebar-collapsed .side-divider {
+  display: none;
+}
+
+.workspace-page .sidebar-collapsed .nav-item {
+  justify-content: center;
+  gap: 0;
+  padding-inline: 8px;
+}
+
+.workspace-page .sidebar-collapsed .nav-item .nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.workspace-page .dash-hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace-page .dash-hero-title {
+  max-width: 18ch;
+  font-weight: 500;
+}
+
+.workspace-page .home-drop-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.workspace-page .dropzone-primary {
+  min-height: 148px;
+  padding: clamp(16px, 2.2vw, 26px);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-in);
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.workspace-page .dropzone-primary .drop-copy {
+  min-width: 0;
+}
+
+.workspace-page .dropzone-primary .drop-copy strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.5vw, 1.65rem);
+  font-weight: 500;
+}
+
+.workspace-page .device-processing-note,
+.workspace-page .home-import-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.workspace-page .device-processing-note {
+  color: var(--muted);
+}
+
+.workspace-page .home-import-note {
+  color: var(--text-2);
+}
+
+.workspace-page .dashboard-action-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.workspace-page .dashboard-action-heading {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.4vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.workspace-page .dashboard-action-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.workspace-page .dashboard-action-card {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 90px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-in);
+  background: var(--surface-elevated);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.workspace-page .dashboard-action-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+.workspace-page .dashboard-action-card strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.workspace-page .dashboard-action-card span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.workspace-page .continue-list {
+  display: grid;
+  min-width: 0;
+}
+
+.workspace-page .continue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-page .continue-item:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.workspace-page .continue-item-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.workspace-page .continue-item-copy strong {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.workspace-page .continue-item-copy span,
+.workspace-page .continue-file-note {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.workspace-page .continue-file-note {
+  margin: 0;
+}
+
+.workspace-page .dash-footer {
+  margin-top: 10px;
+}
+
+.workspace-page .main:not([data-view="recent"]) .recent-card {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .workspace-page .mobile-nav-toggle,
+  .workspace-page .mobile-nav-close {
+    display: inline-flex;
+  }
+
+  .workspace-page .sidebar {
+    position: fixed;
+    z-index: 220;
+    top: var(--topbar-height);
+    bottom: 0;
+    inset-inline-start: 0;
+    width: min(84vw, 320px);
+    height: auto;
+    display: flex;
+    box-shadow: var(--shadow-card);
+    transform: translateX(-105%);
+    transition: transform var(--transition-fast);
+  }
+
+  .workspace-page .mobile-nav-open .sidebar {
+    transform: translateX(0);
+  }
+
+  [dir="rtl"] .workspace-page .sidebar {
+    transform: translateX(105%);
+  }
+
+  [dir="rtl"] .workspace-page .mobile-nav-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .workspace-page .mobile-nav-backdrop:not([hidden]) {
+    position: fixed;
+    z-index: 210;
+    inset: var(--topbar-height) 0 0;
+    display: block;
+    background: var(--text);
+    opacity: 0.38;
+  }
+
+  .workspace-page .sidebar-collapse-toggle {
+    display: none;
+  }
+
+  .workspace-page .sidebar-controls {
+    justify-content: space-between;
+  }
+
+  .workspace-page .sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-page .sidebar-collapsed .sidebar {
+    align-items: stretch;
+    padding-inline: 12px;
+  }
+
+  .workspace-page .sidebar-collapsed .side-section-label,
+  .workspace-page .sidebar-collapsed .side-divider {
+    display: block;
+  }
+
+  .workspace-page .sidebar-collapsed .nav-item {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .workspace-page .sidebar-collapsed .nav-item .nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  .workspace-page .dropzone-primary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .workspace-page .dashboard-action-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .workspace-page .dashboard-action-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-page .continue-item {
+    align-items: flex-start;
+  }
+
+  .workspace-page .continue-item .btn-secondary {
+    flex: 0 0 auto;
+  }
+}
+
 /* =========================================================================
    Universal Live Document Preview System
    ========================================================================= */
