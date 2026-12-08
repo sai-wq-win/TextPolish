@@ -2,6 +2,7 @@ import { t, type MessageKey } from '../i18n';
 import type { ToolResult } from '../tools/types';
 import { extOf, formatBytes, readTextFromFile } from '../utils/format';
 import { ZIP_PREVIEW_LIMITS, type ZipPreviewErrorCode, ZipPreviewError } from '../utils/zip-limits';
+import { sanitizePreviewHtml } from '../utils/sanitize-preview-html';
 import { getPreviewAdapter, resolveAdapterState } from './adapters';
 import { openPdfPreviewDoc, type PdfPreviewHandle } from './pdf-renderer';
 import type { OutputArtifactChoice, PreviewMode, PreviewTab } from './types';
@@ -1040,7 +1041,7 @@ export function createPreviewWorkspace(
       if (params.result) {
         if (params.result.previewHtml !== undefined) {
           legacyPreviewEl.setAttribute('dir', 'ltr');
-          legacyPreviewEl.innerHTML = params.result.previewHtml;
+          legacyPreviewEl.innerHTML = sanitizePreviewHtml(params.result.previewHtml);
         } else {
           legacyPreviewEl.setAttribute('dir', 'auto');
           legacyPreviewEl.textContent = params.result.previewText;
