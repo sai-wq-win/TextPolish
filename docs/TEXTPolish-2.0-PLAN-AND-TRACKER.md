@@ -4,7 +4,7 @@
 - **Baseline:** v2.0.0 · 26 tools · 6 workspaces · 7 locales · 5 themes · PWA/offline · Live Preview
 - **Baseline health (checked 2026-12-07):** `tsc --noEmit` clean · 21 test files / 171 Vitest tests passing
 - **Goal:** import common files, inspect them, work on them, compare at readable quality, export — all local, nothing uploaded.
-- **Statuses:** `NOT STARTED` | `IN PROGRESS` | `DONE` | `VERIFIED` | `DEFERRED`
+- **Statuses:** `NOT STARTED` | `IN PROGRESS` | `IMPLEMENTED` | `LOCALLY TESTED` | `CI VERIFIED` | `MERGED` | `DEFERRED`
 
 > Put this file in `docs/` next to `TEXTPOLISH-1.1-IMPLEMENTATION-TRACKER.md`. Update the status column as you go.
 
@@ -22,7 +22,7 @@
 
 | Phase | Theme | Status | Exit check |
 |---|---|---|---|
-| 0 | Quick safety wins | NOT STARTED | ZIP limits + sniffing + HTML audit merged, tests pass |
+| 0 | Quick safety wins | LOCALLY TESTED | ZIP limits + sniffing + HTML audit merged, tests pass |
 | 1 | Stabilization (Bug 1 first) | NOT STARTED | Crisp 200%/300% zoom verified in 3 browsers; all 26 tools smoke-tested |
 | 1B | Navigation, My Toolbox & community links | NOT STARTED | Sidebar + toolbox focus mode + GitHub-only community block verified in 3 browsers, LTR and RTL |
 | 2 | Universal file infrastructure | NOT STARTED | Every tool reads input via one shared file layer |
@@ -36,9 +36,9 @@
 
 | ID | Task | Where | Done when | Status |
 |---|---|---|---|---|
-| P0-01 | Limit ZIP preview: max entries, max total unzipped bytes, max per-entry bytes; move unzip off the main thread | `src/preview/zip-inspector.ts`, `src/workers/` | Test with a crafted high-ratio zip: rejected with a clear message, UI stays responsive | NOT STARTED |
-| P0-02 | Add content sniffing (magic bytes) beside extension checks | new `src/utils/file-sniff.ts`, `format.ts` (`extOf`, `categoryOf`) | PDF/PNG/JPG/ZIP/DOCX detected by bytes; renamed/mismatched files produce a warning | NOT STARTED |
-| P0-03 | Audit every place that sets `innerHTML` from `previewHtml` | `src/preview/viewers.ts`, each tool's `previewHtml` | Each tool escapes user content; add a test with `<script>`/`<img onerror>` input | NOT STARTED |
+| P0-01 | Limit ZIP preview: max entries, max total unzipped bytes, max per-entry bytes; move unzip off the main thread | `src/preview/zip-inspector.ts`, `src/workers/` | Test with a crafted high-ratio zip: rejected with a clear message, UI stays responsive | LOCALLY TESTED |
+| P0-02 | Add content sniffing (magic bytes) beside extension checks | new `src/utils/file-sniff.ts`, `format.ts` (`extOf`, `categoryOf`) | PDF/PNG/JPG/ZIP/DOCX detected by bytes; renamed/mismatched files produce a warning | LOCALLY TESTED |
+| P0-03 | Audit every place that sets `innerHTML` from `previewHtml` | `src/preview/viewers.ts`, each tool's `previewHtml` | Each tool escapes user content; add a test with `<script>`/`<img onerror>` input | LOCALLY TESTED |
 
 ---
 
