@@ -1,5 +1,7 @@
 import { computeLineDiff, type DiffLine } from '../utils/line-diff';
 import { throwIfAborted } from '../utils/pdf-utils';
+import type { ZipDirectoryEntry } from '../utils/zip-directory';
+import { ZipPreviewError } from '../utils/zip-limits';
 import type { WorkerRequestPayload, WorkerResponse } from './processing.worker';
 
 let activeWorker: Worker | null = null;
@@ -37,7 +39,7 @@ function getWorker(): Worker | null {
       if (!entry) return;
       pending.delete(res.id);
       if (res.ok) entry.resolve(res);
-      else entry.reject(new Error(res.error));
+      else entry.reject(res.errorCode ? new ZipPreviewError(res.errorCode) : new Error(res.error));
     };
     worker.onerror = () => {
       teardownWorker('Worker crashed');
@@ -81,6 +83,46 @@ async function runInWorker(
 
     worker.postMessage({ id, ...payload }, transfer);
   });
+}
+
+async function runZipPreviewWorker(
+  payload: Extract<WorkerRequestPayload, { type: 'zip-preview-index' | 'zip-preview-entry' }>,
+  signal?: AbortSignal
+): Promise<Extract<WorkerResponse, { ok: true }>> {
+  try {
+    const response = await runInWorker(payload, [], signal);
+    if (!response) throw new ZipPreviewError('worker');
+    if (response.ok === false) {
+      throw new ZipPreviewError(response.errorCode ?? 'worker');
+    }
+    return response;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    if (error instanceof ZipPreviewError) throw error;
+    throw new ZipPreviewError('worker');
+  }
+}
+
+export async function inspectZipPreviewEntries(
+  blob: Blob,
+  signal?: AbortSignal
+): Promise<ZipDirectoryEntry[]> {
+  const response = await runZipPreviewWorker({ type: 'zip-preview-index', blob }, signal);
+  if (response.kind !== 'zip-preview-index') throw new ZipPreviewError('worker');
+  return response.entries;
+}
+
+export async function extractZipPreviewEntry(
+  blob: Blob,
+  archiveIndex: number,
+  signal?: AbortSignal
+): Promise<Blob> {
+  const response = await runZipPreviewWorker(
+    { type: 'zip-preview-entry', blob, archiveIndex },
+    signal
+  );
+  if (response.kind !== 'zip-preview-entry') throw new ZipPreviewError('worker');
+  return response.blob;
 }
 
 export async function zipEntriesOffThread(

@@ -128,4 +128,29 @@ test.describe('Universal Live Document Preview System', () => {
     await expect(page.locator('.compare-text-box').first()).toContainText('“Smart quotes”');
     await expect(page.locator('.compare-text-box').nth(1)).toContainText('"Smart quotes"');
   });
+
+  test('rejects a high-ratio generated ZIP in the worker while keeping the interface responsive', async ({
+    page
+  }) => {
+    await page.goto('app/');
+    await page.evaluate(() => {
+      document.body.dataset.responsiveTicks = '0';
+      window.setInterval(() => {
+        document.body.dataset.responsiveTicks = String(
+          Number(document.body.dataset.responsiveTicks ?? 0) + 1
+        );
+      }, 10);
+    });
+    await page.locator('#file-input').setInputFiles({
+      name: 'repeated.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.alloc(1024 * 1024, 65)
+    });
+    await page.locator('button[data-tool-id="submission-pack"]').click();
+    await expect(page.locator('#panel-preview')).toContainText('100:1', { timeout: 15_000 });
+    await page.waitForTimeout(100);
+
+    const ticks = Number(await page.locator('body').getAttribute('data-responsive-ticks'));
+    expect(ticks).toBeGreaterThan(5);
+  });
 });

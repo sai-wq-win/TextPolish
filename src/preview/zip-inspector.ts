@@ -1,5 +1,6 @@
-import { unzipSync } from 'fflate';
 import { extOf } from '../utils/format';
+import { extractZipPreviewEntry, inspectZipPreviewEntries } from '../workers/worker-client';
+import { ZipPreviewError } from '../utils/zip-limits';
 import type { OutputArtifactChoice } from './types';
 import type { ToolOutput } from '../tools/types';
 
@@ -22,21 +23,26 @@ export async function collectInspectableOutputs(outputs: ToolOutput[]): Promise<
     const ext = extOf(out.name);
     if (ext === '.zip') {
       try {
-        const raw = new Uint8Array(await out.blob.arrayBuffer());
-        const entries = unzipSync(raw);
-        for (const [entryName, bytes] of Object.entries(entries)) {
-          if (!bytes || bytes.byteLength === 0 || entryName.endsWith('/')) continue;
-          const kind = classifyExt(entryName);
+        const entries = await inspectZipPreviewEntries(out.blob);
+        for (const entry of entries) {
+          if (entry.isDirectory || entry.uncompressedSize === 0) continue;
+          const kind = classifyExt(entry.name);
           if (kind === 'pdf' || kind === 'text' || kind === 'image') {
             choices.push({
-              label: entryName,
-              bytes,
-              kind
+              label: entry.name,
+              kind,
+              loadBlob: signal => extractZipPreviewEntry(out.blob, entry.archiveIndex, signal)
             });
           }
         }
-      } catch {
-        choices.push({ label: out.name, output: out, kind: 'other' });
+      } catch (error) {
+        if (!(error instanceof ZipPreviewError)) throw error;
+        choices.push({
+          label: out.name,
+          output: out,
+          kind: 'other',
+          zipErrorCode: error.code
+        });
       }
       continue;
     }

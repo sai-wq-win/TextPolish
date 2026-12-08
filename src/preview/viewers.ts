@@ -1,6 +1,7 @@
 import { t, type MessageKey } from '../i18n';
 import type { ToolResult } from '../tools/types';
 import { extOf, formatBytes, readTextFromFile } from '../utils/format';
+import { ZIP_PREVIEW_LIMITS, type ZipPreviewErrorCode, ZipPreviewError } from '../utils/zip-limits';
 import { getPreviewAdapter, resolveAdapterState } from './adapters';
 import { openPdfPreviewDoc, type PdfPreviewHandle } from './pdf-renderer';
 import type { OutputArtifactChoice, PreviewMode, PreviewTab } from './types';
@@ -582,6 +583,11 @@ export function createPreviewWorkspace(
   let currentResult: ToolResult | null = null;
   let inspectableOutputs: OutputArtifactChoice[] = [];
   let renderSeq = 0;
+  let zipLoadController: AbortController | null = null;
+  let zipLoadIndex = -1;
+  let zipLoadPromise: Promise<Blob> | null = null;
+  let cachedZipIndex = -1;
+  let cachedZipBlob: Blob | null = null;
 
   const cleanups: CleanupHandle[] = [];
   const urlsToRevoke: string[] = [];
@@ -594,6 +600,66 @@ export function createPreviewWorkspace(
       const u = urlsToRevoke.pop();
       if (u) URL.revokeObjectURL(u);
     }
+  }
+
+  function clearZipArtifactCache(): void {
+    zipLoadController?.abort();
+    zipLoadController = null;
+    zipLoadIndex = -1;
+    zipLoadPromise = null;
+    cachedZipIndex = -1;
+    cachedZipBlob = null;
+  }
+
+  async function loadArtifactBlob(
+    choice: OutputArtifactChoice,
+    index: number
+  ): Promise<Blob | undefined> {
+    if (choice.output) return choice.output.blob;
+    if (!choice.loadBlob) return undefined;
+    if (cachedZipIndex === index) return cachedZipBlob ?? undefined;
+    if (zipLoadIndex === index && zipLoadPromise) return zipLoadPromise;
+
+    clearZipArtifactCache();
+    const controller = new AbortController();
+    zipLoadController = controller;
+    zipLoadIndex = index;
+    const pending = choice.loadBlob(controller.signal);
+    zipLoadPromise = pending;
+
+    try {
+      const blob = await pending;
+      if (zipLoadController === controller && !controller.signal.aborted) {
+        cachedZipIndex = index;
+        cachedZipBlob = blob;
+      }
+      return blob;
+    } finally {
+      if (zipLoadController === controller) {
+        zipLoadController = null;
+        zipLoadIndex = -1;
+        zipLoadPromise = null;
+      }
+    }
+  }
+
+  function zipPreviewErrorMessage(code: ZipPreviewErrorCode): string {
+    const keys: Record<ZipPreviewErrorCode, MessageKey> = {
+      malformed: 'preview.zipMalformed',
+      unsupported: 'preview.zipUnsupported',
+      'entry-count': 'preview.zipEntryLimit',
+      'total-size': 'preview.zipTotalLimit',
+      'entry-size': 'preview.zipEntrySizeLimit',
+      'compression-ratio': 'preview.zipRatioLimit',
+      worker: 'preview.zipWorkerFailed'
+    };
+    const values: Partial<Record<ZipPreviewErrorCode, { limit: string }>> = {
+      'entry-count': { limit: String(ZIP_PREVIEW_LIMITS.maxEntries) },
+      'total-size': { limit: formatBytes(ZIP_PREVIEW_LIMITS.maxTotalUncompressedBytes) },
+      'entry-size': { limit: formatBytes(ZIP_PREVIEW_LIMITS.maxEntryUncompressedBytes) },
+      'compression-ratio': { limit: String(ZIP_PREVIEW_LIMITS.maxCompressionRatio) }
+    };
+    return t(keys[code], values[code]);
   }
 
   // Build persistent shell chrome
@@ -718,10 +784,38 @@ export function createPreviewWorkspace(
       return;
     }
 
+    let chosenBlob: Blob | undefined;
+    if (chosenArtifact?.zipErrorCode) {
+      legacyPreviewEl.textContent = zipPreviewErrorMessage(chosenArtifact.zipErrorCode);
+      visualMount.hidden = true;
+      legacyWrap.hidden = false;
+      legacyWrap.classList.remove('is-secondary');
+      return;
+    }
+    if (chosenArtifact) {
+      if (chosenArtifact.loadBlob) {
+        legacyPreviewEl.textContent = t('preview.zipLoading');
+        visualMount.hidden = true;
+        legacyWrap.hidden = false;
+      }
+      try {
+        chosenBlob = await loadArtifactBlob(chosenArtifact, activeArtifactIdx);
+      } catch (error) {
+        if (seq !== renderSeq) return;
+        const code = error instanceof ZipPreviewError ? error.code : 'worker';
+        legacyPreviewEl.textContent = zipPreviewErrorMessage(code);
+        visualMount.hidden = true;
+        legacyWrap.hidden = false;
+        legacyWrap.classList.remove('is-secondary');
+        return;
+      }
+      if (seq !== renderSeq) return;
+    }
+
     if (activeTab === 'compare' && canCompare) {
       legacyWrap.hidden = true;
       visualMount.hidden = false;
-      await renderCompareView(seq, chosenArtifact);
+      await renderCompareView(seq, chosenArtifact, chosenBlob);
       return;
     }
 
@@ -730,20 +824,20 @@ export function createPreviewWorkspace(
       visualMount.hidden = false;
       legacyWrap.hidden = false;
       legacyWrap.classList.add('is-secondary');
-      const source = chosenArtifact.bytes ?? chosenArtifact.output?.blob;
-      if (source) {
-        cleanups.push(mountPdfNavigator(visualMount, source, chosenArtifact.label));
+      if (chosenBlob) {
+        cleanups.push(mountPdfNavigator(visualMount, chosenBlob, chosenArtifact.label));
       }
       return;
     }
 
-    if (chosenArtifact && chosenArtifact.kind === 'text' && chosenArtifact.bytes) {
+    if (chosenArtifact && chosenArtifact.kind === 'text' && chosenBlob) {
       visualMount.hidden = false;
       legacyWrap.hidden = false;
       legacyWrap.classList.add('is-secondary');
       const pre = document.createElement('pre');
       pre.className = 'preview-box';
-      const txt = new TextDecoder('utf-8').decode(chosenArtifact.bytes);
+      const txt = await chosenBlob.text();
+      if (seq !== renderSeq) return;
       pre.textContent = txt.slice(0, 40_000) || t('prev.empty');
       visualMount.appendChild(pre);
       return;
@@ -756,7 +850,8 @@ export function createPreviewWorkspace(
 
   async function renderCompareView(
     seq: number,
-    chosenArtifact: OutputArtifactChoice | undefined
+    chosenArtifact: OutputArtifactChoice | undefined,
+    chosenBlob: Blob | undefined
   ): Promise<void> {
     const firstPdf = currentFiles.find(f => extOf(f.name) === '.pdf');
     const hasPdfPair = Boolean(firstPdf && chosenArtifact?.kind === 'pdf');
@@ -799,7 +894,6 @@ export function createPreviewWorkspace(
     visualMount.appendChild(grid);
 
     if (firstPdf && chosenArtifact?.kind === 'pdf') {
-      const source = chosenArtifact.bytes ?? chosenArtifact.output?.blob;
       let rightNav: PdfNavigatorHandle | null = null;
       let leftNav: PdfNavigatorHandle | null = null;
       const syncState = (
@@ -828,8 +922,8 @@ export function createPreviewWorkspace(
         }
       });
       cleanups.push(leftNav);
-      if (source) {
-        rightNav = mountPdfNavigator(rightBody, source, chosenArtifact.label, {
+      if (chosenBlob) {
+        rightNav = mountPdfNavigator(rightBody, chosenBlob, chosenArtifact.label, {
           compact: true,
           onStateChange(st) {
             syncState(leftNav, st);
@@ -847,9 +941,8 @@ export function createPreviewWorkspace(
 
     if (chosenArtifact?.kind === 'pdf' && currentFiles.some(f => ['.jpg', '.jpeg', '.png'].includes(extOf(f.name)))) {
       cleanups.push(mountOriginalDocumentViewer(leftBody, currentFiles, { compact: true }));
-      const source = chosenArtifact.bytes ?? chosenArtifact.output?.blob;
-      if (source) {
-        cleanups.push(mountPdfNavigator(rightBody, source, chosenArtifact.label, { compact: true }));
+      if (chosenBlob) {
+        cleanups.push(mountPdfNavigator(rightBody, chosenBlob, chosenArtifact.label, { compact: true }));
       }
       return;
     }
@@ -895,12 +988,14 @@ export function createPreviewWorkspace(
 
   artifactSelect.addEventListener('change', () => {
     activeArtifactIdx = Math.max(0, Number(artifactSelect.value) || 0);
+    clearZipArtifactCache();
     void renderActiveTab();
   });
 
   return {
     reset() {
       renderSeq++;
+      clearZipArtifactCache();
       runCleanup();
       activeTab = 'output';
       activeArtifactIdx = 0;
@@ -915,6 +1010,7 @@ export function createPreviewWorkspace(
 
     showLoading() {
       renderSeq++;
+      clearZipArtifactCache();
       runCleanup();
       visualMount.hidden = true;
       legacyWrap.hidden = false;
@@ -924,6 +1020,7 @@ export function createPreviewWorkspace(
 
     showError(message: string) {
       renderSeq++;
+      clearZipArtifactCache();
       runCleanup();
       visualMount.hidden = true;
       legacyWrap.hidden = false;
@@ -934,6 +1031,7 @@ export function createPreviewWorkspace(
 
     async update(params) {
       const seq = ++renderSeq;
+      clearZipArtifactCache();
       currentToolId = params.toolId;
       currentFiles = params.files;
       currentOptions = params.optionValues;
