@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Chunk 2 unified 6-workspace discovery, inline workbench search & dashboard UI', () => {
+test.describe('Chunk 2 unified 6-workspace discovery, command search & dashboard UI', () => {
   test('renders 6 workspace cards on landing and filters workspace across all 6 audiences', async ({
     page
   }) => {
@@ -31,23 +31,27 @@ test.describe('Chunk 2 unified 6-workspace discovery, inline workbench search & 
     }
   });
 
-  test('inline workbench search filters live without losing input focus and resets cleanly', async ({
+  test('command search discovers tools and opens the selected tool', async ({
     page
   }) => {
     await page.goto('app/');
-    const searchInput = page.locator('#workbench-search');
+    await page.locator('#search-trigger').click();
+    const searchInput = page.locator('#palette-input');
     await expect(searchInput).toBeVisible();
     await searchInput.focus();
     await searchInput.fill('bib');
     await expect(searchInput).toBeFocused();
 
+    await expect(page.locator('#palette-list .palette-item').first()).toContainText('BibTeX cleaner');
+    await page.locator('#palette-list .palette-item').first().click();
     await expect(page.locator('#workbench-results button[data-tool-id="bibtex-cleaner"]')).toBeVisible();
-    await searchInput.fill('zzzz-nomatch');
-    await expect(page.locator('.workbench-empty')).toBeVisible();
 
-    await page.locator('.workbench-empty button').click();
-    await expect(searchInput).toHaveValue('');
-    await expect(page.locator('#workbench-results .tool-btn').first()).toBeVisible();
+    await page.locator('#search-trigger').click();
+    const reopenedSearchInput = page.locator('#palette-input');
+    await reopenedSearchInput.fill('zzzz-nomatch');
+    await expect(page.locator('.palette-empty')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#palette-backdrop')).toBeHidden();
   });
 
   test('expanded 7-audience controls wrap without horizontal overflow on 390px LTR and ar RTL', async ({

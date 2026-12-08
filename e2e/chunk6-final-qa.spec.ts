@@ -62,9 +62,10 @@ test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Veri
     }
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await page.locator('#workbench-search').fill('ATS');
-    await expect(page.locator('button[data-tool-id="ats-analyzer"]')).toBeVisible();
-    await page.locator('button[data-tool-id="ats-analyzer"]').click();
+    await page.locator('#search-trigger').click();
+    await page.locator('#palette-input').fill('ATS');
+    await expect(page.locator('#palette-list .palette-item').first()).toContainText('ATS');
+    await page.locator('#palette-list .palette-item').first().click();
     await expect(page.locator('#panel')).toBeVisible();
 
     const overflow = await page.evaluate(

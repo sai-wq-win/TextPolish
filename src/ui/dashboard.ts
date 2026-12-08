@@ -1,9 +1,11 @@
-import { t, type MessageKey } from '../i18n';
+import { formatRelativeTime, t, type MessageKey } from '../i18n';
 import { getToolDesc, getToolName } from '../i18n/tool-i18n';
 import { BUILTIN_TEMPLATES } from '../templates/builtin';
 import { TOOL_FORMATS_BY_ID } from '../tools/categories';
 import { TOOL_METADATA, WORKSPACES, type ToolAudience } from '../tools/metadata';
+import type { Tool } from '../tools/types';
 import { GUIDED_WORKFLOWS } from '../workflows/workflows';
+import type { GuidedWorkflow } from '../workflows/workflows';
 
 export interface RecentRunSummary {
   toolId?: string;
@@ -74,6 +76,175 @@ const CHEVRON_RIGHT_SVG =
 
 export function getWorkspaceLabel(id: ToolAudience): string {
   return t(`audience.${id}` as MessageKey);
+}
+
+export function createSidebarWorkspaceList(onSelect: (workspaceId: ToolAudience) => void): HTMLElement {
+  const list = document.createElement('div');
+  list.className = 'side-group';
+
+  for (const workspace of WORKSPACES) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'nav-item sidebar-workspace-item';
+    button.dataset.workspaceId = workspace.id;
+    button.title = t(workspace.titleKey as MessageKey);
+    button.setAttribute('aria-label', button.title);
+
+    const icon = document.createElement('span');
+    icon.className = `sidebar-workspace-icon tone-${workspace.accentTone}`;
+    icon.innerHTML = WORKSPACE_ICON_SVGS[workspace.id];
+
+    const label = document.createElement('span');
+    label.className = 'nav-label';
+    label.textContent = t(workspace.titleKey as MessageKey);
+
+    button.append(icon, label);
+    button.addEventListener('click', () => onSelect(workspace.id));
+    list.appendChild(button);
+  }
+
+  return list;
+}
+
+function createDashboardSection(title: string, className: string): HTMLElement {
+  const section = document.createElement('section');
+  section.className = `dashboard-action-section ${className}`;
+  const heading = document.createElement('h2');
+  heading.className = 'dashboard-action-heading';
+  heading.textContent = title;
+  section.appendChild(heading);
+  return section;
+}
+
+function appendToolAction(
+  container: HTMLElement,
+  tool: Tool,
+  onOpenTool: (toolId: string) => void
+): void {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'dashboard-action-card';
+  button.dataset.dashboardToolId = tool.id;
+  const title = document.createElement('strong');
+  title.textContent = getToolName(tool.id, tool.name);
+  const description = document.createElement('span');
+  description.textContent = getToolDesc(tool.id, tool.desc);
+  button.append(title, description);
+  button.addEventListener('click', () => onOpenTool(tool.id));
+  container.appendChild(button);
+}
+
+export function buildContinueSection(
+  recentRuns: RecentRunSummary[],
+  onOpenTool: (toolId: string) => void
+): HTMLElement | null {
+  const eligibleRuns = recentRuns
+    .filter((run): run is RecentRunSummary & { toolId: string } => Boolean(run.toolId))
+    .slice(0, 3);
+  if (eligibleRuns.length === 0) return null;
+
+  const section = createDashboardSection(t('dash.continue.heading'), 'continue-section');
+  section.id = 'continue-section';
+  const list = document.createElement('div');
+  list.className = 'continue-list';
+
+  const needsReselection = eligibleRuns.some(
+    run => run.fileNames.some(name => name !== t('recent.pastedText'))
+  );
+  if (needsReselection) {
+    const note = document.createElement('p');
+    note.className = 'continue-file-note';
+    note.textContent = t('dash.continue.fileNote');
+    section.appendChild(note);
+  }
+
+  for (const run of eligibleRuns) {
+    const item = document.createElement('article');
+    item.className = 'continue-item';
+    const copy = document.createElement('div');
+    copy.className = 'continue-item-copy';
+    const title = document.createElement('strong');
+    title.textContent = getToolName(run.toolId, run.toolName);
+    const details = document.createElement('span');
+    const fileNames = run.fileNames.filter(name => name !== t('recent.pastedText'));
+    details.textContent = [
+      fileNames.join(', '),
+      formatRelativeTime(run.time)
+    ].filter(Boolean).join(' — ');
+    copy.append(title, details);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn-secondary btn-sm';
+    button.dataset.dashboardToolId = run.toolId;
+    button.textContent = t('dash.continue.openTool');
+    button.addEventListener('click', () => onOpenTool(run.toolId));
+    item.append(copy, button);
+    list.appendChild(item);
+  }
+
+  section.appendChild(list);
+  return section;
+}
+
+export function buildPopularToolsSection(
+  roleLabel: string,
+  tools: Tool[],
+  onOpenTool: (toolId: string) => void
+): HTMLElement | null {
+  if (tools.length === 0) return null;
+  const section = createDashboardSection(
+    t('dash.popular.heading', { role: roleLabel }),
+    'popular-tools-section'
+  );
+  const list = document.createElement('div');
+  list.className = 'dashboard-action-list';
+  for (const tool of tools) appendToolAction(list, tool, onOpenTool);
+  section.appendChild(list);
+  return section;
+}
+
+export function buildQuickTasksSection(
+  workflows: GuidedWorkflow[],
+  onSelectWorkflow: (workflowId: string) => void
+): HTMLElement | null {
+  if (workflows.length === 0) return null;
+  const section = createDashboardSection(t('dash.quickTasks.heading'), 'quick-tasks-section');
+  const list = document.createElement('div');
+  list.className = 'dashboard-action-list';
+
+  for (const workflow of workflows) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'dashboard-action-card';
+    button.dataset.workflowId = workflow.id;
+    const title = document.createElement('strong');
+    title.textContent = t(workflow.titleKey);
+    const description = document.createElement('span');
+    description.textContent = t(workflow.descKey);
+    button.append(title, description);
+    button.addEventListener('click', () => onSelectWorkflow(workflow.id));
+    list.appendChild(button);
+  }
+
+  section.appendChild(list);
+  return section;
+}
+
+export function buildCompatibleToolsSection(
+  tools: Tool[],
+  onOpenTool: (toolId: string) => void
+): HTMLElement | null {
+  if (tools.length === 0) return null;
+  const section = createDashboardSection(
+    t('dash.compatible.heading'),
+    'compatible-tools-section'
+  );
+  const list = document.createElement('div');
+  list.className = 'dashboard-action-list';
+  for (const tool of tools) appendToolAction(list, tool, onOpenTool);
+  section.appendChild(list);
+  return section;
 }
 
 export function createWorkspaceGrid(onSelect: (workspaceId: ToolAudience) => void): HTMLElement {

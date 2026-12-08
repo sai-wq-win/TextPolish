@@ -21,6 +21,17 @@
   <div class="shell-frame">
     <header class="topbar">
       <div class="topbar-left">
+        <button
+          id="mobile-nav-toggle"
+          class="icon-btn mobile-nav-toggle"
+          type="button"
+          aria-controls="main-sidebar"
+          aria-expanded="false"
+          data-i18n-aria-label="nav.openMobileMenu"
+          aria-label="Open navigation"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <a class="topbar-brand" href="/" data-i18n-aria-label="nav.homeAria" aria-label="OriginLocal3 home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -68,8 +79,33 @@
       </div>
     </header>
 
-    <div class="shell">
-      <nav class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
+    <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true" hidden></div>
+
+    <div class="shell" id="app-shell">
+      <nav id="main-sidebar" class="sidebar" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
+        <div class="sidebar-controls">
+          <button
+            id="sidebar-collapse-toggle"
+            class="sidebar-collapse-toggle"
+            type="button"
+            aria-controls="main-sidebar"
+            aria-expanded="true"
+            data-i18n-aria-label="nav.collapseSidebar"
+            aria-label="Collapse sidebar"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span class="sidebar-toggle-label" data-i18n="nav.collapseSidebar">Collapse sidebar</span>
+          </button>
+          <button
+            id="mobile-nav-close"
+            class="icon-btn mobile-nav-close"
+            type="button"
+            data-i18n-aria-label="nav.closeMobileMenu"
+            aria-label="Close navigation"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
         <div class="side-group">
           <button class="nav-item active" data-view="home" aria-current="page" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -82,6 +118,26 @@
           <button class="nav-item" data-view="favorites" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <span class="nav-label" data-i18n="nav.favorites">Favorites</span>
+          </button>
+        </div>
+
+        <hr class="side-divider" />
+
+        <div class="sidebar-workspaces">
+          <div class="side-section-label" data-i18n="nav.workspaces">Workspaces</div>
+          <div id="sidebar-workspaces-root" class="side-group"></div>
+        </div>
+
+        <hr class="side-divider" />
+
+        <div class="side-group">
+          <button id="sidebar-all-tools" class="nav-item" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></svg>
+            <span class="nav-label" data-i18n="nav.allTools">All tools</span>
+          </button>
+          <button id="sidebar-templates" class="nav-item" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <span class="nav-label" data-i18n="nav.templates">Templates</span>
           </button>
         </div>
 
@@ -109,30 +165,31 @@
             <div class="dash-hero-copy">
               <h1 id="hero-title" class="dash-hero-title" data-i18n="dash.hero.title">A better way to work with documents.</h1>
               <p class="dash-hero-sub" data-i18n="dash.hero.subtitle">Writing, research, careers and everyday document work. One focused workspace.</p>
-
-              <div class="hero-search-wrap">
-                <div class="hero-search-field">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                  <input
-                    id="hero-search"
-                    class="hero-search-input"
-                    type="search"
-                    autocomplete="off"
-                    data-i18n-placeholder="dash.search.heroPlaceholder"
-                    placeholder="Search tools, workflows and templates..."
-                    data-i18n-aria-label="dash.search.heroPlaceholder"
-                    aria-label="Search tools, workflows and templates..."
-                  />
-                </div>
-                <div id="hero-search-results" class="hero-search-dropdown" hidden></div>
-              </div>
             </div>
-
-            <div id="hero-illustration" class="dash-hero-art" aria-hidden="true"></div>
           </div>
 
-          <div id="dash-workspaces-root"></div>
-          <div id="dash-recent-root"></div>
+          <section class="home-drop-card" aria-labelledby="home-drop-title">
+            <div id="home-dropzone" class="dropzone dropzone-primary" aria-describedby="home-drop-hint">
+              <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <div class="drop-copy">
+                <strong id="home-drop-title" data-i18n="dash.drop.title">Drop documents to begin</strong>
+                <p id="home-drop-hint" class="drop-hint" data-i18n="dropzone.hint">PDF, TXT, MD, DOCX, JPG, PNG, or BIB (50 MB warning, 200 MB limit)</p>
+              </div>
+              <button type="button" class="btn-primary" data-choose-files data-i18n="dropzone.chooseFiles">Choose files</button>
+            </div>
+            <p class="device-processing-note" data-i18n="dash.privacy.device">Processed on this device</p>
+            <p id="home-import-note" class="home-import-note" aria-live="polite" hidden></p>
+          </section>
+
+          <div id="dash-compatible-root"></div>
+          <div id="dash-continue-root"></div>
+          <div id="dash-popular-root"></div>
+          <div id="dash-quick-tasks-root"></div>
+
+          <footer class="dash-footer">
+            <span data-i18n="landing.footer.tagline">Local browser document workspace · MIT Open Source</span>
+            <span id="registered-tool-count"></span>
+          </footer>
         </section>
 
         <div class="view-header">
@@ -171,7 +228,7 @@
                   <strong data-i18n="dropzone.title">Drop documents here</strong>
                   <p id="dropzone-hint" class="drop-hint" data-i18n="dropzone.hint">PDF, TXT, MD, DOCX, JPG, PNG, or BIB (50 MB warning, 200 MB limit)</p>
                 </div>
-                <button id="choose-files-btn" type="button" class="btn-primary" data-i18n="dropzone.chooseFiles">Choose files</button>
+                <button type="button" class="btn-primary" data-choose-files data-i18n="dropzone.chooseFiles">Choose files</button>
               </div>
             </section>
 
@@ -210,42 +267,6 @@
               </div>
               <p class="card-note" id="tools-note" aria-live="polite">Select files to enable matching tools, or browse by task or workflow.</p>
               <div id="tools-grid" class="tools-grid"></div>
-            </section>
-
-            <section class="card goals-card" aria-labelledby="card-goals-title">
-              <div class="card-head">
-                <h2 id="card-goals-title" data-i18n="card.writingGoal">Writing goal</h2>
-                <span class="card-tag" data-i18n="goals.tag">Selected TXT/MD</span>
-              </div>
-              <div class="goals-fields">
-                <div class="field">
-                  <label for="goal-words" data-i18n="goals.wordTarget">Word target</label>
-                  <input id="goal-words" class="input" type="number" min="0" step="100" data-i18n-placeholder="goals.wordPlaceholder" placeholder="e.g. 2500" />
-                </div>
-                <div class="field">
-                  <label for="goal-deadline" data-i18n="goals.deadline">Deadline</label>
-                  <input id="goal-deadline" class="input" type="date" />
-                </div>
-              </div>
-              <div class="progress" role="progressbar" data-i18n-aria-label="goals.progressLabel" aria-label="Word-count progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goal-bar">
-                <span id="goal-progress"></span>
-              </div>
-              <div class="goal-stats">
-                <span id="goal-current">0 words selected</span>
-                <span id="goal-pct">0%</span>
-              </div>
-              <div class="goal-stats">
-                <span data-i18n="goals.timeRemaining">Time remaining</span>
-                <strong id="goal-countdown" class="countdown">—</strong>
-              </div>
-            </section>
-
-            <section class="card recent-card" aria-labelledby="card-recent-title">
-              <div class="card-head">
-                <h2 id="card-recent-title" data-i18n="card.recentWork">Recent work</h2>
-                <span class="card-tag" data-i18n="recent.last10">Last 10</span>
-              </div>
-              <ul id="recent-list" class="recent-list" data-i18n-aria-label="recent.listAria" aria-label="Recent actions"></ul>
             </section>
 
             <section class="card settings-card" id="settings-card" aria-labelledby="card-settings-title" hidden>
@@ -302,6 +323,14 @@
             </section>
           </div>
         </div>
+
+        <section class="card recent-card" id="recent-card" aria-labelledby="card-recent-title" hidden>
+          <div class="card-head">
+            <h2 id="card-recent-title" data-i18n="view.recent.title">Recent</h2>
+            <span class="card-tag" data-i18n="recent.last10">Last 10</span>
+          </div>
+          <ul id="recent-list" class="recent-list" data-i18n-aria-label="recent.listAria" aria-label="Recent actions"></ul>
+        </section>
       </main>
     </div>
   </div>

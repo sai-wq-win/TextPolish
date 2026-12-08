@@ -8,7 +8,6 @@ import './styles/themes/high-contrast.css';
 import './styles/layout.css';
 
 import {
-  formatLocaleNumber,
   formatRelativeTime,
   initLanguageSwitcher,
   onLocaleChange,
@@ -23,12 +22,12 @@ import { getToolMetaById, normalizeAudienceId, type ToolAudience } from './tools
 import { TOOLS, getToolById, getToolsStatusHint, toolEnabled } from './tools/registry';
 import type { Tool } from './tools/types';
 import {
-  HERO_ILLUSTRATION_SVG,
-  buildRecentlyUsedStrip,
-  createWorkspaceGrid,
+  buildCompatibleToolsSection,
+  buildContinueSection,
+  buildPopularToolsSection,
+  buildQuickTasksSection,
+  createSidebarWorkspaceList,
   initWorkspacesDropdown,
-  renderCatalogSearchDropdown,
-  type CatalogMatch
 } from './ui/dashboard';
 import { initDropzone } from './ui/dropzone';
 import { renderFileList, syncFileSelectionInPlace, type FileEntry } from './ui/filelist';
@@ -38,7 +37,6 @@ import { initResultPanel } from './ui/panel';
 import { initThemeToggle } from './ui/theme-toggle';
 import {
   categoryOf,
-  countWordsInString,
   extOf,
   type FileCategory
 } from './utils/format';
@@ -64,11 +62,6 @@ interface RecentItem {
   time: number;
 }
 
-interface GoalsData {
-  words: number;
-  deadline: string;
-}
-
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -86,8 +79,34 @@ const SUPPORTED_EXTS = new Set([
   '.json',
   '.csv'
 ]);
-const GOALS_KEY = 'textpolish-goals';
 const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
+const POPULAR_TOOL_IDS: Record<AudienceFilter, string[]> = {
+  all: ['count-words', 'clean-text', 'text-diff'],
+  writers: ['clean-text', 'count-words', 'readability'],
+  researchers: ['citation-formatter', 'bibtex-cleaner', 'reference-audit'],
+  students: ['count-words', 'limit-checker', 'citation-formatter'],
+  professionals: ['resume-studio', 'ats-analyzer', 'cover-letter-studio'],
+  analysts: ['text-diff', 'redact-helper', 'remove-pdf-metadata'],
+  business: ['template-studio', 'submission-pack', 'count-words']
+};
+const QUICK_WORKFLOW_IDS: Record<AudienceFilter, string[]> = {
+  all: ['prepare-paper', 'check-limits', 'clean-references'],
+  writers: ['prepare-paper', 'check-limits'],
+  researchers: ['clean-references', 'academic-manuscript-prep'],
+  students: ['check-limits', 'prepare-paper'],
+  professionals: ['career-application'],
+  analysts: ['clean-references', 'academic-manuscript-prep'],
+  business: ['prepare-pdf-submission', 'career-application']
+};
+const POPULAR_ROLE_KEYS: Record<AudienceFilter, MessageKey> = {
+  all: 'dash.popular.role.all',
+  writers: 'dash.popular.role.writers',
+  researchers: 'dash.popular.role.researchers',
+  students: 'dash.popular.role.students',
+  professionals: 'dash.popular.role.professionals',
+  analysts: 'dash.popular.role.analysts',
+  business: 'dash.popular.role.business'
+};
 
 const VIEW_KEYS: Record<ViewId, { title: MessageKey; sub: MessageKey }> = {
   home: { title: 'view.home.title', sub: 'view.home.sub' },
@@ -111,11 +130,20 @@ const viewSubEl = getEl<HTMLElement>('view-sub');
 const settingsCardEl = getEl<HTMLElement>('settings-card');
 const favoritesCardEl = getEl<HTMLElement>('favorites-card');
 const favoritesListEl = getEl<HTMLElement>('favorites-list');
-const dashWorkspacesRootEl = document.getElementById('dash-workspaces-root');
-const dashRecentRootEl = document.getElementById('dash-recent-root');
-const heroIllustrationEl = document.getElementById('hero-illustration');
-const heroSearchEl = document.getElementById('hero-search') as HTMLInputElement | null;
-const heroSearchResultsEl = document.getElementById('hero-search-results');
+const dashCompatibleRootEl = getEl<HTMLElement>('dash-compatible-root');
+const dashContinueRootEl = getEl<HTMLElement>('dash-continue-root');
+const dashPopularRootEl = getEl<HTMLElement>('dash-popular-root');
+const dashQuickTasksRootEl = getEl<HTMLElement>('dash-quick-tasks-root');
+const homeImportNoteEl = getEl<HTMLParagraphElement>('home-import-note');
+const registeredToolCountEl = getEl<HTMLElement>('registered-tool-count');
+const appShellEl = getEl<HTMLElement>('app-shell');
+const sidebarEl = getEl<HTMLElement>('main-sidebar');
+const sidebarWorkspacesRootEl = getEl<HTMLElement>('sidebar-workspaces-root');
+const mobileNavToggleEl = getEl<HTMLButtonElement>('mobile-nav-toggle');
+const mobileNavCloseEl = getEl<HTMLButtonElement>('mobile-nav-close');
+const mobileNavBackdropEl = getEl<HTMLElement>('mobile-nav-backdrop');
+const mobileTabbarEl = document.querySelector<HTMLElement>('.tabbar');
+const sidebarCollapseToggleEl = getEl<HTMLButtonElement>('sidebar-collapse-toggle');
 const workflowBarEl = getEl<HTMLElement>('workflow-bar');
 const fileListEl = getEl<HTMLUListElement>('file-list');
 const filterChipsEl = getEl<HTMLElement>('filter-chips');
@@ -128,14 +156,8 @@ const origPreviewTagEl = document.getElementById('orig-preview-tag');
 const toolsGridEl = getEl<HTMLElement>('tools-grid');
 const toolsHintEl = getEl<HTMLElement>('tools-hint');
 const toolsNoteEl = getEl<HTMLElement>('tools-note');
+const recentCardEl = getEl<HTMLElement>('recent-card');
 const recentListEl = getEl<HTMLUListElement>('recent-list');
-const goalWordsInput = getEl<HTMLInputElement>('goal-words');
-const goalDeadlineInput = getEl<HTMLInputElement>('goal-deadline');
-const goalBarEl = getEl<HTMLElement>('goal-bar');
-const goalProgressEl = getEl<HTMLElement>('goal-progress');
-const goalCurrentEl = getEl<HTMLElement>('goal-current');
-const goalPctEl = getEl<HTMLElement>('goal-pct');
-const goalCountdownEl = getEl<HTMLElement>('goal-countdown');
 const installBtn = getEl<HTMLButtonElement>('install-btn');
 const offlineBadgeEl = getEl<HTMLElement>('offline-badge');
 const offlineSubEl = getEl<HTMLElement>('offline-sub');
@@ -206,16 +228,15 @@ shortcutsDialogEl.addEventListener('keydown', e => {
 let nextFileId = 1;
 let entries: FileEntry[] = [];
 const selectedIds = new Set<number>();
-let selectedTextWords = 0;
 let runningToolId: string | null = null;
 let highlightedToolId: string | null = null;
 let currentView: ViewId = 'home';
 let activeAudience: AudienceFilter = 'all';
 let activeCategory: CategoryFilter = 'all';
-let toolSearchQuery = '';
 let showAllTools = false;
 let activeWorkflow: GuidedWorkflow | null = null;
 const completedWorkflowSteps = new Set<string>();
+let mixedDropIds = new Set<number>();
 let offlineReady = false;
 
 function getSelectedFiles(): File[] {
@@ -345,145 +366,101 @@ async function renderRecent(): Promise<void> {
   renderDashboardHome(items);
 }
 
-/* ===== GOALS (SELECTED .TXT / .MD FILES) ===== */
-function readGoals(): GoalsData {
-  try {
-    const raw = localStorage.getItem(GOALS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<GoalsData>;
-      return {
-        words: Number(parsed.words) || 0,
-        deadline: typeof parsed.deadline === 'string' ? parsed.deadline : ''
-      };
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return { words: 0, deadline: '' };
-}
-
-function saveGoals(goals: GoalsData): void {
-  try {
-    localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-const wordCountCache = new Map<number, number>();
-let goalCalcSeq = 0;
-
-async function recalcSelectedGoalWords(): Promise<void> {
-  const mySeq = ++goalCalcSeq;
-  const selectedEntries = entries.filter(e => selectedIds.has(e.id));
-  let total = 0;
-
-  for (const entry of selectedEntries) {
-    const ext = extOf(entry.file.name);
-    if (ext === '.txt' || ext === '.md') {
-      const cached = wordCountCache.get(entry.id);
-      if (cached !== undefined) {
-        total += cached;
-        continue;
-      }
-      try {
-        const text = await entry.file.text();
-        if (mySeq !== goalCalcSeq) return;
-        const words = countWordsInString(text);
-        wordCountCache.set(entry.id, words);
-        total += words;
-      } catch {
-        // Skip unreadable files
-      }
-    }
-  }
-
-  if (mySeq !== goalCalcSeq) return;
-  selectedTextWords = total;
-  renderGoals();
-}
-
-function renderGoals(): void {
-  const goals = readGoals();
-  const target = Math.max(0, goals.words);
-  const pct = target > 0 ? Math.min(100, Math.round((selectedTextWords / target) * 100)) : 0;
-
-  goalProgressEl.style.width = `${pct}%`;
-  goalBarEl.setAttribute('aria-valuenow', String(pct));
-  goalCurrentEl.textContent = t('goals.wordsSelected', {
-    count: formatLocaleNumber(selectedTextWords)
-  });
-  goalPctEl.textContent = `${pct}%`;
-
-  goalCountdownEl.classList.remove('overdue');
-  if (!goals.deadline) {
-    goalCountdownEl.textContent = '—';
-    return;
-  }
-
-  const deadlineDate = new Date(`${goals.deadline}T23:59:59`);
-  if (Number.isNaN(deadlineDate.getTime())) {
-    goalCountdownEl.textContent = '—';
-    return;
-  }
-
-  const diffMs = deadlineDate.getTime() - Date.now();
-  if (diffMs <= 0) {
-    goalCountdownEl.textContent = t('goals.passed');
-    goalCountdownEl.classList.add('overdue');
-    return;
-  }
-
-  const days = Math.ceil(diffMs / 86_400_000);
-  goalCountdownEl.textContent = days === 1 ? t('goals.oneDay') : t('goals.manyDays', { days });
-}
-
-let dashRecentExpanded = false;
 let latestRecentRuns: RecentItem[] = [];
 
 function openWorkspaceView(wsId: ToolAudience): void {
   activeAudience = wsId;
   activeCategory = 'all';
-  showAllTools = true;
+  showAllTools = false;
   highlightedToolId = null;
+  renderSidebarWorkspaces();
   setView('tools');
   renderTools();
 }
 
+function openToolFromDashboard(toolId: string): void {
+  const tool = getToolById(toolId);
+  if (!tool) return;
+  activeCategory = 'all';
+  showAllTools = false;
+  highlightedToolId = toolId;
+  setView('tools');
+  renderTools();
+  toolsGridEl.querySelector<HTMLElement>(`[data-tool-id="${toolId}"]`)?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
+
+function openWorkflowFromDashboard(workflowId: string): void {
+  const workflow = GUIDED_WORKFLOWS.find(item => item.id === workflowId);
+  if (!workflow) return;
+  activeWorkflow = workflow;
+  completedWorkflowSteps.clear();
+  setView('home');
+  renderWorkflowBar();
+  renderTools();
+}
+
+function renderSidebarWorkspaces(): void {
+  const workspaceList = createSidebarWorkspaceList(openWorkspaceView);
+  workspaceList.querySelectorAll<HTMLButtonElement>('[data-workspace-id]').forEach(button => {
+    const active = button.dataset.workspaceId === activeAudience;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  sidebarWorkspacesRootEl.replaceChildren(workspaceList);
+}
+
+function updateHomeImportNote(): void {
+  const hasUnselectedDroppedFiles = [...mixedDropIds].some(
+    id => entries.some(entry => entry.id === id) && !selectedIds.has(id)
+  );
+  homeImportNoteEl.textContent = hasUnselectedDroppedFiles ? t('files.mixedNote') : '';
+  homeImportNoteEl.hidden = !hasUnselectedDroppedFiles;
+}
+
 function renderDashboardHome(recentRuns: RecentItem[] = latestRecentRuns): void {
   latestRecentRuns = recentRuns;
-  if (heroIllustrationEl && !heroIllustrationEl.innerHTML) {
-    heroIllustrationEl.innerHTML = HERO_ILLUSTRATION_SVG;
-  }
-  if (dashWorkspacesRootEl) {
-    dashWorkspacesRootEl.innerHTML = '';
-    dashWorkspacesRootEl.appendChild(createWorkspaceGrid(openWorkspaceView));
-  }
-  if (dashRecentRootEl) {
-    dashRecentRootEl.innerHTML = '';
-    dashRecentRootEl.appendChild(
-      buildRecentlyUsedStrip({
-        recentToolIds: readRecentToolIds(),
-        recentRuns,
-        expanded: dashRecentExpanded,
-        onToggleExpand: () => {
-          dashRecentExpanded = !dashRecentExpanded;
-          renderDashboardHome(latestRecentRuns);
-        },
-        onSelectTool: toolId => {
-          const tool = getToolById(toolId);
-          if (tool && toolEnabled(tool, getSelectedFiles())) {
-            void runToolById(toolId);
-          } else {
-            highlightedToolId = toolId;
-            setView('tools');
-            renderTools();
-          }
-        },
-        onOpenRecentView: () => setView('recent')
-      })
+  const eligibleRuns = recentRuns
+    .filter(item => item.toolId !== undefined && Boolean(getToolById(item.toolId)))
+    .slice(0, 3);
+  dashContinueRootEl.replaceChildren();
+  dashPopularRootEl.replaceChildren();
+  dashQuickTasksRootEl.replaceChildren();
+  dashCompatibleRootEl.replaceChildren();
+
+  const continueSection = buildContinueSection(eligibleRuns, openToolFromDashboard);
+  if (continueSection) dashContinueRootEl.appendChild(continueSection);
+
+  if (eligibleRuns.length === 0) {
+    const popularTools = POPULAR_TOOL_IDS[activeAudience]
+      .map(id => getToolById(id))
+      .filter((tool): tool is Tool => Boolean(tool));
+    const popularSection = buildPopularToolsSection(
+      t(POPULAR_ROLE_KEYS[activeAudience]),
+      popularTools,
+      openToolFromDashboard
     );
+    if (popularSection) dashPopularRootEl.appendChild(popularSection);
   }
+
+  const quickTasks = QUICK_WORKFLOW_IDS[activeAudience]
+    .map(id => GUIDED_WORKFLOWS.find(workflow => workflow.id === id))
+    .filter((workflow): workflow is GuidedWorkflow => Boolean(workflow));
+  const quickTasksSection = buildQuickTasksSection(quickTasks, openWorkflowFromDashboard);
+  if (quickTasksSection) dashQuickTasksRootEl.appendChild(quickTasksSection);
+
+  const selectedFiles = getSelectedFiles();
+  updateHomeImportNote();
+  const compatibleTools = selectedFiles.length
+    ? TOOLS.filter(tool => toolEnabled(tool, selectedFiles))
+    : [];
+  const compatibleSection = buildCompatibleToolsSection(compatibleTools, openToolFromDashboard);
+  if (compatibleSection) dashCompatibleRootEl.appendChild(compatibleSection);
+
+  registeredToolCountEl.textContent = t('dash.registeredToolCount', { count: TOOLS.length });
+  renderSidebarWorkspaces();
 }
 
 function renderFavoritesView(): void {
@@ -519,7 +496,56 @@ function refreshViewHeader(): void {
   viewSubEl.textContent = t(VIEW_KEYS[currentView].sub);
 }
 
+function syncMobileNavInert(): void {
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const isOpen = appShellEl.classList.contains('mobile-nav-open');
+  if (!isMobile && isOpen) {
+    appShellEl.classList.remove('mobile-nav-open');
+    mobileNavToggleEl.setAttribute('aria-expanded', 'false');
+    mobileNavBackdropEl.hidden = true;
+  }
+  const isOpenOnMobile = isMobile && appShellEl.classList.contains('mobile-nav-open');
+  sidebarEl.inert = isMobile && !isOpenOnMobile;
+  mainEl.inert = isOpenOnMobile;
+  if (mobileTabbarEl) mobileTabbarEl.inert = isOpenOnMobile;
+}
+
+function closeMobileNav(restoreFocus = false): void {
+  const wasOpen = appShellEl.classList.contains('mobile-nav-open');
+  appShellEl.classList.remove('mobile-nav-open');
+  mobileNavToggleEl.setAttribute('aria-expanded', 'false');
+  mobileNavBackdropEl.hidden = true;
+  syncMobileNavInert();
+  if (restoreFocus && wasOpen) mobileNavToggleEl.focus();
+}
+
+function openMobileNav(): void {
+  appShellEl.classList.add('mobile-nav-open');
+  mobileNavToggleEl.setAttribute('aria-expanded', 'true');
+  mobileNavBackdropEl.hidden = false;
+  syncMobileNavInert();
+  mobileNavCloseEl.focus();
+}
+
+window.addEventListener('resize', syncMobileNavInert);
+syncMobileNavInert();
+mobileNavToggleEl.addEventListener('click', openMobileNav);
+mobileNavCloseEl.addEventListener('click', () => closeMobileNav(true));
+mobileNavBackdropEl.addEventListener('click', () => closeMobileNav(true));
+sidebarEl.addEventListener('keydown', event => {
+  if (appShellEl.classList.contains('mobile-nav-open')) trapModalFocus(sidebarEl, event);
+});
+sidebarCollapseToggleEl.addEventListener('click', () => {
+  const isCollapsed = appShellEl.classList.toggle('sidebar-collapsed');
+  sidebarCollapseToggleEl.setAttribute('aria-expanded', String(!isCollapsed));
+  sidebarCollapseToggleEl.setAttribute(
+    'aria-label',
+    t(isCollapsed ? 'nav.expandSidebar' : 'nav.collapseSidebar')
+  );
+});
+
 function setView(view: ViewId): void {
+  closeMobileNav(true);
   currentView = view;
   mainEl.dataset.view = view;
   mainEl.classList.remove('view-entering');
@@ -528,6 +554,7 @@ function setView(view: ViewId): void {
   refreshViewHeader();
   settingsCardEl.toggleAttribute('hidden', view !== 'settings');
   favoritesCardEl.toggleAttribute('hidden', view !== 'favorites');
+  recentCardEl.toggleAttribute('hidden', view !== 'recent');
   if (view !== 'tools') highlightedToolId = null;
 
   document.querySelectorAll<HTMLButtonElement>('.nav-item[data-view], .tabbar button[data-view]').forEach(btn => {
@@ -541,6 +568,8 @@ function setView(view: ViewId): void {
     void renderRecent();
   } else if (view === 'favorites') {
     renderFavoritesView();
+  } else if (view === 'home') {
+    renderDashboardHome(latestRecentRuns);
   }
 }
 
@@ -739,9 +768,9 @@ filterChipsEl.querySelectorAll<HTMLButtonElement>('button[data-filter]').forEach
     syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
     updateFilterChips();
     renderOriginalFilePreview();
+    renderDashboardHome(latestRecentRuns);
     renderTools();
     renderWorkflowBar();
-    void recalcSelectedGoalWords();
   });
 });
 
@@ -876,18 +905,8 @@ const AUDIENCE_CHOICES: Array<{ id: AudienceFilter; key: MessageKey; descKey?: M
 let workbenchControlsEl: HTMLDivElement | null = null;
 let workbenchResultsEl: HTMLDivElement | null = null;
 let workbenchAudNoteEl: HTMLParagraphElement | null = null;
-let workbenchSearchEl: HTMLInputElement | null = null;
 let workbenchTaskSelectEl: HTMLSelectElement | null = null;
 let workbenchControlsLang = '';
-
-function toolMatchesSearch(tool: Tool, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const localizedName = getToolName(tool.id, tool.name).toLowerCase();
-  const localizedDesc = getToolDesc(tool.id, tool.desc).toLowerCase();
-  const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? []).join(' ').toLowerCase();
-  return localizedName.includes(q) || localizedDesc.includes(q) || formats.includes(q) || tool.id.includes(q);
-}
 
 function syncWorkbenchControls(): void {
   const docLang = document.documentElement.lang || 'en';
@@ -912,6 +931,7 @@ function syncWorkbenchControls(): void {
       b.addEventListener('click', () => {
         activeAudience = aud.id;
         syncAudienceControlsState();
+        renderDashboardHome(latestRecentRuns);
         renderToolsResults();
       });
       audStrip.appendChild(b);
@@ -919,18 +939,6 @@ function syncWorkbenchControls(): void {
 
     const filterRowRight = document.createElement('div');
     filterRowRight.className = 'workbench-filter-side';
-
-    const searchInput = document.createElement('input');
-    searchInput.type = 'search';
-    searchInput.id = 'workbench-search';
-    searchInput.className = 'dir-search workbench-search';
-    searchInput.value = toolSearchQuery;
-    searchInput.placeholder = t('landing.entry.searchPlaceholder');
-    searchInput.setAttribute('aria-label', t('landing.entry.searchLabel'));
-    searchInput.addEventListener('input', () => {
-      toolSearchQuery = searchInput.value;
-      renderToolsResults();
-    });
 
     const taskSelect = document.createElement('select');
     taskSelect.className = 'lang-select';
@@ -953,7 +961,7 @@ function syncWorkbenchControls(): void {
       renderToolsResults();
     });
 
-    filterRowRight.append(searchInput, taskSelect);
+    filterRowRight.append(taskSelect);
 
     const audNote = document.createElement('p');
     audNote.className = 'workbench-audience-note';
@@ -968,7 +976,6 @@ function syncWorkbenchControls(): void {
     workbenchControlsEl = controls;
     workbenchResultsEl = results;
     workbenchAudNoteEl = audNote;
-    workbenchSearchEl = searchInput;
     workbenchTaskSelectEl = taskSelect;
     workbenchControlsLang = docLang;
 
@@ -987,9 +994,6 @@ function syncAudienceControlsState(): void {
   });
   if (workbenchTaskSelectEl) {
     workbenchTaskSelectEl.value = activeCategory;
-  }
-  if (workbenchSearchEl && workbenchSearchEl.value !== toolSearchQuery) {
-    workbenchSearchEl.value = toolSearchQuery;
   }
   if (workbenchAudNoteEl) {
     const activeAud = AUDIENCE_CHOICES.find(a => a.id === activeAudience);
@@ -1014,7 +1018,6 @@ function renderToolsResults(): void {
 
   const readyTools = TOOLS.filter(tool => toolEnabled(tool, selected));
   const readyCount = readyTools.length;
-  const hasSearch = toolSearchQuery.trim().length > 0;
   let renderedCount = 0;
 
   // 1. If files are selected, surface ready tools immediately (plus any deep-linked tool)
@@ -1027,9 +1030,9 @@ function renderToolsResults(): void {
       if (activeAudience !== 'all' && !getToolMetaById(tool.id)?.audiences.includes(activeAudience)) {
         return false;
       }
-      return toolMatchesSearch(tool, toolSearchQuery);
+      return true;
     });
-    if (highlightedToolId && !hasSearch && !visibleReady.some(x => x.id === highlightedToolId)) {
+    if (highlightedToolId && !visibleReady.some(x => x.id === highlightedToolId)) {
       const hl = getToolById(highlightedToolId);
       if (hl) visibleReady = [hl, ...visibleReady];
     }
@@ -1050,7 +1053,7 @@ function renderToolsResults(): void {
     }
   } else {
     // 2. When no files are selected, keep the surface calm: show favourites, recent, and contextual suggestions
-    if (favList.length > 0 && activeAudience === 'all' && activeCategory === 'all' && !hasSearch) {
+    if (favList.length > 0 && activeAudience === 'all' && activeCategory === 'all') {
       const favTools = favList
         .map(id => getToolById(id))
         .filter((tool): tool is Tool => Boolean(tool));
@@ -1075,8 +1078,7 @@ function renderToolsResults(): void {
       recentIds.length > 0 &&
       activeAudience === 'all' &&
       activeCategory === 'all' &&
-      !showAllTools &&
-      !hasSearch
+      !showAllTools
     ) {
       const recTools = recentIds
         .slice(0, 3)
@@ -1109,16 +1111,13 @@ function renderToolsResults(): void {
       if (activeAudience !== 'all') {
         if (!meta?.audiences.includes(activeAudience)) return false;
       }
-      if (hasSearch) {
-        return toolMatchesSearch(tool, toolSearchQuery);
-      }
       if (activeAudience === 'all' && activeCategory === 'all') {
         return STARTER_IDS.includes(tool.id) || tool.id === highlightedToolId;
       }
       return true;
     });
 
-    if (highlightedToolId && !hasSearch && !suggested.some(x => x.id === highlightedToolId)) {
+    if (highlightedToolId && !suggested.some(x => x.id === highlightedToolId)) {
       const hl = getToolById(highlightedToolId);
       if (hl) suggested = [hl, ...suggested];
     }
@@ -1151,7 +1150,7 @@ function renderToolsResults(): void {
           if (activeAudience !== 'all' && !getToolMetaById(tool.id)?.audiences.includes(activeAudience)) {
             return false;
           }
-          return toolMatchesSearch(tool, toolSearchQuery);
+          return true;
         });
       if (categoryTools.length === 0) continue;
 
@@ -1187,7 +1186,6 @@ function renderToolsResults(): void {
     resetBtn.addEventListener('click', () => {
       activeAudience = 'all';
       activeCategory = 'all';
-      toolSearchQuery = '';
       syncAudienceControlsState();
       renderToolsResults();
     });
@@ -1243,23 +1241,22 @@ function renderAllFileState(): void {
         syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
         updateFilterChips();
         renderOriginalFilePreview();
+        renderDashboardHome(latestRecentRuns);
         renderTools();
         renderWorkflowBar();
-        void recalcSelectedGoalWords();
       },
       onRemove(id) {
         entries = entries.filter(e => e.id !== id);
         selectedIds.delete(id);
-        wordCountCache.delete(id);
         renderAllFileState();
       }
     }
   );
   updateFilterChips();
   renderOriginalFilePreview();
+  renderDashboardHome(latestRecentRuns);
   renderTools();
   renderWorkflowBar();
-  void recalcSelectedGoalWords();
 }
 
 /* ===== HASH DEEP-LINKING (/app/#tool=<id>, #workflow=<id>, #workspace=<id>, #view=<id>) ===== */
@@ -1324,80 +1321,31 @@ function applyLocationHash(): void {
 
 window.addEventListener('hashchange', applyLocationHash);
 
-/* ===== HEADER NAV & HERO SEARCH WIRING ===== */
+/* ===== HEADER & SIDEBAR NAVIGATION ===== */
 const refreshHeaderWorkspaces = initWorkspacesDropdown(
   document.getElementById('nav-workspaces-btn') as HTMLButtonElement | null,
   document.getElementById('nav-workspaces-menu'),
   openWorkspaceView
 );
 
-document.getElementById('nav-all-tools-btn')?.addEventListener('click', () => {
+function openAllToolsView(): void {
   activeAudience = 'all';
   activeCategory = 'all';
   showAllTools = true;
   highlightedToolId = null;
+  renderSidebarWorkspaces();
   setView('tools');
   renderTools();
-});
-
-document.getElementById('nav-templates-btn')?.addEventListener('click', () => {
-  const tplTool = getToolById('template-studio');
-  if (tplTool && toolEnabled(tplTool, getSelectedFiles())) {
-    void runToolById('template-studio');
-  } else {
-    highlightedToolId = 'template-studio';
-    setView('tools');
-    renderTools();
-  }
-});
-
-function handleHeroCatalogPick(match: CatalogMatch): void {
-  if (heroSearchResultsEl) heroSearchResultsEl.hidden = true;
-  if (match.kind === 'tool') {
-    const tool = getToolById(match.id);
-    if (tool && toolEnabled(tool, getSelectedFiles())) {
-      void runToolById(match.id);
-    } else {
-      highlightedToolId = match.id;
-      setView('tools');
-      renderTools();
-      toolsHintEl.textContent = t('tools.addFileToStart');
-      showToast(t('tools.preselected', { name: match.title }));
-    }
-  } else if (match.kind === 'workflow') {
-    const wf = getWorkflowById(match.id);
-    if (wf) {
-      activeWorkflow = wf;
-      completedWorkflowSteps.clear();
-      setView('home');
-      renderWorkflowBar();
-    }
-  } else {
-    void runToolById('template-studio');
-  }
 }
 
-if (heroSearchEl && heroSearchResultsEl) {
-  const updateHeroSearch = () =>
-    renderCatalogSearchDropdown(heroSearchResultsEl, heroSearchEl.value, handleHeroCatalogPick);
-  heroSearchEl.addEventListener('input', updateHeroSearch);
-  heroSearchEl.addEventListener('focus', updateHeroSearch);
-  document.addEventListener('click', e => {
-    if (
-      !heroSearchResultsEl.hidden &&
-      e.target !== heroSearchEl &&
-      !heroSearchResultsEl.contains(e.target as Node)
-    ) {
-      heroSearchResultsEl.hidden = true;
-    }
-  });
-  heroSearchEl.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      heroSearchResultsEl.hidden = true;
-      heroSearchEl.blur();
-    }
-  });
+function openTemplatesView(): void {
+  openToolFromDashboard('template-studio');
 }
+
+document.getElementById('nav-all-tools-btn')?.addEventListener('click', openAllToolsView);
+document.getElementById('nav-templates-btn')?.addEventListener('click', openTemplatesView);
+document.getElementById('sidebar-all-tools')?.addEventListener('click', openAllToolsView);
+document.getElementById('sidebar-templates')?.addEventListener('click', openTemplatesView);
 
 /* ===== WIRE UP UI MODULES & I18N ===== */
 initLanguageSwitcher(document);
@@ -1406,8 +1354,17 @@ initThemeToggle(getEl<HTMLButtonElement>('theme-toggle'), getEl<HTMLElement>('th
 
 onLocaleChange(locale => {
   translateDocument(document, locale);
+  sidebarCollapseToggleEl.setAttribute(
+    'aria-label',
+    t(
+      appShellEl.classList.contains('sidebar-collapsed') ? 'nav.expandSidebar' : 'nav.collapseSidebar',
+      undefined,
+      locale
+    )
+  );
   refreshViewHeader();
   refreshHeaderWorkspaces();
+  renderSidebarWorkspaces();
   renderDashboardHome(latestRecentRuns);
   if (currentView === 'favorites') renderFavoritesView();
   renderAllFileState();
@@ -1418,7 +1375,7 @@ onLocaleChange(locale => {
 });
 
 initDropzone({
-  dropzoneEl: getEl<HTMLElement>('dropzone'),
+  dropzoneEls: [getEl<HTMLElement>('dropzone'), getEl<HTMLElement>('home-dropzone')],
   inputEl: getEl<HTMLInputElement>('file-input'),
   onWarn: showToast,
   onFilesAdded(incoming, fileWarning) {
@@ -1450,11 +1407,14 @@ initDropzone({
       }
     }
 
+    const categories = new Set(addedEntries.map(e => categoryOf(e.file.name)));
+    mixedDropIds = categories.size > 1 ? new Set(addedEntries.map(entry => entry.id)) : new Set();
     renderAllFileState();
 
     if (addedEntries.length > 0) {
-      const categories = new Set(addedEntries.map(e => categoryOf(e.file.name)));
-      const mixedNote = categories.size > 1 ? t('files.mixedNote') : '';
+      const selectedAddedCount = addedEntries.filter(entry => selectedIds.has(entry.id)).length;
+      const mixedNote =
+        categories.size > 1 && selectedAddedCount < addedEntries.length ? t('files.mixedNote') : '';
       const skipNote =
         skippedUnsupported > 0 ? t('files.skipNote', { count: skippedUnsupported }) : '';
       const addedMessage = t('files.added', {
@@ -1477,14 +1437,13 @@ clearSelBtn.addEventListener('click', () => {
   syncFileSelectionInPlace(fileListEl, selectedCountEl, clearSelBtn, removeSelBtn, selectedIds);
   updateFilterChips();
   renderOriginalFilePreview();
+  renderDashboardHome(latestRecentRuns);
   renderTools();
   renderWorkflowBar();
-  void recalcSelectedGoalWords();
 });
 
 removeSelBtn.addEventListener('click', () => {
   const count = selectedIds.size;
-  for (const id of selectedIds) wordCountCache.delete(id);
   entries = entries.filter(e => !selectedIds.has(e.id));
   selectedIds.clear();
   renderAllFileState();
@@ -1498,25 +1457,6 @@ removeSelBtn.addEventListener('click', () => {
 
 getEl<HTMLButtonElement>('clear-recent').addEventListener('click', () => {
   void clearRecentItems();
-});
-
-/* Goals inputs */
-const initialGoals = readGoals();
-goalWordsInput.value = initialGoals.words > 0 ? String(initialGoals.words) : '';
-goalDeadlineInput.value = initialGoals.deadline;
-
-goalWordsInput.addEventListener('input', () => {
-  const current = readGoals();
-  current.words = Math.max(0, parseInt(goalWordsInput.value, 10) || 0);
-  saveGoals(current);
-  renderGoals();
-});
-
-goalDeadlineInput.addEventListener('change', () => {
-  const current = readGoals();
-  current.deadline = goalDeadlineInput.value;
-  saveGoals(current);
-  renderGoals();
 });
 
 /* Command Palette */
@@ -1547,13 +1487,17 @@ const palette = initPalette(() => {
     });
   });
 
-  TOOLS.filter((tool: Tool) => toolEnabled(tool, selected)).forEach(tool => {
+  TOOLS.forEach(tool => {
     commands.push({
       id: `tool:${tool.id}`,
       label: getToolName(tool.id, tool.name),
       hint: t('palette.hintTool'),
       run: () => {
-        void runToolById(tool.id);
+        if (toolEnabled(tool, selected)) {
+          void runToolById(tool.id);
+        } else {
+          openToolFromDashboard(tool.id);
+        }
       }
     });
   });
@@ -1580,6 +1524,7 @@ document.addEventListener('keydown', e => {
     palette.close();
     panel.close();
     closeShortcutsDialog();
+    if (appShellEl.classList.contains('mobile-nav-open')) closeMobileNav(true);
   }
 });
 

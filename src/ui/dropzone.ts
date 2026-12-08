@@ -4,15 +4,14 @@ const FIFTY_MB = 50 * 1024 * 1024;
 const TWO_HUNDRED_MB = 200 * 1024 * 1024;
 
 export interface DropzoneOptions {
-  dropzoneEl: HTMLElement;
+  dropzoneEls: HTMLElement[];
   inputEl: HTMLInputElement;
   onFilesAdded: (files: File[], warning?: string) => void;
   onWarn: (message: string) => void;
 }
 
 export function initDropzone(opts: DropzoneOptions): void {
-  const { dropzoneEl, inputEl, onFilesAdded, onWarn } = opts;
-  let dragDepth = 0;
+  const { dropzoneEls, inputEl, onFilesAdded, onWarn } = opts;
 
   function handleFiles(fileList: FileList | null): void {
     if (!fileList || fileList.length === 0) return;
@@ -58,39 +57,42 @@ export function initDropzone(opts: DropzoneOptions): void {
     }
   }
 
-  dropzoneEl.addEventListener('click', e => {
-    if (e.target instanceof HTMLElement && e.target.closest('button, label, a, input')) return;
-    inputEl.click();
-  });
+  for (const dropzoneEl of dropzoneEls) {
+    let dragDepth = 0;
 
-  const chooseBtn = dropzoneEl.querySelector<HTMLButtonElement>('#choose-files-btn');
-  chooseBtn?.addEventListener('click', () => {
-    inputEl.click();
-  });
+    dropzoneEl.addEventListener('click', e => {
+      if (e.target instanceof HTMLElement && e.target.closest('button, label, a, input')) return;
+      inputEl.click();
+    });
 
-  dropzoneEl.addEventListener('dragenter', e => {
-    e.preventDefault();
-    dragDepth += 1;
-    dropzoneEl.classList.add('is-dragging');
-  });
+    dropzoneEl.querySelectorAll<HTMLButtonElement>('[data-choose-files]').forEach(chooseBtn => {
+      chooseBtn.addEventListener('click', () => inputEl.click());
+    });
 
-  dropzoneEl.addEventListener('dragover', e => {
-    e.preventDefault();
-  });
+    dropzoneEl.addEventListener('dragenter', e => {
+      e.preventDefault();
+      dragDepth += 1;
+      dropzoneEl.classList.add('is-dragging');
+    });
 
-  dropzoneEl.addEventListener('dragleave', () => {
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0) {
+    dropzoneEl.addEventListener('dragover', e => {
+      e.preventDefault();
+    });
+
+    dropzoneEl.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) {
+        dropzoneEl.classList.remove('is-dragging');
+      }
+    });
+
+    dropzoneEl.addEventListener('drop', e => {
+      e.preventDefault();
+      dragDepth = 0;
       dropzoneEl.classList.remove('is-dragging');
-    }
-  });
-
-  dropzoneEl.addEventListener('drop', e => {
-    e.preventDefault();
-    dragDepth = 0;
-    dropzoneEl.classList.remove('is-dragging');
-    handleFiles(e.dataTransfer?.files ?? null);
-  });
+      handleFiles(e.dataTransfer?.files ?? null);
+    });
+  }
 
   inputEl.addEventListener('change', () => {
     handleFiles(inputEl.files);
