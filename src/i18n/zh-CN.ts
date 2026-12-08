@@ -745,6 +745,7 @@ export const zhCN: TranslationDict = {
   'preview.zoomIn': '放大',
   'preview.zoomOut': '缩小',
   'preview.fitWidth': '适合宽度',
+  'preview.syncZoom': '同步缩放',
   'preview.rotateLeft': '向左旋转视图',
   'preview.rotateRight': '向右旋转视图',
   'preview.thumbs': '缩略图',

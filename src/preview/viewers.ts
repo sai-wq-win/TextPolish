@@ -12,7 +12,15 @@ export interface CleanupHandle {
 
 export interface PdfNavigatorHandle extends CleanupHandle {
   goToPage(page: number): void;
+  getViewState(): PdfNavigatorState;
+  setViewState(state: PdfNavigatorState): void;
   getPageCount(): number;
+}
+
+export interface PdfNavigatorState {
+  page: number;
+  scale: number | 'fit';
+  rotationDelta: number;
 }
 
 const MODE_LABEL_KEY: Record<PreviewMode, MessageKey> = {
@@ -27,7 +35,7 @@ const MODE_LABEL_KEY: Record<PreviewMode, MessageKey> = {
 
 export interface PdfNavigatorOptions {
   compact?: boolean;
-  onStateChange?: (state: { page: number; scale: number | 'fit'; rotationDelta: number }) => void;
+  onStateChange?: (state: PdfNavigatorState) => void;
   signal?: AbortSignal;
 }
 
@@ -49,6 +57,10 @@ export function mountPdfNavigator(
   let rotationDelta = 0;
   let showThumbnails = !options.compact;
   let thumbObserver: IntersectionObserver | null = null;
+  let resizeObserver: ResizeObserver | null = null;
+  let resizeFrame = 0;
+  let lastFitWidth = 0;
+  let renderSequence = 0;
 
   const root = document.createElement('div');
   root.className = options.compact ? 'pdf-nav-shell is-compact' : 'pdf-nav-shell';
@@ -167,12 +179,14 @@ export function mountPdfNavigator(
 
   async function renderCurrentPage(): Promise<void> {
     if (!handle || destroyed || abortController.signal.aborted) return;
+    const renderSequenceForRequest = ++renderSequence;
     syncToolbar();
     statusOverlay.hidden = false;
     statusOverlay.textContent = t('preview.renderingPage', { page: currentPage });
 
     const fitWidth =
-      zoom === 'fit' ? Math.max(220, canvasViewport.clientWidth - 28) : undefined;
+      zoom === 'fit' ? Math.max(220, canvasViewport.clientWidth - 32) : undefined;
+    if (fitWidth !== undefined) lastFitWidth = fitWidth;
 
     try {
       await handle.renderPage(currentPage, canvas, {
@@ -181,15 +195,41 @@ export function mountPdfNavigator(
         rotationDelta,
         signal: abortController.signal
       });
-      if (!destroyed && !abortController.signal.aborted) {
+      if (
+        renderSequenceForRequest === renderSequence &&
+        !destroyed &&
+        !abortController.signal.aborted
+      ) {
         statusOverlay.hidden = true;
       }
     } catch (err) {
-      if (destroyed || abortController.signal.aborted) return;
+      if (
+        renderSequenceForRequest !== renderSequence ||
+        destroyed ||
+        abortController.signal.aborted
+      ) {
+        return;
+      }
       statusOverlay.hidden = false;
       statusOverlay.textContent = err instanceof Error ? err.message : t('panel.failed');
     }
   }
+
+  function handleResize(): void {
+    if (zoom !== 'fit' || destroyed || !handle) return;
+    const fitWidth = Math.max(220, canvasViewport.clientWidth - 32);
+    if (Math.abs(fitWidth - lastFitWidth) < 1 || resizeFrame) return;
+    resizeFrame = window.requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (zoom === 'fit' && !destroyed) void renderCurrentPage();
+    });
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(canvasViewport);
+  }
+  window.addEventListener('resize', handleResize);
 
   function buildThumbnails(): void {
     if (!handle || options.compact || handle.numPages <= 1) {
@@ -278,14 +318,14 @@ export function mountPdfNavigator(
 
   zoomOutBtn.addEventListener('click', () => {
     const base = zoom === 'fit' ? 1 : zoom;
-    zoom = Math.max(0.4, Math.round((base - 0.2) * 10) / 10);
+    zoom = Math.max(0.4, Math.round((base - 0.1) * 10) / 10);
     options.onStateChange?.({ page: currentPage, scale: zoom, rotationDelta });
     void renderCurrentPage();
   });
 
   zoomInBtn.addEventListener('click', () => {
     const base = zoom === 'fit' ? 1 : zoom;
-    zoom = Math.min(2.4, Math.round((base + 0.2) * 10) / 10);
+    zoom = Math.min(3, Math.round((base + 0.1) * 10) / 10);
     options.onStateChange?.({ page: currentPage, scale: zoom, rotationDelta });
     void renderCurrentPage();
   });
@@ -320,6 +360,7 @@ export function mountPdfNavigator(
         return;
       }
       handle = docHandle;
+      currentPage = Math.max(1, Math.min(handle.numPages, currentPage));
       buildThumbnails();
       syncToolbar();
       void renderCurrentPage();
@@ -338,15 +379,34 @@ export function mountPdfNavigator(
       currentPage = Math.max(1, Math.min(handle.numPages, page));
       void renderCurrentPage();
     },
+    getViewState() {
+      return { page: currentPage, scale: zoom, rotationDelta };
+    },
+    setViewState(state) {
+      currentPage = handle
+        ? Math.max(1, Math.min(handle.numPages, state.page))
+        : Math.max(1, state.page);
+      zoom = state.scale;
+      rotationDelta = state.rotationDelta;
+      if (handle) void renderCurrentPage();
+    },
     getPageCount() {
       return handle?.numPages ?? 0;
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      renderSequence++;
       abortController.abort();
       thumbObserver?.disconnect();
       thumbObserver = null;
+      resizeObserver?.disconnect();
+      resizeObserver = null;
+      window.removeEventListener('resize', handleResize);
+      if (resizeFrame) {
+        window.cancelAnimationFrame(resizeFrame);
+        resizeFrame = 0;
+      }
       if (handle) {
         void handle.destroy();
         handle = null;
@@ -698,6 +758,22 @@ export function createPreviewWorkspace(
     seq: number,
     chosenArtifact: OutputArtifactChoice | undefined
   ): Promise<void> {
+    const firstPdf = currentFiles.find(f => extOf(f.name) === '.pdf');
+    const hasPdfPair = Boolean(firstPdf && chosenArtifact?.kind === 'pdf');
+
+    let syncZoomInput: HTMLInputElement | null = null;
+    if (hasPdfPair) {
+      const syncZoomLabel = document.createElement('label');
+      syncZoomLabel.className = 'preview-sync-zoom';
+      syncZoomInput = document.createElement('input');
+      syncZoomInput.type = 'checkbox';
+      syncZoomInput.setAttribute('aria-label', t('preview.syncZoom'));
+      const syncZoomText = document.createElement('span');
+      syncZoomText.textContent = t('preview.syncZoom');
+      syncZoomLabel.append(syncZoomInput, syncZoomText);
+      visualMount.appendChild(syncZoomLabel);
+    }
+
     const grid = document.createElement('div');
     grid.className = 'compare-split-grid';
 
@@ -722,21 +798,50 @@ export function createPreviewWorkspace(
     grid.append(leftPane, rightPane);
     visualMount.appendChild(grid);
 
-    const firstPdf = currentFiles.find(f => extOf(f.name) === '.pdf');
     if (firstPdf && chosenArtifact?.kind === 'pdf') {
       const source = chosenArtifact.bytes ?? chosenArtifact.output?.blob;
       let rightNav: PdfNavigatorHandle | null = null;
-      const leftNav = mountPdfNavigator(leftBody, firstPdf, firstPdf.name, {
+      let leftNav: PdfNavigatorHandle | null = null;
+      const syncState = (
+        target: PdfNavigatorHandle | null,
+        state: PdfNavigatorState
+      ): void => {
+        if (!target) return;
+        const targetState = target.getViewState();
+        if (syncZoomInput?.checked) {
+          if (
+            targetState.page !== state.page ||
+            targetState.scale !== state.scale ||
+            targetState.rotationDelta !== state.rotationDelta
+          ) {
+            target.setViewState(state);
+          }
+        } else if (targetState.page !== state.page) {
+          target.goToPage(state.page);
+        }
+      };
+
+      leftNav = mountPdfNavigator(leftBody, firstPdf, firstPdf.name, {
         compact: true,
         onStateChange(st) {
-          rightNav?.goToPage(st.page);
+          syncState(rightNav, st);
         }
       });
       cleanups.push(leftNav);
       if (source) {
-        rightNav = mountPdfNavigator(rightBody, source, chosenArtifact.label, { compact: true });
+        rightNav = mountPdfNavigator(rightBody, source, chosenArtifact.label, {
+          compact: true,
+          onStateChange(st) {
+            syncState(leftNav, st);
+          }
+        });
         cleanups.push(rightNav);
       }
+      syncZoomInput?.addEventListener('change', () => {
+        if (syncZoomInput.checked && leftNav && rightNav) {
+          syncState(rightNav, leftNav.getViewState());
+        }
+      });
       return;
     }
 

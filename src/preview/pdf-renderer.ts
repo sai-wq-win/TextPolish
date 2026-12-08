@@ -14,6 +14,14 @@ export interface PdfPreviewHandle {
   destroy(): Promise<void>;
 }
 
+interface ActiveCanvasRender {
+  task: { cancel(): void } | null;
+  promise: Promise<void>;
+}
+
+const MAX_CANVAS_PIXELS = 24_000_000;
+const MAX_CANVAS_DIMENSION = 16_384;
+
 async function toUint8Array(source: Blob | Uint8Array): Promise<Uint8Array> {
   if (source instanceof Uint8Array) return source;
   return new Uint8Array(await source.arrayBuffer());
@@ -48,7 +56,7 @@ export async function openPdfPreviewDoc(source: Blob | Uint8Array, fileName: str
     throw new Error(t('err.pdfZeroPages', { name: fileName }));
   }
 
-  const activeTasks = new WeakMap<HTMLCanvasElement, { cancel(): void }>();
+  const activeRenders = new Map<HTMLCanvasElement, ActiveCanvasRender>();
   let destroyed = false;
 
   return {
@@ -57,56 +65,97 @@ export async function openPdfPreviewDoc(source: Blob | Uint8Array, fileName: str
     async renderPage(pageNum: number, canvas: HTMLCanvasElement, options: PdfRenderOptions = {}): Promise<void> {
       if (destroyed || options.signal?.aborted) return;
 
-      const prevTask = activeTasks.get(canvas);
-      if (prevTask) {
+      const previous = activeRenders.get(canvas);
+      if (previous?.task) {
         try {
-          prevTask.cancel();
+          previous.task.cancel();
         } catch {
           // Ignore already-completed task cancellation
         }
       }
 
-      const clampedPage = Math.max(1, Math.min(doc.numPages, pageNum));
-      const page = await doc.getPage(clampedPage);
-      if (destroyed || options.signal?.aborted) return;
+      const state: ActiveCanvasRender = {
+        task: null,
+        promise: Promise.resolve()
+      };
+      activeRenders.set(canvas, state);
 
-      const rotationDelta = (((options.rotationDelta ?? 0) % 360) + 360) % 360;
-      const baseViewport = page.getViewport({ scale: 1, rotation: (page.rotate + rotationDelta) % 360 });
+      const operation = (async () => {
+        try {
+          await previous?.promise.catch(() => undefined);
+          if (destroyed || options.signal?.aborted || activeRenders.get(canvas) !== state) return;
 
-      let scale = options.scale ?? 1;
-      if (typeof options.fitWidth === 'number' && options.fitWidth > 0 && baseViewport.width > 0) {
-        scale = Math.max(0.35, Math.min(2.5, options.fitWidth / baseViewport.width));
-      }
+          const clampedPage = Math.max(1, Math.min(doc.numPages, pageNum));
+          const page = await doc.getPage(clampedPage);
+          if (destroyed || options.signal?.aborted || activeRenders.get(canvas) !== state) return;
 
-      const dpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2);
-      const viewport = page.getViewport({ scale: scale * dpr, rotation: (page.rotate + rotationDelta) % 360 });
-      const cssViewport = page.getViewport({ scale, rotation: (page.rotate + rotationDelta) % 360 });
+          const rotationDelta = (((options.rotationDelta ?? 0) % 360) + 360) % 360;
+          const rotation = (page.rotate + rotationDelta) % 360;
+          const baseViewport = page.getViewport({ scale: 1, rotation });
 
-      canvas.width = Math.max(1, Math.floor(viewport.width));
-      canvas.height = Math.max(1, Math.floor(viewport.height));
-      canvas.style.width = `${Math.max(1, Math.floor(cssViewport.width))}px`;
-      canvas.style.height = `${Math.max(1, Math.floor(cssViewport.height))}px`;
+          let scale = options.scale ?? 1;
+          if (typeof options.fitWidth === 'number' && options.fitWidth > 0 && baseViewport.width > 0) {
+            scale = options.fitWidth / baseViewport.width;
+          }
+          if (!Number.isFinite(scale) || scale <= 0) scale = 1;
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+          const cssViewport = page.getViewport({ scale, rotation });
+          const requestedDpr =
+            typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)
+              ? Math.max(1, window.devicePixelRatio)
+              : 1;
+          const pixelBudgetScale = Math.sqrt(
+            MAX_CANVAS_PIXELS / Math.max(1, cssViewport.width * cssViewport.height)
+          );
+          const dimensionBudgetScale = Math.min(
+            MAX_CANVAS_DIMENSION / Math.max(1, cssViewport.width),
+            MAX_CANVAS_DIMENSION / Math.max(1, cssViewport.height)
+          );
+          const outputScale = Math.min(requestedDpr, pixelBudgetScale, dimensionBudgetScale);
+          const viewport = page.getViewport({ scale: scale * outputScale, rotation });
 
-      const renderTask = page.render({ canvasContext: ctx, viewport });
-      activeTasks.set(canvas, renderTask);
+          canvas.width = Math.max(1, Math.floor(viewport.width));
+          canvas.height = Math.max(1, Math.floor(viewport.height));
+          canvas.style.width = `${cssViewport.width}px`;
+          canvas.style.height = `${cssViewport.height}px`;
 
-      try {
-        await renderTask.promise;
-      } catch (err) {
-        const name = err instanceof Error ? err.name : '';
-        if (name === 'RenderingCancelledException' || options.signal?.aborted || destroyed) {
-          return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          const renderTask = page.render({ canvasContext: ctx, viewport });
+          state.task = renderTask;
+
+          try {
+            await renderTask.promise;
+          } catch (err) {
+            const name = err instanceof Error ? err.name : '';
+            if (name !== 'RenderingCancelledException' && !options.signal?.aborted && !destroyed) {
+              throw err;
+            }
+          } finally {
+            if (state.task === renderTask) state.task = null;
+          }
+        } finally {
+          if (activeRenders.get(canvas) === state) activeRenders.delete(canvas);
         }
-        throw err;
-      }
+      })();
+      state.promise = operation;
+      await operation;
     },
 
     async destroy(): Promise<void> {
       if (destroyed) return;
       destroyed = true;
+      const renders = [...activeRenders.values()];
+      for (const render of renders) {
+        try {
+          render.task?.cancel();
+        } catch {
+          // Ignore already-completed task cancellation
+        }
+      }
+      await Promise.all(renders.map(render => render.promise.catch(() => undefined)));
+      activeRenders.clear();
       await doc.destroy();
     }
   };

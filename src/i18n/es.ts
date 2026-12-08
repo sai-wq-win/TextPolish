@@ -747,6 +747,7 @@ export const es: TranslationDict = {
   'preview.zoomIn': 'Acercar',
   'preview.zoomOut': 'Alejar',
   'preview.fitWidth': 'Ajustar al ancho',
+  'preview.syncZoom': 'Sincronizar zoom',
   'preview.rotateLeft': 'Girar vista a la izquierda',
   'preview.rotateRight': 'Girar vista a la derecha',
   'preview.thumbs': 'Páginas',

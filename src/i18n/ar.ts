@@ -745,6 +745,7 @@ export const ar: TranslationDict = {
   'preview.zoomIn': 'تكبير',
   'preview.zoomOut': 'تصغير',
   'preview.fitWidth': 'ملاءمة العرض',
+  'preview.syncZoom': 'مزامنة التكبير',
   'preview.rotateLeft': 'تدوير العرض يساراً',
   'preview.rotateRight': 'تدوير العرض يميناً',
   'preview.thumbs': 'الصفحات',
