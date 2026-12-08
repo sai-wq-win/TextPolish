@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { sniffFileContent, type SniffedFileFormat } from './file-sniff';
 
 export type FileCategory = 'pdf' | 'text' | 'word' | 'image' | 'bib' | 'other';
 
@@ -13,6 +14,31 @@ export function formatBytes(bytes: number): string {
 export function extOf(filename: string): string {
   const dot = filename.lastIndexOf('.');
   return dot > 0 ? filename.slice(dot).toLowerCase() : '';
+}
+
+const EXTENSION_FORMATS: Partial<Record<string, SniffedFileFormat>> = {
+  '.pdf': 'pdf',
+  '.png': 'png',
+  '.jpg': 'jpeg',
+  '.jpeg': 'jpeg',
+  '.zip': 'zip',
+  '.docx': 'docx'
+};
+
+export interface FileFormatInspection {
+  expected: SniffedFileFormat | null;
+  detected: SniffedFileFormat | null;
+  mismatch: boolean;
+}
+
+export async function inspectFileFormat(file: File): Promise<FileFormatInspection> {
+  const expected = EXTENSION_FORMATS[extOf(file.name)] ?? null;
+  const detected = await sniffFileContent(file);
+  return {
+    expected,
+    detected,
+    mismatch: detected !== null && detected !== expected
+  };
 }
 
 export function categoryOf(filename: string): FileCategory {

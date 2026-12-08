@@ -243,6 +243,8 @@ export const ar: TranslationDict = {
   'files.skipNote': ' (تم تخطي {count} غير مدعومة)',
   'files.added': 'تمت إضافة {count} {unit} محلياً{skipNote}.{mixedNote}',
   'files.mixedNote': ' أُضيفت أنواع الملفات الأخرى إلى القائمة لكنها غير محددة. حددها لإتاحتها للأدوات.',
+  'files.formatMismatch': 'يبدو أن المحتوى من نوع {detected}، لكن امتداد اسم الملف هو {extension}. ستواصل الأدوات استخدام الامتداد.',
+  'files.sniffFailed': 'تعذّر فحص محتوى {count} ملف/ملفات. ستواصل الأدوات استخدام امتدادات أسماء الملفات.',
   'files.unsupported': 'نوع ملف غير مدعوم. استخدم PDF أو TXT أو MD أو DOCX أو JPG أو PNG أو BIB.',
   'files.duplicates': 'هذه الملفات موجودة بالفعل في قائمتك.',
   'files.removed': 'تمت إزالة {count} {unit}.',

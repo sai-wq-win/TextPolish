@@ -243,6 +243,8 @@ export const zhCN: TranslationDict = {
   'files.skipNote': '（已跳过 {count} 个不支持的文件）',
   'files.added': '已在本地添加 {count} 个{unit}{skipNote}。{mixedNote}',
   'files.mixedNote': ' 其他类型的文件已添加到列表，但未被选中。选中后才能供工具使用。',
+  'files.formatMismatch': '内容看起来是 {detected}，但文件名扩展名是 {extension}。工具仍会按扩展名处理。',
+  'files.sniffFailed': '无法检查 {count} 个文件的内容。工具仍会按文件名扩展名处理。',
   'files.unsupported': '不支持的文件类型。请使用 PDF、TXT、MD、DOCX、JPG、PNG 或 BIB。',
   'files.duplicates': '这些文件已在列表中。',
   'files.removed': '已移除 {count} 个{unit}。',

@@ -252,6 +252,8 @@ export const en = {
   'files.skipNote': ' ({count} unsupported skipped)',
   'files.added': 'Added {count} {unit} locally{skipNote}.{mixedNote}',
   'files.mixedNote': ' Other dropped file types are in your list but not selected. Select them to make them available to tools.',
+  'files.formatMismatch': 'Content appears to be {detected}, but the filename extension is {extension}. Tools will continue to use the extension.',
+  'files.sniffFailed': 'Could not check the content of {count} file(s). Tools will continue to use filename extensions.',
   'files.unsupported': 'Unsupported file type. Use PDF, TXT, MD, DOCX, JPG, PNG, or BIB.',
   'files.duplicates': 'Those files are already in your list.',
   'files.removed': 'Removed {count} {unit}.',

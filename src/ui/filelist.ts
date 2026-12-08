@@ -1,9 +1,11 @@
 import { t } from '../i18n';
 import { categoryOf, escapeHtml, extOf, formatBytes } from '../utils/format';
+import type { SniffedFileFormat } from '../utils/file-sniff';
 
 export interface FileEntry {
   id: number;
   file: File;
+  contentFormatMismatch?: SniffedFileFormat;
 }
 
 export interface FileListCallbacks {
@@ -90,6 +92,15 @@ export function renderFileList(
         <div class="file-name" title="${escapeHtml(entry.file.name)}">${escapeHtml(entry.file.name)}</div>
         <div class="file-meta">${escapeHtml(badgeLabel)}, ${escapeHtml(formatBytes(entry.file.size))}</div>
       `;
+      if (entry.contentFormatMismatch) {
+        const warning = document.createElement('div');
+        warning.className = 'file-format-warning';
+        warning.textContent = t('files.formatMismatch', {
+          extension: ext.replace(/^\./, '').toUpperCase() || 'FILE',
+          detected: entry.contentFormatMismatch.toUpperCase()
+        });
+        info.appendChild(warning);
+      }
 
       const removeButton = document.createElement('button');
       removeButton.type = 'button';

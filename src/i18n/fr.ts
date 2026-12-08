@@ -244,6 +244,8 @@ export const fr: TranslationDict = {
   'files.skipNote': ' ({count} non pris en charge ignoré(s))',
   'files.added': '{count} {unit} ajouté(s) localement{skipNote}.{mixedNote}',
   'files.mixedNote': ' Les autres types de fichiers ont été ajoutés à la liste, mais ne sont pas sélectionnés. Sélectionnez-les pour les rendre disponibles aux outils.',
+  'files.formatMismatch': 'Le contenu semble être {detected}, mais l’extension du nom est {extension}. Les outils continueront d’utiliser l’extension.',
+  'files.sniffFailed': 'Impossible de vérifier le contenu de {count} fichier(s). Les outils continueront d’utiliser les extensions.',
   'files.unsupported': 'Type de fichier non pris en charge. Utilisez PDF, TXT, MD, DOCX, JPG, PNG ou BIB.',
   'files.duplicates': 'Ces fichiers sont déjà dans votre liste.',
   'files.removed': '{count} {unit} retiré(s).',

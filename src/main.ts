@@ -38,6 +38,7 @@ import { initThemeToggle } from './ui/theme-toggle';
 import {
   categoryOf,
   extOf,
+  inspectFileFormat,
   type FileCategory
 } from './utils/format';
 import {
@@ -241,6 +242,37 @@ let offlineReady = false;
 
 function getSelectedFiles(): File[] {
   return entries.filter(e => selectedIds.has(e.id)).map(e => e.file);
+}
+
+async function inspectAddedFileFormats(addedEntries: FileEntry[]): Promise<void> {
+  const results = await Promise.all(
+    addedEntries.map(async entry => {
+      try {
+        return { entry, inspection: await inspectFileFormat(entry.file) };
+      } catch {
+        return { entry, failed: true as const };
+      }
+    })
+  );
+  let failureCount = 0;
+  let changed = false;
+
+  for (const result of results) {
+    if (!entries.includes(result.entry)) continue;
+    if ('failed' in result) {
+      failureCount++;
+      continue;
+    }
+
+    const mismatch = result.inspection.mismatch ? result.inspection.detected ?? undefined : undefined;
+    if (result.entry.contentFormatMismatch !== mismatch) {
+      result.entry.contentFormatMismatch = mismatch;
+      changed = true;
+    }
+  }
+
+  if (changed) renderAllFileState();
+  if (failureCount > 0) showToast(t('files.sniffFailed', { count: failureCount }));
 }
 
 /* ===== INDEXEDDB RECENT WORK ===== */
@@ -1412,6 +1444,7 @@ initDropzone({
     renderAllFileState();
 
     if (addedEntries.length > 0) {
+      void inspectAddedFileFormats(addedEntries);
       const selectedAddedCount = addedEntries.filter(entry => selectedIds.has(entry.id)).length;
       const mixedNote =
         categories.size > 1 && selectedAddedCount < addedEntries.length ? t('files.mixedNote') : '';

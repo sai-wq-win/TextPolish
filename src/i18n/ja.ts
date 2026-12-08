@@ -244,6 +244,8 @@ export const ja: TranslationDict = {
   'files.skipNote': '（未対応 {count} 件をスキップ）',
   'files.added': '{count} {unit}をローカルに追加しました{skipNote}。{mixedNote}',
   'files.mixedNote': ' 他の形式のファイルは一覧に追加されていますが、選択されていません。ツールで使うには選択してください。',
+  'files.formatMismatch': '内容は{detected}のようですが、ファイル名の拡張子は{extension}です。ツールでは引き続き拡張子を使用します。',
+  'files.sniffFailed': '{count} 件のファイルの内容を確認できませんでした。ツールでは引き続きファイル名の拡張子を使用します。',
   'files.unsupported': '未対応の形式です。PDF、TXT、MD、DOCX、JPG、PNG、BIB をご使用ください。',
   'files.duplicates': '同じファイルはすでに一覧にあります。',
   'files.removed': '{count} {unit}を削除しました。',

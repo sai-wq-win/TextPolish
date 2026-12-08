@@ -244,6 +244,8 @@ export const ko: TranslationDict = {
   'files.skipNote': ' (미지원 {count}개 건너뜀)',
   'files.added': '{count}개 {unit}을 로컬에 추가했습니다{skipNote}.{mixedNote}',
   'files.mixedNote': ' 다른 유형의 파일은 목록에 추가됐지만 선택되지 않았습니다. 도구에서 사용하려면 선택하세요.',
+  'files.formatMismatch': '내용은 {detected} 형식으로 보이지만 파일 이름 확장자는 {extension}입니다. 도구는 계속 확장자를 기준으로 처리합니다.',
+  'files.sniffFailed': '{count}개 파일의 콘텐츠를 확인하지 못했습니다. 도구는 계속 파일 이름 확장자를 사용합니다.',
   'files.unsupported': '지원하지 않는 파일 형식입니다. PDF, TXT, MD, DOCX, JPG, PNG 또는 BIB를 사용하세요.',
   'files.duplicates': '이미 목록에 있는 파일입니다.',
   'files.removed': '{count}개 {unit}을 제거했습니다.',
