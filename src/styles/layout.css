@@ -4623,6 +4623,8 @@ body,
   background: var(--surface-subtle);
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 .pdf-nav-toolbar {
@@ -4630,6 +4632,8 @@ body,
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
+  max-width: 100%;
   gap: 8px;
   padding: 8px 12px;
   background: var(--surface-elevated);
@@ -4638,7 +4642,9 @@ body,
 
 .pdf-nav-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
   gap: 4px;
 }
 
@@ -4766,6 +4772,11 @@ body,
 .orig-viewer-shell {
   display: grid;
   gap: var(--space-3);
+}
+
+.orig-viewer-body,
+#original-preview-mount {
+  min-width: 0;
 }
 
 .orig-file-tabs {
