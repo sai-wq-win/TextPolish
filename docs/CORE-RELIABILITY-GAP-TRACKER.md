@@ -34,11 +34,12 @@ Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI 
 - Baseline `npm test`: 24 files, 182 tests passed.
 - Focused post-fix checks: cancellation contract, worker isolation, worker-client, and PDF robustness — 4 files, 48 tests passed.
 - Current cancellation regression batch: 5 files, 60 tests passed, including deferred text/PDF reads, registry coverage, PDF.js task cleanup, cancellation during PDF page copying, and pre-aborted BibTeX/citation/reference file reads.
-- Current `npm run typecheck`: passed.
-- Current full unit suite: 27 files, 224 tests passed.
-- Current `npm run build` and `npm run build -- --base=/TextPolish/`: passed; existing large-chunk advisory remains.
-- Current full Playwright regression suite: 45 tests passed (Chromium), including panel-close and option-change cancellation cases.
-- Current `npm audit --omit=dev`: 0 production dependency vulnerabilities. `npm ci` reports 3 advisories including development dependencies (1 moderate, 2 critical); dependency changes are outside this stage.
-- GitHub Actions: no run exists for the pushed sprint commit; CI only triggers on pushes to `main` or pull requests targeting `main`. No pull request was opened, per sprint instructions.
-- No confirmed P0/P1 defect has been established from the reproduction performed so far. Existing PDF tool regression tests verify page counts/order/rotation and metadata-removal output integrity; browser coverage includes the 26-tool product shell, workflow discovery, PDF preview, offline operation, all locales/themes, and career/academic/template workflows. A comprehensive fresh output/edge audit of all 26 tools has not yet been completed and remains in scope.
-- No dependency, storage schema/key, tool ID, route, locale, theme, CSP, service-worker, or deployment-base changes are part of the current fixes.
+- Final `npm run typecheck`: passed.
+- Final full unit suite: 27 files, 229 tests passed. (One earlier full run under heavy external CPU load failed only the wall-clock `text-diff` performance assertion at 3.3 s vs its 2 s bound; the isolated file ran in 194 ms and two subsequent full runs passed. The assertion is unchanged.)
+- Final root `npm run build` and `npm run build -- --base=/TextPolish/`: passed; existing large-chunk advisory remains.
+- Final full Playwright suite (Chromium): 46 tests passed against the root build, including the new stale-tab regression.
+- Final Playwright suite against the `/TextPolish/` Pages build (`VITE_BASE=/TextPolish/`): 46 tests passed.
+- Final `npm audit --omit=dev`: 0 production dependency vulnerabilities. `npm ci` reports 3 advisories including development dependencies (1 moderate, 2 critical); dependency changes are outside this stage.
+- GitHub Actions: no run exists for the sprint commits yet; CI only triggers on pushes to `main` or pull requests targeting `main`. The consolidated PR will trigger CI; its exact status must be read from that run and is not claimed here.
+- No confirmed P0/P1 defect was established. PDF regression tests verify page counts/order/rotation and metadata-removal output integrity; browser coverage exercises the 26-tool product shell, workflow discovery, PDF preview, offline operation, all locales/themes, career/academic/template workflows, and the multi-file original-document viewer.
+- No dependency, storage schema/key, tool ID, route, locale, theme, CSP, service-worker (`ignoreVary: true` untouched), or deployment-base changes are part of the fixes; `public/sw.js`, `vite.config.ts`, and the storage layer were not modified.
