@@ -73,7 +73,7 @@ export const readabilityTool: Tool = {
   async run(files, options) {
     const texts: string[] = [];
     for (const file of files) {
-      texts.push(await readTextFromFile(file, options.onProgress));
+      texts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
 
     const combined = texts.join('\n\n');

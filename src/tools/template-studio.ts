@@ -9,8 +9,8 @@ import {
   type DocumentTemplate
 } from '../templates/schema';
 import type { Tool } from '../tools/types';
-import { escapeHtml } from '../utils/format';
-import { FieldValidationError } from '../utils/pdf-utils';
+import { escapeHtml, readTextBlob } from '../utils/format';
+import { FieldValidationError, throwIfAborted } from '../utils/pdf-utils';
 
 export function getAllAvailableTemplates(): DocumentTemplate[] {
   const custom = readCustomTemplates();
@@ -104,6 +104,7 @@ export const templateStudioTool: Tool = {
   ],
 
   async run(files, options) {
+    throwIfAborted(options.signal);
     const action = String(options.values.action ?? 'render');
 
     if (action === 'clear-custom') {
@@ -119,7 +120,8 @@ export const templateStudioTool: Tool = {
     if (action === 'import-blueprint') {
       let rawJson = String(options.values.customJson ?? '').trim();
       if (files.length > 0 && !rawJson) {
-        rawJson = await files[0].text();
+        rawJson = await readTextBlob(files[0], options.signal);
+        throwIfAborted(options.signal);
       }
       if (!rawJson) {
         throw new FieldValidationError(
@@ -140,6 +142,7 @@ export const templateStudioTool: Tool = {
 
       const existing = readCustomTemplates().filter(t => t.id !== validated.id);
       existing.unshift(validated);
+      throwIfAborted(options.signal);
       saveCustomTemplates(existing);
 
       const compiled = compileTemplateMarkdown(validated, {});
@@ -171,8 +174,10 @@ export const templateStudioTool: Tool = {
 
     if (files.length > 0 && files[0].name.toLowerCase().endsWith('.json')) {
       try {
-        template = validateDocumentTemplate(JSON.parse(await files[0].text()));
+        template = validateDocumentTemplate(JSON.parse(await readTextBlob(files[0], options.signal)));
+        throwIfAborted(options.signal);
       } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') throw err;
         throw new FieldValidationError(
           'templateId',
           err instanceof Error ? err.message : 'Invalid uploaded template JSON.'
@@ -205,7 +210,8 @@ export const templateStudioTool: Tool = {
     if (primaryOv) overrides.primaryBody = primaryOv;
 
     if (files.length > 0 && !files[0].name.toLowerCase().endsWith('.json') && !primaryOv) {
-      overrides.primaryBody = (await files[0].text()).slice(0, 6000);
+      overrides.primaryBody = (await readTextBlob(files[0], options.signal)).slice(0, 6000);
+      throwIfAborted(options.signal);
     }
 
     const compiledMd = compileTemplateMarkdown(template, overrides);
@@ -219,6 +225,7 @@ export const templateStudioTool: Tool = {
       exportFormat,
       options.onProgress
     );
+    throwIfAborted(options.signal);
 
     const parsedBlocks = parseCompiledMarkdownBlocks(compiledMd);
     const previewHtml = `
@@ -229,7 +236,7 @@ export const templateStudioTool: Tool = {
     `;
 
     return {
-      summary: `Compiled "${template.title}" (v${template.version}) to ${exportFormat.toUpperCase()}.`,
+      summary: `Compiled "${template.title}" (v${template.version}) to ${exportFormat.toUpperCase()}.${exported.warnings?.length ? ` ${exported.warnings.join(' ')}` : ''}`,
       previewText: compiledMd,
       previewHtml,
       outputs: [{ name: exported.fileName, blob: exported.blob }]

@@ -63,7 +63,7 @@ export const imagesToPdfTool: Tool = {
   ],
 
   async run(files, options) {
-    const { PDFDocument, degrees } = await loadPdfLib(options.onProgress);
+    const { PDFDocument, degrees } = await loadPdfLib(options.onProgress, options.signal);
     const pdf = await PDFDocument.create();
 
     const sizeKey = String(options.values.pageSize ?? 'a4');
@@ -112,7 +112,9 @@ export const imagesToPdfTool: Tool = {
       let image;
       try {
         image = imgType === 'png' ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
-      } catch {
+        throwIfAborted(options.signal);
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') throw error;
         throw new Error(
           t('err.invalidImage', {
             name: file.name,
@@ -164,6 +166,7 @@ export const imagesToPdfTool: Tool = {
     throwIfAborted(options.signal);
     options.onProgress?.(t('prog.savingPdf'));
     const pdfBytes = await pdf.save();
+    throwIfAborted(options.signal);
 
     return {
       summary: t('sum.imagesToPdf', { count: files.length }),

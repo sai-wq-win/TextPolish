@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test';
+import { strToU8, zipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
+
+function makeMinimalDocx(text: string): Buffer {
+  const documentXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>` +
+    `<w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:body></w:document>`;
+  const contentTypes =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+    `</Types>`;
+  const rels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
+    `</Relationships>`;
+  const zipped = zipSync({
+    '[Content_Types].xml': strToU8(contentTypes),
+    '_rels/.rels': strToU8(rels),
+    'word/document.xml': strToU8(documentXml)
+  });
+  return Buffer.from(zipped);
+}
 
 async function makeMultiPagePdf(dims: Array<[number, number]>): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -127,6 +153,39 @@ test.describe('Universal Live Document Preview System', () => {
     await expect(page.locator('.compare-split-grid')).toBeVisible();
     await expect(page.locator('.compare-text-box').first()).toContainText('“Smart quotes”');
     await expect(page.locator('.compare-text-box').nth(1)).toContainText('"Smart quotes"');
+  });
+
+  test('keeps the original-file tab content when a slower earlier render resolves late', async ({ page }) => {
+    // Delay the lazily loaded DOCX parser so the first file's render is guaranteed to be slow.
+    await page.route(/vendor-mammoth-.*\.js$/, async route => {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      await route.continue();
+    });
+
+    await page.goto('app/');
+    await page.locator('#file-input').setInputFiles([
+      {
+        name: 'first.docx',
+        mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        buffer: makeMinimalDocx('DOCX ORIGINAL CONTENT')
+      },
+      { name: 'second.txt', mimeType: 'text/plain', buffer: Buffer.from('TXT SELECTED CONTENT', 'utf8') }
+    ]);
+
+    // Only the DOCX (first category) is auto-selected; add the TXT file to the selection.
+    await page.locator('#file-list li[data-file-id]').nth(1).locator('input.file-check').check();
+    const tabs = page.locator('#original-preview-mount .orig-file-tabs button');
+    await expect(tabs).toHaveCount(2);
+
+    // Switch to the TXT tab while the delayed DOCX render is still in flight.
+    await tabs.nth(1).click();
+    const textBox = page.locator('#original-preview-mount .orig-text-box');
+    await expect(textBox).toContainText('TXT SELECTED CONTENT');
+
+    // Once the stale DOCX render resolves it must not replace the selected TXT tab.
+    await page.waitForTimeout(1600);
+    await expect(textBox).toContainText('TXT SELECTED CONTENT');
+    await expect(textBox).not.toContainText('DOCX ORIGINAL CONTENT');
   });
 
   test('rejects a high-ratio generated ZIP in the worker while keeping the interface responsive', async ({

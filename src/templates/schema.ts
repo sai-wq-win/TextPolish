@@ -195,7 +195,7 @@ export async function exportCompiledTemplate(
   compiledMarkdown: string,
   format: 'pdf' | 'docx' | 'md' | 'json',
   onProgress?: (msg: string) => void
-): Promise<{ fileName: string; blob: Blob }> {
+): Promise<{ fileName: string; blob: Blob; warnings?: string[] }> {
   const stem = `${template.id}-v${template.version}`;
   if (format === 'json') {
     return {
@@ -224,7 +224,10 @@ export async function exportCompiledTemplate(
   });
   return {
     fileName: `${stem}.pdf`,
-    blob: new Blob([pdf.bytes.slice().buffer], { type: 'application/pdf' })
+    blob: new Blob([pdf.bytes.slice().buffer], { type: 'application/pdf' }),
+    warnings: pdf.hadUnsupportedUnicode
+      ? ['Some non-Latin characters were substituted for WinAnsi PDF fonts; export DOCX or MD for full Unicode preservation.']
+      : undefined
   };
 }
 

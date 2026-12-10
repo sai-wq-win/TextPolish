@@ -28,7 +28,7 @@ export const cleanTextTool: Tool = {
     const afterParts: string[] = [];
 
     for (const file of files) {
-      const raw = await readTextFromFile(file, options.onProgress);
+      const raw = await readTextFromFile(file, options.onProgress, options.signal);
       const cleaned = cleanPlainText(raw);
       beforeParts.push(files.length > 1 ? `--- ${file.name} ---\n${raw}` : raw);
       afterParts.push(files.length > 1 ? `--- ${file.name} ---\n${cleaned}` : cleaned);

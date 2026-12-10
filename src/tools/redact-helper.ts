@@ -159,7 +159,7 @@ export const redactHelperTool: Tool = {
     const hasDocx = files.some(f => extOf(f.name) === '.docx');
     const parts: string[] = [];
     for (const file of files) {
-      const raw = await readTextFromFile(file, options.onProgress);
+      const raw = await readTextFromFile(file, options.onProgress, options.signal);
       parts.push(files.length > 1 ? `--- ${file.name} ---\n${raw}` : raw);
     }
 

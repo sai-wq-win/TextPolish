@@ -146,7 +146,7 @@ export const coverLetterStudioTool: Tool = {
 
     let highlights = String(options.values.highlights ?? '');
     if (files.length > 0 && !highlights.trim()) {
-      highlights = (await readTextFromFile(files[0], options.onProgress)).slice(0, 1200);
+      highlights = (await readTextFromFile(files[0], options.onProgress, options.signal)).slice(0, 1200);
     }
 
     const toneRaw = String(options.values.tone ?? 'concise');
@@ -248,8 +248,12 @@ export const coverLetterStudioTool: Tool = {
       onProgress: options.onProgress
     });
 
+    const unicodeNote = pdf.hadUnsupportedUnicode
+      ? ' Some non-Latin characters were substituted for WinAnsi PDF fonts; export TXT for full Unicode preservation.'
+      : '';
+
     return {
-      summary: `Cover letter PDF (${pdf.pageCount} page) prepared for ${targetRole} at ${company}.`,
+      summary: `Cover letter PDF (${pdf.pageCount} page) prepared for ${targetRole} at ${company}.${unicodeNote}`,
       previewText: plainText,
       previewHtml,
       outputs: [

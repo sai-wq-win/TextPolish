@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { throwIfAborted, yieldToUI } from '../utils/pdf-utils';
+import { createAbortError, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import { BundledCMapReaderFactory, classifyPdfJsError, loadPdfJs } from '../utils/pdfjs-loader';
 import type { Tool } from './types';
 
@@ -15,29 +15,52 @@ export async function extractPdfTextPages(
   file: File,
   options: { signal?: AbortSignal; onProgress?: (message: string) => void } = {}
 ): Promise<ExtractedPdfPages> {
+  throwIfAborted(options.signal);
   const pdfjs = await loadPdfJs(options.onProgress);
+  throwIfAborted(options.signal);
+
+  let loadingTask: ReturnType<typeof pdfjs.getDocument> | undefined;
+  let destroyPromise: Promise<void> | undefined;
+  const destroyLoadingTask = (): Promise<void> => {
+    if (!destroyPromise) {
+      destroyPromise = loadingTask ? loadingTask.destroy() : Promise.resolve();
+    }
+    return destroyPromise;
+  };
+  const onAbort = () => {
+    void destroyLoadingTask().catch(() => undefined);
+  };
 
   let doc;
   try {
     const data = new Uint8Array(await file.arrayBuffer());
+    throwIfAborted(options.signal);
     if (data.byteLength === 0) {
       throw new Error('EMPTY_PDF');
     }
-    const task = pdfjs.getDocument({
+    loadingTask = pdfjs.getDocument({
       data,
       CMapReaderFactory: BundledCMapReaderFactory as never,
       cMapPacked: true,
       useWorkerFetch: false,
       isEvalSupported: false // CSP has no 'unsafe-eval'
     });
-    doc = await task.promise;
+    options.signal?.addEventListener('abort', onAbort, { once: true });
+    doc = await loadingTask.promise;
+    throwIfAborted(options.signal);
   } catch (err) {
+    if (loadingTask) {
+      options.signal?.removeEventListener('abort', onAbort);
+      await destroyLoadingTask();
+    }
+    if (options.signal?.aborted) throw createAbortError();
     throw classifyPdfJsError(err, file.name);
   }
 
   const totalPages = doc.numPages;
   if (totalPages === 0) {
-    await doc.destroy();
+    options.signal?.removeEventListener('abort', onAbort);
+    await destroyLoadingTask();
     throw new Error(t('err.pdfZeroPages', { name: file.name }));
   }
 
@@ -52,7 +75,9 @@ export async function extractPdfTextPages(
       throwIfAborted(options.signal);
       options.onProgress?.(t('prog.readingPage', { current: pageNum, total: totalPages }));
       const page = await doc.getPage(pageNum);
+      throwIfAborted(options.signal);
       const content = await page.getTextContent();
+      throwIfAborted(options.signal);
 
       const lines: string[] = [];
       let currentLine = '';
@@ -120,12 +145,18 @@ export async function extractPdfTextPages(
 
       if (pageNum % 5 === 0) {
         await yieldToUI();
+        throwIfAborted(options.signal);
       }
     }
+  } catch (error) {
+    if (options.signal?.aborted) throw createAbortError();
+    throw error;
   } finally {
-    await doc.destroy();
+    options.signal?.removeEventListener('abort', onAbort);
+    await destroyLoadingTask();
   }
 
+  throwIfAborted(options.signal);
   return { pageCount: totalPages, pages, extractedCharCount };
 }
 

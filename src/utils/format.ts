@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { sniffFileContent, type SniffedFileFormat } from './file-sniff';
+import { throwIfAborted } from './pdf-utils';
 
 export type FileCategory = 'pdf' | 'text' | 'word' | 'image' | 'bib' | 'other';
 
@@ -126,20 +127,46 @@ export function normalizeDoi(raw: string | undefined): string {
     .replace(/^doi:\s*/i, '');
 }
 
+export async function readTextBlob(file: Blob, signal?: AbortSignal): Promise<string> {
+  throwIfAborted(signal);
+  // Browsers decode Blob.text() as UTF-8 unconditionally. Files written by Windows tools
+  // (Notepad, Excel CSV export) are often UTF-16 with a BOM, which would otherwise turn into
+  // silent mojibake full of NULs and replacement characters.
+  const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  throwIfAborted(signal);
+  if (head[0] === 0xff && head[1] === 0xfe) {
+    const bytes = await file.arrayBuffer();
+    throwIfAborted(signal);
+    return new TextDecoder('utf-16le').decode(bytes);
+  }
+  if (head[0] === 0xfe && head[1] === 0xff) {
+    const bytes = await file.arrayBuffer();
+    throwIfAborted(signal);
+    return new TextDecoder('utf-16be').decode(bytes);
+  }
+  const text = await file.text();
+  throwIfAborted(signal);
+  return text;
+}
+
 export async function readTextFromFile(
   file: File,
-  onProgress?: (message: string) => void
+  onProgress?: (message: string) => void,
+  signal?: AbortSignal
 ): Promise<string> {
+  throwIfAborted(signal);
   const ext = extOf(file.name);
   if (ext === '.txt' || ext === '.md' || ext === '.bib') {
-    const raw = await file.text();
+    const raw = await readTextBlob(file, signal);
     return raw.replace(/^\uFEFF/, '');
   }
   if (ext === '.docx') {
     onProgress?.(t('engine.word'));
     const mammoth = await import('mammoth');
+    throwIfAborted(signal);
     try {
       const arrayBuffer = await file.arrayBuffer();
+      throwIfAborted(signal);
       if (arrayBuffer.byteLength === 0) {
         throw new Error('Empty file');
       }
@@ -148,8 +175,10 @@ export async function readTextFromFile(
           ? ({ arrayBuffer, buffer: Buffer.from(arrayBuffer) } as unknown as { arrayBuffer: ArrayBuffer })
           : { arrayBuffer };
       const result = await mammoth.extractRawText(mammothInput);
+      throwIfAborted(signal);
       return result.value.replace(/^\uFEFF/, '');
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') throw error;
       throw new Error(t('err.docxRead', { name: file.name }));
     }
   }

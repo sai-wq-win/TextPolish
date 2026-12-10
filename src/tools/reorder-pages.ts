@@ -29,7 +29,7 @@ export const reorderPagesTool: Tool = {
 
   async run(files, options) {
     const file = files[0];
-    const src = await loadPdfSafely(file, options.onProgress);
+    const src = await loadPdfSafely(file, options.onProgress, { signal: options.signal });
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
       throw new Error(t('err.pdfZeroPages', { name: file.name }));
@@ -70,12 +70,13 @@ export const reorderPagesTool: Tool = {
 
     throwIfAborted(options.signal);
     options.onProgress?.(t('prog.reordering', { count: indices.length }));
-    const { PDFDocument } = await loadPdfLib(options.onProgress);
+    const { PDFDocument } = await loadPdfLib(options.onProgress, options.signal);
     const out = await PDFDocument.create();
-    const copied = await copyPagesSafely(out, src, indices, file.name);
+    const copied = await copyPagesSafely(out, src, indices, file.name, options.signal);
     copied.forEach(page => out.addPage(page));
 
     const outBytes = await out.save();
+    throwIfAborted(options.signal);
     const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
 
     return {

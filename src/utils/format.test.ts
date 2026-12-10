@@ -127,4 +127,82 @@ describe('format utilities', () => {
     expect(extracted).not.toContain('HeaderTextOnly');
     expect(extracted).not.toContain('FootnoteTextOnly');
   });
+  it('decodes UTF-16 BOM text files instead of producing NUL-filled mojibake', async () => {
+    const utf16le = (text: string) => {
+      const bytes = new Uint8Array(2 + text.length * 2);
+      bytes[0] = 0xff;
+      bytes[1] = 0xfe;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        bytes[2 + i * 2] = code & 0xff;
+        bytes[3 + i * 2] = code >> 8;
+      }
+      return bytes;
+    };
+    const utf16be = (text: string) => {
+      const bytes = new Uint8Array(2 + text.length * 2);
+      bytes[0] = 0xfe;
+      bytes[1] = 0xff;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        bytes[2 + i * 2] = code >> 8;
+        bytes[3 + i * 2] = code & 0xff;
+      }
+      return bytes;
+    };
+
+    expect(await readTextFromFile(new File([utf16le('Hello 世界')], 'notes.txt'))).toBe('Hello 世界');
+    expect(await readTextFromFile(new File([utf16be('Résumé оценки')], 'notes.md'))).toBe('Résumé оценки');
+    const utf8Bom = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Hello')]);
+    expect(await readTextFromFile(new File([utf8Bom], 'bom.txt'))).toBe('Hello');
+  });
+
+  it('does not start reading a text file when the signal is already aborted', async () => {
+    const file = new File(['content'], 'notes.txt');
+    let reads = 0;
+    Object.defineProperty(file, 'text', { value: async () => { reads++; return 'content'; } });
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(readTextFromFile(file, undefined, controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(reads).toBe(0);
+  });
+
+  it('rejects with AbortError when cancellation occurs during UTF-16 decoding', async () => {
+    const bytes = new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00]);
+    const file = new File([bytes], 'notes.txt');
+    let resolveRead!: (value: ArrayBuffer) => void;
+    Object.defineProperty(file, 'arrayBuffer', {
+      value: () => new Promise<ArrayBuffer>(resolve => { resolveRead = resolve; })
+    });
+    const controller = new AbortController();
+    const result = readTextFromFile(file, undefined, controller.signal);
+    while (!resolveRead) await Promise.resolve();
+    controller.abort();
+    resolveRead(bytes.buffer.slice(0) as ArrayBuffer);
+
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('rejects with AbortError after an in-flight text read resolves following cancellation', async () => {
+    const file = new File([''], 'notes.txt');
+    let resolveRead!: (value: string) => void;
+    let reads = 0;
+    Object.defineProperty(file, 'text', {
+      value: () => {
+        reads++;
+        return new Promise<string>(resolve => { resolveRead = resolve; });
+      }
+    });
+    const controller = new AbortController();
+    const result = readTextFromFile(file, undefined, controller.signal);
+    // The BOM probe reads a couple of bytes first; wait until the text read itself is in flight.
+    while (reads === 0) await Promise.resolve();
+    expect(reads).toBe(1);
+    controller.abort();
+    resolveRead('late content');
+
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
 });

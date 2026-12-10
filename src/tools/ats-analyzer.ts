@@ -252,7 +252,7 @@ export const atsAnalyzerTool: Tool = {
             extractedCharCount: extracted.extractedCharCount
           };
         } else {
-          resumeText = await readTextFromFile(file, options.onProgress);
+          resumeText = await readTextFromFile(file, options.onProgress, options.signal);
         }
       }
     }

@@ -63,7 +63,7 @@ export const countWordsTool: Tool = {
     const mdBreakdownLines: string[] = [];
 
     for (const file of files) {
-      const text = await readTextFromFile(file, options.onProgress);
+      const text = await readTextFromFile(file, options.onProgress, options.signal);
       const words = countWordsInString(text);
       const chars = text.length;
       const charsNoSpaces = text.replace(/\s/g, '').length;

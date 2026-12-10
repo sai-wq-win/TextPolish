@@ -11,19 +11,26 @@ export class FieldValidationError extends Error {
   }
 }
 
+export function createAbortError(): Error {
+  const error = new Error('Cancelled');
+  error.name = 'AbortError';
+  return error;
+}
+
 export function throwIfAborted(signal?: AbortSignal): void {
-  if (signal?.aborted) {
-    throw new Error('Cancelled');
-  }
+  if (signal?.aborted) throw createAbortError();
 }
 
 export function yieldToUI(): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, 0));
 }
 
-export async function loadPdfLib(onProgress?: (message: string) => void) {
+export async function loadPdfLib(onProgress?: (message: string) => void, signal?: AbortSignal) {
+  throwIfAborted(signal);
   onProgress?.(t('engine.pdf'));
-  return import('pdf-lib');
+  const pdfLib = await import('pdf-lib');
+  throwIfAborted(signal);
+  return pdfLib;
 }
 
 export interface PdfMetadataFindings {
@@ -291,11 +298,16 @@ export async function copyPagesSafely(
   target: PDFDocument,
   source: PDFDocument,
   indices: number[],
-  fileName: string
+  fileName: string,
+  signal?: AbortSignal
 ): Promise<PDFPage[]> {
+  throwIfAborted(signal);
   try {
-    return await target.copyPages(source, indices);
-  } catch {
+    const pages = await target.copyPages(source, indices);
+    throwIfAborted(signal);
+    return pages;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') throw error;
     throw new Error(t('err.pdfCopyPages', { name: fileName }));
   }
 }
@@ -303,10 +315,13 @@ export async function copyPagesSafely(
 export async function loadPdfSafely(
   file: File,
   onProgress?: (message: string) => void,
-  loadOptions?: { updateMetadata?: boolean }
+  loadOptions?: { updateMetadata?: boolean; signal?: AbortSignal }
 ): Promise<PDFDocument> {
-  const { PDFDocument } = await loadPdfLib(onProgress);
+  throwIfAborted(loadOptions?.signal);
+  const { PDFDocument } = await loadPdfLib(onProgress, loadOptions?.signal);
+  throwIfAborted(loadOptions?.signal);
   const bytes = await file.arrayBuffer();
+  throwIfAborted(loadOptions?.signal);
   if (bytes.byteLength === 0) {
     throw new Error(t('err.emptyFile', { name: file.name }));
   }
@@ -315,11 +330,13 @@ export async function loadPdfSafely(
       ignoreEncryption: false,
       updateMetadata: loadOptions?.updateMetadata ?? false
     });
+    throwIfAborted(loadOptions?.signal);
     // pdf-lib accepts some junk (e.g. a bare "%PDF-1.4" header) and only fails later with a raw
     // TypeError. Touch the page tree here so those files get the normal "invalid PDF" message.
     doc.getPageCount();
     return doc;
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') throw err;
     const msg = err instanceof Error ? err.message.toLowerCase() : '';
     if (msg.includes('encrypt') || msg.includes('password')) {
       throw new Error(t('err.pdfEncrypted', { name: file.name }));

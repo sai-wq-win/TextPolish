@@ -34,3 +34,23 @@ describe('pdf-to-text CJK (regression: predefined CMaps used to extract as empty
     expect(await extract('cjk_ko')).toContain('안녕하세요 세계. 한국어 테스트입니다.');
   }, 30000);
 });
+
+describe('pdf-to-text cancellation and cleanup', () => {
+  it('does not read the PDF when the signal is already aborted', async () => {
+    const file = new File([Buffer.from(FIXTURES.cjk_zh, 'base64')], 'cancelled.pdf');
+    let reads = 0;
+    Object.defineProperty(file, 'arrayBuffer', {
+      value: async () => {
+        reads++;
+        return Blob.prototype.arrayBuffer.call(file);
+      }
+    });
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      pdfToTextTool.run([file], { values: { format: 'txt' }, signal: controller.signal })
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(reads).toBe(0);
+  });
+});

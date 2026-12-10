@@ -43,8 +43,12 @@ describe('Chunk 5 Reusable Structured Template Engine', () => {
 
     const pdfExp = await exportCompiledTemplate(imrad, compiled, 'pdf');
     expect(pdfExp.fileName).toMatch(/\.pdf$/);
+    expect(pdfExp.warnings).toBeUndefined();
     const pdfDoc = await PDFDocument.load(await pdfExp.blob.arrayBuffer());
     expect(pdfDoc.getPageCount()).toBeGreaterThanOrEqual(1);
+
+    const cjkPdf = await exportCompiledTemplate(imrad, '# 中文标题\n\n正文内容。', 'pdf');
+    expect(cjkPdf.warnings?.join(' ')).toMatch(/non-Latin characters were substituted/i);
 
     const docxExp = await exportCompiledTemplate(imrad, compiled, 'docx');
     expect(docxExp.fileName).toMatch(/\.docx$/);

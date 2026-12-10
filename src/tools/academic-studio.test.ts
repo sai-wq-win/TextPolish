@@ -75,9 +75,33 @@ describe('Chunk 4 Academic Formatting & Research Utilities', () => {
     expect(docxRes.outputs[0].blob.size).toBeGreaterThan(500);
   });
 
+  it('flags non-WinAnsi characters when exporting a PDF instead of dropping them silently', async () => {
+    const res = await academicFormatterTool.run([], {
+      values: {
+        preset: 'journal-paper',
+        pageSize: 'letter',
+        marginPreset: 'standard',
+        lineSpacing: '2.0',
+        includeToc: false,
+        includePageNumbers: true,
+        docTitle: 'Москва исследование',
+        docAuthor: 'Автор',
+        manuscriptText: '# Abstract\nРезюме исследования.',
+        exportFormat: 'pdf'
+      }
+    });
+    expect(res.outputs[0].name).toMatch(/-formatted\.pdf$/);
+    expect(res.summary).toMatch(/non-Latin characters were substituted/i);
+  });
+
   it('audits inline citations against BibTeX entries and validates DOIs', async () => {
     const ms = 'Prior work [@smith2024] and \\citep{doe2025, unknown2026} establish baselines.';
     expect(extractInlineCitationKeys(ms)).toEqual(['doe2025', 'smith2024', 'unknown2026']);
+    // E-mail addresses must not be mistaken for inline citations.
+    expect(extractInlineCitationKeys('Contact jose@example.com or first.last@lab.org for details.')).toEqual([]);
+    expect(extractInlineCitationKeys('See (@smith2024; @doe2025).')).toEqual(['doe2025', 'smith2024']);
+    // Citations immediately after quotes, punctuation, or Pandoc's author-suppressing -@ stay valid.
+    expect(extractInlineCitationKeys('As noted "@smith2024" and -@doe2025')).toEqual(['doe2025', 'smith2024']);
 
     const bib = [
       '@article{smith2024, author={Smith, Jane}, title={Local Systems}, journal={SecRev}, year={2024}, doi={https://doi.org/10.1000/abc.12}}',
