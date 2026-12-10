@@ -34,5 +34,6 @@ Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI 
 - Current `npm run build` and `npm run build -- --base=/TextPolish/`: passed; existing large-chunk advisory remains.
 - Current full Playwright regression suite: 45 tests passed (Chromium), including panel-close and option-change cancellation cases.
 - Current `npm audit --omit=dev`: 0 production dependency vulnerabilities. `npm ci` reports 3 advisories including development dependencies (1 moderate, 2 critical); dependency changes are outside this stage.
+- GitHub Actions: no run exists for the pushed sprint commit; CI only triggers on pushes to `main` or pull requests targeting `main`. No pull request was opened, per sprint instructions.
 - No confirmed P0/P1 defect has been established from the reproduction performed so far. Existing PDF tool regression tests verify page counts/order/rotation and metadata-removal output integrity; browser coverage includes the 26-tool product shell, workflow discovery, PDF preview, offline operation, all locales/themes, and career/academic/template workflows. A comprehensive fresh output/edge audit of all 26 tools has not yet been completed and remains in scope.
 - No dependency, storage schema/key, tool ID, route, locale, theme, CSP, service-worker, or deployment-base changes are part of the current fixes.
