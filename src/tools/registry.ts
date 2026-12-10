@@ -27,8 +27,9 @@ import { submissionPackTool } from './submission-pack';
 import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import type { Tool } from './types';
+import { throwIfAborted } from '../utils/pdf-utils';
 
-export const TOOLS: Tool[] = [
+const toolDefinitions: Tool[] = [
   countWordsTool,
   cleanTextTool,
   limitCheckerTool,
@@ -56,6 +57,16 @@ export const TOOLS: Tool[] = [
   researchAuditTool,
   templateStudioTool
 ];
+
+export const TOOLS: Tool[] = toolDefinitions.map(tool => ({
+  ...tool,
+  async run(files, options) {
+    throwIfAborted(options.signal);
+    const result = await tool.run(files, options);
+    throwIfAborted(options.signal);
+    return result;
+  }
+}));
 
 export function getToolById(id: string): Tool | undefined {
   return TOOLS.find(tool => tool.id === id);

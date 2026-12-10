@@ -1,51 +1,17 @@
 import { computeLineDiff, type DiffLine } from '../utils/line-diff';
-import { throwIfAborted } from '../utils/pdf-utils';
+import { createAbortError, throwIfAborted } from '../utils/pdf-utils';
 import type { ZipDirectoryEntry } from '../utils/zip-directory';
 import { ZipPreviewError } from '../utils/zip-limits';
 import type { WorkerRequestPayload, WorkerResponse } from './processing.worker';
 
-let activeWorker: Worker | null = null;
 let nextRequestId = 1;
 
-const pending = new Map<
-  number,
-  { resolve: (res: WorkerResponse) => void; reject: (err: Error) => void }
->();
-
-function teardownWorker(reason?: string): void {
-  if (activeWorker) {
-    activeWorker.terminate();
-    activeWorker = null;
-  }
-  if (reason) {
-    for (const [id, entry] of pending) {
-      pending.delete(id);
-      entry.reject(new Error(reason));
-    }
-  }
-}
-
-function getWorker(): Worker | null {
+function createWorker(): Worker | null {
   if (typeof Worker === 'undefined') return null;
-  if (activeWorker) return activeWorker;
-
   try {
-    const worker = new Worker(new URL('./processing.worker.ts', import.meta.url), {
+    return new Worker(new URL('./processing.worker.ts', import.meta.url), {
       type: 'module'
     });
-    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-      const res = event.data;
-      const entry = pending.get(res.id);
-      if (!entry) return;
-      pending.delete(res.id);
-      if (res.ok) entry.resolve(res);
-      else entry.reject(res.errorCode ? new ZipPreviewError(res.errorCode) : new Error(res.error));
-    };
-    worker.onerror = () => {
-      teardownWorker('Worker crashed');
-    };
-    activeWorker = worker;
-    return worker;
   } catch {
     return null;
   }
@@ -57,31 +23,50 @@ async function runInWorker(
   signal?: AbortSignal
 ): Promise<WorkerResponse | null> {
   throwIfAborted(signal);
-  const worker = getWorker();
+  const worker = createWorker();
   if (!worker) return null;
 
   const id = nextRequestId++;
   return new Promise<WorkerResponse>((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      signal?.removeEventListener('abort', onAbort);
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+    };
+    const finish = (callback: () => void) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback();
+    };
     const onAbort = () => {
-      pending.delete(id);
-      // Terminate busy worker immediately when user cancels or edits options mid-run.
-      teardownWorker('Cancelled');
-      reject(new Error('Cancelled'));
+      finish(() => reject(createAbortError()));
+    };
+
+    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      const response = event.data;
+      if (response.id !== id) return;
+      finish(() => {
+        if (response.ok) resolve(response);
+        else reject(response.errorCode ? new ZipPreviewError(response.errorCode) : new Error(response.error));
+      });
+    };
+    worker.onerror = () => {
+      finish(() => reject(new Error('Worker crashed')));
     };
     signal?.addEventListener('abort', onAbort, { once: true });
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
 
-    pending.set(id, {
-      resolve(res) {
-        signal?.removeEventListener('abort', onAbort);
-        resolve(res);
-      },
-      reject(err) {
-        signal?.removeEventListener('abort', onAbort);
-        reject(err);
-      }
-    });
-
-    worker.postMessage({ id, ...payload }, transfer);
+    try {
+      worker.postMessage({ id, ...payload }, transfer);
+    } catch (error) {
+      finish(() => reject(error instanceof Error ? error : new Error(String(error))));
+    }
   });
 }
 

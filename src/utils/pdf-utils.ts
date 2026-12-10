@@ -11,10 +11,14 @@ export class FieldValidationError extends Error {
   }
 }
 
+export function createAbortError(): Error {
+  const error = new Error('Cancelled');
+  error.name = 'AbortError';
+  return error;
+}
+
 export function throwIfAborted(signal?: AbortSignal): void {
-  if (signal?.aborted) {
-    throw new Error('Cancelled');
-  }
+  if (signal?.aborted) throw createAbortError();
 }
 
 export function yieldToUI(): Promise<void> {

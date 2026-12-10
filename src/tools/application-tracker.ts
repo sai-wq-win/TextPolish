@@ -1,5 +1,5 @@
 import { escapeHtml, readTextFromFile } from '../utils/format';
-import { FieldValidationError } from '../utils/pdf-utils';
+import { FieldValidationError, throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export type ApplicationStatus = 'Saved' | 'Applied' | 'Interviewing' | 'Offer' | 'Closed';
@@ -228,6 +228,7 @@ export const applicationTrackerTool: Tool = {
   ],
 
   async run(files, options) {
+    throwIfAborted(options.signal);
     const action = String(options.values.action ?? 'view');
     const company = String(options.values.company ?? '').trim();
     const role = String(options.values.role ?? '').trim();
@@ -273,6 +274,7 @@ export const applicationTrackerTool: Tool = {
         } else {
           raw = await files[0].text();
         }
+        throwIfAborted(options.signal);
       }
       if (!raw) {
         throw new FieldValidationError(
@@ -300,6 +302,7 @@ export const applicationTrackerTool: Tool = {
         else merged.push(rec);
       }
       items = merged.slice(0, MAX_STORED_APPLICATIONS);
+      throwIfAborted(options.signal);
       saveStoredApplications(items);
     } else if (action === 'remove') {
       if (!company && !role) {
