@@ -168,6 +168,22 @@ describe('format utilities', () => {
     expect(reads).toBe(0);
   });
 
+  it('rejects with AbortError when cancellation occurs during UTF-16 decoding', async () => {
+    const bytes = new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00]);
+    const file = new File([bytes], 'notes.txt');
+    let resolveRead!: (value: ArrayBuffer) => void;
+    Object.defineProperty(file, 'arrayBuffer', {
+      value: () => new Promise<ArrayBuffer>(resolve => { resolveRead = resolve; })
+    });
+    const controller = new AbortController();
+    const result = readTextFromFile(file, undefined, controller.signal);
+    while (!resolveRead) await Promise.resolve();
+    controller.abort();
+    resolveRead(bytes.buffer.slice(0) as ArrayBuffer);
+
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('rejects with AbortError after an in-flight text read resolves following cancellation', async () => {
     const file = new File([''], 'notes.txt');
     let resolveRead!: (value: string) => void;
