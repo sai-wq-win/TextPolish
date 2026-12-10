@@ -5,7 +5,7 @@ import {
   parseBibTeXFile,
   type BibEntry
 } from '../utils/bibtex-parser';
-import { normalizeDoi } from '../utils/format';
+import { normalizeDoi, readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
 
 function firstAuthorSurname(raw: string | undefined): string {
@@ -44,10 +44,10 @@ export const bibtexCleanerTool: Tool = {
   desc: 'Sort, deduplicate & tidy .bib references',
   icon: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
 
-  async run(files) {
+  async run(files, options) {
     const rawParts: string[] = [];
     for (const file of files) {
-      rawParts.push(await file.text());
+      rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
 
     const file = parseBibTeXFile(rawParts.join('\n\n'));

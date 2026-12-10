@@ -270,7 +270,7 @@ export const applicationTrackerTool: Tool = {
       if (files.length > 0 && !raw) {
         const ext = files[0].name.toLowerCase();
         if (ext.endsWith('.docx')) {
-          raw = await readTextFromFile(files[0], options.onProgress);
+          raw = await readTextFromFile(files[0], options.onProgress, options.signal);
         } else {
           raw = await files[0].text();
         }

@@ -78,6 +78,19 @@ export function initResultPanel(
 
   function scheduleRun(): void {
     window.clearTimeout(debounceTimer);
+    runSeq++;
+    activeController?.abort();
+    activeController = null;
+    activeResult = null;
+    summaryEl.textContent = t('panel.processing');
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+    previewWorkspace.showLoading();
+    exportBtn.disabled = true;
+    if (stageBtn) {
+      stageBtn.hidden = true;
+      stageBtn.disabled = true;
+    }
     debounceTimer = window.setTimeout(() => {
       void executeTool();
     }, 220);

@@ -133,8 +133,8 @@ export const textDiffTool: Tool = {
 
   async run(files, options) {
     const [fileA, fileB] = files;
-    const textA = (await readTextFromFile(fileA, options.onProgress)).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-    const textB = (await readTextFromFile(fileB, options.onProgress)).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const textA = (await readTextFromFile(fileA, options.onProgress, options.signal)).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const textB = (await readTextFromFile(fileB, options.onProgress, options.signal)).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
 
     const diff = await computeLineDiffOffThread(textA.split('\n'), textB.split('\n'), options.signal);
     const added = diff.filter(d => d.kind === 'add').length;

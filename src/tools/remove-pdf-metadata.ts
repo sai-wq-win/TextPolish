@@ -32,7 +32,7 @@ export const removePdfMetadataTool: Tool = {
         t('prog.inspectingMeta', { current: i + 1, total: files.length, name: file.name })
       );
       // updateMetadata:false: read the file's real Creator/Producer/dates, not pdf-lib's overwrites.
-      const doc = await loadPdfSafely(file, options.onProgress, { updateMetadata: false });
+      const doc = await loadPdfSafely(file, options.onProgress, { updateMetadata: false, signal: options.signal });
       const found = await inspectPdfMetadata(doc);
       const report = await sanitizePdfMetadata(doc);
 

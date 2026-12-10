@@ -38,7 +38,7 @@ export const submissionPackTool: Tool = {
       for (const file of textFiles) {
         throwIfAborted(options.signal);
         options.onProgress?.(t('prog.cleaningFile', { name: file.name }));
-        const raw = await readTextFromFile(file, options.onProgress);
+        const raw = await readTextFromFile(file, options.onProgress, options.signal);
         const cleaned = cleanPlainText(raw);
         const base = file.name.replace(/\.[^.]+$/, '') || 'document';
         const outName = uniqueZipName(zipEntries, `${base}-cleaned.txt`);
@@ -48,7 +48,7 @@ export const submissionPackTool: Tool = {
     }
 
     if (pdfFiles.length > 0 && (doMerge || doStrip)) {
-      const { PDFDocument } = await loadPdfLib(options.onProgress);
+      const { PDFDocument } = await loadPdfLib(options.onProgress, options.signal);
 
       if (doMerge && pdfFiles.length >= 2) {
         const merged = await PDFDocument.create();
@@ -57,8 +57,8 @@ export const submissionPackTool: Tool = {
           options.onProgress?.(
             t('prog.merging', { current: i + 1, total: pdfFiles.length, name: pdfFiles[i].name })
           );
-          const src = await loadPdfSafely(pdfFiles[i], options.onProgress);
-          const copied = await copyPagesSafely(merged, src, src.getPageIndices(), pdfFiles[i].name);
+          const src = await loadPdfSafely(pdfFiles[i], options.onProgress, { signal: options.signal });
+          const copied = await copyPagesSafely(merged, src, src.getPageIndices(), pdfFiles[i].name, options.signal);
           copied.forEach(p => merged.addPage(p));
           await yieldToUI();
         }
@@ -69,6 +69,7 @@ export const submissionPackTool: Tool = {
           await stripPdfMetadata(merged);
         }
         const bytes = await merged.save();
+        throwIfAborted(options.signal);
         const outName = uniqueZipName(
           zipEntries,
           doStrip ? 'submission-merged-clean.pdf' : 'submission-merged.pdf'
@@ -84,11 +85,12 @@ export const submissionPackTool: Tool = {
         for (const file of pdfFiles) {
           throwIfAborted(options.signal);
           options.onProgress?.(t('prog.processingFile', { name: file.name }));
-          const doc = await loadPdfSafely(file, options.onProgress);
+          const doc = await loadPdfSafely(file, options.onProgress, { signal: options.signal });
           if (doStrip) {
             await stripPdfMetadata(doc);
           }
           const bytes = await doc.save();
+          throwIfAborted(options.signal);
           const base = file.name.replace(/\.pdf$/i, '') || 'document';
           const outName = uniqueZipName(zipEntries, doStrip ? `${base}-clean.pdf` : file.name);
           zipEntries[outName] = bytes;

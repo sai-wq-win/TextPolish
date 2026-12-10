@@ -24,8 +24,8 @@ export const splitPdfTool: Tool = {
 
   async run(files, options) {
     const file = files[0];
-    const src = await loadPdfSafely(file, options.onProgress);
-    const { PDFDocument } = await loadPdfLib(options.onProgress);
+    const src = await loadPdfSafely(file, options.onProgress, { signal: options.signal });
+    const { PDFDocument } = await loadPdfLib(options.onProgress, options.signal);
 
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
@@ -45,9 +45,10 @@ export const splitPdfTool: Tool = {
       throwIfAborted(options.signal);
       options.onProgress?.(t('prog.splitting', { current: i + 1, total: totalPages }));
       const single = await PDFDocument.create();
-      const [copied] = await copyPagesSafely(single, src, [i], file.name);
+      const [copied] = await copyPagesSafely(single, src, [i], file.name, options.signal);
       single.addPage(copied);
       const pageBytes = await single.save();
+      throwIfAborted(options.signal);
       outputBytes += pageBytes.byteLength;
       if (outputBytes > MAX_SPLIT_OUTPUT_BYTES) {
         throw new Error(t('err.splitTooLarge', { name: file.name, limit: MAX_SPLIT_OUTPUT_BYTES / 1024 / 1024 }));

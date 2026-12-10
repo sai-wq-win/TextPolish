@@ -127,4 +127,34 @@ describe('format utilities', () => {
     expect(extracted).not.toContain('HeaderTextOnly');
     expect(extracted).not.toContain('FootnoteTextOnly');
   });
+  it('does not start reading a text file when the signal is already aborted', async () => {
+    const file = new File(['content'], 'notes.txt');
+    let reads = 0;
+    Object.defineProperty(file, 'text', { value: async () => { reads++; return 'content'; } });
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(readTextFromFile(file, undefined, controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(reads).toBe(0);
+  });
+
+  it('rejects with AbortError after an in-flight text read resolves following cancellation', async () => {
+    const file = new File([''], 'notes.txt');
+    let resolveRead!: (value: string) => void;
+    let reads = 0;
+    Object.defineProperty(file, 'text', {
+      value: () => {
+        reads++;
+        return new Promise<string>(resolve => { resolveRead = resolve; });
+      }
+    });
+    const controller = new AbortController();
+    const result = readTextFromFile(file, undefined, controller.signal);
+    expect(reads).toBe(1);
+    controller.abort();
+    resolveRead('late content');
+
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
 });

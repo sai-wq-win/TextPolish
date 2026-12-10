@@ -90,7 +90,7 @@ export const referenceSorterTool: Tool = {
   async run(files, options) {
     const rawEntries: string[] = [];
     for (const file of files) {
-      const text = await readTextFromFile(file, options.onProgress);
+      const text = await readTextFromFile(file, options.onProgress, options.signal);
       if (extOf(file.name) === '.bib') {
         const bibEntries = parseBibTeX(text);
         rawEntries.push(...bibEntries.map(formatBibEntryAsReferenceLine));

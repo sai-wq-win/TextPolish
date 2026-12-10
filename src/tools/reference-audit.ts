@@ -136,9 +136,9 @@ export const referenceAuditTool: Tool = {
 
     for (const file of files) {
       if (extOf(file.name) === '.bib') {
-        bibParts.push(await file.text());
+        bibParts.push(await readTextFromFile(file, options.onProgress, options.signal));
       } else {
-        msParts.push(await readTextFromFile(file, options.onProgress));
+        msParts.push(await readTextFromFile(file, options.onProgress, options.signal));
       }
     }
 

@@ -133,7 +133,7 @@ export const researchAuditTool: Tool = {
 
     let text = String(options.values.manuscriptText ?? '').trim();
     if (files.length > 0 && !text) {
-      text = await readTextFromFile(files[0], options.onProgress);
+      text = await readTextFromFile(files[0], options.onProgress, options.signal);
     }
     if (!text.trim()) {
       throw new FieldValidationError(

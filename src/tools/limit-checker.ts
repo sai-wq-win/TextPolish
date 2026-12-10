@@ -51,7 +51,7 @@ export const limitCheckerTool: Tool = {
           rows.push(t('prev.lcSkipNonPdf', { name: file.name }));
           continue;
         }
-        const doc = await loadPdfSafely(file, options.onProgress);
+        const doc = await loadPdfSafely(file, options.onProgress, { signal: options.signal });
         const pages = doc.getPageCount();
         totalMeasured += pages;
         matchedCount++;
@@ -68,7 +68,7 @@ export const limitCheckerTool: Tool = {
           rows.push(t('prev.lcSkipPdf', { name: file.name }));
           continue;
         }
-        const text = await readTextFromFile(file, options.onProgress);
+        const text = await readTextFromFile(file, options.onProgress, options.signal);
         const words = countWordsInString(text);
         totalMeasured += words;
         matchedCount++;

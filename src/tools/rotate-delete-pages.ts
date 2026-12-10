@@ -43,8 +43,8 @@ export const rotateDeletePagesTool: Tool = {
 
   async run(files, options) {
     const file = files[0];
-    const src = await loadPdfSafely(file, options.onProgress);
-    const { PDFDocument, degrees } = await loadPdfLib(options.onProgress);
+    const src = await loadPdfSafely(file, options.onProgress, { signal: options.signal });
+    const { PDFDocument, degrees } = await loadPdfLib(options.onProgress, options.signal);
 
     const totalPages = src.getPageCount();
     if (totalPages === 0) {
@@ -69,7 +69,7 @@ export const rotateDeletePagesTool: Tool = {
     throwIfAborted(options.signal);
     options.onProgress?.(t('prog.updating', { count: keepIndices.length }));
     const out = await PDFDocument.create();
-    const copied = await copyPagesSafely(out, src, keepIndices, file.name);
+    const copied = await copyPagesSafely(out, src, keepIndices, file.name, options.signal);
 
     for (let i = 0; i < copied.length; i++) {
       throwIfAborted(options.signal);
@@ -86,6 +86,7 @@ export const rotateDeletePagesTool: Tool = {
     }
 
     const outBytes = await out.save();
+    throwIfAborted(options.signal);
     const baseName = file.name.replace(/\.pdf$/i, '') || 'document';
 
     return {

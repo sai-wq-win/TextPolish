@@ -2,7 +2,7 @@ import type { CslItem, CslName } from 'citeproc';
 import { t } from '../i18n';
 import { parseBibTeX, type BibEntry } from '../utils/bibtex-parser';
 import { createSimpleDocxBlob } from '../utils/docx-writer';
-import { normalizeDoi } from '../utils/format';
+import { normalizeDoi, readTextFromFile } from '../utils/format';
 import type { CitationStyleId } from './csl/styles';
 import type { Tool } from './types';
 
@@ -281,7 +281,7 @@ export const citationFormatterTool: Tool = {
   async run(files, options) {
     const parts: string[] = [];
     for (const file of files) {
-      parts.push(await file.text());
+      parts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     const pasted = String(options.values.pastedRefs ?? '').trim();
     if (pasted) parts.push(pasted);

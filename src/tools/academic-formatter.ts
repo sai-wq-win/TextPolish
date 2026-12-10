@@ -296,7 +296,7 @@ export const academicFormatterTool: Tool = {
 
     let manuscriptText = String(options.values.manuscriptText ?? '');
     if (files.length > 0) {
-      const fileText = await readTextFromFile(files[0], options.onProgress);
+      const fileText = await readTextFromFile(files[0], options.onProgress, options.signal);
       if (fileText.trim()) {
         manuscriptText = fileText;
       }

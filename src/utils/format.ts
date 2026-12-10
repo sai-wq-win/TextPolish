@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { sniffFileContent, type SniffedFileFormat } from './file-sniff';
+import { throwIfAborted } from './pdf-utils';
 
 export type FileCategory = 'pdf' | 'text' | 'word' | 'image' | 'bib' | 'other';
 
@@ -128,18 +129,23 @@ export function normalizeDoi(raw: string | undefined): string {
 
 export async function readTextFromFile(
   file: File,
-  onProgress?: (message: string) => void
+  onProgress?: (message: string) => void,
+  signal?: AbortSignal
 ): Promise<string> {
+  throwIfAborted(signal);
   const ext = extOf(file.name);
   if (ext === '.txt' || ext === '.md' || ext === '.bib') {
     const raw = await file.text();
+    throwIfAborted(signal);
     return raw.replace(/^\uFEFF/, '');
   }
   if (ext === '.docx') {
     onProgress?.(t('engine.word'));
     const mammoth = await import('mammoth');
+    throwIfAborted(signal);
     try {
       const arrayBuffer = await file.arrayBuffer();
+      throwIfAborted(signal);
       if (arrayBuffer.byteLength === 0) {
         throw new Error('Empty file');
       }
@@ -148,8 +154,10 @@ export async function readTextFromFile(
           ? ({ arrayBuffer, buffer: Buffer.from(arrayBuffer) } as unknown as { arrayBuffer: ArrayBuffer })
           : { arrayBuffer };
       const result = await mammoth.extractRawText(mammothInput);
+      throwIfAborted(signal);
       return result.value.replace(/^\uFEFF/, '');
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') throw error;
       throw new Error(t('err.docxRead', { name: file.name }));
     }
   }

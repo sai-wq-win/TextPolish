@@ -102,3 +102,52 @@ test('closing a running tool cancels its worker and allows a fresh run', async (
   await expect(page.locator('#panel-preview')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+test('option changes cancel active work and invalidate stale results immediately', async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = { aborts: 0, reads: 0, resolvers: [] as Array<(text: string) => void> };
+    Object.defineProperty(window, '__optionChangeState', { configurable: true, value: state });
+    const originalAbort = AbortController.prototype.abort;
+    AbortController.prototype.abort = function (reason?: unknown) {
+      state.aborts++;
+      return originalAbort.call(this, reason);
+    };
+  });
+
+  await page.goto('app/');
+  await page.locator('#file-input').setInputFiles({
+    name: 'draft.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('A small test document with enough words.')
+  });
+  await page.locator('button[data-tool-id="count-words"]').click();
+  await expect(page.locator('#export-btn')).toBeEnabled();
+  await page.clock.install();
+  await page.evaluate(() => {
+    const state = (window as Window & {
+      __optionChangeState?: { reads: number; resolvers: Array<(text: string) => void> };
+    }).__optionChangeState;
+    Object.defineProperty(File.prototype, 'text', {
+      configurable: true,
+      value() {
+        if (!state) throw new Error('Missing option-change test state');
+        state.reads++;
+        return new Promise<string>(resolve => state.resolvers.push(resolve));
+      }
+    });
+  });
+
+  const limit = page.locator('#opt-wordLimit');
+  await limit.fill('100');
+  const state = () => page.evaluate(() => (window as Window & {
+    __optionChangeState?: { aborts: number; reads: number };
+  }).__optionChangeState);
+  expect((await state())?.aborts).toBe(1);
+  await expect(page.locator('#export-btn')).toBeDisabled();
+  await page.clock.runFor(220);
+  await expect.poll(async () => (await state())?.reads).toBe(1);
+  await limit.fill('200');
+  expect((await state())?.aborts).toBe(2);
+  await expect(page.locator('#export-btn')).toBeDisabled();
+  await page.locator('#panel-close').click();
+  await expect(page.locator('#panel')).toBeHidden();
+});

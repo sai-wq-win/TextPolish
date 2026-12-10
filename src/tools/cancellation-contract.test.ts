@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { PDFDocument } from 'pdf-lib';
+import { describe, expect, it, vi } from 'vitest';
 import { BUILTIN_TEMPLATES } from '../templates/builtin';
 import { readCustomTemplates, saveCustomTemplates } from '../templates/schema';
 import {
@@ -7,6 +8,10 @@ import {
   saveStoredApplications,
   type JobApplicationRecord
 } from './application-tracker';
+import { bibtexCleanerTool } from './bibtex-cleaner';
+import { citationFormatterTool } from './citation-formatter';
+import { mergePdfsTool } from './merge-pdfs';
+import { referenceAuditTool } from './reference-audit';
 import { TOOLS } from './registry';
 import { templateStudioTool } from './template-studio';
 
@@ -54,6 +59,7 @@ describe('cancellation before persistent imports commit', () => {
         return readResult.promise;
       }
     });
+
     const controller = new AbortController();
 
     saveStoredApplications(previous);
@@ -104,5 +110,62 @@ describe('cancellation before persistent imports commit', () => {
     } finally {
       saveCustomTemplates(previous);
     }
+  });
+});
+
+describe('text-file tools honor pre-aborted reads', () => {
+  it.each([
+    ['bibtex-cleaner', bibtexCleanerTool],
+    ['citation-formatter', citationFormatterTool],
+    ['reference-audit', referenceAuditTool]
+  ])('%s does not start reading a selected file', async (_id, tool) => {
+    const file = new File(['content'], 'references.bib');
+    const read = vi.fn();
+    Object.defineProperty(file, 'text', { value: read });
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      tool.run([file], { values: {}, signal: controller.signal })
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(read).not.toHaveBeenCalled();
+  });
+});
+
+describe('cooperative cancellation at a processing boundary', () => {
+  it('does not read the next PDF when cancellation arrives during the first PDF read', async () => {
+    const source = await PDFDocument.create();
+    source.addPage();
+    const savedBytes = await source.save();
+    const pdfBytes = new ArrayBuffer(savedBytes.byteLength);
+    new Uint8Array(pdfBytes).set(savedBytes);
+    let firstReads = 0;
+    let secondReads = 0;
+    const first = new File([pdfBytes], 'first.pdf');
+    const second = new File([pdfBytes], 'second.pdf');
+    Object.defineProperty(first, 'arrayBuffer', {
+      value: async () => {
+        firstReads++;
+        const bytes = await Blob.prototype.arrayBuffer.call(first);
+        controller.abort();
+        return bytes;
+      }
+    });
+    Object.defineProperty(second, 'arrayBuffer', {
+      value: async () => {
+        secondReads++;
+        return Blob.prototype.arrayBuffer.call(second);
+      }
+    });
+    const controller = new AbortController();
+
+    await expect(
+      mergePdfsTool.run([first, second], {
+        values: {},
+        signal: controller.signal
+      })
+    ).rejects.toMatchObject({ name: 'AbortError', message: 'Cancelled' });
+    expect(firstReads).toBe(1);
+    expect(secondReads).toBe(0);
   });
 });

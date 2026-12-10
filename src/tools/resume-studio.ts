@@ -211,7 +211,7 @@ export const resumeStudioTool: Tool = {
 
     let summary = String(options.values.summary ?? '');
     if (files.length > 0 && !summary.trim()) {
-      summary = (await readTextFromFile(files[0], options.onProgress)).slice(0, 600);
+      summary = (await readTextFromFile(files[0], options.onProgress, options.signal)).slice(0, 600);
     }
 
     const mode = options.values.layoutMode === 'academic-cv' ? 'academic-cv' : 'chronological';

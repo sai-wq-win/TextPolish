@@ -146,7 +146,7 @@ export const coverLetterStudioTool: Tool = {
 
     let highlights = String(options.values.highlights ?? '');
     if (files.length > 0 && !highlights.trim()) {
-      highlights = (await readTextFromFile(files[0], options.onProgress)).slice(0, 1200);
+      highlights = (await readTextFromFile(files[0], options.onProgress, options.signal)).slice(0, 1200);
     }
 
     const toneRaw = String(options.values.tone ?? 'concise');
