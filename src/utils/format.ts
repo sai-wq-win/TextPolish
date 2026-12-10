@@ -135,10 +135,14 @@ export async function readTextBlob(file: Blob, signal?: AbortSignal): Promise<st
   const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
   throwIfAborted(signal);
   if (head[0] === 0xff && head[1] === 0xfe) {
-    return new TextDecoder('utf-16le').decode(await file.arrayBuffer());
+    const bytes = await file.arrayBuffer();
+    throwIfAborted(signal);
+    return new TextDecoder('utf-16le').decode(bytes);
   }
   if (head[0] === 0xfe && head[1] === 0xff) {
-    return new TextDecoder('utf-16be').decode(await file.arrayBuffer());
+    const bytes = await file.arrayBuffer();
+    throwIfAborted(signal);
+    return new TextDecoder('utf-16be').decode(bytes);
   }
   const text = await file.text();
   throwIfAborted(signal);
