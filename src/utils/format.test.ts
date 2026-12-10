@@ -127,6 +127,36 @@ describe('format utilities', () => {
     expect(extracted).not.toContain('HeaderTextOnly');
     expect(extracted).not.toContain('FootnoteTextOnly');
   });
+  it('decodes UTF-16 BOM text files instead of producing NUL-filled mojibake', async () => {
+    const utf16le = (text: string) => {
+      const bytes = new Uint8Array(2 + text.length * 2);
+      bytes[0] = 0xff;
+      bytes[1] = 0xfe;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        bytes[2 + i * 2] = code & 0xff;
+        bytes[3 + i * 2] = code >> 8;
+      }
+      return bytes;
+    };
+    const utf16be = (text: string) => {
+      const bytes = new Uint8Array(2 + text.length * 2);
+      bytes[0] = 0xfe;
+      bytes[1] = 0xff;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        bytes[2 + i * 2] = code >> 8;
+        bytes[3 + i * 2] = code & 0xff;
+      }
+      return bytes;
+    };
+
+    expect(await readTextFromFile(new File([utf16le('Hello 世界')], 'notes.txt'))).toBe('Hello 世界');
+    expect(await readTextFromFile(new File([utf16be('Résumé оценки')], 'notes.md'))).toBe('Résumé оценки');
+    const utf8Bom = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Hello')]);
+    expect(await readTextFromFile(new File([utf8Bom], 'bom.txt'))).toBe('Hello');
+  });
+
   it('does not start reading a text file when the signal is already aborted', async () => {
     const file = new File(['content'], 'notes.txt');
     let reads = 0;
@@ -150,6 +180,8 @@ describe('format utilities', () => {
     });
     const controller = new AbortController();
     const result = readTextFromFile(file, undefined, controller.signal);
+    // The BOM probe reads a couple of bytes first; wait until the text read itself is in flight.
+    while (reads === 0) await Promise.resolve();
     expect(reads).toBe(1);
     controller.abort();
     resolveRead('late content');

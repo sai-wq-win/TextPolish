@@ -430,6 +430,9 @@ export function mountOriginalDocumentViewer(
   let activeCleanup: CleanupHandle | null = null;
   const objectUrls: string[] = [];
   let selectedIndex = 0;
+  // Guards async text/DOCX rendering so a slow earlier tab cannot overwrite the
+  // content of a tab the user selected afterwards.
+  let renderToken = 0;
 
   function revokeUrls(): void {
     while (objectUrls.length > 0) {
@@ -487,6 +490,7 @@ export function mountOriginalDocumentViewer(
 
   async function renderSelectedFile(): Promise<void> {
     if (destroyed) return;
+    const token = ++renderToken;
     cleanupChild();
     body.innerHTML = '';
 
@@ -521,7 +525,7 @@ export function mountOriginalDocumentViewer(
 
     try {
       const text = await readTextFromFile(file);
-      if (destroyed) return;
+      if (destroyed || token !== renderToken) return;
       body.innerHTML = '';
       if (ext === '.docx') {
         const note = document.createElement('div');
@@ -536,7 +540,7 @@ export function mountOriginalDocumentViewer(
         text.length > maxChars ? `${text.slice(0, maxChars)}\n\n… (${formatBytes(file.size)})` : text || t('prev.empty');
       body.appendChild(pre);
     } catch (err) {
-      if (destroyed) return;
+      if (destroyed || token !== renderToken) return;
       body.innerHTML = '';
       const errBox = document.createElement('div');
       errBox.className = 'panel-error';

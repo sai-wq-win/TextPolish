@@ -1,4 +1,4 @@
-import { escapeHtml, readTextFromFile } from '../utils/format';
+import { escapeHtml, readTextBlob, readTextFromFile } from '../utils/format';
 import { FieldValidationError, throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -283,7 +283,7 @@ export const applicationTrackerTool: Tool = {
         if (ext.endsWith('.docx')) {
           raw = await readTextFromFile(files[0], options.onProgress, options.signal);
         } else {
-          raw = await files[0].text();
+          raw = await readTextBlob(files[0], options.signal);
         }
         throwIfAborted(options.signal);
       }

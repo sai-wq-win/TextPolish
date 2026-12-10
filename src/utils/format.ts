@@ -127,6 +127,24 @@ export function normalizeDoi(raw: string | undefined): string {
     .replace(/^doi:\s*/i, '');
 }
 
+export async function readTextBlob(file: Blob, signal?: AbortSignal): Promise<string> {
+  throwIfAborted(signal);
+  // Browsers decode Blob.text() as UTF-8 unconditionally. Files written by Windows tools
+  // (Notepad, Excel CSV export) are often UTF-16 with a BOM, which would otherwise turn into
+  // silent mojibake full of NULs and replacement characters.
+  const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  throwIfAborted(signal);
+  if (head[0] === 0xff && head[1] === 0xfe) {
+    return new TextDecoder('utf-16le').decode(await file.arrayBuffer());
+  }
+  if (head[0] === 0xfe && head[1] === 0xff) {
+    return new TextDecoder('utf-16be').decode(await file.arrayBuffer());
+  }
+  const text = await file.text();
+  throwIfAborted(signal);
+  return text;
+}
+
 export async function readTextFromFile(
   file: File,
   onProgress?: (message: string) => void,
@@ -135,8 +153,7 @@ export async function readTextFromFile(
   throwIfAborted(signal);
   const ext = extOf(file.name);
   if (ext === '.txt' || ext === '.md' || ext === '.bib') {
-    const raw = await file.text();
-    throwIfAborted(signal);
+    const raw = await readTextBlob(file, signal);
     return raw.replace(/^\uFEFF/, '');
   }
   if (ext === '.docx') {

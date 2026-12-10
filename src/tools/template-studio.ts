@@ -9,7 +9,7 @@ import {
   type DocumentTemplate
 } from '../templates/schema';
 import type { Tool } from '../tools/types';
-import { escapeHtml } from '../utils/format';
+import { escapeHtml, readTextBlob } from '../utils/format';
 import { FieldValidationError, throwIfAborted } from '../utils/pdf-utils';
 
 export function getAllAvailableTemplates(): DocumentTemplate[] {
@@ -120,7 +120,7 @@ export const templateStudioTool: Tool = {
     if (action === 'import-blueprint') {
       let rawJson = String(options.values.customJson ?? '').trim();
       if (files.length > 0 && !rawJson) {
-        rawJson = await files[0].text();
+        rawJson = await readTextBlob(files[0], options.signal);
         throwIfAborted(options.signal);
       }
       if (!rawJson) {
@@ -174,7 +174,7 @@ export const templateStudioTool: Tool = {
 
     if (files.length > 0 && files[0].name.toLowerCase().endsWith('.json')) {
       try {
-        template = validateDocumentTemplate(JSON.parse(await files[0].text()));
+        template = validateDocumentTemplate(JSON.parse(await readTextBlob(files[0], options.signal)));
         throwIfAborted(options.signal);
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') throw err;
@@ -210,7 +210,7 @@ export const templateStudioTool: Tool = {
     if (primaryOv) overrides.primaryBody = primaryOv;
 
     if (files.length > 0 && !files[0].name.toLowerCase().endsWith('.json') && !primaryOv) {
-      overrides.primaryBody = (await files[0].text()).slice(0, 6000);
+      overrides.primaryBody = (await readTextBlob(files[0], options.signal)).slice(0, 6000);
       throwIfAborted(options.signal);
     }
 

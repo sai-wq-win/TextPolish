@@ -216,4 +216,27 @@ describe('Career Studio suite', () => {
       notes: 'Round 2'
     });
   });
+
+  it('imports a UTF-16 CSV export without mojibake or NUL characters', async () => {
+    const csv = 'Company,Role,Status,Deadline,Notes\nAcmé Labs,Ingénieur,Applied,2026-12-31,Résumé round 1';
+    const bytes = new Uint8Array(2 + csv.length * 2);
+    bytes[0] = 0xff;
+    bytes[1] = 0xfe;
+    for (let i = 0; i < csv.length; i++) {
+      const code = csv.charCodeAt(i);
+      bytes[2 + i * 2] = code & 0xff;
+      bytes[3 + i * 2] = code >> 8;
+    }
+
+    const result = await applicationTrackerTool.run(
+      [new File([bytes], 'applications.csv', { type: 'text/csv' })],
+      { values: { action: 'import', exportFormat: 'csv' } }
+    );
+    expect(result.previewHtml).toContain('Acmé Labs');
+    expect(result.previewHtml).toContain('Ingénieur');
+    expect(result.previewHtml).not.toContain('\u0000');
+    expect(result.previewHtml).not.toContain('\uFFFD');
+
+    await applicationTrackerTool.run([], { values: { action: 'clear', exportFormat: 'csv' } });
+  });
 });
