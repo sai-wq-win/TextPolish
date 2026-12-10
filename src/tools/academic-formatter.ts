@@ -400,8 +400,12 @@ export const academicFormatterTool: Tool = {
       onProgress: options.onProgress
     });
 
+    const unicodeNote = pdf.hadUnsupportedUnicode
+      ? ' Some non-Latin characters were substituted for WinAnsi PDF fonts; export DOCX or MD for full Unicode preservation.'
+      : '';
+
     return {
-      summary: `Formatted ${pdf.pageCount}-page ${preset} PDF (${compiled.headings.length} TOC entries).`,
+      summary: `Formatted ${pdf.pageCount}-page ${preset} PDF (${compiled.headings.length} TOC entries).${unicodeNote}`,
       previewText: compiled.markdown,
       previewHtml,
       outputs: [

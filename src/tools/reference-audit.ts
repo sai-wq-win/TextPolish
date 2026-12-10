@@ -20,7 +20,9 @@ export function extractInlineCitationKeys(text: string): string[] {
   const keys = new Set<string>();
 
   // Match Pandoc / Markdown [@key; @key2] and LaTeX \cite{a,b} / \citep{...} / \citet{...}
-  for (const m of text.matchAll(/@([A-Za-z][A-Za-z0-9_.:-]*)/g)) {
+  // The boundary guard keeps e-mail addresses (e.g. jose@example.com) from being read as citations
+  // without rejecting legitimate citations after quotes, brackets, punctuation or Pandoc's `-@key`.
+  for (const m of text.matchAll(/(?:^|[^A-Za-z0-9._%+])@([A-Za-z][A-Za-z0-9_.:-]*)/g)) {
     const k = m[1];
     if (!/^(?:article|book|inproceedings|misc|phdthesis|mastersthesis|incollection|techreport|unpublished|string|preamble|comment)$/i.test(k)) {
       keys.add(k);

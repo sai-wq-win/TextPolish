@@ -236,7 +236,7 @@ export const templateStudioTool: Tool = {
     `;
 
     return {
-      summary: `Compiled "${template.title}" (v${template.version}) to ${exportFormat.toUpperCase()}.`,
+      summary: `Compiled "${template.title}" (v${template.version}) to ${exportFormat.toUpperCase()}.${exported.warnings?.length ? ` ${exported.warnings.join(' ')}` : ''}`,
       previewText: compiledMd,
       previewHtml,
       outputs: [{ name: exported.fileName, blob: exported.blob }]

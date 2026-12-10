@@ -74,6 +74,17 @@ function parseCsvRow(line: string): string[] {
   return out.map(s => s.trim());
 }
 
+/**
+ * Detects the header line of both our exported CSV (`ID,Company,Role,...`) and a
+ * user-written `Company,Role,Status,...` CSV so neither is imported as a phantom row.
+ */
+function isHeaderRow(cols: string[]): boolean {
+  const normalized = cols.map(c => c.trim().toLowerCase());
+  const companyIdx = normalized.indexOf('company');
+  const roleIdx = normalized.indexOf('role');
+  return companyIdx >= 0 && companyIdx <= 1 && roleIdx >= 0 && roleIdx <= 2;
+}
+
 export function parseImportedApplications(raw: string): JobApplicationRecord[] {
   const trimmed = raw.trim();
   if (!trimmed) return [];
@@ -105,7 +116,7 @@ export function parseImportedApplications(raw: string): JobApplicationRecord[] {
   const lines = trimmed.replace(/\r\n?/g, '\n').split('\n').filter(Boolean);
   for (let i = 0; i < lines.length; i++) {
     const cols = parseCsvRow(lines[i]);
-    if (i === 0 && /company/i.test(cols[0] ?? cols[1] ?? '')) continue;
+    if (i === 0 && isHeaderRow(cols)) continue;
     const hasIdCol = cols.length >= 6 && !/^(Saved|Applied|Interviewing|Offer|Closed)$/i.test(cols[2] ?? '');
     const company = (hasIdCol ? cols[1] : cols[0])?.trim().slice(0, 120) ?? '';
     const role = (hasIdCol ? cols[2] : cols[1])?.trim().slice(0, 120) ?? '';

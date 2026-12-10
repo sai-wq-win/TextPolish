@@ -248,8 +248,12 @@ export const coverLetterStudioTool: Tool = {
       onProgress: options.onProgress
     });
 
+    const unicodeNote = pdf.hadUnsupportedUnicode
+      ? ' Some non-Latin characters were substituted for WinAnsi PDF fonts; export TXT for full Unicode preservation.'
+      : '';
+
     return {
-      summary: `Cover letter PDF (${pdf.pageCount} page) prepared for ${targetRole} at ${company}.`,
+      summary: `Cover letter PDF (${pdf.pageCount} page) prepared for ${targetRole} at ${company}.${unicodeNote}`,
       previewText: plainText,
       previewHtml,
       outputs: [

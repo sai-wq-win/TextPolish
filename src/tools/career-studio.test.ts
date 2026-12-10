@@ -147,6 +147,23 @@ describe('Career Studio suite', () => {
     expect(txt).toContain('Dear Dr. Patel,');
   });
 
+  it('Cover Letter PDF warns instead of silently dropping non-WinAnsi characters', async () => {
+    const res = await coverLetterStudioTool.run([], {
+      values: {
+        applicantName: '张伟',
+        contactLine: 'zhang@example.cn',
+        company: 'Horizon Lab',
+        targetRole: 'Research Engineer',
+        hiringManager: '',
+        tone: 'concise',
+        highlights: 'Shipped offline tooling',
+        exportFormat: 'pdf'
+      }
+    });
+    expect(res.outputs[0].name).toMatch(/\.pdf$/);
+    expect(res.summary).toMatch(/non-Latin characters were substituted/i);
+  });
+
   it('Application Tracker protects CSV exports against formula injection and parses JSON/CSV safely', async () => {
     expect(sanitizeCsvCell('=CMD("calc")')).toBe('"\'=CMD(""calc"")"');
     expect(sanitizeCsvCell('+1-555-0100')).toBe('"\'+1-555-0100"');
@@ -174,5 +191,29 @@ describe('Career Studio suite', () => {
       values: { action: 'view', exportFormat: 'csv' }
     });
     expect(emptyView.outputs).toHaveLength(0);
+  });
+
+  it('Application Tracker round-trips its own CSV export without a phantom header row', () => {
+    const csv = exportApplicationsCsv([
+      {
+        id: 'app-1',
+        company: 'Horizon Lab',
+        role: 'Research Engineer',
+        status: 'Interviewing',
+        deadline: '2026-12-20',
+        notes: 'Round 2',
+        updatedAt: '2026-12-10'
+      }
+    ]);
+    const imported = parseImportedApplications(csv);
+    expect(imported).toHaveLength(1);
+    expect(imported[0]).toMatchObject({
+      id: 'app-1',
+      company: 'Horizon Lab',
+      role: 'Research Engineer',
+      status: 'Interviewing',
+      deadline: '2026-12-20',
+      notes: 'Round 2'
+    });
   });
 });
