@@ -1,9 +1,10 @@
-import { unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from 'fflate';
 import mammoth from 'mammoth';
 import { PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString } from 'pdf-lib';
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale } from '../i18n';
 import { FieldValidationError, parsePageRange } from '../utils/pdf-utils';
+import { createSimpleDocxBlob, createStructuredDocxBlob } from '../utils/docx-writer';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
@@ -466,6 +467,27 @@ describe('tool audit regression tests', () => {
 
     const sp = await splitPdfTool.run([pdf], { values: {} });
     expect(sp.previewText).not.toContain('Archive:');
+  });
+
+  it('writes the package relationships content type into generated DOCX archives', async () => {
+    const structured = await createStructuredDocxBlob({
+      blocks: [
+        { kind: 'title', text: 'Resume' },
+        { kind: 'paragraph', text: 'Body & <content>' }
+      ]
+    });
+    const simple = await createSimpleDocxBlob('References', ['Smith, J. (2024). Local Tools.']);
+
+    for (const blob of [structured, simple]) {
+      const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+      const contentTypes = strFromU8(entries['[Content_Types].xml']);
+      expect(contentTypes).toContain(
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      );
+      expect(contentTypes).not.toContain(
+        'application/vnd.openxmlformats-officedocument.relationships+xml'
+      );
+    }
   });
 
   it('emitAssetManifest writes manifest and stamps sw.js inside custom Vite build.outDir', async () => {

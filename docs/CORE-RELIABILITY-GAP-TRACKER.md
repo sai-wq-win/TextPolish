@@ -1,7 +1,7 @@
 # OriginLocal3 Core Reliability Gap Tracker
 
-**Sprint branch:** `fix/core-reliability-sprint`
-**Baseline:** `e44ef3104edae9ea6c22dacd9f47bef6dc5ff0ab` (`origin/main`, fetched 2026-12-10)
+**Sprint branch:** `fix/next-major-reliability-audit`
+**Baseline:** `57ce738eba80ce5100537c4319d95fcc05eb9312` (`origin/main`, fetched 2026-12-11)
 **Scope:** Confirmed, reproducible reliability defects and risks. This tracker does not treat an unverified risk as a confirmed defect.
 
 Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI VERIFIED`, `MERGED`, `NOT CONFIRMED`.
@@ -19,6 +19,8 @@ Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI 
 | CR-010 | P3 | `reference-audit` inline citation extraction | A manuscript containing `jose@example.com` reported a phantom missing citation key `example.com`, inflating the missing-key count and failing the "cited keys resolved" check. | The `@key` matcher accepted any `@` preceded by a word character, so e-mail addresses and DOI e-mail-like fragments parsed as citations. | Require the `@` not to be preceded by an e-mail local-part character (`A-Za-z0-9._%+`), so `jose@example.com` no longer matches while `"@key"`, `(@key; @key2)` and Pandoc's `-@key` still parse. | `academic-studio.test.ts` asserts e-mail addresses yield no keys, parenthesized `(@a; @b)` citations still parse, and quoted / `-@` citations survive. | LOCALLY TESTED |
 | CR-011 | P2 | Live Preview original-document tabs (`preview/viewers.ts`) | In the dashboard original-file viewer with two selected files, selecting a fast TXT tab while an earlier DOCX tab was still extracting left the DOCX content on screen after the late render resolved: the tab strip showed TXT but the body showed the DOCX text and limitation note. Reproduced in Playwright by delaying the lazily loaded DOCX parser; the failure showed `DOCX ORIGINAL CONTENT` in the TXT tab. | `renderSelectedFile` only guarded against `destroyed`, so an older in-flight `readTextFromFile` could overwrite the DOM after a newer selection; it could also wipe a mounted PDF navigator without destroying it. | Tag each render with a monotonically increasing token and discard results whose token is no longer current. | `e2e/live-preview.spec.ts` delays the DOCX chunk, switches to TXT, and asserts the DOCX render never replaces it; fails before the fix and passes after. | LOCALLY TESTED |
 | CR-012 | P2 | All text tools; `application-tracker` CSV import; `template-studio` JSON/text import | A UTF-16LE `.txt`/`.csv` file written by Windows Notepad or Excel with a BOM was decoded as UTF-8 by `Blob.text()`, producing replacement characters and embedded NULs; tools then counted/exported corrupted text and CSV/JSON imports failed or stored mojibake. | The shared text reader assumed UTF-8 unconditionally. | Add `readTextBlob`, which detects UTF-16LE/BE BOMs and decodes with `TextDecoder`, otherwise keeps the existing UTF-8 path; use it in `readTextFromFile` and the direct CSV/JSON import reads. | `format.test.ts` covers UTF-16LE, UTF-16BE, and UTF-8 BOM; `career-studio.test.ts` imports a UTF-16 CSV and asserts accented text with no NUL/U+FFFD. | LOCALLY TESTED |
+
+| CR-013 | P2 | Structured DOCX exports: `resume-studio`, `cover-letter-studio`, `academic-formatter`, `template-studio`; shared `createStructuredDocxBlob` | Unzipping a generated resume/cover/academic/template DOCX and reading `[Content_Types].xml` showed the `.rels` default part type as `application/vnd.openxmlformats-officedocument.relationships+xml`. The OPC package relationship part type is `application/vnd.openxmlformats-package.relationships+xml`, which `createSimpleDocxBlob` (citation export) already used, so the two DOCX writers disagreed. | One writer used the transitional WordprocessingML relationships type instead of the OPC package relationships type for the `.rels` default extension. | Correct the `.rels` default content type to `application/vnd.openxmlformats-package.relationships+xml`, matching the OPC spec and the simple writer. | `tools-audit.test.ts` unzips both structured and simple DOCX outputs and asserts the package relationships type is present and the old type is absent; fails before the fix. | LOCALLY TESTED |
 
 ## Open findings and risks
 
@@ -43,3 +45,40 @@ Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI 
 - GitHub Actions: no run exists for the sprint commits yet; CI only triggers on pushes to `main` or pull requests targeting `main`. The consolidated PR will trigger CI; its exact status must be read from that run and is not claimed here.
 - No confirmed P0/P1 defect was established. PDF regression tests verify page counts/order/rotation and metadata-removal output integrity; browser coverage exercises the 26-tool product shell, workflow discovery, PDF preview, offline operation, all locales/themes, career/academic/template workflows, and the multi-file original-document viewer.
 - No dependency, storage schema/key, tool ID, route, locale, theme, CSP, service-worker (`ignoreVary: true` untouched), or deployment-base changes are part of the fixes; `public/sw.js`, `vite.config.ts`, and the storage layer were not modified.
+
+## Next-major reliability audit (2026-12-11)
+
+**Branch:** `fix/next-major-reliability-audit` (based on `main` at `57ce738eba80ce5100537c4319d95fcc05eb9312` plus the preserved PR #1 carry-forward docs commit).
+
+### Confirmed and fixed
+
+| ID | Severity | Area | Evidence | Correction | Status |
+|---|---|---|---|---|---|
+| CR-013 | P2 | Structured DOCX exports (`resume-studio`, `cover-letter-studio`, `academic-formatter`, `template-studio`) via `createStructuredDocxBlob` | Both writers were inspected after unzipping their output. The structured writer declared the `.rels` default part as `application/vnd.openxmlformats-officedocument.relationships+xml`; the simple citation writer used the OPC-correct `application/vnd.openxmlformats-package.relationships+xml`. The regression test failed against the old value and passes after correction. | Use the OPC package relationships content type for the `.rels` default extension, matching the simple writer and `[Content_Types].xml` semantics. | IMPLEMENTED, LOCALLY TESTED |
+
+### Audited and not confirmed as shipping defects
+
+- **Readability sentence counts** treat decimals and abbreviations (e.g. `3.14`, `Dr.`) as sentence boundaries. This is an accuracy limitation of the English heuristic, not a crash/data-loss defect; thresholds and existing tests were left unchanged.
+- **Preview text decoding** uses `Blob.text()` (UTF-8) in two viewer paths. All app-generated text outputs are created as UTF-8 and Submission-pack entries are written with `strToU8`, so no reproducible mojibake path was found. Uploaded text originals go through `readTextFromFile`, which handles UTF-16 BOMs.
+- **CSV import with quoted embedded newlines** is not supported because rows are split on newlines before quote parsing. The app's own CSV export neutralises newlines inside cells, so exported→imported round-trips are safe; multiline third-party CSV remains a documented limitation rather than a confirmed app defect.
+- Recents/IndexedDB failures are caught and fall back to an empty list or in-memory state; no data-loss or unhandled-rejection path was reproduced in the persistence code.
+- No P0/P1 defect was established across the 26 tools, 6 workspaces, 7 locales, 5 themes + System, live preview, workers, ZIP limits, CSP, PWA shell, or `/TextPolish/` base path.
+
+### Coverage gaps
+
+- Playwright is configured for Chromium only; Firefox and WebKit were not run and are not claimed.
+- No CI run exists for this branch yet; CI will be triggered by the consolidated PR and its result must be read from that run.
+- Browser coverage does not exercise every tool option combination; the audit combined unit/regression tests with targeted manual inspection.
+
+### Verification (this sprint)
+
+- Baseline `npm run typecheck`: passed. Baseline `npm test`: 27 files, 230 tests passed.
+- `npm ci`: completed; 3 advisories are development-only (1 moderate, 2 critical).
+- `npm run typecheck` after the fix: passed.
+- `npm test` after the fix: 27 files, 231 tests passed.
+- Root `npm run build`: passed (existing large-chunk advisory remains).
+- `VITE_BASE=/TextPolish/ npm run build`: passed; built HTML and service worker use the `/TextPolish/` base and a content-hashed cache name.
+- Playwright (Chromium) against the root build: 46 passed.
+- Playwright (Chromium) against the `/TextPolish/` build: 46 passed.
+- `npm audit --omit=dev`: 0 production dependency vulnerabilities.
+- No tool ID/route, workspace ID, locale, theme, DOM contract, storage key/schema, CSP, sanitizer, ZIP limit, `ignoreVary: true`, or client-side-only processing change is part of this fix.
