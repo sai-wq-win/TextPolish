@@ -4623,6 +4623,12 @@ body,
   background: var(--surface-subtle);
   overflow: hidden;
   display: grid;
+  /* Firefox sizes an `auto` grid track from the canvas's intrinsic width, which pushes the
+     zoomed preview (and its toolbar) far outside the card. A zero-min track keeps the shell
+     inside its container so .pdf-canvas-viewport owns the horizontal scroll. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pdf-nav-toolbar {
