@@ -10,7 +10,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     category: 'research',
     audiences: ['students', 'researchers'],
     attribution: {
-      author: 'OriginLocal3 Contributors',
+      author: 'Origin Contributors',
       license: 'MIT'
     },
     fields: [
@@ -44,7 +44,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     category: 'academic',
     audiences: ['researchers', 'students'],
     attribution: {
-      author: 'OriginLocal3 Contributors',
+      author: 'Origin Contributors',
       license: 'CC-BY-4.0'
     },
     fields: [
@@ -76,7 +76,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     category: 'career',
     audiences: ['professionals', 'business'],
     attribution: {
-      author: 'OriginLocal3 Contributors',
+      author: 'Origin Contributors',
       license: 'MIT'
     },
     fields: [
@@ -108,7 +108,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     category: 'analysis',
     audiences: ['analysts', 'researchers', 'business'],
     attribution: {
-      author: 'OriginLocal3 Contributors',
+      author: 'Origin Contributors',
       license: 'MIT'
     },
     fields: [
@@ -140,7 +140,7 @@ export const BUILTIN_TEMPLATES: DocumentTemplate[] = [
     category: 'business',
     audiences: ['business', 'professionals', 'analysts'],
     attribution: {
-      author: 'OriginLocal3 Contributors',
+      author: 'Origin Contributors',
       license: 'MIT'
     },
     fields: [

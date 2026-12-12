@@ -1,5 +1,13 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+
 import { PDFDocument } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 async function makePdf(pageCount = 1, width = 1200, height = 1600): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -140,6 +148,17 @@ test('keeps fit-width responsive and supports page navigation after zoom', async
   await setZoom(page, 150);
   await card.getByRole('button', { name: 'Next page' }).click();
   await expect(card.locator('.pdf-page-indicator')).toHaveText('Page 2 of 2');
+
+  // Regression: Firefox used to let the canvas's intrinsic width expand the shell to ~1834px,
+  // which clipped the zoom toolbar outside the card and made Fit width unclickable.
+  const shellWidth = await card
+    .locator('.pdf-nav-shell')
+    .evaluate(element => element.getBoundingClientRect().width);
+  const cardWidth = await card.evaluate(element => element.getBoundingClientRect().width);
+  expect(shellWidth).toBeLessThanOrEqual(cardWidth + 1);
+  const fitBox = await fitWidthButton.boundingBox();
+  expect(fitBox).not.toBeNull();
+  expect((fitBox?.x ?? 0) + (fitBox?.width ?? 0)).toBeLessThanOrEqual(700);
 
   await fitWidthButton.click();
   const resizedFitWidth = await canvas.evaluate(element => Number.parseFloat(element.style.width));

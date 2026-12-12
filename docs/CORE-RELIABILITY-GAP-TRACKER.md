@@ -1,7 +1,7 @@
 # OriginLocal3 Core Reliability Gap Tracker
 
-**Sprint branch:** `fix/next-major-reliability-audit`
-**Baseline:** `57ce738eba80ce5100537c4319d95fcc05eb9312` (`origin/main`, fetched 2026-12-11)
+**Sprint branch:** `fix/critical-reliability-sprint-2`
+**Baseline:** `87939b1493554e0cafd4cabaee00a06a2560922a` (`origin/main`, fetched 2026-12-11)
 **Scope:** Confirmed, reproducible reliability defects and risks. This tracker does not treat an unverified risk as a confirmed defect.
 
 Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI VERIFIED`, `MERGED`, `NOT CONFIRMED`.
@@ -21,6 +21,7 @@ Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI 
 | CR-012 | P2 | All text tools; `application-tracker` CSV import; `template-studio` JSON/text import | A UTF-16LE `.txt`/`.csv` file written by Windows Notepad or Excel with a BOM was decoded as UTF-8 by `Blob.text()`, producing replacement characters and embedded NULs; tools then counted/exported corrupted text and CSV/JSON imports failed or stored mojibake. | The shared text reader assumed UTF-8 unconditionally. | Add `readTextBlob`, which detects UTF-16LE/BE BOMs and decodes with `TextDecoder`, otherwise keeps the existing UTF-8 path; use it in `readTextFromFile` and the direct CSV/JSON import reads. | `format.test.ts` covers UTF-16LE, UTF-16BE, and UTF-8 BOM; `career-studio.test.ts` imports a UTF-16 CSV and asserts accented text with no NUL/U+FFFD. | LOCALLY TESTED |
 
 | CR-013 | P2 | Structured DOCX exports: `resume-studio`, `cover-letter-studio`, `academic-formatter`, `template-studio`; shared `createStructuredDocxBlob` | Unzipping a generated resume/cover/academic/template DOCX and reading `[Content_Types].xml` showed the `.rels` default part type as `application/vnd.openxmlformats-officedocument.relationships+xml`. The OPC package relationship part type is `application/vnd.openxmlformats-package.relationships+xml`, which `createSimpleDocxBlob` (citation export) already used, so the two DOCX writers disagreed. | One writer used the transitional WordprocessingML relationships type instead of the OPC package relationships type for the `.rels` default extension. | Correct the `.rels` default content type to `application/vnd.openxmlformats-package.relationships+xml`, matching the OPC spec and the simple writer. | `tools-audit.test.ts` unzips both structured and simple DOCX outputs and asserts the package relationships type is present and the old type is absent; fails before the fix. | LOCALLY TESTED |
+| CR-014 | P2 | PDF navigator in every preview (`preview/viewers.ts`, `styles/layout.css`), Firefox | At a 700px viewport with the preview zoomed to 150%, Firefox measured `.pdf-nav-shell` at 1834px inside a 676px card. The `Fit width` button sat at x≈1646, outside the 700px viewport and clipped by the shell's `overflow: hidden`; Playwright Firefox timed out with `element is outside of the viewport`. Chromium measured the same shell at 626px and passed. | `.pdf-nav-shell` is a grid with an implicit `auto` column. Firefox sizes that track from the zoomed canvas's intrinsic width, so the canvas expands the shell instead of scrolling inside `.pdf-canvas-viewport`. | Give the shell a zero-min track (`grid-template-columns: minmax(0, 1fr)`) plus `min-width: 0; max-width: 100%`, so the canvas viewport keeps the horizontal scroll and the toolbar stays inside the card. | `e2e/live-preview-zoom.spec.ts` asserts the shell is no wider than its card and the Fit width button ends inside the 700px viewport before clicking it; fails on Firefox before the fix. | LOCALLY TESTED |
 
 ## Open findings and risks
 
@@ -82,3 +83,45 @@ Statuses used: `IDENTIFIED`, `REPRODUCED`, `IMPLEMENTED`, `LOCALLY TESTED`, `CI 
 - Playwright (Chromium) against the `/TextPolish/` build: 46 passed.
 - `npm audit --omit=dev`: 0 production dependency vulnerabilities.
 - No tool ID/route, workspace ID, locale, theme, DOM contract, storage key/schema, CSP, sanitizer, ZIP limit, `ignoreVary: true`, or client-side-only processing change is part of this fix.
+
+## Sprint 2 reliability and security audit (2026-12-11)
+
+**Branch:** `fix/critical-reliability-sprint-2` (based on `origin/main` at `87939b1493554e0cafd4cabaee00a06a2560922a`).
+**Scope:** cancellation/async, memory and large files, PDF correctness, file/preview security, all 26 tools, cross-browser/accessibility, PWA/offline, and dependencies. Only reproducible defects were changed.
+
+### Confirmed and fixed
+
+| ID | Severity | Area | Evidence | Correction | Status |
+|---|---|---|---|---|---|
+| CR-014 | P2 | PDF navigator in the original-file and result previews, Firefox | At a 700px viewport after zooming to 150%, `.pdf-nav-shell` measured 1834px inside a 676px card, placing the `Fit width` button at x≈1646 outside the viewport and clipped by `overflow: hidden`. Playwright Firefox could not click it (`element is outside of the viewport`). Chromium measured 626px for the same shell. | Force a zero-min grid track on `.pdf-nav-shell` (`minmax(0, 1fr)`) with `min-width: 0; max-width: 100%`, keeping horizontal scrolling inside `.pdf-canvas-viewport` so the toolbar is never clipped. | IMPLEMENTED, LOCALLY TESTED |
+
+The regression in `e2e/live-preview-zoom.spec.ts` asserts both that the shell is no wider than its card and that the Fit width button's right edge is inside the 700px viewport before it is clicked.
+
+### Audited and not confirmed as shipping defects
+
+- **BibTeX `O(n²)` duplicate scan** (`bibtex-cleaner`) and **reference near-duplicate scan** (`reference-sorter`) are synchronous and have no yield points, but both execute in the request-owned processing worker. Cancelling a run terminates that worker, so the UI thread is not blocked; no main-thread freeze or cross-request cancellation was reproduced.
+- **PDF metadata sanitisation** (`sanitizePdfMetadata`) walks every indirect object synchronously, but it runs in the processing worker and its existing metadata-removal tests confirm the Info dictionary, XMP packets, embedded files, identifiers, and unreachable objects are removed. No data leak or failure was reproduced.
+- **`parsePageRange` duplicates** are intentional for `extract-pages` (a user may request a page twice). `reorder-pages` independently rejects duplicates and missing pages unless `allowSubset` is set; no silent page loss was found.
+- **PDF correctness** was re-checked for merge, extract, rotate/delete, split, reorder, images-to-PDF, PDF-to-text, submission pack, and structured PDF rendering: page counts/order/rotation, metadata stripping, Unicode warnings, and ZIP limits behave as documented.
+- **Preview security** was re-checked: preview HTML still passes through the sanitizer, object URLs and PDF handles are destroyed on rerender/teardown, and ZIP inspection stays within its configured ratio/entry limits.
+- **Storage and PWA**: favourites/recents/IndexedDB failures remain caught with in-memory fallback; service-worker cache versioning, `ignoreVary: true`, and the `/TextPolish/` scope derivation are unchanged and passed offline tests.
+- **No P0 or P1 defect was established** in the 26 tools, 6 workspaces, 7 locales, 5 themes + System, CSP (`connect-src 'none'`), client-side-only processing, or dependency surface.
+
+### Coverage gaps and limitations
+
+- The repository has no GitHub Actions workflow file; cross-browser runs below were executed manually on installed browsers. The default Playwright config remains Chromium-only, so `npm run test:e2e` alone does not exercise Firefox or WebKit.
+- Firefox initially produced three timeout-only failures when run with two workers under load (ATS analysis, a rotated-output canvas, and a service-worker reload); each passed in isolation, and the full suite passed 46/46 with `--workers=1`. This is treated as a local load limitation, not a product defect.
+- Browser coverage still does not exercise every option combination of every tool; unit/regression tests and targeted PDF fixtures cover the boundaries.
+
+### Verification (Sprint 2)
+
+- `npm ci`: completed; 3 advisories are development-only (1 moderate in `@vitest/mocker`, 2 critical in `tinypool`). `npm audit --omit=dev`: 0 production vulnerabilities. No dependency versions were changed because the only fix path is a breaking Vitest major upgrade.
+- `npm run typecheck`: passed.
+- `npm test`: 27 files, 231 tests passed.
+- Root `npm run build`: passed (existing large-chunk advisory remains).
+- `VITE_BASE=/TextPolish/ npm run build`: passed.
+- Playwright Chromium against the `/TextPolish/` build: 46 passed.
+- Playwright Firefox against the `/TextPolish/` build (`--workers=1`): 46 passed, including the CR-014 regression.
+- Playwright WebKit against the root build (`--workers=1`): 46 passed.
+- No tool ID/route, workspace ID, locale, theme, DOM contract, storage key/schema, CSP, sanitizer, ZIP limit, service-worker behaviour, `ignoreVary: true`, deployment base, or client-side-only processing contract was changed.
+- No P0/P1 defect was found or claimed. CR-014 is the only code change in this sprint.

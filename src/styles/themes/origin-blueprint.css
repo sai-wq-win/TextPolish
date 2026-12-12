@@ -1,0 +1,17 @@
+/* Origin theme — Blueprint */
+html[data-origin-theme="blueprint"] {
+  color-scheme: dark;
+  --paper: #0b1c34;
+  --sheet: #102743;
+  --ink: #ecf6ff;
+  --ink-2: #bfd7f1;
+  --muted: #82a6cc;
+  --line: #23466f;
+  --blue: #67c7ff;
+  --pink: #a9a1ff;
+  --glass-hover: #173453;
+  --border-strong: #3b628e;
+  --faint: #51759b;
+  --accent-glow: rgba(103, 199, 255, 0.13);
+  --shadow-lg: 0 18px 44px -18px #00101f;
+}

@@ -1,0 +1,17 @@
+/* Origin theme — Light */
+html[data-origin-theme="light"] {
+  color-scheme: light;
+  --paper: #edece6;
+  --sheet: #fbfaf6;
+  --ink: #1a1d2b;
+  --ink-2: #454a5c;
+  --muted: #686d80;
+  --line: #d3d2ca;
+  --blue: #2b4fe0;
+  --pink: #ff4f9a;
+  --glass-hover: #f3f2ec;
+  --border-strong: #b3b2aa;
+  --faint: #9a9ca8;
+  --accent-glow: rgba(43, 79, 224, 0.1);
+  --shadow-lg: 0 12px 32px -16px rgba(26, 29, 43, 0.25);
+}

@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
+
+
 test.describe('Chunk 2 unified 6-workspace discovery, command search & dashboard UI', () => {
   test('renders 6 workspace cards on landing and filters workspace across all 6 audiences', async ({
     page
@@ -60,12 +68,12 @@ test.describe('Chunk 2 unified 6-workspace discovery, command search & dashboard
     await page.setViewportSize({ width: 390, height: 844 });
     for (const locale of ['en', 'ar']) {
       await page.goto('app/');
-      await page.locator('header select[data-lang-select]').selectOption(locale);
+      await page.locator('.topbar select[data-lang-select]').selectOption(locale);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1
       );
       expect(overflow).toBe(false);
     }
-    await page.locator('header select[data-lang-select]').selectOption('en');
+    await page.locator('.topbar select[data-lang-select]').selectOption('en');
   });
 });

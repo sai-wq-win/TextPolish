@@ -1,0 +1,17 @@
+/* Origin theme — Dark */
+html[data-origin-theme="dark"] {
+  color-scheme: dark;
+  --paper: #13141b;
+  --sheet: #1b1d27;
+  --ink: #ecebe6;
+  --ink-2: #c3c4cc;
+  --muted: #9195a8;
+  --line: #2d3040;
+  --blue: #8da3ff;
+  --pink: #ff7db4;
+  --glass-hover: #232634;
+  --border-strong: #424659;
+  --faint: #5f6376;
+  --accent-glow: rgba(141, 163, 255, 0.14);
+  --shadow-lg: 0 12px 32px -16px #000;
+}

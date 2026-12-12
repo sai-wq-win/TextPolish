@@ -1,18 +1,18 @@
-# OriginLocal3
+# Origin
 
 **Your work. Your control. No compromises.**
 
 *One origin. Infinite possibilities.*
 
-OriginLocal3 is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **26 focused document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **26 focused document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
-[Open OriginLocal3](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
+[Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
-> **Deployment note:** OriginLocal3 is currently hosted from the `sai-wq-win/TextPolish` repository at `/TextPolish/` to preserve existing bookmarks and installed PWAs. See [docs/GITHUB-PAGES-MIGRATION-PLAN.md](./docs/GITHUB-PAGES-MIGRATION-PLAN.md) for the planned repository and URL transition.
+> **Deployment note:** Origin is currently hosted from the `sai-wq-win/TextPolish` repository at `/TextPolish/` to preserve existing bookmarks and installed PWAs. See [docs/GITHUB-PAGES-MIGRATION-PLAN.md](./docs/GITHUB-PAGES-MIGRATION-PLAN.md) for the planned repository and URL transition.
 
 ## Workspaces
 
-OriginLocal3 organizes 26 tools across six dedicated workspaces:
+Origin organizes 26 tools across six dedicated workspaces:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -71,7 +71,7 @@ OriginLocal3 organizes 26 tools across six dedicated workspaces:
 
 ## Privacy and architecture
 
-OriginLocal3 is built as a static, browser-only web application with no backend servers or user accounts:
+Origin is built as a static, browser-only web application with no backend servers or user accounts:
 
 - **Strict Content Security Policy:** Both the HTML documents and [public/_headers](./public/_headers) enforce `connect-src 'none'`, blocking outbound runtime network requests from application code.
 - **Local document processing:** Parsing, transformation, and archive generation happen strictly in memory on your device using bundled libraries (`pdf-lib`, `pdfjs-dist`, `mammoth`, `citeproc`, `fflate`).
@@ -131,7 +131,7 @@ npm run test:e2e
 
 ## Contributing
 
-Contributions that improve reliability, accessibility, translations, or test coverage while keeping OriginLocal3 strictly browser-local (`connect-src 'none'`, zero external runtime requests, no accounts) are welcome.
+Contributions that improve reliability, accessibility, translations, or test coverage while keeping Origin strictly browser-local (`connect-src 'none'`, zero external runtime requests, no accounts) are welcome.
 
 - **Report a bug:** [Open an issue](https://github.com/sai-wq-win/TextPolish/issues) with your browser version, the tool used, file format/approximate size, and steps to reproduce.
 - **Propose a change:** Open an issue to discuss larger tool changes or new translation coverage before writing code.

@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
+
+
 const PAGES = ['', 'app/', 'tools/count-words/', 'privacy.html', 'about.html', '404.html'];
 
 test.describe('Chunk 1 hardening & accessibility verification', () => {
@@ -22,7 +30,7 @@ test.describe('Chunk 1 hardening & accessibility verification', () => {
       expect(href).toMatch(/^#(main|main-content)$/);
       const targetId = href!.slice(1);
       await expect(page.locator(`#${targetId}`)).toHaveCount(1);
-      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1:visible')).toHaveCount(1);
     }
 
     expect(errors).toEqual([]);
@@ -65,7 +73,7 @@ test.describe('Chunk 1 hardening & accessibility verification', () => {
       await page.setViewportSize(viewport);
       for (const locale of ['en', 'ar']) {
         await page.goto('app/');
-        await page.locator('header select[data-lang-select]').selectOption(locale);
+        await page.locator('.topbar select[data-lang-select]').selectOption(locale);
 
         const overlap = await page.evaluate(() => {
           const cards = Array.from(document.querySelectorAll<HTMLElement>('.tool-btn-wrap'));
@@ -88,7 +96,7 @@ test.describe('Chunk 1 hardening & accessibility verification', () => {
         );
         expect(overflow).toBe(false);
       }
-      await page.locator('header select[data-lang-select]').selectOption('en');
+      await page.locator('.topbar select[data-lang-select]').selectOption('en');
     }
   });
 

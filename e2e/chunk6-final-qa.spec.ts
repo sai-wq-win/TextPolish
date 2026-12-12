@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
+
 import { PDFDocument } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Verification', () => {
   test('executes Split PDF and large 300-line Text diff via Web Worker cleanly under worker-src self CSP', async ({
@@ -55,7 +63,7 @@ test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Veri
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('app/');
 
-    const langSelect = page.locator('header select[data-lang-select]');
+    const langSelect = page.locator('.topbar select[data-lang-select]');
     for (const code of ['ja', 'ko', 'zh-CN', 'fr', 'es', 'ar']) {
       await langSelect.selectOption(code);
       await expect(page.locator('html')).toHaveAttribute('lang', code);

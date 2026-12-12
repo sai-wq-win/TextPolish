@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
+
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 async function buildBlankPdfBuffer(): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -38,7 +46,7 @@ test('dashboard hero search, 6 workspace cards, recently used strip, and favouri
 
 test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
   await page.goto('app/');
-  const langSelect = page.locator('header select[data-lang-select]');
+  const langSelect = page.locator('.topbar select[data-lang-select]');
 
   const cases: Array<{ code: string; dir: 'ltr' | 'rtl'; expectedHeading: string }> = [
     { code: 'ja', dir: 'ltr', expectedHeading: '文書と向き合う、より良い作業空間。' },
@@ -72,6 +80,7 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   await expect(page.locator('#tool-faq-heading')).toHaveText('الأسئلة الشائعة');
 
   // Reset to English so subsequent specs aren't affected within same context.
+  // Static tool pages use .site-header (single header select there).
   await page.locator('header select[data-lang-select]').selectOption('en');
 });
 
@@ -176,7 +185,7 @@ test('supports keyboard navigation for command palette, shortcuts dialog, and mo
   expect(overflow).toBe(false);
 
   await page.goto('app/');
-  await page.locator('header select[data-lang-select]').selectOption('ar');
+  await page.locator('.topbar select[data-lang-select]').selectOption('ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1

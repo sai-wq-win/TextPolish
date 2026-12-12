@@ -1,6 +1,14 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
+
+
 test('opens a tool deep link, highlights it, and asks for a file when none is selected', async ({ page }) => {
   await page.goto('app/#tool=merge-pdfs');
 
