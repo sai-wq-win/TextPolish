@@ -340,6 +340,18 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     reversible: true,
     limitations: 'PDF preview renders exact paginated blueprint output; DOCX styling is approximated.',
     resolveOutputMode: resolveDocumentStudioMode
+  },
+  {
+    toolId: 'bibliography-converter',
+    supportedInputs: ['.bib', '.ris', '.json'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Converts between BibTeX, RIS, and CSL-JSON formats; format-specific fields may not be preserved in all conversions.'
   }
 ];
 
