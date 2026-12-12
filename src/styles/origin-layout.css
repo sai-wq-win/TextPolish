@@ -1068,8 +1068,6 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   text-overflow: ellipsis;
 }
 
-.origin-app .ws-actions { display: flex; gap: 8px; }
-
 .origin-app .studio-tabs {
   display: none;
   background: var(--sheet);
@@ -1371,13 +1369,17 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   .origin-app .top,
   .origin-app .origin-main,
   .origin-app .site-footer { padding-inline: 18px; }
+  .origin-app .top { flex-wrap: wrap; row-gap: 10px; }
   .origin-app .drop { padding: 30px 24px; min-height: 280px; }
   .origin-app #dropIn h2 { font-size: 34px; }
-  .origin-app .ws-actions .btn-spatial { padding: 7px 11px; }
   .origin-app #studioDesc,
   .origin-app .ws-top .io,
   .origin-app .io,
   .origin-app .pick .io { display: none; }
+}
+
+@media (max-width: 380px) {
+  .origin-app .top-r { flex-wrap: wrap; max-width: 100%; }
 }
 
 @media (max-width: 560px) {
@@ -1599,6 +1601,51 @@ body.origin-shell-active .panel-summary {
 
 body.origin-shell-active .panel-body--split {
   padding: 20px 28px;
+}
+
+/* Origin-mode studio panel on small screens: full-viewport sheet. */
+@media (max-width: 768px) {
+  body.origin-shell-active .panel {
+    top: 0;
+    bottom: 0;
+    max-height: none;
+    border-top: 0;
+    border-radius: 0;
+  }
+
+  body.origin-shell-active .panel-body--split {
+    padding: 16px;
+  }
+}
+
+/* Touch targets for dense Origin controls on coarse pointers. */
+@media (pointer: coarse) {
+  .origin-app .net,
+  .origin-app .ghost,
+  .origin-app .shell-toggle,
+  .origin-app .btn-spatial {
+    min-height: 44px;
+  }
+
+  .origin-app .theme-switch button {
+    min-height: 44px;
+  }
+
+  body.origin-shell-active .panel .preview-tab-btn,
+  body.origin-shell-active .panel .reorder-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .origin-app .specimen-actions > button:not(.btn-spatial) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .origin-app .preview-tools button {
+    min-width: 44px;
+    height: 44px;
+  }
 }
 
 body.origin-shell-active .panel .btn-primary {
