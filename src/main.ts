@@ -6,6 +6,11 @@ import './styles/themes/paper.css';
 import './styles/themes/midnight.css';
 import './styles/themes/high-contrast.css';
 import './styles/layout.css';
+import './styles/origin-tokens.css';
+import './styles/themes/origin-light.css';
+import './styles/themes/origin-dark.css';
+import './styles/themes/origin-blueprint.css';
+import './styles/origin-layout.css';
 
 import {
   formatRelativeTime,
@@ -29,7 +34,8 @@ import {
   createSidebarWorkspaceList,
   initWorkspacesDropdown,
 } from './ui/dashboard';
-import { initDropzone } from './ui/dropzone';
+import { initDropzone, validateFileSizes } from './ui/dropzone';
+import { initOriginDashboard } from './ui/origin-dashboard';
 import { renderFileList, syncFileSelectionInPlace, type FileEntry } from './ui/filelist';
 import { trapModalFocus } from './ui/focus-trap';
 import { initPalette, type PaletteCommand } from './ui/palette';
@@ -138,6 +144,7 @@ const dashQuickTasksRootEl = getEl<HTMLElement>('dash-quick-tasks-root');
 const homeImportNoteEl = getEl<HTMLParagraphElement>('home-import-note');
 const registeredToolCountEl = getEl<HTMLElement>('registered-tool-count');
 const appShellEl = getEl<HTMLElement>('app-shell');
+const shellFrameEl = document.querySelector<HTMLElement>('.shell-frame') ?? appShellEl;
 const sidebarEl = getEl<HTMLElement>('main-sidebar');
 const sidebarWorkspacesRootEl = getEl<HTMLElement>('sidebar-workspaces-root');
 const mobileNavToggleEl = getEl<HTMLButtonElement>('mobile-nav-toggle');
@@ -559,6 +566,54 @@ function openMobileNav(): void {
   mobileNavCloseEl.focus();
 }
 
+/* ===== SHELL MODE: full-viewport Origin surface vs classic workspace =====
+   Both surfaces stay in the DOM; Origin covers the viewport while active and
+   the classic shell is inert/hidden underneath. Non-home views always live in
+   the classic shell, so setView() switches back automatically. */
+const SHELL_MODE_KEY = 'origin-shell-mode';
+type ShellMode = 'origin' | 'legacy';
+
+let shellMode: ShellMode = ((): ShellMode => {
+  try {
+    return localStorage.getItem(SHELL_MODE_KEY) === 'legacy' ? 'legacy' : 'origin';
+  } catch {
+    return 'origin';
+  }
+})();
+
+function applyShellMode(mode: ShellMode, opts: { focus?: boolean; persist?: boolean } = {}): void {
+  shellMode = mode;
+  if (opts.persist !== false) {
+    try {
+      localStorage.setItem(SHELL_MODE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  const originActive = mode === 'origin';
+  document.body.classList.toggle('origin-shell-active', originActive);
+  const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
+  if (skipLink) skipLink.href = originActive ? '#origin-root' : '#main';
+  if (!originActive && appShellEl.classList.contains('mobile-nav-open')) {
+    closeMobileNav(false);
+  }
+  shellFrameEl.inert = originActive;
+  if (mobileTabbarEl) mobileTabbarEl.inert = originActive;
+  const activeAfterToggle = document.activeElement;
+  if (activeAfterToggle instanceof HTMLElement) {
+    const originRootNow = document.getElementById('origin-root');
+    if (originActive && shellFrameEl.contains(activeAfterToggle)) activeAfterToggle.blur();
+    if (!originActive && originRootNow?.contains(activeAfterToggle)) activeAfterToggle.blur();
+  }
+  syncMobileNavInert();
+  if (!opts.focus) return;
+  if (originActive) {
+    document.querySelector<HTMLElement>('[data-origin-search]')?.focus({ preventScroll: true });
+  } else {
+    document.getElementById('origin-shell-toggle')?.focus({ preventScroll: true });
+  }
+}
+
 window.addEventListener('resize', syncMobileNavInert);
 syncMobileNavInert();
 mobileNavToggleEl.addEventListener('click', openMobileNav);
@@ -578,6 +633,9 @@ sidebarCollapseToggleEl.addEventListener('click', () => {
 
 function setView(view: ViewId): void {
   closeMobileNav(true);
+  if (view !== 'home' && shellMode === 'origin') {
+    applyShellMode('legacy');
+  }
   currentView = view;
   mainEl.dataset.view = view;
   mainEl.classList.remove('view-entering');
@@ -701,6 +759,9 @@ function renderWorkflowBar(): void {
 }
 
 /* ===== RESULT PANEL & TOOL RUNNER ===== */
+/** Set once Origin mounts; staged panel outputs are mirrored into its drop zone. */
+let syncStagedFileToOrigin: ((file: File) => void) | null = null;
+
 const panel = initResultPanel(
   (tool, files) => {
     void addRecentItem(tool, files);
@@ -721,6 +782,7 @@ const panel = initResultPanel(
       renderWorkflowBar();
     }
     renderAllFileState();
+    syncStagedFileToOrigin?.(file);
     showToast(t('files.stagedFromExport', { name: file.name }));
   }
 );
@@ -1406,11 +1468,7 @@ onLocaleChange(locale => {
   }
 });
 
-initDropzone({
-  dropzoneEls: [getEl<HTMLElement>('dropzone'), getEl<HTMLElement>('home-dropzone')],
-  inputEl: getEl<HTMLInputElement>('file-input'),
-  onWarn: showToast,
-  onFilesAdded(incoming, fileWarning) {
+function addFilesToWorkspace(incoming: File[], fileWarning?: string): void {
     const addedEntries: FileEntry[] = [];
     let skippedUnsupported = 0;
 
@@ -1462,7 +1520,13 @@ initDropzone({
     } else {
       showToast([t('files.duplicates'), fileWarning].filter(Boolean).join(' '));
     }
-  }
+}
+
+initDropzone({
+  dropzoneEls: [getEl<HTMLElement>('dropzone'), getEl<HTMLElement>('home-dropzone')],
+  inputEl: getEl<HTMLInputElement>('file-input'),
+  onWarn: showToast,
+  onFilesAdded: (incoming, fileWarning) => addFilesToWorkspace(incoming, fileWarning)
 });
 
 clearSelBtn.addEventListener('click', () => {
@@ -1613,6 +1677,53 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     });
   });
 }
+
+/* ===== ORIGIN REDESIGN SURFACE ===== */
+/**
+ * Seed Origin-supplied files through the Classic validation path (size
+ * safeguards, unsupported skipping, dedupe, selection, toasts) and return
+ * the incoming files that are selected afterwards.
+ */
+function seedOriginFiles(incoming: File[]): File[] {
+  if (incoming.length === 0) return [];
+  const { accepted, warning } = validateFileSizes(incoming);
+  if (accepted.length === 0) {
+    if (warning) showToast(warning);
+    return [];
+  }
+  addFilesToWorkspace(accepted, warning);
+  return getSelectedFiles().filter(selected =>
+    incoming.some(file => file.name === selected.name && file.size === selected.size)
+  );
+}
+
+const originRootEl = document.getElementById('origin-root');
+if (originRootEl) {
+  const originController = initOriginDashboard(originRootEl, {
+    disableGlobalShortcuts: true,
+    onToggleLegacyShell: () => applyShellMode('legacy', { focus: true }),
+    onFileSelected: files => seedOriginFiles(files),
+    onLaunchTool: (toolId, files) => {
+      seedOriginFiles(files);
+      const tool = getToolById(toolId);
+      if (!tool) return;
+      if (toolEnabled(tool, getSelectedFiles())) {
+        void runToolById(toolId);
+      } else {
+        highlightedToolId = toolId;
+        setView('tools');
+        renderTools();
+        showToast(t('tools.addFileToStart'));
+      }
+    }
+  });
+  syncStagedFileToOrigin = file => originController.showStagedFile(file);
+  applyShellMode(shellMode, { persist: false });
+}
+
+document
+  .getElementById('origin-shell-toggle')
+  ?.addEventListener('click', () => applyShellMode('origin', { focus: true }));
 
 /* ===== INITIAL RENDER ===== */
 renderDashboardHome();

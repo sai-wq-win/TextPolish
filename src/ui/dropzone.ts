@@ -10,48 +10,58 @@ export interface DropzoneOptions {
   onWarn: (message: string) => void;
 }
 
+export interface SizedFiles {
+  accepted: File[];
+  warning?: string;
+}
+
+/** Shared size safeguards: warn above 50 MB, refuse above 200 MB. */
+export function validateFileSizes(incoming: File[]): SizedFiles {
+  const accepted: File[] = [];
+  const refused: File[] = [];
+  const large: File[] = [];
+
+  for (const file of incoming) {
+    if (file.size > TWO_HUNDRED_MB) {
+      refused.push(file);
+      continue;
+    }
+    if (file.size > FIFTY_MB) {
+      large.push(file);
+    }
+    accepted.push(file);
+  }
+
+  const warnings: string[] = [];
+  if (refused.length > 0) {
+    warnings.push(
+      t('dropzone.refusedLarge', {
+        count: refused.length,
+        unit: refused.length === 1 ? t('files.unitOne') : t('files.unitMany')
+      })
+    );
+  }
+  if (large.length > 0) {
+    warnings.push(
+      t('dropzone.warnLarge', {
+        count: large.length,
+        unit: large.length === 1 ? t('files.unitOne') : t('files.unitMany')
+      })
+    );
+  }
+
+  return { accepted, warning: warnings.length > 0 ? warnings.join(' ') : undefined };
+}
+
 export function initDropzone(opts: DropzoneOptions): void {
   const { dropzoneEls, inputEl, onFilesAdded, onWarn } = opts;
 
   function handleFiles(fileList: FileList | null): void {
     if (!fileList || fileList.length === 0) return;
 
-    const accepted: File[] = [];
-    const refused: File[] = [];
-    const large: File[] = [];
-
-    for (const file of Array.from(fileList)) {
-      if (file.size > TWO_HUNDRED_MB) {
-        refused.push(file);
-        continue;
-      }
-      if (file.size > FIFTY_MB) {
-        large.push(file);
-      }
-      accepted.push(file);
-    }
-
-    const warnings: string[] = [];
-    if (refused.length > 0) {
-      warnings.push(
-        t('dropzone.refusedLarge', {
-          count: refused.length,
-          unit: refused.length === 1 ? t('files.unitOne') : t('files.unitMany')
-        })
-      );
-    }
-    if (large.length > 0) {
-      warnings.push(
-        t('dropzone.warnLarge', {
-          count: large.length,
-          unit: large.length === 1 ? t('files.unitOne') : t('files.unitMany')
-        })
-      );
-    }
-
-    const warning = warnings.join(' ');
+    const { accepted, warning } = validateFileSizes(Array.from(fileList));
     if (accepted.length > 0) {
-      onFilesAdded(accepted, warning || undefined);
+      onFilesAdded(accepted, warning);
     } else if (warning) {
       onWarn(warning);
     }

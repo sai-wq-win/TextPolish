@@ -1,6 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+
 import { PDFDocument } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 test.describe('Chunk 5 Reusable Structured Template Engine', () => {
   test('renders built-in blueprints to valid PDF and imports custom community JSON blueprint persistently', async ({

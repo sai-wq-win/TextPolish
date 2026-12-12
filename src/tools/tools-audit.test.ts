@@ -432,7 +432,7 @@ describe('tool audit regression tests', () => {
     const bib = new File(['@article{a, author={Smith, A}, title={Paper}, year={2024}}'], 'refs.bib');
 
     const wc = await countWordsTool.run([txt], { values: {} });
-    expect(wc.previewText).not.toContain('OriginLocal3 — Word Count Report');
+    expect(wc.previewText).not.toContain('Origin — Word Count Report');
     expect(wc.previewText).not.toContain('Per-file breakdown:');
 
     const cl = await cleanTextTool.run([txt], { values: { format: 'txt' } });
@@ -442,10 +442,10 @@ describe('tool audit regression tests', () => {
     expect(td.previewText).not.toContain('(Files are identical.)');
 
     const lc = await limitCheckerTool.run([txt], { values: { limitType: 'words', limitValue: '100' } });
-    expect(lc.previewText).not.toContain('OriginLocal3 — Limit Check Report');
+    expect(lc.previewText).not.toContain('Origin — Limit Check Report');
 
     const rb = await readabilityTool.run([txt], { values: {} });
-    expect(rb.previewText).not.toContain('OriginLocal3 — Readability Report');
+    expect(rb.previewText).not.toContain('Origin — Readability Report');
 
     const rd = await redactHelperTool.run([new File(['test@example.com'], 'r.txt')], {
       values: { emails: true, phones: true, ids: true }

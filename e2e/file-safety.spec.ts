@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
 
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
+
+
 test('warns about a renamed file while retaining extension-based tool compatibility', async ({
   page
 }) => {

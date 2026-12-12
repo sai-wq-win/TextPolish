@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
+
 import { sanitizePreviewHtml } from '../src/utils/sanitize-preview-html';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 test('sanitizes preview HTML and preserves safe formatting', async ({ page }) => {
   const externalRequests: string[] = [];

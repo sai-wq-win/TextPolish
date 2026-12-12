@@ -1,6 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+
 import { PDFDocument } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 test.describe('Chunk 4 Academic Formatting Studio & Research Utilities', () => {
   test('Academic Formatting Studio generates a multi-page thesis PDF with TOC and Research/Reference auditors flag gaps', async ({

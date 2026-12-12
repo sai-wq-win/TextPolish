@@ -3,7 +3,15 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFString, decodePDFRawStream } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 // Real ReportLab non-embedded Simplified Chinese PDF using predefined UniGB-UCS2-H CMap.
 const CJK_ZH_PDF_B64 =
@@ -326,7 +334,7 @@ test.describe('390px mobile viewport with ar locale', () => {
 
   test('renders Arabic RTL cleanly on landing page, app shell, and static tool page at 390px', async ({ page }) => {
     await page.goto('app/');
-    await page.locator('header select[data-lang-select]').selectOption('ar');
+    await page.locator('.topbar select[data-lang-select]').selectOption('ar');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('#hero-title')).toHaveText('طريقة أفضل للعمل مع المستندات.');

@@ -52,15 +52,15 @@ function renderToolPage(tool: ToolMeta): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="${CSP}" />
-  <title>${esc(tool.name)} — OriginLocal3 (Local &amp; Offline)</title>
+  <title>${esc(tool.name)} — Origin (Local &amp; Offline)</title>
   <meta name="description" content="${esc(tool.metaDescription)}" />
   <link rel="canonical" href="${esc(canonical)}" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="${esc(tool.name)} — OriginLocal3" />
+  <meta property="og:title" content="${esc(tool.name)} — Origin" />
   <meta property="og:description" content="${esc(tool.metaDescription)}" />
   <meta property="og:url" content="${esc(canonical)}" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="${esc(tool.name)} — OriginLocal3" />
+  <meta name="twitter:title" content="${esc(tool.name)} — Origin" />
   <meta name="twitter:description" content="${esc(tool.metaDescription)}" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <script type="application/ld+json">${safeJsonLd(faqJsonLd)}</script>
@@ -68,13 +68,13 @@ function renderToolPage(tool: ToolMeta): string {
 <body class="editorial-page">
   <a class="skip-link" href="#main-content" data-i18n="app.skipToContent">Skip to content</a>
   <noscript>
-    <div class="noscript-banner" data-i18n="app.noscript">OriginLocal3 runs in your browser and requires JavaScript to process files locally.</div>
+    <div class="noscript-banner" data-i18n="app.noscript">Origin runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="OriginLocal3 home">
+      <a class="wordmark" href="/" data-i18n-aria-label="nav.homeAria" aria-label="Origin home">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
-        <span>OriginLocal3</span>
+        <span>Origin</span>
       </a>
       <nav class="site-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
         <a href="/" data-i18n="nav.home">Home</a>
@@ -163,7 +163,7 @@ function renderToolPage(tool: ToolMeta): string {
   <footer class="site-footer">
     <div class="site-footer-inner">
       <div class="footer-brand">
-        <strong>OriginLocal3</strong>
+        <strong>Origin</strong>
         <span data-i18n="landing.footer.tagline">Local-only academic document workspace · MIT Open Source</span>
       </div>
       <nav class="footer-links" data-i18n-aria-label="nav.footerAria" aria-label="Footer navigation">

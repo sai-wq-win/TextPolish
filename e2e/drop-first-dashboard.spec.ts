@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
+
 import { PDFDocument } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 const recentTools = [
   { toolId: 'clean-text', toolName: 'Clean text' },
@@ -143,7 +151,7 @@ test('keeps mobile navigation keyboard-accessible and avoids horizontal overflow
   await expect(page.locator('#main-sidebar')).toHaveAttribute('inert', '');
   await expect(page.locator('#main')).not.toHaveAttribute('inert', '');
 
-  await page.locator('header select[data-lang-select]').selectOption('ar');
+  await page.locator('.topbar select[data-lang-select]').selectOption('ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(overflow).toBe(false);

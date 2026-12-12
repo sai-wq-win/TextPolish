@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
+
 import { strToU8, zipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
+
+// Origin is the default full-viewport shell; these specs exercise the classic workspace.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+  });
+});
 
 function makeMinimalDocx(text: string): Buffer {
   const documentXml =

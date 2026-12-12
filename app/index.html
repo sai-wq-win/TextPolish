@@ -10,13 +10,15 @@
   <meta name="theme-color" content="#162138" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-  <title>Workspace — OriginLocal3</title>
+  <title>Workspace — Origin</title>
 </head>
 <body class="workspace-page">
   <a class="skip-link" href="#main" data-i18n="app.skipToWorkspace">Skip to workspace</a>
   <noscript>
-    <div class="noscript-banner" data-i18n="app.noscript">OriginLocal3 runs in your browser and requires JavaScript to process files locally.</div>
+    <div class="noscript-banner" data-i18n="app.noscript">Origin runs in your browser and requires JavaScript to process files locally.</div>
   </noscript>
+
+  <div id="origin-root" tabindex="-1"></div>
 
   <div class="shell-frame">
     <header class="topbar">
@@ -32,13 +34,13 @@
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <a class="topbar-brand" href="/" data-i18n-aria-label="nav.homeAria" aria-label="OriginLocal3 home">
+        <a class="topbar-brand" href="/" data-i18n-aria-label="nav.homeAria" aria-label="Origin home">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5" />
             <circle cx="12" cy="12" r="4" />
             <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
           </svg>
-          <span>OriginLocal3</span>
+          <span>Origin</span>
         </a>
 
         <nav class="topbar-nav" data-i18n-aria-label="nav.primaryAria" aria-label="Primary navigation">
@@ -65,6 +67,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="origin-shell-toggle" class="btn-secondary" type="button" data-i18n="origin.shell.toOrigin" data-i18n-aria-label="origin.shell.toOrigin" aria-label="Origin workspace">Origin workspace</button>
         <button id="install-btn" class="btn-secondary" type="button" data-i18n="settings.installApp" hidden>Install app</button>
 
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Theme: system">
@@ -159,7 +162,7 @@
         </div>
       </nav>
 
-      <main class="main dash-main" id="main" data-view="home">
+      <main class="main dash-main" id="main" data-view="home" tabindex="-1">
         <section id="dash-home-section" class="dash-home-section">
           <div class="dash-hero">
             <div class="dash-hero-copy">

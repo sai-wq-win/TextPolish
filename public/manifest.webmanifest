@@ -1,6 +1,6 @@
 {
-  "name": "OriginLocal3 — Local Document Workspace",
-  "short_name": "OriginLocal3",
+  "name": "Origin — Local Document Workspace",
+  "short_name": "Origin",
   "description": "Your work. Your control. No compromises. Free, open-source, local-first document workspace.",
   "start_url": "./app/",
   "scope": "./",
