@@ -1,65 +1,63 @@
 import { expect, test } from '@playwright/test';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace.
 
 
 test.describe('Chunk 2 unified 6-workspace discovery, command search & dashboard UI', () => {
-  test('renders 6 workspace cards on landing and filters workspace across all 6 audiences', async ({
+  test('renders six Origin studios on landing and search filters tools across studios', async ({
     page
   }) => {
     await page.goto('');
 
-    for (const wsTitle of [
-      'For Writers',
-      'For Researchers',
-      'For Students',
-      'For Professionals',
-      'For Analysts',
-      'For Business'
-    ]) {
-      await expect(page.locator('.workspace-card', { hasText: wsTitle })).toBeVisible();
-    }
+    const groups = page.locator('[data-origin-groups] > section.grp');
+    await expect(groups).toHaveCount(6);
+    await expect(page.locator('[data-origin-groups] > section.grp .grp-h h2')).toHaveText([
+      'Documents',
+      'Images',
+      'Writing',
+      'Data',
+      'Design',
+      'Security'
+    ]);
 
-    await page.locator('button[data-workspace-select="professionals"]').click();
-    await expect(page).toHaveURL(/app\/#workspace=professionals/);
-    await expect(page.locator('#workbench-results button[data-tool-id="ats-analyzer"]')).toBeVisible();
-
-    for (const audLabel of ['For Writers', 'For Researchers', 'For Students', 'For Analysts', 'For Business']) {
-      const btn = page.locator('#tools-grid .pill-btn', { hasText: audLabel });
-      await expect(btn).toBeVisible();
-      await btn.click();
-      await expect(btn).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('.workbench-audience-note')).toBeVisible();
-      expect(await page.locator('#workbench-results .tool-btn').count()).toBeGreaterThan(0);
-    }
+    // Search filters the catalogue across studios; clearing restores all six.
+    const search = page.locator('[data-origin-search]');
+    await search.fill('BibTeX');
+    await expect(page.locator('[data-origin-studio-list="data"]')).toContainText('BibTeX cleaner');
+    await search.fill('');
+    await expect(groups).toHaveCount(6);
   });
 
-  test('command search discovers tools and opens the selected tool', async ({
+  test('Origin search discovers tools and opens the selected tool', async ({
     page
   }) => {
     await page.goto('app/');
-    await page.locator('#search-trigger').click();
-    const searchInput = page.locator('#palette-input');
-    await expect(searchInput).toBeVisible();
+    await page.locator('[data-origin-file-input]').setInputFiles({
+      name: 'refs.bib',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('@article{x2024, author={Smith, J}, title={Tools}, year={2024}}')
+    });
+
+    const searchInput = page.locator('[data-origin-search]');
     await searchInput.focus();
     await searchInput.fill('bib');
     await expect(searchInput).toBeFocused();
 
-    await expect(page.locator('#palette-list .palette-item').first()).toContainText('BibTeX cleaner');
-    await page.locator('#palette-list .palette-item').first().click();
-    await expect(page.locator('#workbench-results button[data-tool-id="bibtex-cleaner"]')).toBeVisible();
+    const bibRow = page.locator('[data-origin-groups] button.row', { hasText: 'BibTeX cleaner' });
+    await expect(bibRow.first()).toBeVisible();
+    await bibRow.first().click();
+    await expect(page.locator('#panel')).toBeVisible();
+    await expect(page.locator('#panel-title')).toContainText(/BibTeX/);
+    await page.locator('#panel-close').click();
 
-    await page.locator('#search-trigger').click();
-    const reopenedSearchInput = page.locator('#palette-input');
-    await reopenedSearchInput.fill('zzzz-nomatch');
-    await expect(page.locator('.palette-empty')).toBeVisible();
+    await searchInput.fill('zzzz-nomatch');
+    // Scope to the six real studio groups; the collapsed WIP section keeps
+    // its own rows regardless of the catalogue search.
+    await expect(page.locator('[data-origin-groups] > section.grp button.row')).toHaveCount(0);
+    await expect(page.locator('[data-origin-groups] .empty')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#palette-backdrop')).toBeHidden();
+    await expect(searchInput).toHaveValue('');
+    await expect(page.locator('[data-origin-groups] button.row').first()).toBeVisible();
   });
 
   test('expanded 7-audience controls wrap without horizontal overflow on 390px LTR and ar RTL', async ({
@@ -68,12 +66,12 @@ test.describe('Chunk 2 unified 6-workspace discovery, command search & dashboard
     await page.setViewportSize({ width: 390, height: 844 });
     for (const locale of ['en', 'ar']) {
       await page.goto('app/');
-      await page.locator('.topbar select[data-lang-select]').selectOption(locale);
+      await page.locator('.origin-app select[data-lang-select]').selectOption(locale);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1
       );
       expect(overflow).toBe(false);
     }
-    await page.locator('.topbar select[data-lang-select]').selectOption('en');
+    await page.locator('.origin-app select[data-lang-select]').selectOption('en');
   });
 });

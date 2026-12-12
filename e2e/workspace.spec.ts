@@ -16,7 +16,7 @@ test('Origin is the root experience with six studios and working search', async 
 
   await expect(page.locator('#origin-root')).toBeVisible();
   await expect(page.locator('.origin-app')).toBeVisible();
-  await expect(page.locator('.origin-app .grp')).toHaveCount(6);
+  await expect(page.locator('[data-origin-groups] > section.grp')).toHaveCount(6);
 
   const heroSearch = page.locator('[data-origin-search]');
   await heroSearch.fill('BibTeX');
@@ -24,7 +24,7 @@ test('Origin is the root experience with six studios and working search', async 
   await expect(page.locator('[data-origin-wip-section]')).toBeVisible();
   await expect(page.locator('[data-origin-wip-toggle]')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
-  await expect(page.locator('.origin-app footer')).toBeVisible();
+  await expect(page.locator('.origin-app footer.site-footer')).toBeVisible();
 });
 
 test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
@@ -148,20 +148,28 @@ test('runs real Origin tools, stages output, and verifies PDF text extraction ho
   expect(externalRequests).toEqual([]);
 });
 
-test('supports keyboard navigation for command palette, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
+test('supports keyboard navigation for Origin search launch, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
   await page.goto('');
 
-  // Open the command palette and launch a tool without leaving Origin.
+  // Ctrl+K focuses Origin search; typing a tool name and pressing Enter
+  // launches it without leaving Origin.
+  await page.locator('[data-origin-file-input]').setInputFiles({
+    name: 'notes.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('hello world keyboard launch test')
+  });
   await page.keyboard.press('Control+k');
-  await expect(page.locator('#palette')).toBeVisible();
-  await page.locator('#palette-input').fill('Count words');
+  await expect(page.locator('[data-origin-search]')).toBeFocused();
+  await page.locator('[data-origin-search]').fill('Count words');
   await page.keyboard.press('Enter');
   await expect(page.locator('#panel')).toBeVisible();
-  await expect(page.locator('#palette')).toBeHidden();
+  await expect(page.locator('#panel-title')).toContainText(/Count words/);
   await page.locator('#panel-close').click();
 
   // Open and close keyboard shortcuts dialog with '?' and 'Escape'.
-  await page.keyboard.press('Shift+?');
+  // '?' is ignored while typing in the search field, so move focus out first.
+  await page.locator('[data-origin-brand]').first().focus();
+  await page.keyboard.press('?');
   await expect(page.locator('#shortcuts-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#shortcuts-dialog')).toBeHidden();

@@ -45,13 +45,16 @@ test('launching a tool from Origin runs the real panel as a full-width sheet', a
   await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   const pdfBuffer = await buildSamplePdfBuffer(2);
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'sample.pdf',
     mimeType: 'application/pdf',
     buffer: pdfBuffer
   });
 
-  await page.getByRole('button', { name: /Extract pages/ }).click();
+  await page
+    .getByRole('button', { name: /Extract pages/ })
+    .and(page.locator('button.row'))
+    .click();
 
   await expect(page.locator('#panel')).toBeVisible();
   const viewport = page.viewportSize();
@@ -143,7 +146,12 @@ test('Origin paste accepts text without relying on the Classic file list', async
     window.dispatchEvent(ev);
   });
   await expect(page.locator('[data-origin-drop-in] h2')).toContainText('pasted.txt');
-  await expect(page.locator('[data-origin-drop-in]')).toContainText('pasted hello world from Origin');
+
+  // The pasted content reached the processing engine: cleaning the pasted
+  // file returns the pasted text itself in the result preview.
+  await page.getByRole('button', { name: /^Clean text/ }).and(page.locator('button.row')).click();
+  await expect(page.locator('#panel')).toBeVisible();
+  await expect(page.locator('#panel-preview')).toContainText('pasted hello world from Origin');
 });
 
 test('Origin slash shortcut focuses search and Escape clears selected files', async ({ page }) => {

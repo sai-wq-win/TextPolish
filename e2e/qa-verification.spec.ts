@@ -2,16 +2,14 @@ import { createReadStream } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, PDFString, decodePDFRawStream } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 // Real ReportLab non-embedded Simplified Chinese PDF using predefined UniGB-UCS2-H CMap.
 const CJK_ZH_PDF_B64 =
@@ -90,16 +88,16 @@ test('runs Remove metadata, Images to PDF, and PDF to text (CJK) with zero exter
   });
 
   await page.goto('app/');
-  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   // 1) Remove PDF metadata
   const leakyPdf = await buildLeakyPdfBuffer();
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'leaky-e2e.pdf',
     mimeType: 'application/pdf',
     buffer: leakyPdf
   });
-  await page.locator('button[data-tool-id="remove-pdf-metadata"]').click();
+  await launchOriginTool(page, /^Remove PDF metadata/);
   await expect(page.locator('#panel-preview')).toContainText('LEAK-E2E-AUTHOR');
   await expect(page.locator('#panel-preview')).toContainText('Attachments:      1 (removed)');
   await expect(page.locator('#panel-preview')).toContainText('WARNING: 1 comment/note');
@@ -125,12 +123,12 @@ test('runs Remove metadata, Images to PDF, and PDF to text (CJK) with zero exter
   await expect(page.locator('#panel')).toBeHidden();
 
   // 2) Images to PDF (EXIF orientation 6 -> rotated 90° CW upright in PDF user space)
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'sideways.jpg',
     mimeType: 'image/jpeg',
     buffer: Buffer.from(EXIF6_JPEG_B64, 'base64')
   });
-  await page.locator('button[data-tool-id="images-to-pdf"]').click();
+  await launchOriginTool(page, /^Images to PDF/);
   await expect(page.locator('#panel-summary')).toContainText('1 image');
   const imgDlPromise = page.waitForEvent('download');
   await page.locator('#export-btn').click();
@@ -164,41 +162,41 @@ test('runs Remove metadata, Images to PDF, and PDF to text (CJK) with zero exter
   await expect(page.locator('#panel')).toBeHidden();
 
   // 3) PDF to text on non-embedded CJK PDF (loads bundled CMap JS chunk cleanly, zero HTTP .bcmap fetches)
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'cjk-zh.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(CJK_ZH_PDF_B64, 'base64')
   });
-  await page.locator('button[data-tool-id="pdf-to-text"]').click();
+  await launchOriginTool(page, /^PDF to text/);
   await expect(page.locator('#panel-preview')).toContainText('你好，世界。这是一个中文测试。', { timeout: 20_000 });
   await page.locator('#panel-close').click();
 
   // Second run of all three tools after dynamic modules are loaded must make ZERO HTTP requests at all.
   recordAllDuringToolRun = true;
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'cjk-zh-again.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(CJK_ZH_PDF_B64, 'base64')
   });
-  await page.locator('button[data-tool-id="pdf-to-text"]').click();
+  await launchOriginTool(page, /^PDF to text/);
   await expect(page.locator('#panel-preview')).toContainText('你好，世界。这是一个中文测试。');
   await page.locator('#panel-close').click();
 
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'leaky-again.pdf',
     mimeType: 'application/pdf',
     buffer: leakyPdf
   });
-  await page.locator('button[data-tool-id="remove-pdf-metadata"]').click();
+  await launchOriginTool(page, /^Remove PDF metadata/);
   await expect(page.locator('#panel-preview')).toContainText('LEAK-E2E-AUTHOR');
   await page.locator('#panel-close').click();
 
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'sideways-again.jpg',
     mimeType: 'image/jpeg',
     buffer: Buffer.from(EXIF6_JPEG_B64, 'base64')
   });
-  await page.locator('button[data-tool-id="images-to-pdf"]').click();
+  await launchOriginTool(page, /^Images to PDF/);
   await expect(page.locator('#panel-summary')).toContainText('1 image');
 
   expect(externalRequests).toEqual([]);
@@ -209,7 +207,7 @@ test('runs Remove metadata, Images to PDF, and PDF to text (CJK) with zero exter
 test('reloads offline after service worker install and runs CJK PDF to text offline', async ({ page, context }) => {
   test.slow();
   await page.goto('app/');
-  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -234,15 +232,15 @@ test('reloads offline after service worker install and runs CJK PDF to text offl
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   // Even CJK PDF extraction (lazy cmaps chunk + worker) must work after an offline reload.
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'offline-cjk.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(CJK_ZH_PDF_B64, 'base64')
   });
-  await page.locator('button[data-tool-id="pdf-to-text"]').click();
+  await launchOriginTool(page, /^PDF to text/);
   await expect(page.locator('#panel-preview')).toContainText('你好，世界。这是一个中文测试。', { timeout: 20_000 });
 });
 
@@ -283,7 +281,7 @@ test('returning tab picks up a new build when sw.js cache name changes', async (
 
   try {
     await page.goto(originUrl);
-    await expect(page.locator('#hero-title')).toBeVisible();
+    await expect(page.locator('[data-origin-search]')).toBeVisible();
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
@@ -334,10 +332,10 @@ test.describe('390px mobile viewport with ar locale', () => {
 
   test('renders Arabic RTL cleanly on landing page, app shell, and static tool page at 390px', async ({ page }) => {
     await page.goto('app/');
-    await page.locator('.topbar select[data-lang-select]').selectOption('ar');
+    await page.locator('.origin-app select[data-lang-select]').selectOption('ar');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('#hero-title')).toHaveText('طريقة أفضل للعمل مع المستندات.');
+    await expect(page.locator('.origin-app h1')).toHaveText('أصلِح ملفًا دون رفعه.');
 
     const appOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
@@ -345,12 +343,14 @@ test.describe('390px mobile viewport with ar locale', () => {
     expect(appOverflow).toBe(false);
 
     // Run count-words in 390px RTL viewport and verify panel has no overflow.
-    await page.locator('#file-input').setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'notes.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from('مرحبا بالعالم هذا نص تجريبي', 'utf8')
     });
-    await page.locator('button[data-tool-id="count-words"]').click();
+    // Row names are localized in Arabic; the format badge stays Latin, so
+    // select Count words by its badge (text>stats) like chunk6 does for ATS.
+    await page.locator('button.row', { hasText: 'text>stats' }).click();
     await expect(page.locator('#panel')).toBeVisible();
     const panelOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
@@ -381,12 +381,12 @@ test('BibTeX cleaner spot check preserves @string, # concatenation, and distinct
     '@article{ed2, author = {Lee, C}, title = {Editorial}, journal = jcp, year = {2024}}'
   ].join('\n\n');
 
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'editorial.bib',
     mimeType: 'application/x-bibtex',
     buffer: Buffer.from(bibContent, 'utf8')
   });
-  await page.locator('button[data-tool-id="bibtex-cleaner"]').click();
+  await launchOriginTool(page, /^BibTeX cleaner/);
   await expect(page.locator('#panel-summary')).toContainText('Cleaned 2 BibTeX entries (0 duplicates removed)');
 
   const dlPromise = page.waitForEvent('download');

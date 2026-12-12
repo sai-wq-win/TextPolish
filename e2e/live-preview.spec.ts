@@ -1,14 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { strToU8, zipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 function makeMinimalDocx(text: string): Buffer {
   const documentXml =
@@ -67,22 +65,16 @@ test.describe('Universal Live Document Preview System', () => {
       [300, 460],
       [300, 460]
     ]);
-    await page.locator('#file-input').setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'manuscript.pdf',
       mimeType: 'application/pdf',
       buffer: pdfBuf
     });
 
-    // 1. Immediate original document preview on upload
-    const origCard = page.locator('#original-preview-card');
-    await expect(origCard).toBeVisible();
-    await expect(origCard.locator('.pdf-page-indicator')).toHaveText('Page 1 of 2', { timeout: 15_000 });
-    await expect(origCard.locator('canvas.pdf-page-canvas')).toBeVisible();
-    await origCard.getByRole('button', { name: 'Next page' }).click();
-    await expect(origCard.locator('.pdf-page-indicator')).toHaveText('Page 2 of 2');
-
-    // 2. Open Rotate & delete pages -> real output PDF canvas + live rotation + Compare mode
-    await page.locator('button[data-tool-id="rotate-delete-pages"]').click();
+    // 1. Open Rotate & delete pages -> real output PDF canvas + live rotation + Compare mode.
+    // (The classic original-preview card is internal only; the panel preview
+    // renders the same original/output content for the running tool.)
+    await launchOriginTool(page, /^Rotate & delete pages/);
     await expect(page.locator('#panel')).toBeVisible();
     const outMount = page.locator('#panel-preview-stage .preview-visual-mount');
     const outCanvas = outMount.locator('.pdf-canvas-viewport canvas.pdf-page-canvas');
@@ -112,8 +104,8 @@ test.describe('Universal Live Document Preview System', () => {
 
     await page.locator('#panel-close').click();
 
-    // 3. Split PDF inspects generated ZIP entries directly
-    await page.locator('button[data-tool-id="split-pdf"]').click();
+    // 2. Split PDF inspects generated ZIP entries directly
+    await launchOriginTool(page, /^Split PDF/);
     await expect(page.locator('#panel')).toBeVisible();
     const artifactSelect = page.locator('.preview-artifact-select');
     await expect(artifactSelect).toBeVisible({ timeout: 10_000 });
@@ -149,13 +141,13 @@ test.describe('Universal Live Document Preview System', () => {
 
   test('provides before/after text comparison for Clean text without altering original file', async ({ page }) => {
     await page.goto('app/');
-    await page.locator('#file-input').setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'messy.txt',
       mimeType: 'text/plain',
       buffer: Buffer.from('  Hello   world  \n\n\n  “Smart quotes”  ', 'utf8')
     });
 
-    await page.locator('button[data-tool-id="clean-text"]').click();
+    await launchOriginTool(page, /^Clean text/);
     await expect(page.locator('#panel')).toBeVisible();
     await page.locator('#panel-preview-stage button[data-preview-tab="compare"]').click();
     await expect(page.locator('.compare-split-grid')).toBeVisible();
@@ -171,7 +163,7 @@ test.describe('Universal Live Document Preview System', () => {
     });
 
     await page.goto('app/');
-    await page.locator('#file-input').setInputFiles([
+    await page.locator('[data-origin-file-input]').setInputFiles([
       {
         name: 'first.docx',
         mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -180,13 +172,20 @@ test.describe('Universal Live Document Preview System', () => {
       { name: 'second.txt', mimeType: 'text/plain', buffer: Buffer.from('TXT SELECTED CONTENT', 'utf8') }
     ]);
 
-    // Only the DOCX (first category) is auto-selected; add the TXT file to the selection.
-    await page.locator('#file-list li[data-file-id]').nth(1).locator('input.file-check').check();
+    // Only the DOCX (first category) is auto-selected; add the TXT file to the
+    // selection. The original-preview mount is internal compatibility DOM, so
+    // drive its checkbox/tabs at the DOM level and assert the rendered text
+    // (the stale-render guard lives in this shared preview component).
+    await page
+      .locator('#file-list li[data-file-id]')
+      .nth(1)
+      .locator('input.file-check')
+      .evaluate(input => input.click());
     const tabs = page.locator('#original-preview-mount .orig-file-tabs button');
     await expect(tabs).toHaveCount(2);
 
     // Switch to the TXT tab while the delayed DOCX render is still in flight.
-    await tabs.nth(1).click();
+    await tabs.nth(1).evaluate(button => button.click());
     const textBox = page.locator('#original-preview-mount .orig-text-box');
     await expect(textBox).toContainText('TXT SELECTED CONTENT');
 
@@ -208,12 +207,12 @@ test.describe('Universal Live Document Preview System', () => {
         );
       }, 10);
     });
-    await page.locator('#file-input').setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'repeated.txt',
       mimeType: 'text/plain',
       buffer: Buffer.alloc(1024 * 1024, 65)
     });
-    await page.locator('button[data-tool-id="submission-pack"]').click();
+    await launchOriginTool(page, /^Submission pack/);
     await expect(page.locator('#panel-preview')).toContainText('100:1', { timeout: 15_000 });
     await page.waitForTimeout(100);
 
