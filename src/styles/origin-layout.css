@@ -33,7 +33,8 @@
   display: none !important;
 }
 
-.origin-app .font-display {
+.origin-app .font-display,
+.origin-app .hero h1 {
   font-family: var(--display);
   font-weight: 700;
   font-stretch: 70%;
