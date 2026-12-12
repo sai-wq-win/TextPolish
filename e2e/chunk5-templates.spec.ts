@@ -1,14 +1,12 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { PDFDocument } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 test.describe('Chunk 5 Reusable Structured Template Engine', () => {
   test('renders built-in blueprints to valid PDF and imports custom community JSON blueprint persistently', async ({
@@ -26,8 +24,14 @@ test.describe('Chunk 5 Reusable Structured Template Engine', () => {
     expect(doc.getPageCount()).toBeGreaterThanOrEqual(1);
     await expect(page.locator('#panel')).toBeHidden();
 
-    // Import custom blueprint, reload, and compile from persisted storage
-    await page.locator('button[data-tool-id="template-studio"]').first().click();
+    // Import custom blueprint, reload, and compile from persisted storage.
+    // Relaunch through Origin with a seeded file (the classic grid is internal).
+    await page.locator('[data-origin-file-input]').setInputFiles({
+      name: 'brief.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{}')
+    });
+    await launchOriginTool(page, /^Template studio/);
     await expect(page.locator('#panel')).toBeVisible();
     await page.locator('#opt-action').selectOption('import-blueprint');
     const blueprint = JSON.stringify({

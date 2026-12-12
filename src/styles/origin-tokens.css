@@ -7,10 +7,10 @@
   --sheet: #fbfaf6;
   --ink: #1a1d2b;
   --ink-2: #454a5c;
-  --muted: #686d80;
+  --muted: #65697d;
   --line: #d3d2ca;
   --blue: #2b4fe0;
-  --pink: #ff4f9a;
+  --pink: #ec3f8a;
 
   /* Derived surfaces */
   --bg: var(--paper);
@@ -28,8 +28,9 @@
   --shadow-lg: 0 12px 32px -16px rgba(26, 29, 43, 0.25);
 
   /* Typography */
-  --sans: Archivo, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Apple SD Gothic Neo', 'Malgun Gothic', 'PingFang SC', 'Microsoft YaHei', 'Geeza Pro', 'Tahoma', sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, 'MS Gothic', 'Malgun Gothic', monospace;
+  --sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --display: 'Newsreader', Georgia, serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Layout */
   --container: 1240px;

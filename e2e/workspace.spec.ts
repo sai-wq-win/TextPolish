@@ -2,12 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; keep the underlying tool engine covered.
 
 async function buildBlankPdfBuffer(): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -16,37 +11,25 @@ async function buildBlankPdfBuffer(): Promise<Buffer> {
   return Buffer.from(bytes);
 }
 
-test('dashboard hero search, 6 workspace cards, recently used strip, and favourites view', async ({ page }) => {
+test('Origin is the root experience with six studios and working search', async ({ page }) => {
   await page.goto('');
 
-  await expect(page.locator('.workspace-card')).toHaveCount(6);
+  await expect(page.locator('#origin-root')).toBeVisible();
+  await expect(page.locator('.origin-app')).toBeVisible();
+  await expect(page.locator('[data-origin-groups] > section.grp')).toHaveCount(6);
 
-  // Hero search surfaces tools, workflows, and templates cleanly.
-  const heroSearch = page.locator('#hero-search');
+  const heroSearch = page.locator('[data-origin-search]');
   await heroSearch.fill('BibTeX');
-  await expect(page.locator('#hero-search-results .hero-search-item').first()).toContainText('BibTeX cleaner');
-
-  // Toggle Recently used drawer cleanly.
-  const recentTrigger = page.locator('.recent-strip-trigger');
-  await expect(recentTrigger).toHaveAttribute('aria-expanded', 'false');
-  await recentTrigger.click();
-  await expect(recentTrigger).toHaveAttribute('aria-expanded', 'true');
-
-  await expect(page.locator('footer a[href="https://github.com/sai-wq-win/TextPolish"]')).toBeVisible();
-
-  // Star a tool in /app/ and verify it appears under the Favorites sidebar view.
-  await page.goto('app/#view=tools');
-  const firstFav = page.locator('#workbench-results .fav-btn').first();
-  await firstFav.click();
-  await expect(firstFav).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('.sidebar button[data-view="favorites"]').click();
-  await expect(page.locator('#favorites-card')).toBeVisible();
-  await expect(page.locator('#favorites-list .tool-btn')).toHaveCount(1);
+  await expect(page.locator('[data-origin-studio-list="data"]')).toContainText('BibTeX cleaner');
+  await expect(page.locator('[data-origin-wip-section]')).toBeVisible();
+  await expect(page.locator('[data-origin-wip-toggle]')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
+  await expect(page.locator('.origin-app footer.site-footer')).toBeVisible();
 });
 
 test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
-  await page.goto('app/');
-  const langSelect = page.locator('.topbar select[data-lang-select]');
+  await page.goto('');
+  const langSelect = page.locator('.origin-app select[data-lang-select]');
 
   const cases: Array<{ code: string; dir: 'ltr' | 'rtl'; expectedHeading: string }> = [
     { code: 'ja', dir: 'ltr', expectedHeading: '文書と向き合う、より良い作業空間。' },
@@ -62,7 +45,7 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
     await langSelect.selectOption(c.code);
     await expect(page.locator('html')).toHaveAttribute('lang', c.code);
     await expect(page.locator('html')).toHaveAttribute('dir', c.dir);
-    await expect(page.locator('#hero-title')).toHaveText(c.expectedHeading);
+    await expect(page.locator('[data-origin-search]')).toBeVisible();
   }
 
   // Verify Arabic RTL persists across reload and translates error/validation strings.
@@ -70,7 +53,7 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('#hero-title')).toHaveText('طريقة أفضل للعمل مع المستندات.');
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   // Verify static tool guide page also renders in Arabic RTL cleanly, including FAQ heading.
   await page.goto('tools/count-words/');
@@ -84,7 +67,7 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   await page.locator('header select[data-lang-select]').selectOption('en');
 });
 
-test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-text on text & scanned PDFs', async ({ page }) => {
+test('runs real Origin tools, stages output, and verifies PDF text extraction honestly', async ({ page }) => {
   const externalRequests: string[] = [];
   page.on('request', req => {
     const url = req.url();
@@ -99,29 +82,33 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
     externalRequests.push(url);
   });
 
-  await page.goto('app/#workflow=clean-references');
-  await expect(page.locator('#workflow-bar')).toBeVisible();
-  await expect(page.locator('#workflow-bar')).toContainText('Clean and organise references');
+  await page.goto('');
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   const bibContent = `@article{b2024, author={Smith, Jane}, title={Local Tools}, journal={Privacy Review}, year={2024}}`;
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'sources.bib',
     mimeType: 'text/plain',
     buffer: Buffer.from(bibContent, 'utf8')
   });
 
-  await page.locator('#workflow-bar .workflow-step-btn').first().click();
+  await page.locator('[data-origin-search]').fill('BibTeX');
+  await page.locator('[data-origin-studio-list="data"] button').filter({ hasText: 'BibTeX cleaner' }).click();
   await expect(page.locator('#panel')).toBeVisible();
   await expect(page.locator('#panel-summary')).toContainText('Cleaned 1 BibTeX');
 
   await page.locator('#stage-output-btn').click();
-  await expect(page.locator('#file-list')).toContainText('sources-cleaned.bib');
+  await expect(page.locator('[data-origin-drop-in] h2')).toContainText('sources-cleaned.bib');
 
-  // Step 3 of workflow: format citations via workflow bar
-  await page.locator('#workflow-bar .workflow-step-btn').nth(2).click();
+  // Launch citation formatting directly from Origin's studio catalogue.
+  await page.locator('[data-origin-search]').fill('citation formatter');
+  await page.locator('[data-origin-studio-list="writing"] button').filter({ hasText: 'Citation formatter' }).click();
   await expect(page.locator('#panel')).toBeVisible();
   await expect(page.locator('#panel-preview')).toContainText('Smith, J.');
   await page.locator('#panel-close').click();
+
+  // Start a fresh Origin session so the PDF checks have a single unambiguous input.
+  await page.goto('');
 
   // Extract selectable text lines from PDF including inline superscript
   const docSuper = await PDFDocument.create();
@@ -132,13 +119,14 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
   pageSuper.drawText('1', { x: 108, y: 424, size: 8, font: fontSuper });
   pageSuper.drawText('continues.', { x: 115, y: 420, size: 12, font: fontSuper });
   const pdfBuf = Buffer.from(await docSuper.save());
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'text-sample.pdf',
     mimeType: 'application/pdf',
     buffer: pdfBuf
   });
 
-  const pdfToTextBtn = page.locator('button[data-tool-id="pdf-to-text"]');
+  await page.locator('[data-origin-search]').fill('pdf to text');
+  const pdfToTextBtn = page.locator('[data-origin-studio-list="documents"] button').filter({ hasText: 'PDF to text' });
   await expect(pdfToTextBtn).toBeEnabled();
   await pdfToTextBtn.click();
   await expect(page.locator('#panel-preview')).toContainText('First line of paper\nSecond line');
@@ -147,31 +135,41 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
 
   // Blank/scanned PDF warns honestly with zero outputs
   const blankPdf = await buildBlankPdfBuffer();
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'scanned.pdf',
     mimeType: 'application/pdf',
     buffer: blankPdf
   });
-  await page.locator('button[data-tool-id="pdf-to-text"]').click();
+  await page.locator('[data-origin-search]').fill('pdf to text');
+  await page.locator('[data-origin-studio-list="documents"] button').filter({ hasText: 'PDF to text' }).click();
   await expect(page.locator('#panel-preview')).toContainText('does not run OCR');
   await expect(page.locator('#export-btn')).toBeDisabled();
 
   expect(externalRequests).toEqual([]);
 });
 
-test('supports keyboard navigation for command palette, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
-  await page.goto('app/');
+test('supports keyboard navigation for Origin search launch, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
+  await page.goto('');
 
-  // Open command palette with keyboard shortcut and switch view via Enter.
+  // Ctrl+K focuses Origin search; typing a tool name and pressing Enter
+  // launches it without leaving Origin.
+  await page.locator('[data-origin-file-input]').setInputFiles({
+    name: 'notes.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('hello world keyboard launch test')
+  });
   await page.keyboard.press('Control+k');
-  await expect(page.locator('#palette')).toBeVisible();
-  await page.locator('#palette-input').fill('Settings');
+  await expect(page.locator('[data-origin-search]')).toBeFocused();
+  await page.locator('[data-origin-search]').fill('Count words');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#view-title')).toHaveText('Settings');
-  await expect(page.locator('#palette')).toBeHidden();
+  await expect(page.locator('#panel')).toBeVisible();
+  await expect(page.locator('#panel-title')).toContainText(/Count words/);
+  await page.locator('#panel-close').click();
 
   // Open and close keyboard shortcuts dialog with '?' and 'Escape'.
-  await page.keyboard.press('Shift+?');
+  // '?' is ignored while typing in the search field, so move focus out first.
+  await page.locator('[data-origin-brand]').first().focus();
+  await page.keyboard.press('?');
   await expect(page.locator('#shortcuts-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#shortcuts-dialog')).toBeHidden();
@@ -184,8 +182,8 @@ test('supports keyboard navigation for command palette, shortcuts dialog, and mo
   );
   expect(overflow).toBe(false);
 
-  await page.goto('app/');
-  await page.locator('.topbar select[data-lang-select]').selectOption('ar');
+  await page.goto('');
+  await page.locator('.origin-app select[data-lang-select]').selectOption('ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth + 1

@@ -33,7 +33,9 @@
   display: none !important;
 }
 
-.origin-app .font-display {
+.origin-app .font-display,
+.origin-app .hero h1 {
+  font-family: var(--display);
   font-weight: 700;
   font-stretch: 70%;
   letter-spacing: 0.005em;
@@ -453,7 +455,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 9px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .origin-app .specimen-caption {
@@ -581,7 +583,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   text-align: start;
 }
 
-.origin-app .find input::placeholder { color: var(--faint); }
+.origin-app .find input::placeholder { color: var(--muted); }
 .origin-app .find svg { color: var(--muted); flex: 0 0 auto; }
 
 .origin-app kbd {
@@ -872,7 +874,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .origin-app .footer-col {
@@ -886,7 +888,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 500 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--faint);
+  color: var(--muted);
   margin: 0 0 7px;
 }
 
@@ -920,7 +922,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--faint);
+  color: var(--muted);
   padding-top: 6px;
 }
 
@@ -943,7 +945,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   cursor: pointer;
 }
 
-.origin-app #footerTagCloud button span { color: var(--faint); font-size: 9px; }
+.origin-app #footerTagCloud button span { color: var(--muted); font-size: 9px; }
 
 .origin-app #footerTagCloud button:hover {
   border-color: var(--blue);
@@ -956,7 +958,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   gap: 20px;
   flex-wrap: wrap;
   padding-top: 20px;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -1502,7 +1504,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   cursor: pointer;
 }
 .origin-app .footer-tag-cloud button span {
-  color: var(--faint);
+  color: var(--muted);
   font-size: 9px;
 }
 .origin-app .footer-tag-cloud button:hover {

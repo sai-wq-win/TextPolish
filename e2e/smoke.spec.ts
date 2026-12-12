@@ -1,13 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { PDFDocument } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 async function buildSamplePdfBuffer(pageCount: number): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -35,20 +33,18 @@ test('extracts PDF pages locally with zero external network requests', async ({ 
   });
 
   await page.goto('app/');
-  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   const pdfBuffer = await buildSamplePdfBuffer(3);
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'sample-3-pages.pdf',
     mimeType: 'application/pdf',
     buffer: pdfBuffer
   });
 
-  await expect(page.locator('#selected-count')).toHaveText('1 selected');
+  await expect(page.locator('[data-origin-drop-in] h2')).toContainText('sample-3-pages.pdf');
 
-  const extractBtn = page.locator('button[data-tool-id="extract-pages"]');
-  await expect(extractBtn).toBeEnabled();
-  await extractBtn.click();
+  await launchOriginTool(page, /^Extract pages/);
 
   await expect(page.locator('#panel')).toBeVisible();
   const rangeInput = page.locator('#opt-pageRange');
@@ -67,7 +63,7 @@ test('extracts PDF pages locally with zero external network requests', async ({ 
 
 test('merges two PDFs after the production app has loaded and gone offline', async ({ page, context }) => {
   await page.goto('app/');
-  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   // Allow the production service worker to install and cache the generated asset manifest.
   await page.evaluate(async () => {
@@ -84,14 +80,12 @@ test('merges two PDFs after the production app has loaded and gone offline', asy
 
   const firstPdf = await buildSamplePdfBuffer(1);
   const secondPdf = await buildSamplePdfBuffer(2);
-  await page.locator('#file-input').setInputFiles([
+  await page.locator('[data-origin-file-input]').setInputFiles([
     { name: 'first.pdf', mimeType: 'application/pdf', buffer: firstPdf },
     { name: 'second.pdf', mimeType: 'application/pdf', buffer: secondPdf }
   ]);
 
-  const mergeButton = page.locator('button[data-tool-id="merge-pdfs"]');
-  await expect(mergeButton).toBeEnabled();
-  await mergeButton.click();
+  await launchOriginTool(page, /^Merge PDFs/);
   await expect(page.locator('#panel')).toBeVisible();
   await expect(page.locator('#export-btn')).toBeEnabled();
 

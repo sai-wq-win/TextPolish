@@ -1,14 +1,12 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 async function buildResumePdfBuffer(): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -51,13 +49,13 @@ test.describe('Chunk 3 Career Studio Suite', () => {
     });
 
     await page.goto('app/');
-    await page.locator('#file-input').setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'jordan-resume.pdf',
       mimeType: 'application/pdf',
       buffer: await buildResumePdfBuffer()
     });
 
-    await page.locator('button[data-tool-id="ats-analyzer"]').click();
+    await launchOriginTool(page, /^ATS resume analyzer/);
     await expect(page.locator('#panel')).toBeVisible();
 
     await page.locator('#opt-jobDescription').fill('Seeking TypeScript Engineer with Playwright and Accessibility experience.');

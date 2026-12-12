@@ -2,12 +2,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { PDFDocument } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace. The classic original-preview card
+// is internal compatibility DOM; the same PDF preview component (toolbar,
+// zoom, canvases, thumbnails) is exercised through the result panel instead.
 
 async function makePdf(pageCount = 1, width = 1200, height = 1600): Promise<Buffer> {
   const document = await PDFDocument.create();
@@ -18,28 +15,46 @@ async function makePdf(pageCount = 1, width = 1200, height = 1600): Promise<Buff
   return Buffer.from(await document.save());
 }
 
-async function uploadPdf(
+async function seedPdf(
   page: Page,
   pageCount = 1,
   width = 1200,
   height = 1600
 ): Promise<void> {
   await page.goto('app/');
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'zoom-test.pdf',
     mimeType: 'application/pdf',
     buffer: await makePdf(pageCount, width, height)
   });
-  await expect(page.locator('#original-preview-card canvas.pdf-page-canvas')).toBeVisible({
-    timeout: 15_000
-  });
-  await expect(page.locator('#original-preview-card .pdf-status-note')).toBeHidden({
-    timeout: 15_000
-  });
+}
+
+async function openRotatePreview(
+  page: Page,
+  pageCount = 1,
+  width = 1200,
+  height = 1600
+): Promise<void> {
+  await seedPdf(page, pageCount, width, height);
+  await page.locator('[data-origin-search]').fill('Rotate');
+  await page
+    .getByRole('button', { name: /^Rotate & delete pages/ })
+    .and(page.locator('button.row'))
+    .click();
+  await expect(page.locator('#panel')).toBeVisible();
+  // Rotation 0 keeps the output geometry equal to the source page geometry,
+  // which the exact zoom-dimension assertions below rely on.
+  await page.locator('#opt-rotation').selectOption('0');
+  await expect(
+    page.locator('#panel-preview-stage .preview-visual-mount canvas.pdf-page-canvas')
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(
+    page.locator('#panel-preview-stage .preview-visual-mount .pdf-status-note')
+  ).toBeHidden({ timeout: 15_000 });
 }
 
 async function setZoom(page: Page, targetPercent: number): Promise<void> {
-  const controls = page.locator('#original-preview-card');
+  const controls = page.locator('#panel-preview-stage .preview-visual-mount');
   const zoomLabel = controls.locator('.pdf-nav-toolbar .pdf-nav-group').nth(1).locator('button').nth(1);
   const zoomIn = controls.getByRole('button', { name: 'Zoom in' });
   const zoomOut = controls.getByRole('button', { name: 'Zoom out' });
@@ -62,8 +77,8 @@ async function setZoom(page: Page, targetPercent: number): Promise<void> {
 }
 
 test('rerenders PDF canvases at the requested zoom without CSS enlargement', async ({ page }) => {
-  await uploadPdf(page, 1, 600, 800);
-  const card = page.locator('#original-preview-card');
+  await openRotatePreview(page, 1, 600, 800);
+  const card = page.locator('#panel-preview-stage .preview-visual-mount');
   const canvas = card.locator('canvas.pdf-page-canvas');
   const viewport = card.locator('.pdf-canvas-viewport');
   const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
@@ -101,12 +116,12 @@ test.describe('HiDPI PDF rendering', () => {
   test.use({ deviceScaleFactor: 3 });
 
   test('uses the display pixel ratio at 200% zoom within the canvas memory budget', async ({ page }) => {
-    await uploadPdf(page, 1, 400, 600);
+    await openRotatePreview(page, 1, 400, 600);
     await setZoom(page, 200);
 
-    const canvas = page.locator('#original-preview-card canvas.pdf-page-canvas');
+    const canvas = page.locator('#panel-preview-stage .preview-visual-mount canvas.pdf-page-canvas');
     const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
-    await expect(page.locator('#original-preview-card .pdf-status-note')).toBeHidden();
+    await expect(page.locator('#panel-preview-stage .preview-visual-mount .pdf-status-note')).toBeHidden();
     const dimensions = await canvas.evaluate(element => ({
       width: element.width,
       height: element.height,
@@ -126,9 +141,9 @@ test.describe('HiDPI PDF rendering', () => {
 
 test('keeps fit-width responsive and supports page navigation after zoom', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
-  await uploadPdf(page, 2);
+  await openRotatePreview(page, 2);
 
-  const card = page.locator('#original-preview-card');
+  const card = page.locator('#panel-preview-stage .preview-visual-mount');
   const canvas = card.locator('canvas.pdf-page-canvas');
   const viewport = card.locator('.pdf-canvas-viewport');
   const fitWidthButton = card.locator('.pdf-nav-toolbar .pdf-nav-group').nth(1).locator('button').nth(1);
@@ -169,9 +184,9 @@ test('keeps fit-width responsive and supports page navigation after zoom', async
 test('cancels rapid obsolete renders and finishes on the latest zoom', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await uploadPdf(page);
+  await openRotatePreview(page);
 
-  const card = page.locator('#original-preview-card');
+  const card = page.locator('#panel-preview-stage .preview-visual-mount');
   const zoomIn = card.getByRole('button', { name: 'Zoom in' });
   const zoomLabel = card.locator('.pdf-nav-toolbar .pdf-nav-group').nth(1).locator('button').nth(1);
   await zoomIn.evaluate(button => {
@@ -188,9 +203,9 @@ test('cancels rapid obsolete renders and finishes on the latest zoom', async ({ 
 });
 
 test('bounds thumbnail canvases and page backing stores for large PDFs', async ({ page }) => {
-  await uploadPdf(page, 70);
+  await openRotatePreview(page, 70);
 
-  const card = page.locator('#original-preview-card');
+  const card = page.locator('#panel-preview-stage .preview-visual-mount');
   await expect(card.locator('.pdf-thumb-btn')).toHaveCount(60);
   await expect(card.locator('.pdf-status-note')).toBeHidden();
 
@@ -210,7 +225,7 @@ test('bounds thumbnail canvases and page backing stores for large PDFs', async (
 
 test('keeps image previews as images rather than rasterizing other preview types', async ({ page }) => {
   await page.goto('app/');
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'pixel.png',
     mimeType: 'image/png',
     buffer: Buffer.from(
@@ -218,16 +233,30 @@ test('keeps image previews as images rather than rasterizing other preview types
       'base64'
     )
   });
+  await page.locator('[data-origin-search]').fill('Images to PDF');
+  await page
+    .getByRole('button', { name: /^Images to PDF/ })
+    .and(page.locator('button.row'))
+    .click();
+  await expect(page.locator('#panel')).toBeVisible();
 
-  const image = page.locator('#original-preview-card img.preview-image-el');
+  // The panel defaults to the Output (PDF) tab; the Original tab shows the
+  // source image itself, which must stay an <img>, not a rasterized canvas.
+  await page.locator('[data-preview-tab="original"]').click();
+  const mount = page.locator('#panel-preview-stage .preview-visual-mount');
+  const image = mount.locator('img.preview-image-el');
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBe(1);
-  await expect(page.locator('#original-preview-card canvas.pdf-page-canvas')).toHaveCount(0);
+  await expect(mount.locator('canvas.pdf-page-canvas')).toHaveCount(0);
 });
 
 test('comparison keeps zoom independent by default and synchronizes it on request', async ({ page }) => {
-  await uploadPdf(page, 2);
-  await page.locator('button[data-tool-id="rotate-delete-pages"]').click();
+  await seedPdf(page, 2);
+  await page.locator('[data-origin-search]').fill('Rotate');
+  await page
+    .getByRole('button', { name: /^Rotate & delete pages/ })
+    .and(page.locator('button.row'))
+    .click();
 
   const outputCanvas = page.locator('#panel-preview-stage .preview-visual-mount canvas.pdf-page-canvas');
   await expect(outputCanvas).toBeVisible({ timeout: 15_000 });

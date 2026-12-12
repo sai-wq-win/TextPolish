@@ -1,13 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { PDFDocument } from 'pdf-lib';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Verification', () => {
   test('executes Split PDF and large 300-line Text diff via Web Worker cleanly under worker-src self CSP', async ({
@@ -27,12 +25,12 @@ test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Veri
     pdf.addPage([300, 400]);
     const pdfBuf = Buffer.from(await pdf.save());
 
-    await page.locator('#file-input').setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'split-worker.pdf',
       mimeType: 'application/pdf',
       buffer: pdfBuf
     });
-    await page.locator('button[data-tool-id="split-pdf"]').click();
+    await launchOriginTool(page, /^Split PDF/);
     await expect(page.locator('#panel-summary')).toContainText('2');
     const zipDl = page.waitForEvent('download');
     await page.locator('#export-btn').click();
@@ -46,11 +44,11 @@ test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Veri
       i === 149 ? 'Paragraph line 150 EDITED IN WORKER' : `Paragraph line ${i + 1}`
     ).join('\n');
 
-    await page.locator('#file-input').setInputFiles([
+    await page.locator('[data-origin-file-input]').setInputFiles([
       { name: 'draft-v1.txt', mimeType: 'text/plain', buffer: Buffer.from(draftA, 'utf8') },
       { name: 'draft-v2.txt', mimeType: 'text/plain', buffer: Buffer.from(draftB, 'utf8') }
     ]);
-    await page.locator('button[data-tool-id="text-diff"]').click();
+    await launchOriginTool(page, /^Text diff/);
     await expect(page.locator('#panel-summary')).toContainText('+1');
     await expect(page.locator('#panel-preview')).toContainText('EDITED IN WORKER');
 
@@ -63,17 +61,29 @@ test.describe('Chunk 6 Web Workers, Multilingual Studios & Arabic RTL Final Veri
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('app/');
 
-    const langSelect = page.locator('.topbar select[data-lang-select]');
+    const langSelect = page.locator('.origin-app select[data-lang-select]');
     for (const code of ['ja', 'ko', 'zh-CN', 'fr', 'es', 'ar']) {
       await langSelect.selectOption(code);
       await expect(page.locator('html')).toHaveAttribute('lang', code);
     }
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await page.locator('#search-trigger').click();
-    await page.locator('#palette-input').fill('ATS');
-    await expect(page.locator('#palette-list .palette-item').first()).toContainText('ATS');
-    await page.locator('#palette-list .palette-item').first().click();
+
+    // Origin search replaces the hidden classic palette: seed a PDF, search ATS,
+    // and launch the matching tool without leaving the Origin surface.
+    const pdf = await PDFDocument.create();
+    pdf.addPage([300, 400]);
+    await page.locator('[data-origin-file-input]').setInputFiles({
+      name: 'resume.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await pdf.save())
+    });
+    await page.locator('[data-origin-search]').fill('ATS');
+    // The ATS row is identified by its language-independent io tag, not its
+    // localized title (other rows can also match the search query).
+    const atsRow = page.locator('[data-origin-groups] button.row', { hasText: 'resume>audit' });
+    await expect(atsRow).toBeVisible();
+    await atsRow.click();
     await expect(page.locator('#panel')).toBeVisible();
 
     const overflow = await page.evaluate(

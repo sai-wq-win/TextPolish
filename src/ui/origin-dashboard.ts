@@ -148,8 +148,6 @@ export interface OriginDashboardOptions {
   onLaunchTool?: (toolId: string, files: File[]) => void;
   /** Seed files in the host; returns the incoming files that ended up selected. */
   onFileSelected?: (files: File[]) => File[];
-  /** Switch the host page from the full-viewport Origin surface back to the classic workspace. */
-  onToggleLegacyShell?: () => void;
   /** When mounted inside the legacy workspace, let the host own Ctrl/Cmd+K and `/`. */
   disableGlobalShortcuts?: boolean;
 }
@@ -243,7 +241,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
             <button type="button" data-set-theme="dark" data-i18n="theme.dark"></button>
             <button type="button" data-set-theme="blueprint" data-i18n="origin.theme.blueprint"></button>
           </div>
-          <button type="button" class="shell-toggle" data-origin-shell-toggle data-i18n="origin.shell.toLegacy" data-i18n-aria-label="origin.shell.toLegacy" aria-label="Classic workspace"></button>
           <select data-lang-select class="net origin-lang-select" data-i18n-aria-label="app.language" aria-label="Language"></select>
         </div>
       </header>
@@ -880,10 +877,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       const theme = btn.dataset.setTheme;
       if (isOriginTheme(theme)) applyTheme(theme);
     });
-  });
-
-  els<HTMLButtonElement>(root, '[data-origin-shell-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => options.onToggleLegacyShell?.());
   });
 
   els<HTMLElement>(root, '[data-origin-brand]').forEach((brand) => {

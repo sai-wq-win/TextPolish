@@ -566,54 +566,21 @@ function openMobileNav(): void {
   mobileNavCloseEl.focus();
 }
 
-/* ===== SHELL MODE: full-viewport Origin surface vs classic workspace =====
-   Both surfaces stay in the DOM; Origin covers the viewport while active and
-   the classic shell is inert/hidden underneath. Non-home views always live in
-   the classic shell, so setView() switches back automatically. */
-const SHELL_MODE_KEY = 'origin-shell-mode';
-type ShellMode = 'origin' | 'legacy';
-
-let shellMode: ShellMode = ((): ShellMode => {
-  try {
-    return localStorage.getItem(SHELL_MODE_KEY) === 'legacy' ? 'legacy' : 'origin';
-  } catch {
-    return 'origin';
-  }
-})();
-
-function applyShellMode(mode: ShellMode, opts: { focus?: boolean; persist?: boolean } = {}): void {
-  shellMode = mode;
-  if (opts.persist !== false) {
-    try {
-      localStorage.setItem(SHELL_MODE_KEY, mode);
-    } catch {
-      // Ignore storage errors
-    }
-  }
-  const originActive = mode === 'origin';
-  document.body.classList.toggle('origin-shell-active', originActive);
+/* ===== PRIMARY APPLICATION SHELL =====
+   Origin is the only user-facing workspace. The legacy DOM remains inert as
+   an internal compatibility host for the existing tool-processing pipeline. */
+function applyShellMode(_mode: 'origin' = 'origin', opts: { focus?: boolean; persist?: boolean } = {}): void {
+  document.body.classList.add('origin-shell-active');
   const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
-  if (skipLink) skipLink.href = originActive ? '#origin-root' : '#main';
-  if (!originActive && appShellEl.classList.contains('mobile-nav-open')) {
-    closeMobileNav(false);
-  }
-  shellFrameEl.inert = originActive;
-  if (mobileTabbarEl) mobileTabbarEl.inert = originActive;
+  if (skipLink) skipLink.href = '#origin-root';
+  shellFrameEl.inert = true;
+  if (mobileTabbarEl) mobileTabbarEl.inert = true;
   const originRootForInert = document.getElementById('origin-root');
-  if (originRootForInert) originRootForInert.inert = !originActive;
-  const activeAfterToggle = document.activeElement;
-  if (activeAfterToggle instanceof HTMLElement) {
-    const originRootNow = document.getElementById('origin-root');
-    if (originActive && shellFrameEl.contains(activeAfterToggle)) activeAfterToggle.blur();
-    if (!originActive && originRootNow?.contains(activeAfterToggle)) activeAfterToggle.blur();
-  }
+  if (originRootForInert) originRootForInert.inert = false;
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && shellFrameEl.contains(active)) active.blur();
   syncMobileNavInert();
-  if (!opts.focus) return;
-  if (originActive) {
-    document.querySelector<HTMLElement>('[data-origin-search]')?.focus({ preventScroll: true });
-  } else {
-    document.getElementById('origin-shell-toggle')?.focus({ preventScroll: true });
-  }
+  if (opts.focus) document.querySelector<HTMLElement>('[data-origin-search]')?.focus({ preventScroll: true });
 }
 
 window.addEventListener('resize', syncMobileNavInert);
@@ -635,9 +602,6 @@ sidebarCollapseToggleEl.addEventListener('click', () => {
 
 function setView(view: ViewId): void {
   closeMobileNav(true);
-  if (view !== 'home' && shellMode === 'origin') {
-    applyShellMode('legacy');
-  }
   currentView = view;
   mainEl.dataset.view = view;
   mainEl.classList.remove('view-entering');
@@ -1613,7 +1577,11 @@ document.addEventListener('keydown', e => {
 
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    if (palette.isOpen()) palette.close();
+    // Origin owns the primary keyboard workflow; never expose the hidden
+    // compatibility shell's command palette from the active application.
+    if (document.body.classList.contains('origin-shell-active')) {
+      document.querySelector<HTMLInputElement>('[data-origin-search]')?.focus({ preventScroll: true });
+    } else if (palette.isOpen()) palette.close();
     else palette.open();
   } else if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
@@ -1703,7 +1671,6 @@ const originRootEl = document.getElementById('origin-root');
 if (originRootEl) {
   const originController = initOriginDashboard(originRootEl, {
     disableGlobalShortcuts: true,
-    onToggleLegacyShell: () => applyShellMode('legacy', { focus: true }),
     onFileSelected: files => seedOriginFiles(files),
     onLaunchTool: (toolId, files) => {
       seedOriginFiles(files);
@@ -1712,20 +1679,16 @@ if (originRootEl) {
       if (toolEnabled(tool, getSelectedFiles())) {
         void runToolById(toolId);
       } else {
-        highlightedToolId = toolId;
-        setView('tools');
-        renderTools();
+        // Keep the user in Origin; ask for a compatible file instead of switching
+        // to the hidden legacy workbench.
         showToast(t('tools.addFileToStart'));
+        document.querySelector<HTMLInputElement>('[data-origin-file-input]')?.click();
       }
     }
   });
   syncStagedFileToOrigin = file => originController.showStagedFile(file);
-  applyShellMode(shellMode, { persist: false });
+  applyShellMode('origin', { persist: false });
 }
-
-document
-  .getElementById('origin-shell-toggle')
-  ?.addEventListener('click', () => applyShellMode('origin', { focus: true }));
 
 /* ===== INITIAL RENDER ===== */
 renderDashboardHome();

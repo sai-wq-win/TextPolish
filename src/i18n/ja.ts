@@ -52,8 +52,6 @@ export const ja: TranslationDict = {
   'origin.footer.comingSoon': '近日公開',
   'origin.workspace.aria': 'ツールワークスペース',
   'origin.workspace.allTools': 'すべてのツール',
-  'origin.workspace.copy': 'コピー',
-  'origin.workspace.download': 'ダウンロード',
   'origin.workspace.tabsAria': 'ワークスペースパネル',
   'origin.workspace.controls': 'コントロール',
   'origin.workspace.result': '結果',

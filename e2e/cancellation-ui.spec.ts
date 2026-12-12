@@ -1,11 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-// Origin is the default full-viewport shell; these specs exercise the classic workspace.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-});
+// Origin is the only user-facing workspace; drive tools through the Origin surface.
+async function launchOriginTool(page: Page, name: RegExp): Promise<void> {
+  await page.getByRole('button', { name }).and(page.locator('button.row')).click();
+}
 
 
 test('closing a running tool cancels its worker and allows a fresh run', async ({ page }) => {
@@ -51,11 +49,11 @@ test('closing a running tool cancels its worker and allows a fresh run', async (
   await page.goto('app/');
   const original = Array.from({ length: 240 }, (_, index) => `Line ${index}`).join('\n');
   const revised = original.replace('Line 120', 'Line 120 revised');
-  await page.locator('#file-input').setInputFiles([
+  await page.locator('[data-origin-file-input]').setInputFiles([
     { name: 'original.txt', mimeType: 'text/plain', buffer: Buffer.from(original) },
     { name: 'revised.txt', mimeType: 'text/plain', buffer: Buffer.from(revised) }
   ]);
-  await page.locator('button[data-tool-id="text-diff"]').click();
+  await launchOriginTool(page, /^Text diff/);
   await expect(page.locator('#panel')).toBeVisible();
   await expect
     .poll(() =>
@@ -80,7 +78,7 @@ test('closing a running tool cancels its worker and allows a fresh run', async (
     )
     .toBe(true);
 
-  await page.locator('button[data-tool-id="text-diff"]').click();
+  await launchOriginTool(page, /^Text diff/);
   await expect
     .poll(() =>
       page.evaluate(
@@ -122,12 +120,12 @@ test('option changes cancel active work and invalidate stale results immediately
   });
 
   await page.goto('app/');
-  await page.locator('#file-input').setInputFiles({
+  await page.locator('[data-origin-file-input]').setInputFiles({
     name: 'draft.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('A small test document with enough words.')
   });
-  await page.locator('button[data-tool-id="count-words"]').click();
+  await launchOriginTool(page, /^Count words/);
   await expect(page.locator('#export-btn')).toBeEnabled();
   await page.clock.install();
   await page.evaluate(() => {
