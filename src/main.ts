@@ -1577,7 +1577,11 @@ document.addEventListener('keydown', e => {
 
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
-    if (palette.isOpen()) palette.close();
+    // Origin owns the primary keyboard workflow; never expose the hidden
+    // compatibility shell's command palette from the active application.
+    if (document.body.classList.contains('origin-shell-active')) {
+      document.querySelector<HTMLInputElement>('[data-origin-search]')?.focus({ preventScroll: true });
+    } else if (palette.isOpen()) palette.close();
     else palette.open();
   } else if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
