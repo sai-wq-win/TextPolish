@@ -2,10 +2,18 @@ import { t } from '../i18n';
 import {
   parseBibTeXFile,
   formatBibEntry,
-  type BibEntry
+  type BibEntry,
+  normalizePageRange,
+  findProtectedSegments,
+  applySentenceCaseWithProtection,
+  detectKeyConflicts
 } from '../utils/bibtex-parser';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+
+// Re-export types and utilities for testing
+export type { BibEntry };
+export { normalizePageRange, findProtectedSegments, applySentenceCaseWithProtection, detectKeyConflicts };
 
 // ============================================================================
 // RIS Parser and Serializer
@@ -13,6 +21,7 @@ import type { Tool } from './types';
 
 export interface RisEntry {
   type: string;
+  /** Original RIS tags as keys (e.g., 'AU', 'TI', 'JO'), values are arrays for repeated tags */
   fields: Map<string, string[]>;
 }
 
@@ -20,7 +29,8 @@ export interface RisFile {
   entries: RisEntry[];
 }
 
-const RIS_FIELD_MAP: Record<string, string> = {
+/** Maps original RIS tags to internal normalized field names for conversion */
+const RIS_TAG_TO_FIELD: Record<string, string> = {
   'AU': 'author',
   'A1': 'author',
   'A2': 'author',
@@ -57,7 +67,36 @@ const RIS_FIELD_MAP: Record<string, string> = {
   'ET': 'edition',
   'ID': 'key',
   'ER': 'end'
-};
+} as const;
+
+/** Reverse mapping for serialization: internal field -> primary RIS tag */
+const FIELD_TO_PRIMARY_RIS_TAG: Record<string, string> = {
+  'author': 'AU',
+  'editor': 'ED',
+  'title': 'TI',
+  'journal': 'JO',
+  'booktitle': 'T3',
+  'volume': 'VL',
+  'number': 'IS',
+  'pages': 'SP',
+  'year': 'PY',
+  'publisher': 'PB',
+  'address': 'CY',
+  'doi': 'DO',
+  'url': 'UR',
+  'note': 'N1',
+  'abstract': 'N2',
+  'keywords': 'KW',
+  'issn': 'SN',
+  'isbn': 'BN',
+  'language': 'LA',
+  'edition': 'ET',
+  'key': 'ID'
+} as const;
+
+// Suppress unused variable warnings (kept for reference and future use)
+void RIS_TAG_TO_FIELD;
+void FIELD_TO_PRIMARY_RIS_TAG;
 
 const BIB_TO_RIS_TYPE: Record<string, string> = {
   'article': 'JOUR',
@@ -75,28 +114,54 @@ const BIB_TO_RIS_TYPE: Record<string, string> = {
   'manual': 'GEN'
 };
 
+/** RIS continuation line prefix (6 spaces) */
+const RIS_CONTINUATION = '      ';
+
 function parseRis(rawInput: string): RisFile {
   const entries: RisEntry[] = [];
   const lines = rawInput.replace(/\r\n?/g, '\n').split('\n');
   let currentEntry: RisEntry | null = null;
+  let lastTag = '';
 
-  for (const line of lines) {
-    if (line.length < 6) continue;
+  for (const rawLine of lines) {
+    if (rawLine.length < 6) continue;
 
-    const tag = line.slice(0, 2);
-    const content = line.slice(6).trim();
+    // Handle continuation lines (start with 6 spaces)
+    if (rawLine.startsWith(RIS_CONTINUATION)) {
+      if (currentEntry && lastTag) {
+        const content = rawLine.slice(6).trim();
+        if (content) {
+          const existing = currentEntry.fields.get(lastTag) ?? [];
+          // Append to the last value for this tag (continuation)
+          const lastIndex = existing.length - 1;
+          if (lastIndex >= 0) {
+            existing[lastIndex] = existing[lastIndex] + ' ' + content;
+          } else {
+            existing.push(content);
+          }
+          currentEntry.fields.set(lastTag, existing);
+        }
+      }
+      continue;
+    }
+
+    const tag = rawLine.slice(0, 2);
+    const content = rawLine.slice(6).trim();
 
     if (tag === 'TY') {
       if (currentEntry) entries.push(currentEntry);
       currentEntry = { type: content, fields: new Map() };
+      lastTag = '';
     } else if (tag === 'ER') {
       if (currentEntry) entries.push(currentEntry);
       currentEntry = null;
+      lastTag = '';
     } else if (currentEntry && content) {
-      const fieldName = RIS_FIELD_MAP[tag] ?? tag.toLowerCase();
-      const existing = currentEntry.fields.get(fieldName) ?? [];
+      // Store with original RIS tag
+      const existing = currentEntry.fields.get(tag) ?? [];
       existing.push(content);
-      currentEntry.fields.set(fieldName, existing);
+      currentEntry.fields.set(tag, existing);
+      lastTag = tag;
     }
   }
 
@@ -107,11 +172,34 @@ function serializeRis(entries: RisEntry[]): string {
   const lines: string[] = [];
   for (const entry of entries) {
     lines.push(`TY  - ${entry.type}`);
-    for (const [field, values] of entry.fields) {
-      for (const value of values) {
-        lines.push(`${field.padEnd(2)}  - ${value}`);
+    
+    // Output in standard RIS order
+    const orderedTags = [
+      'ID', 'TI', 'T1', 'T2', 'T3', 'AU', 'A1', 'A2', 'A3', 'A4',
+      'ED', 'JO', 'JF', 'JA', 'VL', 'IS', 'SP', 'EP',
+      'PY', 'YR', 'DA', 'PB', 'CY', 'DO', 'UR',
+      'AB', 'N1', 'N2', 'KW', 'K1', 'K2', 'SN', 'BN', 'LA', 'ET'
+    ];
+    
+    const seen = new Set<string>();
+    for (const tag of orderedTags) {
+      const values = entry.fields.get(tag);
+      if (values) {
+        for (const value of values) {
+          lines.push(`${tag.padEnd(2)}  - ${value}`);
+        }
+        seen.add(tag);
       }
     }
+    // Any remaining tags not in ordered list
+    for (const [tag, values] of entry.fields) {
+      if (!seen.has(tag) && tag !== 'TY' && tag !== 'ER') {
+        for (const value of values) {
+          lines.push(`${tag.padEnd(2)}  - ${value}`);
+        }
+      }
+    }
+    
     lines.push('ER  - ');
     lines.push(''); // blank line between entries
   }
@@ -119,16 +207,18 @@ function serializeRis(entries: RisEntry[]): string {
 }
 
 // ============================================================================
-// CSL-JSON Parser and Serializer
+// CSL-JSON Parser and Serializer (using standard CSL-JSON property names)
 // ============================================================================
 
+/** CSL-JSON item using standard property names (kebab-case) */
 export interface CslItem {
   id?: string;
   type?: string;
   title?: string;
-  author?: Array<{ family?: string; given?: string; literal?: string }>;
-  editor?: Array<{ family?: string; given?: string; literal?: string }>;
-  containerTitle?: string;
+  author?: Array<{ family?: string; given?: string; literal?: string; 'non-dropping-particle'?: string }>;
+  editor?: Array<{ family?: string; given?: string; literal?: string; 'non-dropping-particle'?: string }>;
+  'container-title'?: string;
+  'container-title-short'?: string;
   volume?: string;
   issue?: string;
   page?: string;
@@ -144,20 +234,53 @@ export interface CslItem {
   edition?: string;
   ISSN?: string;
   ISBN?: string;
+  'page-first'?: string;
+  'number-of-pages'?: string;
   [key: string]: unknown;
+}
+
+/** Convert standard CSL-JSON (kebab-case) to internal camelCase for processing */
+function normalizeCslItem(item: CslItem): Record<string, unknown> {
+  const normalized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(item)) {
+    // Convert kebab-case to camelCase for internal use
+    const camelKey = key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    normalized[camelKey] = value;
+  }
+  return normalized;
+}
+
+/** Convert internal camelCase to standard CSL-JSON kebab-case */
+function denormalizeCslItem(item: Record<string, unknown>): CslItem {
+  const denormalized: CslItem = {};
+  // Fields that should remain uppercase in CSL-JSON
+  const uppercaseFields = new Set(['DOI', 'URL', 'ISSN', 'ISBN', 'PMID', 'PMCID', 'DOI', 'ORCID']);
+  for (const [key, value] of Object.entries(item)) {
+    // Convert camelCase to kebab-case for output, but preserve known uppercase fields
+    let kebabKey: string;
+    if (uppercaseFields.has(key)) {
+      kebabKey = key;
+    } else {
+      kebabKey = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+    }
+    denormalized[kebabKey] = value as any;
+  }
+  return denormalized;
 }
 
 function parseCslJson(rawInput: string): CslItem[] {
   const trimmed = rawInput.trim();
   if (!trimmed) return [];
   const parsed = JSON.parse(trimmed);
-  if (Array.isArray(parsed)) return parsed;
-  if (parsed && typeof parsed === 'object') return [parsed];
+  if (Array.isArray(parsed)) return parsed.map(normalizeCslItem) as any;
+  if (parsed && typeof parsed === 'object') return [normalizeCslItem(parsed)];
   return [];
 }
 
 function serializeCslJson(items: CslItem[]): string {
-  return JSON.stringify(items, null, 2);
+  // Convert back to standard kebab-case for output
+  const standardItems = items.map(denormalizeCslItem);
+  return JSON.stringify(standardItems, null, 2);
 }
 
 // ============================================================================
@@ -169,10 +292,13 @@ interface ConversionLoss {
   reason: string;
 }
 
-function cslNameToString(name: { family?: string; given?: string; literal?: string }): string {
+function cslNameToString(name: { family?: string; given?: string; literal?: string; 'non-dropping-particle'?: string }): string {
   if (name.literal) return name.literal;
   const parts: string[] = [];
-  if (name.family) parts.push(name.family);
+  if (name.family) {
+    if (name['non-dropping-particle']) parts.push(name['non-dropping-particle']);
+    parts.push(name.family);
+  }
   if (name.given) parts.push(name.given);
   return parts.join(', ');
 }
@@ -213,7 +339,7 @@ function convertBibEntryToCsl(entry: BibEntry): CslItem {
   if (f.get('author')) item.author = bibtexToCslNames(f.get('author')!);
   if (f.get('editor')) item.editor = bibtexToCslNames(f.get('editor')!);
   if (f.get('journal') || f.get('booktitle')) {
-    item.containerTitle = f.get('journal') ?? f.get('booktitle');
+    item['container-title'] = f.get('journal') ?? f.get('booktitle');
   }
   if (f.get('publisher')) item.publisher = f.get('publisher');
   if (f.get('address')) item['publisher-place'] = f.get('address');
@@ -252,38 +378,95 @@ function convertCslToBibEntry(item: CslItem): BibEntry {
     'article-newspaper': 'article'
   };
 
+  // Handle both kebab-case (standard) and camelCase (internal) property names
+  const getProp = (obj: CslItem, ...keys: string[]): unknown => {
+    for (const key of keys) {
+      if (key in obj) return obj[key as keyof CslItem];
+    }
+    return undefined;
+  };
+
   const type = typeMap[item.type ?? 'article'] ?? 'article';
-  const key = item.id ?? `entry${Date.now()}`;
+  const key = (getProp(item, 'id') as string) ?? `entry${Date.now()}`;
   const fields = new Map<string, string>();
 
-  if (item.title) fields.set('title', item.title);
-  if (item.author && item.author.length > 0) {
-    fields.set('author', item.author.map(cslNameToString).join(' and '));
+  if (getProp(item, 'title')) fields.set('title', getProp(item, 'title') as string);
+  
+  // Handle author - can be array of objects or string
+  const author = getProp(item, 'author');
+  if (author) {
+    if (Array.isArray(author)) {
+      fields.set('author', author.map(cslNameToString).join(' and '));
+    } else if (typeof author === 'string') {
+      try {
+        const authors = JSON.parse(author) as Array<{ family?: string; given?: string; literal?: string }>;
+        if (authors.length > 0) {
+          fields.set('author', authors.map(cslNameToString).join(' and '));
+        }
+      } catch {
+        fields.set('author', author);
+      }
+    }
   }
-  if (item.editor && item.editor.length > 0) {
-    fields.set('editor', item.editor.map(cslNameToString).join(' and '));
+  
+  const editor = getProp(item, 'editor');
+  if (editor) {
+    if (Array.isArray(editor)) {
+      fields.set('editor', editor.map(cslNameToString).join(' and '));
+    } else if (typeof editor === 'string') {
+      try {
+        const editors = JSON.parse(editor) as Array<{ family?: string; given?: string; literal?: string }>;
+        if (editors.length > 0) {
+          fields.set('editor', editors.map(cslNameToString).join(' and '));
+        }
+      } catch {
+        fields.set('editor', editor);
+      }
+    }
   }
-  if (item.containerTitle) fields.set('journal', item.containerTitle);
-  if (item.volume) fields.set('volume', item.volume);
-  if (item.issue) fields.set('number', item.issue);
-  if (item.page) fields.set('pages', item.page);
-  if (item.issued?.['date-parts']?.[0]?.[0]) {
-    fields.set('year', String(item.issued['date-parts'][0][0]));
+
+  // container-title is standard CSL-JSON
+  const containerTitle = getProp(item, 'container-title');
+  if (containerTitle) fields.set('journal', containerTitle as string);
+  
+  if (getProp(item, 'volume')) fields.set('volume', getProp(item, 'volume') as string);
+  if (getProp(item, 'issue')) fields.set('number', getProp(item, 'issue') as string);
+  if (getProp(item, 'page')) fields.set('pages', (getProp(item, 'page') as string).replace('--', '–'));
+  
+  // issued.date-parts - issued is an object, not a string
+  const issued = getProp(item, 'issued');
+  if (issued && typeof issued === 'object' && 'date-parts' in issued) {
+    const dateParts = issued as { 'date-parts'?: number[][] };
+    if (dateParts['date-parts']?.[0]?.[0]) {
+      fields.set('year', String(dateParts['date-parts'][0][0]));
+    }
   }
-  if (item.publisher) fields.set('publisher', item.publisher);
-  if (item['publisher-place']) fields.set('address', item['publisher-place']);
-  if (item.DOI) fields.set('doi', item.DOI);
-  if (item.URL) fields.set('url', item.URL);
-  if (item.note) fields.set('note', item.note);
-  if (item.abstract) fields.set('abstract', item.abstract);
-  if (item.keyword) {
-    const kw = Array.isArray(item.keyword) ? item.keyword.join(', ') : item.keyword;
-    fields.set('keywords', kw);
+  
+  if (getProp(item, 'publisher')) fields.set('publisher', getProp(item, 'publisher') as string);
+  if (getProp(item, 'publisher-place')) fields.set('address', getProp(item, 'publisher-place') as string);
+  if (getProp(item, 'DOI')) fields.set('doi', getProp(item, 'DOI') as string);
+  if (getProp(item, 'URL')) fields.set('url', getProp(item, 'URL') as string);
+  if (getProp(item, 'note')) fields.set('note', getProp(item, 'note') as string);
+  if (getProp(item, 'abstract')) fields.set('abstract', getProp(item, 'abstract') as string);
+  
+  const keyword = getProp(item, 'keyword');
+  if (keyword) {
+    if (Array.isArray(keyword)) {
+      fields.set('keywords', keyword.join(', '));
+    } else if (typeof keyword === 'string') {
+      try {
+        const keywords = JSON.parse(keyword) as string[];
+        fields.set('keywords', keywords.join(', '));
+      } catch {
+        fields.set('keywords', keyword);
+      }
+    }
   }
-  if (item.language) fields.set('language', item.language);
-  if (item.edition) fields.set('edition', item.edition);
-  if (item.ISSN) fields.set('issn', item.ISSN);
-  if (item.ISBN) fields.set('isbn', item.ISBN);
+  
+  if (getProp(item, 'language')) fields.set('language', getProp(item, 'language') as string);
+  if (getProp(item, 'edition')) fields.set('edition', getProp(item, 'edition') as string);
+  if (getProp(item, 'ISSN')) fields.set('issn', getProp(item, 'ISSN') as string);
+  if (getProp(item, 'ISBN')) fields.set('isbn', getProp(item, 'ISBN') as string);
 
   return { type, key, fields };
 }
@@ -306,8 +489,27 @@ function convertBibEntryToRis(entry: BibEntry): RisEntry {
   fields.set('TY', [risType]);
   fields.set('ID', [entry.key]);
 
-  addMultiField('AU', entry.fields.get('author'));
-  addMultiField('ED', entry.fields.get('editor'));
+  // Handle author - can be string or already parsed from CSL-JSON
+  const author = entry.fields.get('author');
+  if (author) {
+    // Check if it's already in CSL format (contains commas and "and")
+    if (author.includes(',') && author.includes(' and ')) {
+      addMultiField('AU', author);
+    } else {
+      // Assume it's a simple string, split by " and "
+      addMultiField('AU', author);
+    }
+  }
+  
+  const editor = entry.fields.get('editor');
+  if (editor) {
+    if (editor.includes(',') && editor.includes(' and ')) {
+      addMultiField('ED', editor);
+    } else {
+      addMultiField('ED', editor);
+    }
+  }
+
   addField('TI', entry.fields.get('title'));
   addField('JO', entry.fields.get('journal'));
   addField('T3', entry.fields.get('booktitle'));
@@ -368,6 +570,7 @@ function convertRisToBibEntry(risEntry: RisEntry): BibEntry {
   if (getFirst('UR')) fields.set('url', getFirst('UR')!);
   if (getFirst('N1')) fields.set('note', getFirst('N1')!);
   if (getFirst('N2')) fields.set('abstract', getFirst('N2')!);
+  if (getFirst('AB')) fields.set('abstract', getFirst('AB')!);
   if (getFirst('KW') || getFirst('K1') || getFirst('K2')) {
     const kw = getFirst('KW') ?? getFirst('K1') ?? getFirst('K2')!;
     fields.set('keywords', kw);
@@ -414,7 +617,8 @@ function trackBibtexToCslLoss(entry: BibEntry): ConversionLoss[] {
 function trackRisToBibtexLoss(risEntry: RisEntry): ConversionLoss[] {
   const losses: ConversionLoss[] = [];
   // RIS has many tags that don't map cleanly to BibTeX
-  const supportedTags = new Set(['TY', 'ID', 'AU', 'ED', 'TI', 'JO', 'JF', 'JA', 'T3', 'VL', 'IS', 'SP', 'PY', 'YR', 'DA', 'PB', 'CY', 'DO', 'UR', 'N1', 'N2', 'KW', 'K1', 'K2', 'SN', 'BN', 'LA', 'ET']);
+  // Check against the original RIS tags in the entry
+  const supportedTags = new Set(['TY', 'ID', 'AU', 'A1', 'A2', 'A3', 'A4', 'ED', 'TI', 'T1', 'T2', 'T3', 'JO', 'JF', 'JA', 'VL', 'IS', 'SP', 'EP', 'PY', 'YR', 'DA', 'PB', 'CY', 'DO', 'UR', 'AB', 'N1', 'N2', 'KW', 'K1', 'K2', 'SN', 'BN', 'LA', 'ET']);
   for (const tag of risEntry.fields.keys()) {
     if (!supportedTags.has(tag)) {
       losses.push({ field: tag, reason: 'No standard BibTeX equivalent' });
@@ -430,7 +634,13 @@ function trackRisToCslLoss(risEntry: RisEntry): ConversionLoss[] {
 
 function trackCslToBibtexLoss(item: CslItem): ConversionLoss[] {
   const losses: ConversionLoss[] = [];
-  const supportedFields = new Set(['id', 'type', 'title', 'author', 'editor', 'containerTitle', 'volume', 'issue', 'page', 'issued', 'publisher', 'publisher-place', 'DOI', 'URL', 'note', 'abstract', 'keyword', 'language', 'edition', 'ISSN', 'ISBN']);
+  // Check standard CSL-JSON kebab-case properties
+  const supportedFields = new Set([
+    'id', 'type', 'title', 'author', 'editor', 'container-title', 'container-title-short',
+    'volume', 'issue', 'page', 'issued', 'publisher', 'publisher-place', 'DOI', 'URL',
+    'note', 'abstract', 'keyword', 'language', 'edition', 'ISSN', 'ISBN',
+    'page-first', 'number-of-pages'
+  ]);
   for (const key of Object.keys(item)) {
     if (!supportedFields.has(key)) {
       losses.push({ field: key, reason: 'No standard BibTeX equivalent' });
@@ -681,4 +891,23 @@ export const bibliographyConverterTool: Tool = {
       throw error;
     }
   }
+};
+
+// Re-export conversion utilities for testing
+export {
+  parseRis,
+  serializeRis,
+  parseCslJson,
+  serializeCslJson,
+  convertRisToBibEntry,
+  convertBibEntryToRis,
+  convertBibEntryToCsl,
+  convertCslToBibEntry,
+  trackBibtexToRisLoss,
+  trackBibtexToCslLoss,
+  trackRisToBibtexLoss,
+  trackRisToCslLoss,
+  trackCslToBibtexLoss,
+  trackCslToRisLoss,
+  type ConversionLoss
 };

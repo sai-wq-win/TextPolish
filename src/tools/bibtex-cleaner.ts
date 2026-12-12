@@ -91,6 +91,9 @@ export const bibtexCleanerTool: Tool = {
     const applySentenceCase = Boolean(options.values.applySentenceCase);
     const reportKeyConflicts = Boolean(options.values.reportKeyConflicts);
 
+    // Detect key conflicts on ORIGINAL parsed entries BEFORE any renaming masks them
+    const keyConflictWarnings = reportKeyConflicts ? detectKeyConflicts(parsed) : [];
+
     const seenKeys = new Set<string>();
     const unique: BibEntry[] = [];
     const removedLog: string[] = [];
@@ -172,8 +175,6 @@ export const bibtexCleanerTool: Tool = {
     const missingKeyFields = unique.filter(
       e => !e.fields.has('author') || !e.fields.has('title') || !e.fields.has('year')
     );
-
-    const keyConflictWarnings = reportKeyConflicts ? detectKeyConflicts(unique) : [];
 
     const header = [
       ...file.strings.map(def => `@string{${def.name} = ${def.expression}}`),

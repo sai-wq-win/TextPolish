@@ -299,12 +299,65 @@ export function findProtectedSegments(title: string): Array<{ start: number; end
 }
 
 /**
- * Applies sentence case to a title while preserving brace-protected segments.
- * Protected segments (e.g., {NASA}, {XPS}, {SnO2}) are left unchanged.
+ * Finds LaTeX command segments (e.g., \emph{...}, \textbf{...}, \textit{...}, \url{...})
+ * that should not be case-modified.
+ */
+function findLatexCommandSegments(title: string): Array<{ start: number; end: number; text: string }> {
+  const segments: Array<{ start: number; end: number; text: string }> = [];
+  const latexCommandRegex = /\\(?:emph|textbf|textit|textsc|textrm|texttt|textsf|url|href|doi|cite|ref|label|footnote|footnotemark|footnotetext|parencite|textcite|autocite|Cite|TextCite)\s*\{/g;
+  
+  let match;
+  while ((match = latexCommandRegex.exec(title)) !== null) {
+    const start = match.index;
+    // Find the matching closing brace
+    let depth = 0;
+    let end = -1;
+    for (let i = match.index + match[0].length - 1; i < title.length; i++) {
+      const ch = title[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          end = i + 1;
+          break;
+        }
+      }
+    }
+    if (end > start) {
+      segments.push({ start, end, text: title.slice(start, end) });
+    }
+  }
+  return segments;
+}
+
+/**
+ * Applies sentence case to a title while preserving:
+ * - Brace-protected segments (e.g., {NASA}, {XPS}, {SnO2})
+ * - LaTeX commands (e.g., \emph{...}, \textbf{...}, \url{...})
+ * Protected segments are left unchanged.
  */
 export function applySentenceCaseWithProtection(title: string): string {
-  const protectedSegments = findProtectedSegments(title);
-  if (protectedSegments.length === 0) {
+  const braceProtected = findProtectedSegments(title);
+  const latexProtected = findLatexCommandSegments(title);
+  
+  // Merge and sort all protected segments by start position
+  const allProtected = [...braceProtected, ...latexProtected]
+    .sort((a, b) => a.start - b.start);
+  
+  // Merge overlapping segments
+  const merged: Array<{ start: number; end: number; text: string }> = [];
+  for (const seg of allProtected) {
+    if (merged.length === 0 || seg.start >= merged[merged.length - 1].end) {
+      merged.push(seg);
+    } else {
+      // Overlapping - extend the previous segment
+      const last = merged[merged.length - 1];
+      last.end = Math.max(last.end, seg.end);
+      last.text = title.slice(last.start, last.end);
+    }
+  }
+
+  if (merged.length === 0) {
     // No protection needed, apply standard sentence case
     return title.charAt(0).toUpperCase() + title.slice(1).toLowerCase();
   }
@@ -312,7 +365,7 @@ export function applySentenceCaseWithProtection(title: string): string {
   let result = '';
   let lastEnd = 0;
 
-  for (const seg of protectedSegments) {
+  for (const seg of merged) {
     // Process unprotected text before this segment
     const before = title.slice(lastEnd, seg.start);
     if (before) {
@@ -341,6 +394,7 @@ export function applySentenceCaseWithProtection(title: string): string {
  * Normalizes page ranges in a BibTeX entry's pages field.
  * Converts hyphens to en-dashes (--), expands shorthand ranges (e.g., 112-8 → 112--118),
  * and detects reversed or suspicious ranges.
+ * Does NOT modify article numbers, eLocators, DOI values or non-page fields.
  * Returns { normalized: string; warnings: string[] }.
  */
 export function normalizePageRange(pages: string): { normalized: string; warnings: string[] } {
@@ -354,25 +408,40 @@ export function normalizePageRange(pages: string): { normalized: string; warning
   for (const part of parts) {
     if (!part) continue;
 
+    // Check for article number / eLocator patterns (e.g., "12345", "e12345", "S123", "A123")
+    // These are typically longer numbers or alphanumeric identifiers, not page ranges
+    const articleNumberMatch = part.match(/^(?:e|E|S|A|L)?\d{5,}$/);
+    if (articleNumberMatch) {
+      processedParts.push(part);
+      continue;
+    }
+
     // Check for en-dash or hyphen as range separator
     const rangeMatch = part.match(/^(\d+)\s*[–-]\s*(\d+)$/);
     if (rangeMatch) {
       const start = parseInt(rangeMatch[1], 10);
       const end = parseInt(rangeMatch[2], 10);
+      const startStr = String(start);
+      const endStr = String(end);
+      // Shorthand: end has fewer digits than start (e.g., 112-8, 112-18)
+      const isShorthand = endStr.length < startStr.length;
 
-      if (start > end) {
-        warnings.push(`Reversed page range: ${part} (start > end)`);
-        // Keep original but normalize separator
-        processedParts.push(`${start}--${end}`);
-      } else if (end < 100 && start > 100 && end < start % 100) {
-        // Likely shorthand like 112-8 (meaning 112-118)
-        const expandedEnd = start - (start % 100) + end;
-        if (expandedEnd >= start && expandedEnd < start + 100) {
+      if (isShorthand) {
+        // Likely shorthand like 112-8 (meaning 112-118) or 112-18 (meaning 112-118)
+        // Expansion: take the common prefix from start, append end
+        // e.g., 112-8 → "11" + "8" = 118; 112-18 → "1" + "18" = 118
+        const prefixLen = startStr.length - endStr.length;
+        const expandedEnd = parseInt(startStr.slice(0, prefixLen) + endStr, 10);
+        if (expandedEnd >= start && expandedEnd < start + Math.pow(10, endStr.length)) {
           processedParts.push(`${start}--${expandedEnd}`);
         } else {
           processedParts.push(`${start}--${end}`);
           warnings.push(`Ambiguous shorthand range: ${part}, kept as-is`);
         }
+      } else if (start > end) {
+        warnings.push(`Reversed page range: ${part} (start > end)`);
+        // Keep original but normalize separator
+        processedParts.push(`${start}--${end}`);
       } else {
         processedParts.push(`${start}--${end}`);
       }

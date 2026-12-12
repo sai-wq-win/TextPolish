@@ -84,3 +84,122 @@ describe('BibTeX cleaner data integrity (regressions)', () => {
     expect(out).toContain('journal = latej');
   });
 });
+
+describe('BibTeX cleaner new features', () => {
+  async function cleanWithOptions(bib: string, options: Record<string, boolean> = {}): Promise<{ out: string; preview: string }> {
+    const res = await bibtexCleanerTool.run([new File([bib], 'refs.bib')], { values: options });
+    return { out: await res.outputs[0].blob.text(), preview: res.previewText };
+  }
+
+  it('protects brace-wrapped terms in titles from case modification', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={Study of {NASA} and {XPS}}, year=2020}',
+      { protectTitleCase: true, applySentenceCase: true }
+    );
+    expect(out).toContain('title = {Study of {NASA} and {XPS}}');
+  });
+
+  it('applies sentence case to unprotected text while preserving brace-wrapped terms', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={STUDY OF {NASA} AND {XPS} METHODS}, year=2020}',
+      { protectTitleCase: true, applySentenceCase: true }
+    );
+    expect(out).toContain('title = {Study of {NASA} and {XPS} methods}');
+  });
+
+  it('preserves nested braces and escaped characters', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={Café {M}ünchen with {NASA} data}, year=2020}',
+      { protectTitleCase: true, applySentenceCase: true }
+    );
+    expect(out).toContain('title = {Café {M}ünchen with {NASA} data}');
+  });
+
+  it('preserves LaTeX commands in titles when applying sentence case', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={\\emph{Important} {NASA} study}, year=2020}',
+      { protectTitleCase: true, applySentenceCase: true }
+    );
+    expect(out).toContain('title = {\\emph{Important} {NASA} study}');
+  });
+
+  it('normalizes page ranges: hyphens to en-dashes', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={T}, year=2020, pages={45-67}}',
+      { normalizePageRanges: true }
+    );
+    expect(out).toContain('pages = {45--67}');
+  });
+
+  it('normalizes page ranges: expands shorthand (112-8 → 112--118)', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={T}, year=2020, pages={112-8}}',
+      { normalizePageRanges: true }
+    );
+    expect(out).toContain('pages = {112--118}');
+  });
+
+  it('detects reversed page ranges', async () => {
+    const { preview } = await cleanWithOptions(
+      '@article{a1, author={A}, title={T}, year=2020, pages={67-45}}',
+      { normalizePageRanges: true }
+    );
+    expect(preview).toContain('Reversed page range');
+  });
+
+  it('does not modify article numbers or eLocators', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={T}, year=2020, pages={12345}}',
+      { normalizePageRanges: true }
+    );
+    expect(out).toContain('pages = {12345}');
+  });
+
+  it('does not modify alphanumeric article identifiers', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={T}, year=2020, pages={e12345}}',
+      { normalizePageRanges: true }
+    );
+    expect(out).toContain('pages = {e12345}');
+  });
+
+  it('reports key conflicts on original entries before renaming', async () => {
+    // Case-insensitive conflict: 'dup' and 'DUP'
+    const { preview } = await cleanWithOptions(
+      '@article{dup, author={X}, title={T1}, year={2000}}\n@article{DUP, author={Y}, title={T2}, year={2001}}',
+      { reportKeyConflicts: true }
+    );
+    expect(preview).toContain('Case-insensitive key conflict: dup, DUP');
+  });
+
+  it('detects suspicious key patterns before renaming', async () => {
+    const { preview } = await cleanWithOptions(
+      '@article{smith2024, author={Smith}, title={T1}, year={2024}}\n@article{smith2024a, author={Smith}, title={T2}, year={2024}}',
+      { reportKeyConflicts: true }
+    );
+    expect(preview).toContain('Potentially related keys: smith2024, smith2024a');
+  });
+
+  it('is idempotent: running twice produces same result', async () => {
+    const bib = '@article{a1, author={A}, title={STUDY OF {NASA} DATA}, year=2020, pages={112-8}';
+    const { out: out1 } = await cleanWithOptions(bib, { protectTitleCase: true, applySentenceCase: true, normalizePageRanges: true });
+    const { out: out2 } = await cleanWithOptions(out1, { protectTitleCase: true, applySentenceCase: true, normalizePageRanges: true });
+    expect(out1).toBe(out2);
+  });
+
+  it('preserves @string, @preamble, @comment blocks with new options', async () => {
+    const bib = '@string{jcp = {J. Chem. Phys.}}\n@preamble{"\\\\newcommand{\\\\noop}[1]{}"}\n@comment{test}\n@article{a, author={A}, title={T}, year=2020}';
+    const { out } = await cleanWithOptions(bib, { protectTitleCase: true, applySentenceCase: true, normalizePageRanges: true });
+    expect(out).toContain('@string{jcp = {J. Chem. Phys.}}');
+    expect(out).toContain('@preamble');
+    expect(out).toContain('@comment');
+  });
+
+  it('preserves unknown fields', async () => {
+    const { out } = await cleanWithOptions(
+      '@article{a1, author={A}, title={T}, year=2020, customfield={custom value}}',
+      { protectTitleCase: true }
+    );
+    expect(out).toContain('customfield = {custom value}');
+  });
+});
