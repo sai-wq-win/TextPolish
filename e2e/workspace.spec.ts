@@ -67,7 +67,7 @@ test('supports all 7 languages, persists choice, switches Arabic to RTL, and tra
   await page.locator('header select[data-lang-select]').selectOption('en');
 });
 
-test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-text on text & scanned PDFs', async ({ page }) => {
+test('runs real Origin tools, stages output, and verifies PDF text extraction honestly', async ({ page }) => {
   const externalRequests: string[] = [];
   page.on('request', req => {
     const url = req.url();
@@ -106,6 +106,9 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
   await expect(page.locator('#panel')).toBeVisible();
   await expect(page.locator('#panel-preview')).toContainText('Smith, J.');
   await page.locator('#panel-close').click();
+
+  // Start a fresh Origin session so the PDF checks have a single unambiguous input.
+  await page.goto('');
 
   // Extract selectable text lines from PDF including inline superscript
   const docSuper = await PDFDocument.create();
@@ -148,7 +151,7 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
 test('supports keyboard navigation for command palette, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
   await page.goto('');
 
-  // Open command palette with keyboard shortcut and switch view via Enter.
+  // Open the command palette and launch a tool without leaving Origin.
   await page.keyboard.press('Control+k');
   await expect(page.locator('#palette')).toBeVisible();
   await page.locator('#palette-input').fill('Count words');
