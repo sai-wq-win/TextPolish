@@ -1675,10 +1675,10 @@ if (originRootEl) {
       if (toolEnabled(tool, getSelectedFiles())) {
         void runToolById(toolId);
       } else {
-        highlightedToolId = toolId;
-        setView('tools');
-        renderTools();
+        // Keep the user in Origin; ask for a compatible file instead of switching
+        // to the hidden legacy workbench.
         showToast(t('tools.addFileToStart'));
+        document.querySelector<HTMLInputElement>('[data-origin-file-input]')?.click();
       }
     }
   });
