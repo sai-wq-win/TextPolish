@@ -52,8 +52,6 @@ export const zhCN: TranslationDict = {
   'origin.footer.comingSoon': '即将推出',
   'origin.workspace.aria': '工具工作区',
   'origin.workspace.allTools': '所有工具',
-  'origin.workspace.copy': '复制',
-  'origin.workspace.download': '下载',
   'origin.workspace.tabsAria': '工作区面板',
   'origin.workspace.controls': '控制',
   'origin.workspace.result': '结果',

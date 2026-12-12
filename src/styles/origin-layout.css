@@ -453,7 +453,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 9px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .origin-app .specimen-caption {
@@ -581,7 +581,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   text-align: start;
 }
 
-.origin-app .find input::placeholder { color: var(--faint); }
+.origin-app .find input::placeholder { color: var(--muted); }
 .origin-app .find svg { color: var(--muted); flex: 0 0 auto; }
 
 .origin-app kbd {
@@ -872,7 +872,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .origin-app .footer-col {
@@ -886,7 +886,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 500 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--faint);
+  color: var(--muted);
   margin: 0 0 7px;
 }
 
@@ -920,7 +920,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   font: 10px var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--faint);
+  color: var(--muted);
   padding-top: 6px;
 }
 
@@ -943,7 +943,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   cursor: pointer;
 }
 
-.origin-app #footerTagCloud button span { color: var(--faint); font-size: 9px; }
+.origin-app #footerTagCloud button span { color: var(--muted); font-size: 9px; }
 
 .origin-app #footerTagCloud button:hover {
   border-color: var(--blue);
@@ -956,7 +956,7 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   gap: 20px;
   flex-wrap: wrap;
   padding-top: 20px;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -1067,8 +1067,6 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-.origin-app .ws-actions { display: flex; gap: 8px; }
 
 .origin-app .studio-tabs {
   display: none;
@@ -1371,13 +1369,17 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   .origin-app .top,
   .origin-app .origin-main,
   .origin-app .site-footer { padding-inline: 18px; }
+  .origin-app .top { flex-wrap: wrap; row-gap: 10px; }
   .origin-app .drop { padding: 30px 24px; min-height: 280px; }
   .origin-app #dropIn h2 { font-size: 34px; }
-  .origin-app .ws-actions .btn-spatial { padding: 7px 11px; }
   .origin-app #studioDesc,
   .origin-app .ws-top .io,
   .origin-app .io,
   .origin-app .pick .io { display: none; }
+}
+
+@media (max-width: 380px) {
+  .origin-app .top-r { flex-wrap: wrap; max-width: 100%; }
 }
 
 @media (max-width: 560px) {
@@ -1500,7 +1502,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   cursor: pointer;
 }
 .origin-app .footer-tag-cloud button span {
-  color: var(--faint);
+  color: var(--muted);
   font-size: 9px;
 }
 .origin-app .footer-tag-cloud button:hover {
@@ -1605,4 +1607,53 @@ body.origin-shell-active .panel .btn-primary {
   background: var(--blue);
   border-color: var(--blue);
   color: #fff;
+}
+
+/* Origin-mode studio panel on small screens: full-viewport sheet (matching
+   the desktop Origin sheet) instead of the classic 88svh bottom sheet. */
+@media (max-width: 768px) {
+  body.origin-shell-active .panel {
+    top: 0;
+    bottom: 0;
+    max-height: none;
+    border-top: 0;
+    border-radius: 0;
+  }
+
+  body.origin-shell-active .panel-body--split {
+    padding: 16px;
+  }
+}
+
+/* Touch targets: Origin controls that are dense at pointer-fine sizes. */
+@media (pointer: coarse) {
+  .origin-app .net,
+  .origin-app .ghost,
+  .origin-app .shell-toggle {
+    min-height: 44px;
+  }
+
+  .origin-app .theme-switch button {
+    min-height: 44px;
+  }
+
+  body.origin-shell-active .panel .preview-tab-btn,
+  body.origin-shell-active .panel .reorder-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .origin-app .btn-spatial {
+    min-height: 44px;
+  }
+
+  .origin-app .specimen-actions > button:not(.btn-spatial) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .origin-app .preview-tools button {
+    min-width: 44px;
+    height: 44px;
+  }
 }

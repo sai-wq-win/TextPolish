@@ -599,6 +599,8 @@ function applyShellMode(mode: ShellMode, opts: { focus?: boolean; persist?: bool
   }
   shellFrameEl.inert = originActive;
   if (mobileTabbarEl) mobileTabbarEl.inert = originActive;
+  const originRootForInert = document.getElementById('origin-root');
+  if (originRootForInert) originRootForInert.inert = !originActive;
   const activeAfterToggle = document.activeElement;
   if (activeAfterToggle instanceof HTMLElement) {
     const originRootNow = document.getElementById('origin-root');

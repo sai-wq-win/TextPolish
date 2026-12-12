@@ -324,10 +324,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
           <button type="button" class="btn-spatial" data-origin-back><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg><span data-i18n="origin.workspace.allTools"></span></button>
           <div class="ws-title"><h2 data-origin-title></h2><p id="studioDesc" data-origin-desc></p></div>
           <span class="io" data-origin-io></span>
-          <div class="ws-actions">
-            <button type="button" class="btn-spatial" data-origin-copy disabled data-i18n="origin.workspace.copy"></button>
-            <button type="button" class="btn-spatial btn-spatial-primary" data-origin-download disabled data-i18n="origin.workspace.download"></button>
-          </div>
         </header>
         <div class="studio-tabs" role="tablist" data-i18n-aria-label="origin.workspace.tabsAria">
           <button type="button" role="tab" data-origin-tab="input" class="active" aria-selected="true" data-i18n="origin.workspace.controls"></button>

@@ -52,8 +52,6 @@ export const fr: TranslationDict = {
   'origin.footer.comingSoon': 'bientôt disponible',
   'origin.workspace.aria': 'Espace de travail de l’outil',
   'origin.workspace.allTools': 'Tous les outils',
-  'origin.workspace.copy': 'Copier',
-  'origin.workspace.download': 'Télécharger',
   'origin.workspace.tabsAria': 'Panneaux de l’espace de travail',
   'origin.workspace.controls': 'Contrôles',
   'origin.workspace.result': 'Résultat',

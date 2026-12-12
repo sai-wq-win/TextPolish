@@ -259,3 +259,100 @@ test('M4: staged output becomes visible in Origin and launches the next tool', a
   await expect(page.locator('#panel-title')).toContainText(/Count words/);
   await expect(page.locator('#export-btn')).toBeEnabled({ timeout: 30000 });
 });
+
+test('mobile Origin: header fits the viewport and the studio panel is a full-viewport sheet', async ({
+  page
+}) => {
+  // Header controls (theme switch, shell toggle, language select) stay fully
+  // on-screen with no horizontal overflow at narrow mobile widths.
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('app/');
+    await expect(page.locator('[data-origin-search]')).toBeVisible();
+
+    const fits = await page.evaluate(() => {
+      const top = document.querySelector('.origin-app .top');
+      const doc = document.documentElement;
+      return {
+        top: top ? top.scrollWidth <= top.clientWidth : false,
+        doc: doc.scrollWidth <= window.innerWidth
+      };
+    });
+    expect(fits.top, `header overflow at ${width}px`).toBe(true);
+    expect(fits.doc, `document overflow at ${width}px`).toBe(true);
+
+    for (const selector of [
+      '.origin-app select[data-lang-select]',
+      '[data-origin-shell-toggle]',
+      '.origin-app .theme-switch'
+    ]) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, `${selector} at ${width}px`).not.toBeNull();
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 2);
+      await expect(page.locator(selector)).toBeVisible();
+    }
+  }
+
+  // Panel geometry assertions run at 390px (the loop ends there).
+  await page.locator('[data-origin-file-input]').setInputFiles({
+    name: 'dirty.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('  hello   world  \n\nsecond   line  \n')
+  });
+  await expect(page.locator('[data-origin-drop-in] h2')).toContainText('dirty.txt');
+
+  await page.getByRole('button', { name: /^Clean text/ }).and(page.locator('button.row')).click();
+  await expect(page.locator('#panel')).toBeVisible();
+  await expect
+    .poll(
+      async () => {
+        const box = await page.locator('#panel').boundingBox();
+        return box ? `${Math.round(box.width)}x${Math.round(box.height)}` : 'none';
+      },
+      { timeout: 10000 }
+    )
+    .toBe('390x844');
+
+  const panelBox = await page.locator('#panel').boundingBox();
+  expect(panelBox).not.toBeNull();
+  expect(Math.abs((panelBox?.width ?? 0) - 390)).toBeLessThanOrEqual(2);
+  expect(Math.abs((panelBox?.height ?? 0) - 844)).toBeLessThanOrEqual(2);
+
+  const closeBox = await page.locator('#panel-close').boundingBox();
+  expect(closeBox).not.toBeNull();
+  expect(closeBox?.x).toBeGreaterThanOrEqual(0);
+  expect((closeBox?.x ?? 0) + (closeBox?.width ?? 0)).toBeLessThanOrEqual(392);
+
+  await page.locator('#panel-close').click();
+  await expect(page.locator('#panel')).toBeHidden();
+});
+
+test('hidden shell exposes exactly one h1 and one inert state per mode; language selects stay in sync', async ({
+  page
+}) => {
+  await page.goto('app/');
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
+  // The dead studio-skeleton actions are gone from the DOM.
+  await expect(page.locator('[data-origin-copy]')).toHaveCount(0);
+  await expect(page.locator('[data-origin-download]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(false);
+
+  const snapshotOrigin = await page.locator('body').ariaSnapshot();
+  expect((snapshotOrigin.match(/heading .*level=1/g) ?? []).length).toBe(1);
+
+  // Locale switch from Origin syncs every language select and its accessible name.
+  await page.locator('.origin-app select[data-lang-select]').selectOption('ja');
+  await expect(page.locator('#settings-lang-select')).toHaveValue('ja');
+  await expect(page.locator('#settings-lang-select')).toHaveAttribute('aria-label', '言語');
+  await page.locator('.origin-app select[data-lang-select]').selectOption('en');
+
+  await page.locator('[data-origin-shell-toggle]').click();
+  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('#origin-root')).toBeHidden();
+  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(true);
+  expect(await page.evaluate(() => document.querySelector('.shell-frame')?.inert)).toBe(false);
+
+  const snapshotClassic = await page.locator('body').ariaSnapshot();
+  expect((snapshotClassic.match(/heading .*level=1/g) ?? []).length).toBe(1);
+});
