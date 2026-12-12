@@ -51,8 +51,6 @@ export const en = {
   'origin.footer.comingSoon': 'coming soon',
   'origin.workspace.aria': 'Tool workspace',
   'origin.workspace.allTools': 'All tools',
-  'origin.workspace.copy': 'Copy',
-  'origin.workspace.download': 'Download',
   'origin.workspace.tabsAria': 'Workspace panels',
   'origin.workspace.controls': 'Controls',
   'origin.workspace.result': 'Result',

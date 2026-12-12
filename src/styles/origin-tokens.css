@@ -7,10 +7,10 @@
   --sheet: #fbfaf6;
   --ink: #1a1d2b;
   --ink-2: #454a5c;
-  --muted: #686d80;
+  --muted: #65697d;
   --line: #d3d2ca;
   --blue: #2b4fe0;
-  --pink: #ff4f9a;
+  --pink: #ec3f8a;
 
   /* Derived surfaces */
   --bg: var(--paper);

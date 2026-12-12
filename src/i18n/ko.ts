@@ -52,8 +52,6 @@ export const ko: TranslationDict = {
   'origin.footer.comingSoon': '곧 출시',
   'origin.workspace.aria': '도구 작업 공간',
   'origin.workspace.allTools': '모든 도구',
-  'origin.workspace.copy': '복사',
-  'origin.workspace.download': '다운로드',
   'origin.workspace.tabsAria': '작업 공간 패널',
   'origin.workspace.controls': '컨트롤',
   'origin.workspace.result': '결과',
