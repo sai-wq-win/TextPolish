@@ -10,7 +10,7 @@ async function buildSamplePdfBuffer(pageCount: number): Promise<Buffer> {
 }
 
 test('Origin is the only full-viewport workspace on both entry routes', async ({ page }) => {
-  for (const route of ['', '']) {
+  for (const route of ['', 'app/']) {
     await page.goto(route);
     await expect(page.locator('#origin-root')).toBeVisible();
     await expect(page.locator('[data-origin-search]')).toBeVisible();
@@ -250,17 +250,4 @@ test('legacy compatibility host stays inert and Origin exposes no dead studio ac
   await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
   expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(false);
   expect(await page.evaluate(() => document.querySelector('.shell-frame')?.inert)).toBe(true);
-});
-
-test('hidden Origin shell is inert in Classic mode and dead studio actions are absent', async ({ page }) => {
-  await page.goto('');
-  await expect(page.locator('[data-origin-search]')).toBeVisible();
-  await expect(page.locator('[data-origin-copy]')).toHaveCount(0);
-  await expect(page.locator('[data-origin-download]')).toHaveCount(0);
-  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(false);
-  await page.locator('[data-origin-shell-toggle]').click();
-  await expect(page.locator('#hero-title')).toBeVisible();
-  await expect(page.locator('#origin-root')).toBeHidden();
-  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(true);
-  expect(await page.evaluate(() => document.querySelector('.shell-frame')?.inert)).toBe(false);
 });
