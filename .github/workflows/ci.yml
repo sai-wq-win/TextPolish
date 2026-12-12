@@ -28,6 +28,8 @@ jobs:
 
       - name: Generate tool pages, type-check, and build
         run: npm run build
+        env:
+          VITE_BASE: /TextPolish/
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
