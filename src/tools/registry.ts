@@ -4,6 +4,7 @@ import { academicFormatterTool } from './academic-formatter';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
 import { bibtexCleanerTool } from './bibtex-cleaner';
+import { bibliographyConverterTool } from './bibliography-converter';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
@@ -45,6 +46,7 @@ const toolDefinitions: Tool[] = [
   pdfToTextTool,
   removePdfMetadataTool,
   bibtexCleanerTool,
+  bibliographyConverterTool,
   citationFormatterTool,
   referenceSorterTool,
   submissionPackTool,

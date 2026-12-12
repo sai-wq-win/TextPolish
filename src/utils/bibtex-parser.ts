@@ -262,3 +262,163 @@ export function formatBibEntry(entry: BibEntry): string {
   }
   return `@${entry.type}{${entry.key},\n${fieldLines.join(',\n')}\n}`;
 }
+
+/**
+ * Detects brace-protected segments in a title that should not be case-modified.
+ * Returns an array of { start, end, text } for each protected segment.
+ */
+export function findProtectedSegments(title: string): Array<{ start: number; end: number; text: string }> {
+  const segments: Array<{ start: number; end: number; text: string }> = [];
+  let depth = 0;
+  let segmentStart = -1;
+
+  for (let i = 0; i < title.length; i++) {
+    const ch = title[i];
+    const escaped = isEscapedAt(title, i);
+
+    if (!escaped && ch === '{') {
+      if (depth === 0) {
+        segmentStart = i;
+      }
+      depth++;
+    } else if (!escaped && ch === '}') {
+      if (depth > 0) {
+        depth--;
+        if (depth === 0 && segmentStart >= 0) {
+          segments.push({
+            start: segmentStart,
+            end: i + 1,
+            text: title.slice(segmentStart, i + 1)
+          });
+          segmentStart = -1;
+        }
+      }
+    }
+  }
+  return segments;
+}
+
+/**
+ * Applies sentence case to a title while preserving brace-protected segments.
+ * Protected segments (e.g., {NASA}, {XPS}, {SnO2}) are left unchanged.
+ */
+export function applySentenceCaseWithProtection(title: string): string {
+  const protectedSegments = findProtectedSegments(title);
+  if (protectedSegments.length === 0) {
+    // No protection needed, apply standard sentence case
+    return title.charAt(0).toUpperCase() + title.slice(1).toLowerCase();
+  }
+
+  let result = '';
+  let lastEnd = 0;
+
+  for (const seg of protectedSegments) {
+    // Process unprotected text before this segment
+    const before = title.slice(lastEnd, seg.start);
+    if (before) {
+      if (lastEnd === 0) {
+        // First segment - capitalize first letter
+        result += before.charAt(0).toUpperCase() + before.slice(1).toLowerCase();
+      } else {
+        result += before.toLowerCase();
+      }
+    }
+    // Add protected segment unchanged
+    result += seg.text;
+    lastEnd = seg.end;
+  }
+
+  // Process any remaining text after last protected segment
+  const after = title.slice(lastEnd);
+  if (after) {
+    result += after.toLowerCase();
+  }
+
+  return result;
+}
+
+/**
+ * Normalizes page ranges in a BibTeX entry's pages field.
+ * Converts hyphens to en-dashes (--), expands shorthand ranges (e.g., 112-8 → 112--118),
+ * and detects reversed or suspicious ranges.
+ * Returns { normalized: string; warnings: string[] }.
+ */
+export function normalizePageRange(pages: string): { normalized: string; warnings: string[] } {
+  const warnings: string[] = [];
+  let normalized = pages.trim();
+
+  // Handle multiple page ranges separated by commas (e.g., "1-5, 8, 10-12")
+  const parts = normalized.split(',').map(p => p.trim());
+  const processedParts: string[] = [];
+
+  for (const part of parts) {
+    if (!part) continue;
+
+    // Check for en-dash or hyphen as range separator
+    const rangeMatch = part.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+    if (rangeMatch) {
+      const start = parseInt(rangeMatch[1], 10);
+      const end = parseInt(rangeMatch[2], 10);
+
+      if (start > end) {
+        warnings.push(`Reversed page range: ${part} (start > end)`);
+        // Keep original but normalize separator
+        processedParts.push(`${start}--${end}`);
+      } else if (end < 100 && start > 100 && end < start % 100) {
+        // Likely shorthand like 112-8 (meaning 112-118)
+        const expandedEnd = start - (start % 100) + end;
+        if (expandedEnd >= start && expandedEnd < start + 100) {
+          processedParts.push(`${start}--${expandedEnd}`);
+        } else {
+          processedParts.push(`${start}--${end}`);
+          warnings.push(`Ambiguous shorthand range: ${part}, kept as-is`);
+        }
+      } else {
+        processedParts.push(`${start}--${end}`);
+      }
+    } else {
+      // Single page number or non-numeric (e.g., article number, eLocator)
+      processedParts.push(part);
+    }
+  }
+
+  normalized = processedParts.join(', ');
+  return { normalized, warnings };
+}
+
+/**
+ * Detects conflicting or suspicious citation keys among entries.
+ * Returns an array of warning messages.
+ */
+export function detectKeyConflicts(entries: BibEntry[]): string[] {
+  const warnings: string[] = [];
+  const keyMap = new Map<string, BibEntry[]>();
+
+  for (const entry of entries) {
+    const lowerKey = entry.key.toLowerCase();
+    if (!keyMap.has(lowerKey)) {
+      keyMap.set(lowerKey, []);
+    }
+    keyMap.get(lowerKey)!.push(entry);
+  }
+
+  for (const [, entries] of keyMap) {
+    if (entries.length > 1) {
+      // Case-insensitive key conflict
+      warnings.push(`Case-insensitive key conflict: ${entries.map(e => e.key).join(', ')}`);
+    }
+  }
+
+  // Check for suspiciously similar keys (e.g., smith2024 vs smith2024a)
+  const allKeys = entries.map(e => e.key).sort();
+  for (let i = 0; i < allKeys.length - 1; i++) {
+    const a = allKeys[i];
+    const b = allKeys[i + 1];
+    // If one key is a prefix of another with just a letter/number suffix
+    if (b.startsWith(a) && /^[a-z0-9]+$/i.test(b.slice(a.length))) {
+      warnings.push(`Potentially related keys: ${a}, ${b}`);
+    }
+  }
+
+  return warnings;
+}

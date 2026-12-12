@@ -36,8 +36,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.researchCitations.desc',
     label: 'Research & Citations',
     shortLabel: 'Research & Citations',
-    description: 'BibTeX cleanup, reference formatting in five styles, and list sorting.',
-    toolIds: ['bibtex-cleaner', 'citation-formatter', 'reference-sorter']
+    description: 'BibTeX cleanup, reference formatting in five styles, list sorting, and format conversion.',
+    toolIds: ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter']
   },
   {
     id: 'documents-pdfs',
@@ -118,6 +118,7 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'pdf-to-text': ['PDF'],
   'remove-pdf-metadata': ['PDF'],
   'bibtex-cleaner': ['BIB'],
+  'bibliography-converter': ['BIB', 'RIS', 'JSON'],
   'citation-formatter': ['BIB', 'TXT', 'MD', 'Paste'],
   'reference-sorter': ['TXT', 'MD', 'DOCX', 'BIB'],
   'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX'],
