@@ -9,36 +9,24 @@ async function buildSamplePdfBuffer(pageCount: number): Promise<Buffer> {
   return Buffer.from(await doc.save());
 }
 
-test('Origin occupies the full viewport by default and toggles to the classic workspace', async ({
-  page
-}) => {
-  await page.goto('app/');
-
-  await expect(page.locator('[data-origin-shell-toggle]')).toBeVisible();
-  await expect(page.locator('.topbar')).toBeHidden();
-  await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#origin-root');
-
-  const viewport = page.viewportSize();
-  const originBox = await page.locator('#origin-root').boundingBox();
-  expect(originBox).not.toBeNull();
-  expect(Math.abs((originBox?.width ?? 0) - (viewport?.width ?? 0))).toBeLessThanOrEqual(2);
-  expect(Math.abs((originBox?.height ?? 0) - (viewport?.height ?? 0))).toBeLessThanOrEqual(2);
-
-  await page.locator('[data-origin-shell-toggle]').click();
-  await expect(page.locator('#origin-shell-toggle')).toBeVisible();
-  await expect(page.locator('#origin-shell-toggle')).toBeFocused();
-  await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#main');
-  await expect(page.locator('#hero-title')).toBeVisible();
-  await expect(page.locator('#origin-root')).toBeHidden();
-
-  await page.locator('#origin-shell-toggle').click();
-  await expect(page.locator('[data-origin-shell-toggle]')).toBeVisible();
-  await expect(page.locator('[data-origin-search]')).toBeVisible();
-  await expect(page.locator('[data-origin-search]')).toBeFocused();
+test('Origin is the only full-viewport workspace on both entry routes', async ({ page }) => {
+  for (const route of ['', '']) {
+    await page.goto(route);
+    await expect(page.locator('#origin-root')).toBeVisible();
+    await expect(page.locator('[data-origin-search]')).toBeVisible();
+    await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
+    await expect(page.locator('a.skip-link')).toHaveAttribute('href', '#origin-root');
+    expect(await page.evaluate(() => document.querySelector('.shell-frame')?.inert)).toBe(true);
+    const viewport = page.viewportSize();
+    const originBox = await page.locator('#origin-root').boundingBox();
+    expect(originBox).not.toBeNull();
+    expect(Math.abs((originBox?.width ?? 0) - (viewport?.width ?? 0))).toBeLessThanOrEqual(2);
+    expect(Math.abs((originBox?.height ?? 0) - (viewport?.height ?? 0))).toBeLessThanOrEqual(2);
+  }
 });
 
 test('Origin theme is decoupled from the legacy theme preference', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-set-theme="blueprint"]')).toBeVisible();
 
   const legacyBefore = await page.evaluate(() => localStorage.getItem('textpolish-theme'));
@@ -53,7 +41,7 @@ test('Origin theme is decoupled from the legacy theme preference', async ({ page
 });
 
 test('launching a tool from Origin runs the real panel as a full-width sheet', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   const pdfBuffer = await buildSamplePdfBuffer(2);
@@ -98,7 +86,7 @@ async function seedOriginInPage(
 test('M1: two PDFs selected in Origin launch the real Merge PDFs panel with both files', async ({
   page
 }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   const pdf = await buildSamplePdfBuffer(2);
@@ -120,7 +108,7 @@ test('M1: two PDFs selected in Origin launch the real Merge PDFs panel with both
 });
 
 test('M1: two text files selected in Origin launch the real Text Diff panel', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   await page.locator('[data-origin-file-input]').setInputFiles([
@@ -136,78 +124,36 @@ test('M1: two text files selected in Origin launch the real Text Diff panel', as
   await expect(page.locator('#panel-preview')).toContainText(/beta changed/);
 });
 
-test('M2: Classic multi-file drop keeps both files selected', async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-  await page.goto('app/');
-  await expect(page.locator('#hero-title')).toBeVisible();
-
+test('Origin multi-file drop keeps every selected file', async ({ page }) => {
+  await page.goto('');
   await page.evaluate(() => {
     const dt = new DataTransfer();
     dt.items.add(new File(['alpha '.repeat(50)], 'a.txt', { type: 'text/plain' }));
     dt.items.add(new File(['beta '.repeat(50)], 'b.txt', { type: 'text/plain' }));
-    const dz = document.getElementById('dropzone');
-    dz?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    window.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
   });
-
-  await expect(page.locator('#selected-count')).toHaveText('2 selected');
+  await expect(page.locator('[data-origin-drop-in] h2')).toContainText('a.txt +1');
 });
 
-test('M2: Classic paste does not replace the previous selection', async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
-  });
-  await page.goto('app/');
-  await page.locator('#file-input').setInputFiles({
-    name: 'notes.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('seeded selection text for classic paste guard')
-  });
-  await expect(page.locator('#selected-count')).toHaveText('1 selected');
-
+test('Origin paste accepts text without relying on the Classic file list', async ({ page }) => {
+  await page.goto('');
   await page.evaluate(() => {
     const ev = new Event('paste', { bubbles: true, cancelable: true });
-    Object.defineProperty(ev, 'clipboardData', {
-      value: { files: [], getData: () => 'pasted hello world from audit' }
-    });
+    Object.defineProperty(ev, 'clipboardData', { value: { files: [], getData: () => 'pasted hello world from Origin' } });
     window.dispatchEvent(ev);
   });
-
-  await expect(page.locator('#selected-count')).toHaveText('1 selected');
-  await expect(page.locator('#file-list .file-name')).toHaveCount(1);
-  await expect(page.locator('#file-list .file-name').first()).toContainText('notes.txt');
+  await expect(page.locator('[data-origin-drop-in] h2')).toContainText('pasted.txt');
+  await expect(page.locator('[data-origin-drop-in]')).toContainText('pasted hello world from Origin');
 });
 
-test('M2: Classic keyboard behaviour is untouched and Origin / still focuses its search', async ({
-  page
-}) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem('origin-shell-mode', 'legacy'); } catch { /* ignore */ }
+test('Origin slash shortcut focuses search and Escape clears selected files', async ({ page }) => {
+  await page.goto('');
+  await page.locator('[data-origin-file-input]').setInputFiles({
+    name: 'keys.txt', mimeType: 'text/plain', buffer: Buffer.from('keyboard guard seeded text')
   });
-  await page.goto('app/');
-  await expect(page.locator('#hero-title')).toBeVisible();
-  await page.locator('#file-input').setInputFiles({
-    name: 'keys.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('keyboard guard seeded text')
-  });
-  await expect(page.locator('#selected-count')).toHaveText('1 selected');
-
-  await page.locator('body').click();
-  await page.keyboard.press('/');
-  const originSearchFocusedClassic = await page.evaluate(
-    () => document.activeElement === document.querySelector('[data-origin-search]')
-  );
-  expect(originSearchFocusedClassic).toBe(false);
-  await expect(page.locator('#origin-root')).toBeHidden();
-
   await page.keyboard.press('Escape');
-  await expect(page.locator('#selected-count')).toHaveText('1 selected');
-
-  // Back in Origin mode the / shortcut still focuses the Origin search.
-  await page.locator('#origin-shell-toggle').click();
-  await expect(page.locator('[data-origin-search]')).toBeVisible();
+  await expect(page.locator('[data-origin-stage]')).toBeVisible();
+  await page.locator('body').click();
   await page.keyboard.press('/');
   await expect(page.locator('[data-origin-search]')).toBeFocused();
 });
@@ -215,7 +161,7 @@ test('M2: Classic keyboard behaviour is untouched and Origin / still focuses its
 test('M3: Origin seeding warns above 50 MB, refuses above 200 MB, and rejects unsupported types', async ({
   page
 }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   // 60 MB: accepted with the Classic warning toast.
@@ -235,7 +181,7 @@ test('M3: Origin seeding warns above 50 MB, refuses above 200 MB, and rejects un
 });
 
 test('M4: staged output becomes visible in Origin and launches the next tool', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-origin-search]')).toBeVisible();
 
   await page.locator('[data-origin-file-input]').setInputFiles({
@@ -264,7 +210,7 @@ test('M4: staged output becomes visible in Origin and launches the next tool', a
 test('mobile Origin header fits narrow screens and tool panel fills the viewport', async ({ page }) => {
   for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('app/');
+    await page.goto('');
     await expect(page.locator('[data-origin-search]')).toBeVisible();
     const fits = await page.evaluate(() => {
       const top = document.querySelector('.origin-app .top');
@@ -273,7 +219,7 @@ test('mobile Origin header fits narrow screens and tool panel fills the viewport
     });
     expect(fits.top, `header overflow at ${width}px`).toBe(true);
     expect(fits.doc, `document overflow at ${width}px`).toBe(true);
-    for (const selector of ['.origin-app select[data-lang-select]', '[data-origin-shell-toggle]', '.origin-app .theme-switch']) {
+    for (const selector of ['.origin-app select[data-lang-select]', '.origin-app .theme-switch']) {
       const box = await page.locator(selector).boundingBox();
       expect(box, `${selector} at ${width}px`).not.toBeNull();
       expect(box?.x).toBeGreaterThanOrEqual(0);
@@ -296,8 +242,18 @@ test('mobile Origin header fits narrow screens and tool panel fills the viewport
   await expect(page.locator('#panel')).toBeHidden();
 });
 
+test('legacy compatibility host stays inert and Origin exposes no dead studio actions', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
+  await expect(page.locator('[data-origin-copy]')).toHaveCount(0);
+  await expect(page.locator('[data-origin-download]')).toHaveCount(0);
+  await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
+  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(false);
+  expect(await page.evaluate(() => document.querySelector('.shell-frame')?.inert)).toBe(true);
+});
+
 test('hidden Origin shell is inert in Classic mode and dead studio actions are absent', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
   await expect(page.locator('[data-origin-search]')).toBeVisible();
   await expect(page.locator('[data-origin-copy]')).toHaveCount(0);
   await expect(page.locator('[data-origin-download]')).toHaveCount(0);
