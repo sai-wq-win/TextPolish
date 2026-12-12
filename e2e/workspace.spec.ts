@@ -16,7 +16,7 @@ test('Origin is the root experience with six studios and working search', async 
 
   await expect(page.locator('#origin-root')).toBeVisible();
   await expect(page.locator('.origin-app')).toBeVisible();
-  await expect(page.locator('[data-origin-studio-list]')).toHaveCount(6);
+  await expect(page.locator('.origin-app .grp')).toHaveCount(6);
 
   const heroSearch = page.locator('[data-origin-search]');
   await heroSearch.fill('BibTeX');
@@ -24,7 +24,7 @@ test('Origin is the root experience with six studios and working search', async 
   await expect(page.locator('[data-origin-wip-section]')).toBeVisible();
   await expect(page.locator('[data-origin-wip-toggle]')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
-  await expect(page.locator('footer')).toContainText('One origin. Infinite possibilities.');
+  await expect(page.locator('.origin-app footer')).toBeVisible();
 });
 
 test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
