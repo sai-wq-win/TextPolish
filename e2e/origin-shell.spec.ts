@@ -259,3 +259,52 @@ test('M4: staged output becomes visible in Origin and launches the next tool', a
   await expect(page.locator('#panel-title')).toContainText(/Count words/);
   await expect(page.locator('#export-btn')).toBeEnabled({ timeout: 30000 });
 });
+
+
+test('mobile Origin header fits narrow screens and tool panel fills the viewport', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('app/');
+    await expect(page.locator('[data-origin-search]')).toBeVisible();
+    const fits = await page.evaluate(() => {
+      const top = document.querySelector('.origin-app .top');
+      return { top: top ? top.scrollWidth <= top.clientWidth : false,
+        doc: document.documentElement.scrollWidth <= window.innerWidth };
+    });
+    expect(fits.top, `header overflow at ${width}px`).toBe(true);
+    expect(fits.doc, `document overflow at ${width}px`).toBe(true);
+    for (const selector of ['.origin-app select[data-lang-select]', '[data-origin-shell-toggle]', '.origin-app .theme-switch']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, `${selector} at ${width}px`).not.toBeNull();
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 2);
+      await expect(page.locator(selector)).toBeVisible();
+    }
+  }
+  await page.locator('[data-origin-file-input]').setInputFiles({
+    name: 'dirty.txt', mimeType: 'text/plain',
+    buffer: Buffer.from('  hello   world  \\n\\nsecond   line  \\n')
+  });
+  await expect(page.locator('[data-origin-drop-in] h2')).toContainText('dirty.txt');
+  await page.getByRole('button', { name: /^Clean text/ }).and(page.locator('button.row')).click();
+  await expect(page.locator('#panel')).toBeVisible();
+  await expect.poll(async () => {
+    const box = await page.locator('#panel').boundingBox();
+    return box ? `${Math.round(box.width)}x${Math.round(box.height)}` : 'none';
+  }, { timeout: 10000 }).toBe('390x844');
+  await page.locator('#panel-close').click();
+  await expect(page.locator('#panel')).toBeHidden();
+});
+
+test('hidden Origin shell is inert in Classic mode and dead studio actions are absent', async ({ page }) => {
+  await page.goto('app/');
+  await expect(page.locator('[data-origin-search]')).toBeVisible();
+  await expect(page.locator('[data-origin-copy]')).toHaveCount(0);
+  await expect(page.locator('[data-origin-download]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(false);
+  await page.locator('[data-origin-shell-toggle]').click();
+  await expect(page.locator('#hero-title')).toBeVisible();
+  await expect(page.locator('#origin-root')).toBeHidden();
+  expect(await page.evaluate(() => document.getElementById('origin-root')?.inert)).toBe(true);
+  expect(await page.evaluate(() => document.querySelector('.shell-frame')?.inert)).toBe(false);
+});
