@@ -110,7 +110,7 @@ test.describe('Universal Live Document Preview System', () => {
     const artifactSelect = page.locator('.preview-artifact-select');
     await expect(artifactSelect).toBeVisible({ timeout: 10_000 });
     await expect(artifactSelect.locator('option')).toHaveCount(2);
-    await expect(page.locator('#panel-preview-stage .preview-visual-mount canvas.pdf-page-canvas')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#panel-preview-stage .preview-visual-mount canvas.pdf-page-canvas').first()).toBeVisible({ timeout: 15_000 });
     await page.locator('#panel-close').click();
 
     expect(externalRequests).toEqual([]);
