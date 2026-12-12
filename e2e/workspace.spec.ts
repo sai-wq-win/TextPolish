@@ -45,7 +45,7 @@ test('dashboard hero search, 6 workspace cards, recently used strip, and favouri
 });
 
 test('supports all 7 languages, persists choice, switches Arabic to RTL, and translates static tool pages', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
   const langSelect = page.locator('.topbar select[data-lang-select]');
 
   const cases: Array<{ code: string; dir: 'ltr' | 'rtl'; expectedHeading: string }> = [
@@ -160,7 +160,7 @@ test('runs guided workflows, stages cleaned BibTeX output, and verifies pdf-to-t
 });
 
 test('supports keyboard navigation for command palette, shortcuts dialog, and mobile LTR/RTL layouts', async ({ page }) => {
-  await page.goto('app/');
+  await page.goto('');
 
   // Open command palette with keyboard shortcut and switch view via Enter.
   await page.keyboard.press('Control+k');
@@ -184,7 +184,7 @@ test('supports keyboard navigation for command palette, shortcuts dialog, and mo
   );
   expect(overflow).toBe(false);
 
-  await page.goto('app/');
+  await page.goto('');
   await page.locator('.topbar select[data-lang-select]').selectOption('ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   overflow = await page.evaluate(
