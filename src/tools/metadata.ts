@@ -714,6 +714,33 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Are custom templates saved across sessions?', a: 'Yes. Imported blueprints persist in browser localStorage on your device only.' }
     ],
     relatedIds: ['academic-formatter', 'resume-studio', 'cover-letter-studio']
+  },
+  {
+    id: 'bibliography-converter',
+    slug: 'bibliography-converter',
+    name: 'Bibliography format converter',
+    audience: 'researchers',
+    audiences: ['researchers', 'students'],
+    shortDesc: 'Convert between BibTeX, RIS, and CSL-JSON formats locally.',
+    metaDescription: 'Convert bibliography files between BibTeX, RIS, and CSL-JSON formats with metadata preservation and loss reporting.',
+    explanation: [
+      'Bibliography format converter transforms reference lists between BibTeX (.bib), RIS (.ris), and CSL-JSON (.json) formats.',
+      'All parsing and conversion happens locally in your browser with no network requests.',
+      'The tool reports which fields cannot be represented in the target format so you can review potential metadata loss.',
+      'Supports batch conversion of multiple records and handles Unicode, accented names, and non-English titles.'
+    ],
+    steps: [
+      'Select a .bib, .ris, or .json file (or paste bibliography data directly).',
+      'Choose the input format and desired output format.',
+      'Enable conversion loss reporting to see which fields may not transfer.',
+      'Review the preview and click Export to download the converted file.'
+    ],
+    faqs: [
+      { q: 'Which conversion directions are supported?', a: 'All six: BibTeX→RIS, BibTeX→CSL-JSON, RIS→BibTeX, RIS→CSL-JSON, CSL-JSON→BibTeX, CSL-JSON→RIS.' },
+      { q: 'Is metadata preserved during conversion?', a: 'Common fields (authors, title, journal, year, DOI, etc.) are preserved. Format-specific fields are reported as conversion warnings.' },
+      { q: 'Does it require an internet connection?', a: 'No. All parsing and conversion happen locally in your browser.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'citation-formatter', 'reference-sorter']
   }
 ];
 
