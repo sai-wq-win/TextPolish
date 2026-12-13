@@ -13,7 +13,8 @@ import {
   trackRisToBibtexLoss,
   trackCslToBibtexLoss,
   type RisEntry,
-  type BibEntry
+  type BibEntry,
+  type CslItem
 } from './bibliography-converter';
 import { parseBibTeXFile, formatBibEntry } from '../utils/bibtex-parser';
 
@@ -233,7 +234,7 @@ describe('RIS ↔ BibTeX Conversion', () => {
     expect(journal.fields.get('journal')).toBe('Journal of Privacy Research');
     expect(journal.fields.get('volume')).toBe('12');
     expect(journal.fields.get('number')).toBe('3');
-    expect(journal.fields.get('pages')).toBe('45'); // SP only, EP not merged
+    expect(journal.fields.get('pages')).toBe('45--67'); // SP and EP merged
     expect(journal.fields.get('year')).toBe('2024');
     expect(journal.fields.get('doi')).toBe('10.1000/xyz123');
     expect(journal.fields.get('abstract')).toBe('This paper explores local-first document processing.');
@@ -259,7 +260,8 @@ describe('RIS ↔ BibTeX Conversion', () => {
     expect(journal.fields.get('JO')).toEqual(['Journal of Privacy Research']);
     expect(journal.fields.get('VL')).toEqual(['12']);
     expect(journal.fields.get('IS')).toEqual(['3']);
-    expect(journal.fields.get('SP')).toEqual(['45--67']);
+    expect(journal.fields.get('SP')).toEqual(['45']);
+    expect(journal.fields.get('EP')).toEqual(['67']);
     expect(journal.fields.get('PY')).toEqual(['2024']);
     expect(journal.fields.get('DO')).toEqual(['10.1000/xyz123']);
     expect(journal.fields.get('N2')).toEqual(['This paper explores local-first document processing.']);
@@ -337,7 +339,7 @@ describe('BibTeX ↔ CSL-JSON Conversion', () => {
     expect(article.fields.get('journal')).toBe('Journal of Privacy Research');
     expect(article.fields.get('volume')).toBe('12');
     expect(article.fields.get('number')).toBe('3');
-    expect(article.fields.get('pages')).toBe('45–67');
+    expect(article.fields.get('pages')).toBe('45--67');
     expect(article.fields.get('year')).toBe('2024');
     expect(article.fields.get('doi')).toBe('10.1000/xyz123');
     
@@ -558,5 +560,399 @@ ER  - `;
     expect(bibFile.strings[0].name).toBe('acm');
     expect(bibFile.verbatim.length).toBe(2);
     expect(bibFile.entries.length).toBe(1);
+  });
+});
+
+// ============================================================================
+// Regression Tests for Batch 1 Fixes
+// ============================================================================
+
+describe('Regression: RIS Page Range Handling (SP/EP)', () => {
+  it('RIS SP=45 and EP=67 becomes BibTeX pages=45--67', () => {
+    const ris = `TY  - JOUR
+TI  - Test Article
+AU  - Smith, John
+JO  - Test Journal
+VL  - 10
+IS  - 2
+SP  - 45
+EP  - 67
+PY  - 2024
+ER  - `;
+    
+    const risFile = parseRis(ris);
+    const bibEntries = risFile.entries.map(convertRisToBibEntry);
+    
+    expect(bibEntries).toHaveLength(1);
+    expect(bibEntries[0].fields.get('pages')).toBe('45--67');
+  });
+
+  it('RIS with only SP (no EP) preserves single page', () => {
+    const ris = `TY  - JOUR
+TI  - Test Article
+AU  - Smith, John
+SP  - 45
+PY  - 2024
+ER  - `;
+    
+    const risFile = parseRis(ris);
+    const bibEntries = risFile.entries.map(convertRisToBibEntry);
+    
+    expect(bibEntries[0].fields.get('pages')).toBe('45');
+  });
+
+  it('BibTeX pages=45--67 becomes RIS SP=45 and EP=67', () => {
+    const bibtex = `@article{test2024,
+  author = {Smith, John},
+  title = {Test Article},
+  journal = {Test Journal},
+  volume = {10},
+  number = {2},
+  pages = {45--67},
+  year = {2024}
+}`;
+    
+    const bibFile = parseBibTeXFile(bibtex);
+    const risEntries = bibFile.entries.map(convertBibEntryToRis);
+    
+    expect(risEntries).toHaveLength(1);
+    expect(risEntries[0].fields.get('SP')).toEqual(['45']);
+    expect(risEntries[0].fields.get('EP')).toEqual(['67']);
+  });
+
+  it('BibTeX single page becomes RIS SP only', () => {
+    const bibtex = `@article{test2024,
+  author = {Smith, John},
+  title = {Test Article},
+  pages = {45},
+  year = {2024}
+}`;
+    
+    const bibFile = parseBibTeXFile(bibtex);
+    const risEntries = bibFile.entries.map(convertBibEntryToRis);
+    
+    expect(risEntries[0].fields.get('SP')).toEqual(['45']);
+    expect(risEntries[0].fields.has('EP')).toBe(false);
+  });
+
+  it('BibTeX pages with en-dash becomes RIS SP and EP', () => {
+    const bibtex = `@article{test2024,
+  author = {Smith, John},
+  title = {Test Article},
+  pages = {45–67},
+  year = {2024}
+}`;
+    
+    const bibFile = parseBibTeXFile(bibtex);
+    const risEntries = bibFile.entries.map(convertBibEntryToRis);
+    
+    expect(risEntries[0].fields.get('SP')).toEqual(['45']);
+    expect(risEntries[0].fields.get('EP')).toEqual(['67']);
+  });
+
+  it('BibTeX pages with em-dash becomes RIS SP and EP', () => {
+    const bibtex = `@article{test2024,
+  author = {Smith, John},
+  title = {Test Article},
+  pages = {45—67},
+  year = {2024}
+}`;
+    
+    const bibFile = parseBibTeXFile(bibtex);
+    const risEntries = bibFile.entries.map(convertBibEntryToRis);
+    
+    expect(risEntries[0].fields.get('SP')).toEqual(['45']);
+    expect(risEntries[0].fields.get('EP')).toEqual(['67']);
+  });
+
+  it('Round-trip RIS → BibTeX → RIS preserves SP/EP', () => {
+    const ris = `TY  - JOUR
+TI  - Test Article
+AU  - Smith, John
+SP  - 45
+EP  - 67
+PY  - 2024
+ER  - `;
+    
+    const risFile = parseRis(ris);
+    const bibEntries = risFile.entries.map(convertRisToBibEntry);
+    const risEntries = bibEntries.map(convertBibEntryToRis);
+    
+    expect(risEntries[0].fields.get('SP')).toEqual(['45']);
+    expect(risEntries[0].fields.get('EP')).toEqual(['67']);
+  });
+});
+
+describe('Regression: CSL-JSON Normalization and Parsing', () => {
+  it('Parsed CSL container-title becomes BibTeX journal', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test1',
+      type: 'article-journal',
+      title: 'Test Article',
+      author: [{ family: 'Smith', given: 'John' }],
+      'container-title': 'Test Journal',
+      volume: '10',
+      issue: '2',
+      page: '45--67',
+      issued: { 'date-parts': [[2024]] },
+      DOI: '10.1000/test'
+    }]);
+    
+    const cslItems = parseCslJson(cslJson);
+    const bibEntries = cslItems.map(convertCslToBibEntry);
+    
+    expect(bibEntries).toHaveLength(1);
+    expect(bibEntries[0].fields.get('journal')).toBe('Test Journal');
+  });
+
+  it('Parsed CSL publisher-place becomes BibTeX address', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test1',
+      type: 'book',
+      title: 'Test Book',
+      author: [{ family: 'Smith', given: 'John' }],
+      publisher: 'Test Publisher',
+      'publisher-place': 'New York',
+      issued: { 'date-parts': [[2024]] }
+    }]);
+    
+    const cslItems = parseCslJson(cslJson);
+    const bibEntries = cslItems.map(convertCslToBibEntry);
+    
+    expect(bibEntries[0].fields.get('address')).toBe('New York');
+  });
+
+  it('Parsed CSL issued date retains its year', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test1',
+      type: 'article-journal',
+      title: 'Test Article',
+      author: [{ family: 'Smith', given: 'John' }],
+      issued: { 'date-parts': [[2024, 3, 15]] }
+    }]);
+    
+    const cslItems = parseCslJson(cslJson);
+    const bibEntries = cslItems.map(convertCslToBibEntry);
+    
+    expect(bibEntries[0].fields.get('year')).toBe('2024');
+  });
+
+  it('Parsed CSL issued date with only year works', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test1',
+      type: 'article-journal',
+      title: 'Test Article',
+      author: [{ family: 'Smith', given: 'John' }],
+      issued: { 'date-parts': [[2024]] }
+    }]);
+    
+    const cslItems = parseCslJson(cslJson);
+    const bibEntries = cslItems.map(convertCslToBibEntry);
+    
+    expect(bibEntries[0].fields.get('year')).toBe('2024');
+  });
+
+  it('Parsed CSL title, authors, journal, publisher place, year, DOI and URL all survive', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test1',
+      type: 'article-journal',
+      title: 'A Comprehensive Study',
+      author: [
+        { family: 'Smith', given: 'John' },
+        { family: 'Doe', given: 'Jane' }
+      ],
+      'container-title': 'Journal of Testing',
+      volume: '5',
+      issue: '1',
+      page: '100--120',
+      issued: { 'date-parts': [[2023]] },
+      publisher: 'Test Publisher',
+      'publisher-place': 'Boston',
+      DOI: '10.1000/comprehensive',
+      URL: 'https://example.com/paper'
+    }]);
+    
+    const cslItems = parseCslJson(cslJson);
+    const bibEntries = cslItems.map(convertCslToBibEntry);
+    
+    const entry = bibEntries[0];
+    expect(entry.fields.get('title')).toBe('A Comprehensive Study');
+    expect(entry.fields.get('author')).toBe('Smith, John and Doe, Jane');
+    expect(entry.fields.get('journal')).toBe('Journal of Testing');
+    expect(entry.fields.get('volume')).toBe('5');
+    expect(entry.fields.get('number')).toBe('1');
+    expect(entry.fields.get('pages')).toBe('100--120');
+    expect(entry.fields.get('year')).toBe('2023');
+    expect(entry.fields.get('publisher')).toBe('Test Publisher');
+    expect(entry.fields.get('address')).toBe('Boston');
+    expect(entry.fields.get('doi')).toBe('10.1000/comprehensive');
+    expect(entry.fields.get('url')).toBe('https://example.com/paper');
+  });
+
+  it('CSL-JSON round-trip parse → convert → serialize preserves standard fields', () => {
+    const originalCsl: CslItem[] = [{
+      id: 'test1',
+      type: 'article-journal',
+      title: 'Test Article',
+      author: [{ family: 'Smith', given: 'John' }],
+      'container-title': 'Test Journal',
+      volume: '10',
+      issue: '2',
+      page: '45--67',
+      issued: { 'date-parts': [[2024]] },
+      publisher: 'Test Publisher',
+      'publisher-place': 'New York',
+      DOI: '10.1000/test',
+      URL: 'https://example.com'
+    }];
+    
+    const json = serializeCslJson(originalCsl);
+    const parsed = parseCslJson(json);
+    const bibEntries = parsed.map(convertCslToBibEntry);
+    const cslItems = bibEntries.map(convertBibEntryToCsl);
+    const outputJson = serializeCslJson(cslItems);
+    const output = JSON.parse(outputJson);
+    
+    expect(output[0].title).toBe('Test Article');
+    expect(output[0]['container-title']).toBe('Test Journal');
+    expect(output[0]['publisher-place']).toBe('New York');
+    expect(output[0].DOI).toBe('10.1000/test');
+    expect(output[0].URL).toBe('https://example.com');
+    expect(output[0].issued?.['date-parts']?.[0]?.[0]).toBe(2024);
+  });
+});
+
+describe('Regression: CSL-JSON Validation', () => {
+  it('Rejects invalid top-level value (string)', () => {
+    expect(() => parseCslJson('"not an array or object"')).toThrow('CSL-JSON root must be an array or object');
+  });
+
+  it('Rejects invalid top-level value (number)', () => {
+    expect(() => parseCslJson('123')).toThrow('CSL-JSON root must be an array or object');
+  });
+
+  it('Rejects invalid top-level value (null)', () => {
+    expect(() => parseCslJson('null')).toThrow('CSL-JSON root must be an array or object');
+  });
+
+  it('Rejects item without title or id', () => {
+    const cslJson = JSON.stringify([{ type: 'article-journal' }]);
+    expect(() => parseCslJson(cslJson)).toThrow("must have 'title' or 'id'");
+  });
+
+  it('Rejects item with invalid author structure (not array)', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', author: 'not an array' }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'author' must be an array");
+  });
+
+  it('Rejects item with author missing family/given/literal', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', author: [{}] }]);
+    expect(() => parseCslJson(cslJson)).toThrow("must have 'family', 'given', or 'literal'");
+  });
+
+  it('Rejects item with invalid issued structure', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', issued: 'not an object' }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'issued' must be an object");
+  });
+
+  it('Rejects item with invalid issued.date-parts', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', issued: { 'date-parts': 'not an array' } }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'issued.date-parts' must be an array");
+  });
+
+  it('Rejects item with invalid container-title type', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', 'container-title': 123 }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'container-title' must be a string");
+  });
+
+  it('Rejects item with invalid publisher-place type', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', 'publisher-place': 123 }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'publisher-place' must be a string");
+  });
+
+  it('Rejects item with invalid DOI type', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', DOI: 123 }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'DOI' must be a string");
+  });
+
+  it('Rejects item with invalid URL type', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', URL: 123 }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'URL' must be a string");
+  });
+
+  it('Rejects item with invalid keyword type', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', keyword: 123 }]);
+    expect(() => parseCslJson(cslJson)).toThrow("'keyword' must be a string or array");
+  });
+
+  it('Accepts valid item with only id (no title)', () => {
+    const cslJson = JSON.stringify([{ id: 'test123', type: 'article-journal' }]);
+    const items = parseCslJson(cslJson);
+    expect(items).toHaveLength(1);
+    expect(items[0].id).toBe('test123');
+  });
+
+  it('Accepts valid item with only title (no id)', () => {
+    const cslJson = JSON.stringify([{ title: 'Test Article', type: 'article-journal' }]);
+    const items = parseCslJson(cslJson);
+    expect(items).toHaveLength(1);
+    expect(items[0].title).toBe('Test Article');
+  });
+
+  it('Accepts author with literal name', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', author: [{ literal: 'Smith, John' }] }]);
+    const items = parseCslJson(cslJson);
+    expect(items).toHaveLength(1);
+  });
+
+  it('Accepts keyword as string', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', keyword: 'single keyword' }]);
+    const items = parseCslJson(cslJson);
+    expect(items).toHaveLength(1);
+  });
+
+  it('Accepts keyword as array', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', keyword: ['kw1', 'kw2'] }]);
+    const items = parseCslJson(cslJson);
+    expect(items).toHaveLength(1);
+  });
+
+  it('Preserves valid optional CSL fields', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test',
+      type: 'article-journal',
+      title: 'Test',
+      'container-title-short': 'Short Title',
+      'page-first': '45',
+      'number-of-pages': '23',
+      ISSN: '1234-5678',
+      ISBN: '978-1234567890',
+      PMID: '12345678',
+      PMCID: 'PMC123456',
+      language: 'en',
+      edition: '2',
+      note: 'A note',
+      abstract: 'An abstract'
+    }]);
+    
+    const items = parseCslJson(cslJson);
+    expect(items).toHaveLength(1);
+    // These fields should be preserved in the normalized item (camelCase after normalization)
+    expect(items[0]['containerTitleShort']).toBe('Short Title');
+    expect(items[0]['pageFirst']).toBe('45');
+    expect(items[0]['numberOfPages']).toBe('23');
+  });
+
+  it('Reports unsupported conversion losses for unknown fields', () => {
+    const cslJson = JSON.stringify([{
+      id: 'test',
+      type: 'article-journal',
+      title: 'Test',
+      unknownField: 'should be reported as loss'
+    }]);
+    
+    const items = parseCslJson(cslJson);
+    const losses = trackCslToBibtexLoss(items[0]);
+    expect(losses.some(l => l.field === 'unknownField')).toBe(true);
   });
 });

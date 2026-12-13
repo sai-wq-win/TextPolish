@@ -268,13 +268,125 @@ function denormalizeCslItem(item: Record<string, unknown>): CslItem {
   return denormalized;
 }
 
+/** Validates a CSL-JSON item has minimum required structure */
+function validateCslItem(item: unknown, index: number): CslItem {
+  if (!item || typeof item !== 'object') {
+    throw new Error(`CSL-JSON item at index ${index} is not a valid object`);
+  }
+  
+  const obj = item as Record<string, unknown>;
+  
+  // Check for required/meaningful fields - at least title or id should be present
+  const hasTitle = typeof obj.title === 'string' && obj.title.trim().length > 0;
+  const hasId = typeof obj.id === 'string' && obj.id.trim().length > 0;
+  
+  if (!hasTitle && !hasId) {
+    throw new Error(`CSL-JSON item at index ${index} missing required field: must have 'title' or 'id'`);
+  }
+  
+  // Validate author structure if present
+  if (obj.author !== undefined) {
+    if (!Array.isArray(obj.author)) {
+      throw new Error(`CSL-JSON item at index ${index}: 'author' must be an array`);
+    }
+    for (let i = 0; i < obj.author.length; i++) {
+      const author = obj.author[i];
+      if (author && typeof author === 'object') {
+        const hasFamily = typeof (author as any).family === 'string';
+        const hasGiven = typeof (author as any).given === 'string';
+        const hasLiteral = typeof (author as any).literal === 'string';
+        if (!hasFamily && !hasGiven && !hasLiteral) {
+          throw new Error(`CSL-JSON item at index ${index}, author[${i}]: must have 'family', 'given', or 'literal'`);
+        }
+      } else if (author !== null && author !== undefined) {
+        throw new Error(`CSL-JSON item at index ${index}, author[${i}]: must be an object or null`);
+      }
+    }
+  }
+  
+  // Validate editor structure if present
+  if (obj.editor !== undefined) {
+    if (!Array.isArray(obj.editor)) {
+      throw new Error(`CSL-JSON item at index ${index}: 'editor' must be an array`);
+    }
+  }
+  
+  // Validate issued structure if present
+  if (obj.issued !== undefined) {
+    if (typeof obj.issued !== 'object' || obj.issued === null) {
+      throw new Error(`CSL-JSON item at index ${index}: 'issued' must be an object`);
+    }
+    const issued = obj.issued as Record<string, unknown>;
+    if (issued['date-parts'] !== undefined) {
+      if (!Array.isArray(issued['date-parts'])) {
+        throw new Error(`CSL-JSON item at index ${index}: 'issued.date-parts' must be an array`);
+      }
+      for (const parts of issued['date-parts']) {
+        if (!Array.isArray(parts) || !parts.every(p => typeof p === 'number')) {
+          throw new Error(`CSL-JSON item at index ${index}: 'issued.date-parts' must contain arrays of numbers`);
+        }
+      }
+    }
+  }
+  
+  // Validate container-title if present
+  if (obj['container-title'] !== undefined && typeof obj['container-title'] !== 'string') {
+    throw new Error(`CSL-JSON item at index ${index}: 'container-title' must be a string`);
+  }
+  
+  // Validate publisher-place if present
+  if (obj['publisher-place'] !== undefined && typeof obj['publisher-place'] !== 'string') {
+    throw new Error(`CSL-JSON item at index ${index}: 'publisher-place' must be a string`);
+  }
+  
+  // Validate DOI if present
+  if (obj.DOI !== undefined && typeof obj.DOI !== 'string') {
+    throw new Error(`CSL-JSON item at index ${index}: 'DOI' must be a string`);
+  }
+  
+  // Validate URL if present
+  if (obj.URL !== undefined && typeof obj.URL !== 'string') {
+    throw new Error(`CSL-JSON item at index ${index}: 'URL' must be a string`);
+  }
+  
+  // Validate keyword if present
+  if (obj.keyword !== undefined) {
+    if (typeof obj.keyword === 'string') {
+      // Single string is OK
+    } else if (Array.isArray(obj.keyword)) {
+      for (const kw of obj.keyword) {
+        if (typeof kw !== 'string') {
+          throw new Error(`CSL-JSON item at index ${index}: 'keyword' array must contain only strings`);
+        }
+      }
+    } else {
+      throw new Error(`CSL-JSON item at index ${index}: 'keyword' must be a string or array`);
+    }
+  }
+  
+  return obj as CslItem;
+}
+
 function parseCslJson(rawInput: string): CslItem[] {
   const trimmed = rawInput.trim();
   if (!trimmed) return [];
   const parsed = JSON.parse(trimmed);
-  if (Array.isArray(parsed)) return parsed.map(normalizeCslItem) as any;
-  if (parsed && typeof parsed === 'object') return [normalizeCslItem(parsed)];
-  return [];
+  
+  // Validate top-level structure
+  if (!Array.isArray(parsed) && !(parsed && typeof parsed === 'object')) {
+    throw new Error('CSL-JSON root must be an array or object');
+  }
+  
+  const items = Array.isArray(parsed) ? parsed : [parsed];
+  
+  // Validate and normalize each item
+  const normalizedItems: CslItem[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const validated = validateCslItem(items[i], i);
+    normalizedItems.push(normalizeCslItem(validated));
+  }
+  
+  return normalizedItems;
 }
 
 function serializeCslJson(items: CslItem[]): string {
@@ -381,7 +493,11 @@ function convertCslToBibEntry(item: CslItem): BibEntry {
   // Handle both kebab-case (standard) and camelCase (internal) property names
   const getProp = (obj: CslItem, ...keys: string[]): unknown => {
     for (const key of keys) {
+      // Check exact key first (kebab-case)
       if (key in obj) return obj[key as keyof CslItem];
+      // Also check camelCase version (from normalizeCslItem)
+      const camelKey = key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+      if (camelKey in obj) return obj[camelKey as keyof CslItem];
     }
     return undefined;
   };
@@ -431,14 +547,16 @@ function convertCslToBibEntry(item: CslItem): BibEntry {
   
   if (getProp(item, 'volume')) fields.set('volume', getProp(item, 'volume') as string);
   if (getProp(item, 'issue')) fields.set('number', getProp(item, 'issue') as string);
-  if (getProp(item, 'page')) fields.set('pages', (getProp(item, 'page') as string).replace('--', '–'));
+  if (getProp(item, 'page')) fields.set('pages', (getProp(item, 'page') as string).replace('–', '--'));
   
   // issued.date-parts - issued is an object, not a string
   const issued = getProp(item, 'issued');
-  if (issued && typeof issued === 'object' && 'date-parts' in issued) {
-    const dateParts = issued as { 'date-parts'?: number[][] };
-    if (dateParts['date-parts']?.[0]?.[0]) {
-      fields.set('year', String(dateParts['date-parts'][0][0]));
+  if (issued && typeof issued === 'object') {
+    const issuedObj = issued as Record<string, unknown>;
+    // Check both kebab-case and camelCase
+    const dateParts = (issuedObj['date-parts'] ?? issuedObj['dateParts']) as number[][] | undefined;
+    if (dateParts?.[0]?.[0]) {
+      fields.set('year', String(dateParts[0][0]));
     }
   }
   
@@ -515,7 +633,20 @@ function convertBibEntryToRis(entry: BibEntry): RisEntry {
   addField('T3', entry.fields.get('booktitle'));
   addField('VL', entry.fields.get('volume'));
   addField('IS', entry.fields.get('number'));
-  addField('SP', entry.fields.get('pages'));
+  
+  // Handle pages - split into SP and EP if range
+  const pages = entry.fields.get('pages');
+  if (pages) {
+    // Check for range pattern (en-dash, em-dash, or double hyphen)
+    const rangeMatch = pages.match(/^(.+?)\s*(?:–|—|--)\s*(.+)$/);
+    if (rangeMatch) {
+      addField('SP', rangeMatch[1].trim());
+      addField('EP', rangeMatch[2].trim());
+    } else {
+      addField('SP', pages);
+    }
+  }
+  
   addField('PY', entry.fields.get('year'));
   addField('PB', entry.fields.get('publisher'));
   addField('CY', entry.fields.get('address'));
@@ -560,7 +691,16 @@ function convertRisToBibEntry(risEntry: RisEntry): BibEntry {
   if (getFirst('T3')) fields.set('booktitle', getFirst('T3')!);
   if (getFirst('VL')) fields.set('volume', getFirst('VL')!);
   if (getFirst('IS')) fields.set('number', getFirst('IS')!);
-  if (getFirst('SP')) fields.set('pages', getFirst('SP')!);
+  
+  // Handle SP and EP for page ranges
+  const sp = getFirst('SP');
+  const ep = getFirst('EP');
+  if (sp && ep) {
+    fields.set('pages', `${sp}--${ep}`);
+  } else if (sp) {
+    fields.set('pages', sp);
+  }
+  
   if (getFirst('PY') || getFirst('YR') || getFirst('DA')) {
     fields.set('year', getFirst('PY') ?? getFirst('YR') ?? getFirst('DA')!);
   }
