@@ -8,6 +8,8 @@ export interface ToolResult {
   previewText: string;
   /** Optional trusted, tool-generated HTML for rich previews; callers must escape user content. */
   previewHtml?: string;
+  /** Optional individual generated values exposed for per-item copy controls in the panel. */
+  copyableItems?: string[];
   outputs: ToolOutput[];
 }
 
@@ -62,6 +64,9 @@ export interface Tool {
   needs: number;
   maxFiles?: number;
   allowEmptyFiles?: boolean;
+  allowRegenerate?: boolean;
+  allowClear?: boolean;
+  sensitiveOutput?: boolean;
   desc: string;
   icon: string;
   allowReorder?: boolean;

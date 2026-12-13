@@ -388,6 +388,54 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'Detects acronyms and definitions via heuristics; filters common false positives; user can add ignore list.'
+  },
+  {
+    toolId: 'pass-forge',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'sync',
+    reversible: true,
+    limitations: 'Generated locally via crypto.getRandomValues(); passwords are never persisted.'
+  },
+  {
+    toolId: 'hash-gen',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Local Web Crypto digests up to 50 MB; SHA-1 is legacy only; a hash alone does not prove authenticity.'
+  },
+  {
+    toolId: 'uuid-gen',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'sync',
+    reversible: true,
+    limitations: 'Random UUID v4 (122 random bits) via Web Crypto; statistical uniqueness only.'
+  },
+  {
+    toolId: 'lorem-gen',
+    supportedInputs: ['*'],
+    mode: 'rich-document',
+    originalMode: 'rich-document',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'sync',
+    reversible: true,
+    limitations: 'Bounded placeholder text generation (max 50 paragraphs, 200 sentences, or 2000 words).'
   }
 ];
 

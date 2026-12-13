@@ -88,11 +88,11 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('latex-table-generator', 'writing', 'csv md>tex', ['latex', 'table', 'csv', 'tsv', 'markdown', 'tex']),
   REAL('latex-escaper', 'writing', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
   REAL('acronym-auditor', 'writing', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
+  REAL('lorem-gen', 'writing', 'none>text', ['lorem', 'placeholder', 'dummy', 'copy']),
   // Writing — WIP demo entries
   WIP('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake']),
   WIP('md-preview', 'writing', 'md>html', ['markdown', 'md', 'write']),
   WIP('line-tools', 'writing', 'text>text', ['lines', 'sort', 'unique']),
-  WIP('lorem-gen', 'writing', 'none>text', ['lorem', 'dummy', 'copy']),
   // Data — supplementary real tools
   REAL('bibtex-cleaner', 'data', 'bib>bib', ['bib', 'references', 'clean']),
   REAL('bibliography-converter', 'data', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
@@ -114,12 +114,11 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   WIP('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
   WIP('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
   WIP('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
-  // Security — supplementary real tool
+  // Security — implemented tools
   REAL('redact-helper', 'security', 'text>masked', ['redact', 'privacy', 'mask']),
-  // Security — WIP demo entries
-  WIP('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),
-  WIP('hash-gen', 'security', 'any>sha', ['hash', 'checksum', 'sha256']),
-  WIP('uuid-gen', 'security', 'none>uuid', ['uuid', 'id', 'generate'])
+  REAL('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),
+  REAL('hash-gen', 'security', 'any>sha', ['hash', 'checksum', 'sha256', 'sha512']),
+  REAL('uuid-gen', 'security', 'none>uuid', ['uuid', 'id', 'generate'])
 ];
 
 function catalogueEntryLabel(entry: OriginCatalogueEntry): { name: string; desc: string } {

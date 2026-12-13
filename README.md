@@ -4,7 +4,7 @@
 
 *One origin. Infinite possibilities.*
 
-Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **30 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **34 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
 [Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
@@ -12,7 +12,7 @@ Origin is a free, open-source, local-first, privacy-focused document and product
 
 ## Workspaces
 
-Origin organizes 30 implemented tools across six dedicated workspaces:
+Origin organizes 34 implemented tools across six dedicated workspaces:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -21,7 +21,7 @@ Origin organizes 30 implemented tools across six dedicated workspaces:
 - **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
 - **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
 
-## Tools (30 built-in utilities)
+## Tools (34 built-in utilities)
 
 ### Text and writing
 
@@ -32,6 +32,7 @@ Origin organizes 30 implemented tools across six dedicated workspaces:
 | Readability | `TXT`, `MD`, `DOCX` | Calculates English Flesch Reading Ease, Flesch-Kincaid Grade Level, average sentence length, and passive-voice pattern estimates. |
 | Text diff | `TXT`, `MD`, `DOCX` | Compares two manuscript or note drafts inline and exports a `.md` comparison report. |
 | Redact helper | `TXT`, `MD`, `DOCX` | Masks structured email, phone, and ID patterns locally and exports a `.txt` copy. |
+| Placeholder Text | Local | Generates bounded placeholder paragraphs, sentences, or words offline. |
 | Document Template Studio | Templates / JSON | Create, customize, preview, and export reusable structured documents (reports, letters, briefs, memos) to `.md` or `.docx`. |
 
 ### PDF tools
@@ -77,6 +78,14 @@ Origin organizes 30 implemented tools across six dedicated workspaces:
 | LaTeX Table Generator | `CSV`, `TSV`, `MD`, `TXT` | Converts CSV, TSV, or Markdown tables into LaTeX `tabular`/`table` environments with custom alignment and `booktabs` options. |
 | LaTeX Escaper | `TXT`, `MD`, `TEX` | Escapes reserved LaTeX characters and `\char"XXXX` Unicode sequences in a single pass, or reverses common unambiguous escapes. |
 | Acronym Auditor | `TXT`, `MD`, `DOCX` | Audits manuscripts for undefined, unused, redefined, out-of-order, or inconsistently capitalized/pluralized acronyms. |
+
+### Security and identifiers
+
+| Tool | Accepts | What it does |
+| --- | --- | --- |
+| Password Generator | Local | Generates random passwords locally via `crypto.getRandomValues()` with rejection sampling and zero persistence. |
+| Hash Generator | Text, any file (<= 50 MB) | Computes `SHA-1` (legacy), `SHA-256`, `SHA-384`, and `SHA-512` digests locally via `crypto.subtle.digest()`. |
+| UUID Generator | Local | Generates batches of random UUID v4 values locally via `crypto.randomUUID()` / `crypto.getRandomValues()`. |
 
 ## Privacy and architecture
 
