@@ -484,6 +484,54 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'Produces a self-contained print-ready HTML file with @page CSS; final pagination depends on your browser print dialog.'
+  },
+  {
+    toolId: 'json-format',
+    supportedInputs: ['.json', '.txt'],
+    mode: 'before-after',
+    originalMode: 'structured-data',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Strict JSON.parse validation; malformed JSON is rejected rather than silently repaired.'
+  },
+  {
+    toolId: 'csv-json',
+    supportedInputs: ['.csv', '.tsv', '.json', '.txt'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'JSON -> CSV requires an array of objects; nested values are serialized with JSON.stringify().'
+  },
+  {
+    toolId: 'base64-tool',
+    supportedInputs: ['.txt', '.b64', '.md', '.json', '.csv'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'UTF-8 text encoding/decoding only; Base64 is an encoding format, not encryption.'
+  },
+  {
+    toolId: 'time-epoch',
+    supportedInputs: ['.txt'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'JavaScript Date range (±8.64e15 ms); fractional seconds rounded to nearest millisecond.'
   }
 ];
 

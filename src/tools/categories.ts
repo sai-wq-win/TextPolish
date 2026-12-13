@@ -72,7 +72,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Utilities',
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling, local pattern redaction, password generation, hashing, and UUID v4.',
-    toolIds: ['images-to-pdf', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen']
+    toolIds: ['images-to-pdf', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch']
   },
   {
     id: 'career-applications',
@@ -150,7 +150,11 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'case-convert': ['TXT', 'MD', 'DOCX'],
   'line-tools': ['TXT', 'MD', 'CSV', 'TSV', 'DOCX'],
   'md-preview': ['MD', 'TXT'],
-  'md-print': ['MD', 'TXT']
+  'md-print': ['MD', 'TXT'],
+  'json-format': ['JSON', 'TXT'],
+  'csv-json': ['CSV', 'TSV', 'JSON', 'TXT'],
+  'base64-tool': ['TXT', 'B64', 'MD', 'JSON', 'CSV'],
+  'time-epoch': ['Local', 'TXT']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

@@ -4,6 +4,7 @@ import { academicFormatterTool } from './academic-formatter';
 import { acronymAuditorTool } from './acronym-auditor';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
+import { base64Tool } from './base64-tool';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { bibliographyConverterTool } from './bibliography-converter';
 import { caseConvertTool } from './case-convert';
@@ -11,9 +12,11 @@ import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
 import { coverLetterStudioTool } from './cover-letter-studio';
+import { csvJsonTool } from './csv-json';
 import { extractPagesTool } from './extract-pages';
 import { hashGenTool } from './hash-gen';
 import { imagesToPdfTool } from './images-to-pdf';
+import { jsonFormatTool } from './json-format';
 import { latexEscaperTool } from './latex-escaper';
 import { latexTableGeneratorTool } from './latex-table-generator';
 import { limitCheckerTool } from './limit-checker';
@@ -37,6 +40,7 @@ import { splitPdfTool } from './split-pdf';
 import { submissionPackTool } from './submission-pack';
 import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
+import { timeEpochTool } from './time-epoch';
 import type { Tool } from './types';
 import { uuidGenTool } from './uuid-gen';
 import { throwIfAborted } from '../utils/pdf-utils';
@@ -79,7 +83,11 @@ const toolDefinitions: Tool[] = [
   caseConvertTool,
   lineToolsTool,
   mdPreviewTool,
-  mdPrintTool
+  mdPrintTool,
+  jsonFormatTool,
+  csvJsonTool,
+  base64Tool,
+  timeEpochTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

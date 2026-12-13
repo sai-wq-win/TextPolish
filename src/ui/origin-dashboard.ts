@@ -97,15 +97,15 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('bibtex-cleaner', 'data', 'bib>bib', ['bib', 'references', 'clean']),
   REAL('bibliography-converter', 'data', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
   REAL('application-tracker', 'data', 'csv json>log', ['applications', 'tracking']),
-  // Data — WIP demo entries
-  WIP('json-format', 'data', 'json>json', ['json', 'lint', 'pretty']),
-  WIP('csv-json', 'data', 'csv<>json', ['csv', 'json', 'table']),
+  // Data — Batch 3 tools + WIP entries
+  REAL('json-format', 'data', 'json>json', ['json', 'lint', 'pretty', 'minify', 'validate']),
+  REAL('csv-json', 'data', 'csv<>json', ['csv', 'json', 'table', 'tsv']),
   WIP('yaml-json', 'data', 'env yaml<>json', ['yaml', 'env', 'config']),
-  WIP('base64-tool', 'data', 'any<>base64', ['base64', 'encode', 'decode']),
+  REAL('base64-tool', 'data', 'any<>base64', ['base64', 'encode', 'decode', 'utf8']),
   WIP('url-parser', 'data', 'url>json', ['url', 'query', 'uri']),
   WIP('regex-lab', 'data', 'text>matches', ['regex', 'pattern', 'match']),
   WIP('jwt-decode', 'data', 'jwt>json', ['jwt', 'token', 'auth']),
-  WIP('time-epoch', 'data', 'unix<>iso', ['timestamp', 'unix', 'iso']),
+  REAL('time-epoch', 'data', 'unix<>iso', ['timestamp', 'unix', 'iso', 'epoch', 'utc']),
   // Design — WIP demo entries
   WIP('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
   WIP('gradient-lab', 'design', 'none>css', ['css', 'gradient']),

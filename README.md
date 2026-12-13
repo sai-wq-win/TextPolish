@@ -4,7 +4,7 @@
 
 *One origin. Infinite possibilities.*
 
-Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **38 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **42 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
 [Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
@@ -12,7 +12,7 @@ Origin is a free, open-source, local-first, privacy-focused document and product
 
 ## Workspaces
 
-Origin organizes 38 implemented tools across six dedicated workspaces:
+Origin organizes 42 implemented tools across six dedicated workspaces:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -21,7 +21,7 @@ Origin organizes 38 implemented tools across six dedicated workspaces:
 - **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
 - **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
 
-## Tools (38 built-in utilities)
+## Tools (42 built-in utilities)
 
 ### Text and writing
 
@@ -90,6 +90,15 @@ Origin organizes 38 implemented tools across six dedicated workspaces:
 | Password Generator | Local | Generates random passwords locally via `crypto.getRandomValues()` with rejection sampling and zero persistence. |
 | Hash Generator | Text, any file (<= 50 MB) | Computes `SHA-1` (legacy), `SHA-256`, `SHA-384`, and `SHA-512` digests locally via `crypto.subtle.digest()`. |
 | UUID Generator | Local | Generates batches of random UUID v4 values locally via `crypto.randomUUID()` / `crypto.getRandomValues()`. |
+
+### Data and developer utilities
+
+| Tool | Accepts | What it does |
+| --- | --- | --- |
+| JSON Formatter & Validator | `JSON`, `TXT` | Pretty-prints (2/4 spaces or tabs), minifies, and validates JSON locally with line/column error reporting without altering values. |
+| CSV <-> JSON Converter | `CSV`, `TSV`, `JSON`, `TXT` | Converts RFC-4180 CSV/TSV (quoted cells, embedded newlines, custom delimiters, headerless/duplicate headers) to JSON and JSON arrays of objects to CSV. |
+| Base64 Encoder / Decoder | `TXT`, `B64`, `MD`, `JSON`, `CSV` | Encodes UTF-8 text to Base64 and decodes Base64 back to text safely using `TextEncoder`/`TextDecoder` (encoding only, not encryption). |
+| Unix Timestamp Converter | Local, `TXT` | Converts explicit Unix seconds/milliseconds and ISO 8601 dates across UTC and browser-local timezones. |
 
 ## Privacy and architecture
 
