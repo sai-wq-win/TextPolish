@@ -352,6 +352,42 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'Converts between BibTeX, RIS, and CSL-JSON formats; format-specific fields may not be preserved in all conversions.'
+  },
+  {
+    toolId: 'latex-table-generator',
+    supportedInputs: ['.csv', '.tsv', '.txt', '.md'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Generates LaTeX tables from CSV, TSV, or Markdown; auto-detects delimiters and escapes special characters.'
+  },
+  {
+    toolId: 'latex-escaper',
+    supportedInputs: ['.txt', '.md', '.tex'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Escapes/unescapes LaTeX reserved characters; unescape only works for common sequences, not full LaTeX parsing.'
+  },
+  {
+    toolId: 'acronym-auditor',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Detects acronyms and definitions via heuristics; filters common false positives; user can add ignore list.'
   }
 ];
 

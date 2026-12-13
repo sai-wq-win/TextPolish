@@ -25,7 +25,7 @@ describe('Origin unified 6-workspace taxonomy & discovery', () => {
     }
   });
 
-  it('preserves all 5 original category IDs and defines the 3 new 1.1 taxonomy categories cleanly', () => {
+  it('preserves all 5 original category IDs and defines the 4 new taxonomy categories cleanly', () => {
     const ids = TOOL_CATEGORIES.map(c => c.id);
     expect(ids).toEqual([
       'writing',
@@ -35,7 +35,8 @@ describe('Origin unified 6-workspace taxonomy & discovery', () => {
       'utilities',
       'career-applications',
       'academic-formatting',
-      'templates-blueprints'
+      'templates-blueprints',
+      'latex-manuscript'
     ]);
 
     for (const locale of SUPPORTED_LOCALES) {

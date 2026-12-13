@@ -240,6 +240,8 @@ export const en = {
   'cat.academicFormatting.desc': 'Thesis, dissertation, paper formatting, citation audit, and research checks.',
   'cat.templatesBlueprints': 'Templates',
   'cat.templatesBlueprints.desc': 'Structured document templates with local preview and export.',
+  'cat.latexManuscript': 'LaTeX & Manuscript',
+  'cat.latexManuscript.desc': 'LaTeX table generation, text escaping, and acronym auditing for manuscripts.',
 
   // Dashboard & Landing page
   'dash.hero.title': 'A better way to work with documents.',
@@ -586,6 +588,12 @@ export const en = {
   'tool.template-studio.desc': 'Generate academic, career, analysis & business docs from versioned blueprints.',
   'tool.bibliography-converter.name': 'Bibliography format converter',
   'tool.bibliography-converter.desc': 'Convert between BibTeX, RIS, and CSL-JSON formats locally.',
+  'tool.latex-table-generator.name': 'LaTeX Table Generator',
+  'tool.latex-table-generator.desc': 'Generate LaTeX tables from CSV, TSV, or Markdown.',
+  'tool.latex-escaper.name': 'LaTeX Escaper',
+  'tool.latex-escaper.desc': 'Escape or unescape text for LaTeX.',
+  'tool.acronym-auditor.name': 'Acronym Auditor',
+  'tool.acronym-auditor.desc': 'Audit manuscript for undefined, unused, or inconsistent acronyms.',
 
   // Tool options (labels & choices)
   'opt.wordLimit.label': 'Word limit check (optional)',
@@ -651,6 +659,43 @@ export const en = {
   'opt.pastedInput.placeholder': '@article{key, author={...}, title={...}, year={2024}}',
   'opt.reportLoss.label': 'Report fields that cannot be converted',
   'opt.reportLoss.defaultValue': 'true',
+
+  // LaTeX Table Generator options
+  'opt.inputFormat.auto': 'Auto-detect',
+  'opt.inputFormat.csv': 'CSV',
+  'opt.inputFormat.tsv': 'TSV',
+  'opt.inputFormat.markdown': 'Markdown table',
+  'opt.delimiter.auto': 'Auto-detect',
+  'opt.delimiter.comma': 'Comma (,)',
+  'opt.delimiter.tab': 'Tab (\\t)',
+  'opt.delimiter.semicolon': 'Semicolon (;)',
+  'opt.delimiter.pipe': 'Pipe (|)',
+  'opt.hasHeader.label': 'First row is header',
+  'opt.skipEmptyRows.label': 'Skip empty rows',
+  'opt.alignment.left': 'Left (l)',
+  'opt.alignment.center': 'Center (c)',
+  'opt.alignment.right': 'Right (r)',
+  'opt.alignment.mixed': 'Custom (specify below)',
+  'opt.customAlignment.label': 'Custom alignment (e.g., lcr, l|c|r)',
+  'opt.customAlignment.placeholder': 'lcr or l|c|r',
+  'opt.caption.label': 'Table caption',
+  'opt.caption.placeholder': 'Optional caption text',
+  'opt.label.label': 'Table label (for \\ref{})',
+  'opt.label.placeholder': 'tab:my-table',
+  'opt.useBooktabs.label': 'Use booktabs style (requires \\usepackage{booktabs})',
+  'opt.tableEnvironment.label': 'Wrap in table environment',
+
+  // LaTeX Escaper options
+  'opt.mode.escape': 'Escape (plain text → LaTeX-safe)',
+  'opt.mode.unescape': 'Unescape (LaTeX-safe → plain text, where safe)',
+  'opt.preserveExisting.label': 'Preserve already-escaped sequences (avoid double-escaping)',
+  'opt.escapeUnicode.label': 'Escape non-ASCII Unicode (\\char"XXXX)',
+
+  // Acronym Auditor options
+  'opt.ignoredAcronyms.label': 'Acronyms to ignore (comma-separated)',
+  'opt.ignoredAcronyms.placeholder': 'e.g., DNA, RNA, USA, CPU',
+  'opt.checkPlurals.label': 'Flag inconsistent plural forms',
+  'opt.checkCaseConsistency.label': 'Flag inconsistent capitalization in definitions',
 
   // Accessibility & static labels
   'nav.homeAria': 'Origin home',
@@ -918,6 +963,41 @@ export const en = {
   'err.bibConvNoInput': 'No input data. Select a .bib, .ris, or .json file, or paste data.',
   'err.bibConvParse': 'Could not parse {format} input: {message}',
   'err.bibConvUnsupported': 'Conversion from {inputFormat} to {outputFormat} is not supported.',
+
+  // LaTeX Table Generator messages
+  'prev.latexTableHeader': '=== LATEX TABLE GENERATOR ===',
+  'prev.latexTableRows': 'Rows: {count}',
+  'prev.latexTableCols': 'Columns: {count}',
+  'sum.latexTableGenerated': 'Generated LaTeX table with {rows} rows and {cols} columns.',
+  'err.latexTableNoInput': 'No input data. Select a CSV, TSV, or Markdown file, or paste data.',
+  'err.latexTableEmpty': 'No table data found in input.',
+  'err.latexTableInvalidAlignment': 'Invalid alignment string. Use only l, c, r, and | characters.',
+  'err.latexTableAlignmentCount': 'Alignment specification has {actual} columns but table has {expected} columns.',
+
+  // LaTeX Escaper messages
+  'prev.latexEscaperHeader': '=== LATEX ESCAPER ===',
+  'prev.latexEscaperMode': 'Mode: {mode}',
+  'prev.latexEscaperChars': 'Characters processed: {count}',
+  'sum.latexEscaped': 'Escaped {chars} characters for LaTeX.',
+  'sum.latexUnescaped': 'Unescaped {chars} characters from LaTeX.',
+  'err.latexEscaperNoInput': 'No input data. Select a text file or paste content.',
+
+  // Acronym Auditor messages
+  'prev.acronymHeader': '=== ACRONYM AUDITOR ===',
+  'prev.acronymChecked': 'Acronyms checked: {count}',
+  'prev.acronymFindings': 'Total findings: {count}',
+  'prev.acronymErrors': 'Errors: {count}',
+  'prev.acronymWarnings': 'Warnings: {count}',
+  'prev.acronymInfo': 'Suggestions: {count}',
+  'sum.acronymAudited': 'Audited {checked} acronyms; {findings} findings ({errors} errors).',
+  'err.acronymNoInput': 'No input data. Select a text file or paste manuscript content.',
+  'acronym.action.define': 'Define this acronym at first use.',
+  'acronym.action.removeOrUse': 'Remove definition or use the acronym in the text.',
+  'acronym.action.consolidate': 'Consolidate to a single consistent definition.',
+  'acronym.action.moveDefinition': 'Move definition before first use.',
+  'acronym.action.standardize': 'Standardize capitalization across all definitions.',
+  'acronym.action.checkPlural': 'Check plural usage; ensure consistency with singular form.',
+
   'prev.citHeader': '=== {style} ({count} reference(s)) ===',
   'prev.refTotal': 'Total references:         {count}',
   'prev.refExact': 'Exact duplicates removed: {count}',

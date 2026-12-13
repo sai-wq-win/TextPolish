@@ -741,6 +741,98 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does it require an internet connection?', a: 'No. All parsing and conversion happen locally in your browser.' }
     ],
     relatedIds: ['bibtex-cleaner', 'citation-formatter', 'reference-sorter']
+  },
+  {
+    id: 'latex-table-generator',
+    slug: 'latex-table-generator',
+    name: 'LaTeX Table Generator',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers', 'analysts'],
+    shortDesc: 'Generate LaTeX tables from CSV, TSV, or Markdown',
+    metaDescription: 'Create LaTeX tables from CSV, TSV, or Markdown input with configurable alignment, captions, and booktabs support.',
+    explanation: [
+      'LaTeX Table Generator converts tabular data from CSV, TSV, or Markdown into publication-ready LaTeX code.',
+      'It auto-detects delimiters (comma, tab, semicolon, pipe) or lets you specify one manually.',
+      'Headers are detected from the first row, and LaTeX special characters are escaped automatically.',
+      'Optional features include captions, labels for cross-references, custom column alignment, and booktabs-style output.'
+    ],
+    steps: [
+      'Paste tabular data or select a CSV/TSV/Markdown file.',
+      'Choose input format and delimiter (or auto-detect).',
+      'Configure headers, alignment, caption, and label as needed.',
+      'Enable booktabs style for professional output (requires \\usepackage{booktabs}).',
+      'Copy or download the generated .tex file.'
+    ],
+    faqs: [
+      { q: 'Which input formats are supported?', a: 'CSV, TSV, and Markdown pipe tables. Delimiter detection works automatically for CSV/TSV.' },
+      { q: 'Does it handle quoted fields and commas inside cells?', a: 'Yes. Standard CSV quoting with double quotes is supported.' },
+      { q: 'What if my table has uneven row lengths?', a: 'Columns are padded automatically to match the widest row.' },
+      { q: 'Does it require the booktabs package?', a: 'Only if you enable booktabs style. Standard LaTeX output works without extra packages.' },
+      { q: 'Are files uploaded anywhere?', a: 'No. All processing happens locally in your browser.' }
+    ],
+    relatedIds: ['latex-escaper', 'academic-formatter', 'citation-formatter']
+  },
+  {
+    id: 'latex-escaper',
+    slug: 'latex-escaper',
+    name: 'LaTeX Escaper',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers', 'analysts'],
+    shortDesc: 'Escape or unescape text for LaTeX',
+    metaDescription: 'Convert plain text to LaTeX-safe text by escaping reserved characters, or reverse LaTeX escapes where safe.',
+    explanation: [
+      'LaTeX Escaper protects your text from being interpreted as LaTeX commands by escaping reserved characters.',
+      'It handles all 11 standard LaTeX special characters: backslash, tilde, caret, underscore, ampersand, percent, dollar, hash, braces, and double quotes.',
+      'An optional "preserve existing" mode avoids double-escaping sequences like \\_ or \\& that are already safe.',
+      'A reversible unescape mode converts common LaTeX escape sequences back to plain text where unambiguous.',
+      'Non-ASCII Unicode can optionally be converted to \\char"XXXX notation.'
+    ],
+    steps: [
+      'Paste text or select a .txt/.md/.tex file.',
+      'Choose Escape (text → LaTeX) or Unescape (LaTeX → text).',
+      'Enable "Preserve already-escaped" to avoid double-escaping.',
+      'Optionally escape non-ASCII characters as \\char"XXXX.',
+      'Copy or download the result as .txt or .tex.'
+    ],
+    faqs: [
+      { q: 'Which characters are escaped?', a: '\\ ~ ^ _ & % $ # { } " — all 11 LaTeX reserved characters.' },
+      { q: 'Can it unescape arbitrary LaTeX?', a: 'No. Only common escape sequences (\\_, \\&, \\%, etc.) are reversed. Full LaTeX parsing is not supported.' },
+      { q: 'What does "preserve already-escaped" do?', a: 'It detects sequences like \\_ and leaves them alone instead of turning them into \\textbackslash{}\\_.' },
+      { q: 'Are files uploaded?', a: 'No. All processing is local in your browser.' }
+    ],
+    relatedIds: ['latex-table-generator', 'academic-formatter', 'citation-formatter']
+  },
+  {
+    id: 'acronym-auditor',
+    slug: 'acronym-auditor',
+    name: 'Acronym Auditor',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers', 'analysts'],
+    shortDesc: 'Audit manuscript for undefined, unused, or inconsistent acronyms',
+    metaDescription: 'Scan manuscripts for undefined acronyms, unused definitions, redefinitions, inconsistent capitalization, and plural forms.',
+    explanation: [
+      'Acronym Auditor scans your manuscript for acronym-like patterns (2+ uppercase letters) and checks their usage.',
+      'It detects acronyms used without a prior parenthetical definition (e.g., "photocatalytic water splitting (PWS)").',
+      'It finds acronyms that are defined but never used again, definitions that appear after first use, and conflicting redefinitions.',
+      'Optional checks flag inconsistent capitalization across definitions and inconsistent plural forms.',
+      'Common false positives (units, chemical symbols, well-known abbreviations) are filtered automatically, and you can add custom ignore lists.',
+      'Results include acronym, first occurrence, definition, issue type, severity, and suggested action.'
+    ],
+    steps: [
+      'Paste manuscript text or select .txt/.md/.docx files.',
+      'Optionally add acronyms to ignore (comma-separated).',
+      'Enable plural and case consistency checks as desired.',
+      'Run the audit and review findings grouped by severity (errors, warnings, suggestions).',
+      'Export the report as plain text, Markdown, or JSON.'
+    ],
+    faqs: [
+      { q: 'Does it modify my manuscript?', a: 'No. It only analyzes and reports findings. Your text is never altered.' },
+      { q: 'How does it detect definitions?', a: 'It looks for parenthetical patterns like "Full Name (ACRONYM)" or "ACRONYM (Full Name)".' },
+      { q: 'What counts as an acronym?', a: 'Words of 2–10 uppercase letters (A–Z, 0–9), excluding common false positives like units, chemical symbols, and well-known abbreviations.' },
+      { q: 'Can I ignore specific acronyms?', a: 'Yes. Use the ignore list to add project-specific acronyms like your institution name or domain-specific terms.' },
+      { q: 'Are files uploaded?', a: 'No. All processing happens locally in your browser.' }
+    ],
+    relatedIds: ['latex-escaper', 'latex-table-generator', 'academic-formatter', 'research-audit']
   }
 ];
 
