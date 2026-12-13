@@ -45,6 +45,14 @@ describe('readability (English)', () => {
     expect(stats.words).toBe(6);
   });
 
+  it('does not treat decimals, abbreviations, or domains as sentence boundaries', () => {
+    expect(analyzeReadability('Dr. Smith measured pi as 3.14 in Fig. 2.').sentences).toBe(1);
+    expect(analyzeReadability('Dr. Smith measured 3.14. Prof. Lee verified 2.71!').sentences).toBe(2);
+    expect(analyzeReadability('See e.g. sample.csv on example.org, i.e. baseline data.').sentences).toBe(1);
+    expect(analyzeReadability('She earned a Ph.D. in 2020. He arrived at 9 a.m. today.').sentences).toBe(2);
+    expect(analyzeReadability('Wait... is that really 1.5 times faster?').sentences).toBe(1);
+  });
+
   it('returns zero scores for empty or non-English-only input', () => {
     expect(analyzeReadability('   123 !!!')).toMatchObject({
       words: 0,
