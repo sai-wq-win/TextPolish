@@ -1018,6 +1018,98 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does this upload my Markdown to create a PDF?', a: 'No. It builds a self-contained offline HTML file with print CSS that you can print or save as PDF directly from your browser.' }
     ],
     relatedIds: ['md-preview', 'academic-formatter', 'template-studio']
+  },
+  {
+    id: 'json-format',
+    slug: 'json-format',
+    name: 'JSON Formatter & Validator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'researchers'],
+    shortDesc: 'Pretty-print, minify, and validate JSON locally without altering values.',
+    metaDescription: 'Format, minify, and validate JSON syntax locally in your browser with line/column error reporting and zero uploads.',
+    explanation: [
+      'Formats JSON using 2 spaces, 4 spaces, or tabs, minifies to compact JSON, or validates syntax without silently repairing malformed input.',
+      'Preserves all valid JSON types (objects, arrays, strings, numbers, booleans, null, Unicode, and escape sequences).',
+      'Reports approximate error position, line, and column when invalid JSON is supplied.'
+    ],
+    steps: [
+      'Paste JSON or load a .json or .txt file.',
+      'Choose Pretty-print, Minify, or Validate only and select indentation.',
+      'Inspect the output, copy it, or download formatted.json.'
+    ],
+    faqs: [
+      { q: 'Does it automatically fix trailing commas or missing quotes?', a: 'No. Invalid JSON is rejected with an error location so data is never silently altered.' }
+    ],
+    relatedIds: ['csv-json', 'base64-tool', 'text-diff']
+  },
+  {
+    id: 'csv-json',
+    slug: 'csv-json',
+    name: 'CSV <-> JSON Converter',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'researchers', 'business'],
+    shortDesc: 'Convert RFC-4180 CSV/TSV to JSON and JSON arrays to CSV locally.',
+    metaDescription: 'Convert between CSV/TSV and JSON locally with support for quoted delimiters, embedded newlines, duplicate headers, and custom delimiters.',
+    explanation: [
+      'Uses a strict state-machine CSV parser that handles quoted fields, doubled quotes, embedded newlines, and comma, semicolon, tab, or pipe delimiters.',
+      'Supports header-row mode (disambiguating duplicate headers so values are never overwritten) and headerless mode (column1, column2, ...).',
+      'When converting JSON to CSV, requires a JSON array of objects and serializes nested objects/arrays via JSON.stringify().'
+    ],
+    steps: [
+      'Select CSV -> JSON or JSON -> CSV and choose the delimiter.',
+      'Paste data or upload a .csv, .tsv, .json, or .txt file.',
+      'Review the converted output and copy or download the result.'
+    ],
+    faqs: [
+      { q: 'How are nested objects or arrays in JSON handled?', a: 'Nested objects and arrays are serialized as JSON strings inside the corresponding CSV cell.' }
+    ],
+    relatedIds: ['json-format', 'application-tracker', 'latex-table-generator']
+  },
+  {
+    id: 'base64-tool',
+    slug: 'base64-tool',
+    name: 'Base64 Encoder / Decoder',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'business'],
+    shortDesc: 'Encode UTF-8 text to Base64 or decode Base64 back to text locally.',
+    metaDescription: 'Encode and decode UTF-8 and Unicode text to and from Base64 locally in your browser using TextEncoder and TextDecoder.',
+    explanation: [
+      'Uses TextEncoder, TextDecoder, and Uint8Array for full Unicode, emoji, and multi-language safety without raw btoa()/atob() Unicode errors.',
+      'Validates Base64 syntax and padding separately from UTF-8 byte decoding.',
+      'Base64 is an encoding format, not encryption.'
+    ],
+    steps: [
+      'Choose Text -> Base64 or Base64 -> Text.',
+      'Paste text/Base64 or select a local file.',
+      'Copy the encoded/decoded output or download as a .txt file.'
+    ],
+    faqs: [
+      { q: 'Does Base64 encrypt or protect sensitive data?', a: 'No. Base64 is an encoding format, not encryption; anyone can decode it.' }
+    ],
+    relatedIds: ['hash-gen', 'json-format', 'pass-forge']
+  },
+  {
+    id: 'time-epoch',
+    slug: 'time-epoch',
+    name: 'Unix Timestamp Converter',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'researchers'],
+    shortDesc: 'Convert Unix seconds/milliseconds and ISO 8601 dates between UTC and local time.',
+    metaDescription: 'Convert Unix timestamps (seconds or milliseconds) and ISO 8601 dates locally with explicit UTC and browser-local timezone output.',
+    explanation: [
+      'Requires explicit selection of seconds or milliseconds rather than guessing ambiguous timestamps.',
+      'Supports zero, negative timestamps, dates before 1970, leap days, and fractional seconds (rounded to nearest millisecond).',
+      'Displays ISO 8601 UTC, RFC UTC string, and your browser local timezone.'
+    ],
+    steps: [
+      'Choose Unix timestamp -> Date, Date / ISO 8601 -> Unix timestamp, or Current timestamp.',
+      'Select seconds or milliseconds when converting a Unix timestamp.',
+      'Copy individual ISO, seconds, or millisecond values or download the report.'
+    ],
+    faqs: [
+      { q: 'How are fractional seconds handled?', a: 'In seconds mode, fractional seconds are multiplied by 1000 and rounded to the nearest millisecond.' }
+    ],
+    relatedIds: ['json-format', 'csv-json', 'uuid-gen']
   }
 ];
 
