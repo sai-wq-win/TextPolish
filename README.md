@@ -4,7 +4,7 @@
 
 *One origin. Infinite possibilities.*
 
-Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **42 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **46 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
 [Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
@@ -12,7 +12,7 @@ Origin is a free, open-source, local-first, privacy-focused document and product
 
 ## Workspaces
 
-Origin organizes 42 implemented tools across six dedicated workspaces:
+Origin organizes 46 implemented tools across six dedicated workspaces:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -21,7 +21,7 @@ Origin organizes 42 implemented tools across six dedicated workspaces:
 - **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
 - **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
 
-## Tools (42 built-in utilities)
+## Tools (46 built-in utilities)
 
 ### Text and writing
 
@@ -99,6 +99,10 @@ Origin organizes 42 implemented tools across six dedicated workspaces:
 | CSV <-> JSON Converter | `CSV`, `TSV`, `JSON`, `TXT` | Converts RFC-4180 CSV/TSV (quoted cells, embedded newlines, custom delimiters, headerless/duplicate headers) to JSON and JSON arrays of objects to CSV. |
 | Base64 Encoder / Decoder | `TXT`, `B64`, `MD`, `JSON`, `CSV` | Encodes UTF-8 text to Base64 and decodes Base64 back to text safely using `TextEncoder`/`TextDecoder` (encoding only, not encryption). |
 | Unix Timestamp Converter | Local, `TXT` | Converts explicit Unix seconds/milliseconds and ISO 8601 dates across UTC and browser-local timezones. |
+| YAML <-> JSON Converter | `YAML`, `YML`, `JSON`, `TXT` | Converts a safe YAML 1.2 Core-Schema subset (mappings, sequences, flow collections, multiline scalars) to JSON and JSON to YAML, rejecting anchors, aliases, merge keys, and custom tags. |
+| URL Parser | `URL`, `TXT` | Parses URLs into protocol, host, path, duplicate-preserving query parameters, and hash (requiring explicit Base URL for relative URLs), plus component vs full-URL encoding/decoding. |
+| Regex Tester | `TXT`, `MD` | Tests JavaScript `RegExp` patterns, flags, indices, and capture groups locally with zero-length match protection, 100k-char cap, and backtracking warnings. |
+| JWT Decoder | `JWT`, `TXT` | Decodes JWT headers, payloads, and timestamp claims in transient memory without network requests or signature verification (decoding is not verification). |
 
 ## Privacy and architecture
 

@@ -16,7 +16,7 @@ test.describe('Batch 3: Core Data Utilities (json-format, csv-json, base64-tool,
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('42');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('46');
 
     const dataStudio = page.locator('[data-origin-studio-list="data"]');
     await expect(dataStudio.getByRole('button', { name: /JSON Formatter/i })).toBeVisible();

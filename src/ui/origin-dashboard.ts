@@ -100,11 +100,11 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   // Data — Batch 3 tools + WIP entries
   REAL('json-format', 'data', 'json>json', ['json', 'lint', 'pretty', 'minify', 'validate']),
   REAL('csv-json', 'data', 'csv<>json', ['csv', 'json', 'table', 'tsv']),
-  WIP('yaml-json', 'data', 'env yaml<>json', ['yaml', 'env', 'config']),
+  REAL('yaml-json', 'data', 'yaml<>json', ['yaml', 'yml', 'json', 'config']),
   REAL('base64-tool', 'data', 'any<>base64', ['base64', 'encode', 'decode', 'utf8']),
-  WIP('url-parser', 'data', 'url>json', ['url', 'query', 'uri']),
-  WIP('regex-lab', 'data', 'text>matches', ['regex', 'pattern', 'match']),
-  WIP('jwt-decode', 'data', 'jwt>json', ['jwt', 'token', 'auth']),
+  REAL('url-parser', 'data', 'url>json', ['url', 'query', 'uri', 'encode', 'decode']),
+  REAL('regex-lab', 'data', 'text>matches', ['regex', 'pattern', 'match', 'groups']),
+  REAL('jwt-decode', 'data', 'jwt>json', ['jwt', 'token', 'claims']),
   REAL('time-epoch', 'data', 'unix<>iso', ['timestamp', 'unix', 'iso', 'epoch', 'utc']),
   // Design — WIP demo entries
   WIP('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),

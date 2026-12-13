@@ -17,6 +17,7 @@ import { extractPagesTool } from './extract-pages';
 import { hashGenTool } from './hash-gen';
 import { imagesToPdfTool } from './images-to-pdf';
 import { jsonFormatTool } from './json-format';
+import { jwtDecodeTool } from './jwt-decode';
 import { latexEscaperTool } from './latex-escaper';
 import { latexTableGeneratorTool } from './latex-table-generator';
 import { limitCheckerTool } from './limit-checker';
@@ -31,6 +32,7 @@ import { readabilityTool } from './readability';
 import { redactHelperTool } from './redact-helper';
 import { referenceAuditTool } from './reference-audit';
 import { referenceSorterTool } from './reference-sorter';
+import { regexLabTool } from './regex-lab';
 import { removePdfMetadataTool } from './remove-pdf-metadata';
 import { reorderPagesTool } from './reorder-pages';
 import { researchAuditTool } from './research-audit';
@@ -42,7 +44,9 @@ import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import { timeEpochTool } from './time-epoch';
 import type { Tool } from './types';
+import { urlParserTool } from './url-parser';
 import { uuidGenTool } from './uuid-gen';
+import { yamlJsonTool } from './yaml-json';
 import { throwIfAborted } from '../utils/pdf-utils';
 
 const toolDefinitions: Tool[] = [
@@ -87,7 +91,11 @@ const toolDefinitions: Tool[] = [
   jsonFormatTool,
   csvJsonTool,
   base64Tool,
-  timeEpochTool
+  timeEpochTool,
+  yamlJsonTool,
+  urlParserTool,
+  regexLabTool,
+  jwtDecodeTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({
