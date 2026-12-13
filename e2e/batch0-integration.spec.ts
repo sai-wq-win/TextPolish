@@ -12,7 +12,7 @@ test.describe('Batch 0: Origin dashboard integration for bibliography and LaTeX 
     await page.goto('app/');
     const search = page.locator('[data-origin-search]');
     await expect(search).toBeVisible();
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('34');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('38');
 
     for (const item of integratedTools) {
       await search.fill(item.query);

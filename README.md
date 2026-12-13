@@ -4,7 +4,7 @@
 
 *One origin. Infinite possibilities.*
 
-Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **34 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **38 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
 [Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
@@ -12,7 +12,7 @@ Origin is a free, open-source, local-first, privacy-focused document and product
 
 ## Workspaces
 
-Origin organizes 34 implemented tools across six dedicated workspaces:
+Origin organizes 38 implemented tools across six dedicated workspaces:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -21,7 +21,7 @@ Origin organizes 34 implemented tools across six dedicated workspaces:
 - **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
 - **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
 
-## Tools (34 built-in utilities)
+## Tools (38 built-in utilities)
 
 ### Text and writing
 
@@ -33,6 +33,10 @@ Origin organizes 34 implemented tools across six dedicated workspaces:
 | Text diff | `TXT`, `MD`, `DOCX` | Compares two manuscript or note drafts inline and exports a `.md` comparison report. |
 | Redact helper | `TXT`, `MD`, `DOCX` | Masks structured email, phone, and ID patterns locally and exports a `.txt` copy. |
 | Placeholder Text | Local | Generates bounded placeholder paragraphs, sentences, or words offline. |
+| Case Converter | `TXT`, `MD`, `DOCX` | Converts text between `UPPERCASE`, `lowercase`, `Title Case`, `Sentence case`, `camelCase`, `PascalCase`, `snake_case`, `kebab-case`, and `CONSTANT_CASE` with Unicode-safe boundaries. |
+| Line Tools | `TXT`, `MD`, `CSV`, `TSV`, `DOCX` | Trims lines, removes blank or duplicate lines, sorts, reverses, numbers, filters, and adds prefixes or suffixes locally. |
+| Markdown Preview | `MD`, `TXT` | Renders Markdown offline with headings, lists, blockquotes, code blocks, links, and tables while escaping raw HTML and blocking unsafe URLs. |
+| Markdown Print | `MD`, `TXT` | Converts Markdown into a self-contained, print-ready HTML document with embedded `@page` print CSS and zero external resources. |
 | Document Template Studio | Templates / JSON | Create, customize, preview, and export reusable structured documents (reports, letters, briefs, memos) to `.md` or `.docx`. |
 
 ### PDF tools
