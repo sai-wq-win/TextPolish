@@ -53,14 +53,20 @@ async function measureContrast(page: Page, selector: string): Promise<{ ratio: n
 
     const cs = getComputedStyle(el);
     const fgRaw = parseRgba(cs.color);
+    let effectiveOpacity = 1;
+    let opNode: HTMLElement | null = el;
+    while (opNode) {
+      effectiveOpacity *= parseFloat(getComputedStyle(opNode).opacity || '1');
+      opNode = opNode.parentElement;
+    }
     const bgRgb = getEffectiveBg(el);
-    const fgRgb = blend(fgRaw, bgRgb);
+    const fgRgb = blend([fgRaw[0], fgRaw[1], fgRaw[2], fgRaw[3] * effectiveOpacity], bgRgb);
     const l1 = lum(fgRgb);
     const l2 = lum(bgRgb);
     const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     return {
       ratio,
-      fg: cs.color,
+      fg: `${cs.color} (opacity ${effectiveOpacity.toFixed(2)})`,
       bg: `rgb(${bgRgb.map((n) => Math.round(n)).join(', ')})`,
       fontSize: parseFloat(cs.fontSize)
     };
@@ -123,6 +129,20 @@ test.describe('Defect A: Tool selection and empty-file states', () => {
     });
     await expect(page.locator('#panel')).toBeVisible();
     await expect(page.locator('#panel-title')).toContainText(/BibTeX cleaner/i);
+
+    // 4. Duplicate file drop/selection: dropping the same file twice keeps 1 staged file and 1 tool launch
+    await page.locator('#panel-close').click();
+    await expect(page.locator('#panel')).toBeHidden();
+    await page.locator('[data-origin-file-input]').setInputFiles({
+      name: 'refs.bib',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(bibContent)
+    });
+    await expect(page.locator('[data-origin-drop-in] h2')).toHaveText('refs.bib');
+    await expect(page.locator('[data-origin-drop-in] h2')).not.toContainText('+1');
+    await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
+    await expect(page.locator('#panel')).toHaveCount(1);
+    await expect(page.locator('#panel')).toBeVisible();
   });
 });
 
@@ -133,7 +153,9 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
       await page.locator(`[data-set-theme="${theme}"]`).click();
       await expect(page.locator('html')).toHaveAttribute('data-origin-theme', theme);
 
-      // Trigger empty/incompatible state so unavailable-state explanation is also measured
+      // Trigger empty/incompatible state and expand WIP section so all disabled/unavailable states are measured
+      await page.locator('[data-origin-wip-toggle]').click();
+      await expect(page.locator('[data-origin-wip-list]')).toBeVisible();
       await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
       await page.locator('[data-origin-file-input]').setInputFiles({
         name: 'bad.pdf',
@@ -153,6 +175,8 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
         { selector: '.studio-count-badge', minRatio: 4.5 },
         { selector: '.studio-empty-note', minRatio: 4.5 },
         { selector: '.wip-badge', minRatio: 4.5 },
+        { selector: '[data-origin-wip-list] .row:disabled .rt b', minRatio: 4.5 },
+        { selector: '[data-origin-wip-list] .row:disabled .rt small', minRatio: 4.5 },
         { selector: '.origin-empty-formats', minRatio: 4.5 },
         { selector: '.origin-empty-incompatible', minRatio: 4.5 }
       ];
@@ -164,13 +188,33 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
     });
   }
 
-  test('preserves legacy theme switching on static pages', async ({ page }) => {
+  test('preserves legacy theme switching cycle on static pages', async ({ page }) => {
     await page.goto('about.html');
-    const before = await page.locator('html').getAttribute('data-theme');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('textpolish-theme'))).toBeNull();
+
+    // Click 1: system -> light (preference saved as light, resolved light)
     await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    expect(await page.evaluate(() => localStorage.getItem('textpolish-theme'))).toBe('light');
+
+    // Click 2: light -> dark
     await page.locator('#theme-toggle').click();
-    const after = await page.locator('html').getAttribute('data-theme');
-    expect(after).not.toBe(before);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.evaluate(() => localStorage.getItem('textpolish-theme'))).toBe('dark');
+
+    // Clicks 3-6: paper -> midnight -> high-contrast -> system (restores light)
+    const expected = [
+      { pref: 'paper', attr: 'paper' },
+      { pref: 'midnight', attr: 'midnight' },
+      { pref: 'high-contrast', attr: 'high-contrast' },
+      { pref: 'system', attr: 'light' }
+    ];
+    for (const step of expected) {
+      await page.locator('#theme-toggle').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', step.attr);
+      expect(await page.evaluate(() => localStorage.getItem('textpolish-theme'))).toBe(step.pref);
+    }
   });
 });
 
