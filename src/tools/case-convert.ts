@@ -74,9 +74,10 @@ function toSentenceCaseText(text: string): string {
 
 function splitIdentifierWords(line: string): string[] {
   const normalized = line
-    .replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, '$1 $2')
-    .replace(/([\p{Lu}]+)([\p{Lu}][\p{Ll}])/gu, '$1 $2')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .normalize('NFC')
+    .replace(/([\p{Ll}\p{N}\p{M}])([\p{Lu}])/gu, '$1 $2')
+    .replace(/([\p{Lu}\p{M}]+)([\p{Lu}][\p{M}]*[\p{Ll}])/gu, '$1 $2')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim();
   return normalized ? normalized.split(/\s+/) : [];
 }

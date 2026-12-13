@@ -33,8 +33,8 @@ Origin organizes 38 implemented tools across six dedicated workspaces:
 | Text diff | `TXT`, `MD`, `DOCX` | Compares two manuscript or note drafts inline and exports a `.md` comparison report. |
 | Redact helper | `TXT`, `MD`, `DOCX` | Masks structured email, phone, and ID patterns locally and exports a `.txt` copy. |
 | Placeholder Text | Local | Generates bounded placeholder paragraphs, sentences, or words offline. |
-| Case Converter | `TXT`, `MD`, `DOCX` | Converts text between `UPPERCASE`, `lowercase`, `Title Case`, `Sentence case`, `camelCase`, `PascalCase`, `snake_case`, `kebab-case`, and `CONSTANT_CASE` with Unicode-safe boundaries. |
-| Line Tools | `TXT`, `MD`, `CSV`, `TSV`, `DOCX` | Trims lines, removes blank or duplicate lines, sorts, reverses, numbers, filters, and adds prefixes or suffixes locally. |
+| Case Converter | `TXT`, `MD`, `DOCX` | Converts plain text (including plain text extracted from `.docx`) between `UPPERCASE`, `lowercase`, `Title Case`, `Sentence case`, `camelCase`, `PascalCase`, `snake_case`, `kebab-case`, and `CONSTANT_CASE` and exports `.txt` (DOCX formatting not preserved). |
+| Line Tools | `TXT`, `MD`, `CSV`, `TSV`, `DOCX` | Trims lines, removes blank or duplicate lines, sorts, reverses, numbers, filters, and adds prefixes or suffixes locally, exporting `.txt` (DOCX formatting not preserved). |
 | Markdown Preview | `MD`, `TXT` | Renders Markdown offline with headings, lists, blockquotes, code blocks, links, and tables while escaping raw HTML and blocking unsafe URLs. |
 | Markdown Print | `MD`, `TXT` | Converts Markdown into a self-contained, print-ready HTML document with embedded `@page` print CSS and zero external resources. |
 | Document Template Studio | Templates / JSON | Create, customize, preview, and export reusable structured documents (reports, letters, briefs, memos) to `.md` or `.docx`. |

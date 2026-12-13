@@ -85,4 +85,41 @@ describe('mdPreviewTool & markdown renderer', () => {
     expect(artifact).toContain('<meta charset="UTF-8" />');
     expect(artifact).not.toContain('<script');
   });
+
+  it('escapes link URLs once, supports titles, mailto, fragments, and blocks unsafe schemes', () => {
+    const md = [
+      '[Search](https://example.com/?a=1&b=2&c=3)',
+      '[Quoted](https://example.com/?q="x"&tag=<y> "Title & Notes")',
+      '[Mail](mailto:user@example.com?subject=Hi&body=Test)',
+      '[Jump](#section-2)',
+      '[BadJS](javascript:alert(1))',
+      '[BadData](data:text/html,<script>alert(1)</script>)'
+    ].join('\n\n');
+
+    const html = renderMarkdownToHtml(md);
+    expect(html).toContain('href="https://example.com/?a=1&amp;b=2&amp;c=3"');
+    expect(html).not.toContain('&amp;amp;');
+    expect(html).toContain('href="https://example.com/?q=&quot;x&quot;&amp;tag=&lt;y&gt;" title="Title &amp; Notes"');
+    expect(html).toContain('href="mailto:user@example.com?subject=Hi&amp;body=Test"');
+    expect(html).toContain('href="#section-2"');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('data:text/html');
+    expect(html).toContain('<p>[BadJS]</p>');
+    expect(html).toContain('<p>[BadData]</p>');
+  });
+
+  it('preserves trailing # in headings unless separated by whitespace', () => {
+    const md = [
+      '# C#',
+      '# Heading ###',
+      '## C++',
+      '### Heading with trailing text'
+    ].join('\n');
+
+    const html = renderMarkdownToHtml(md);
+    expect(html).toContain('<h1>C#</h1>');
+    expect(html).toContain('<h1>Heading</h1>');
+    expect(html).toContain('<h2>C++</h2>');
+    expect(html).toContain('<h3>Heading with trailing text</h3>');
+  });
 });

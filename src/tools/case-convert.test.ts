@@ -30,6 +30,22 @@ describe('caseConvertTool', () => {
     expect(convertTextCase('donnee_et_résumé', 'camel')).toBe('donneeEtRésumé');
   });
 
+  it('preserves precomposed and decomposed Unicode combining marks in identifier conversions', () => {
+    const precomposed = 'café_crème';
+    const decomposed = 'cafe\u0301_cre\u0300me';
+
+    expect(convertTextCase(decomposed, 'snake')).toBe(convertTextCase(precomposed, 'snake'));
+    expect(convertTextCase(decomposed, 'camel')).toBe('caféCrème');
+    expect(convertTextCase(decomposed, 'pascal')).toBe('CaféCrème');
+    expect(convertTextCase(decomposed, 'kebab')).toBe('café-crème');
+    expect(convertTextCase(decomposed, 'constant')).toBe('CAFÉ_CRÈME');
+
+    // Non-Latin combining marks (Devanagari matras + anusvara) must remain intact
+    const devanagari = 'किताब_लेखन';
+    expect(convertTextCase(devanagari, 'kebab')).toBe('किताब-लेखन');
+    expect(convertTextCase(devanagari, 'snake')).toBe('किताब_लेखन');
+  });
+
   it('preserves line boundaries and handles mixed separators', () => {
     const multi = 'first_line\r\nsecond-line\nthird line';
     expect(convertTextCase(multi, 'kebab')).toBe('first-line\nsecond-line\nthird-line');

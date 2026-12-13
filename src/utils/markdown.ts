@@ -22,37 +22,55 @@ export function sanitizeMarkdownHref(rawHref: string): string | null {
   return null;
 }
 
-function renderInline(raw: string, allowLinks: boolean): string {
-  const codeSpans: string[] = [];
+function formatInlinePlain(raw: string): string {
   let text = escapeHtml(raw);
-
-  // Protect inline code spans first
-  text = text.replace(/`([^`]+)`/g, (_m, code: string) => {
-    const idx = codeSpans.length;
-    codeSpans.push(`<code>${code}</code>`);
-    return `\u0000CODE${idx}\u0000`;
-  });
-
-  // Links [label](url) — strictly block unsafe protocols
-  text = text.replace(/\[([^\]]+)\]\(([^)\s]+(?:\s+"[^"]*")?)\)/g, (_m, label: string, rawTarget: string) => {
-    const hrefPart = rawTarget.replace(/\s+"[^"]*"$/, '').trim();
-    const safeHref = sanitizeMarkdownHref(hrefPart);
-    if (!safeHref) {
-      return `[${label}]`;
-    }
-    if (!allowLinks) {
-      return `${label} (${safeHref})`;
-    }
-    return `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-  });
-
-  // Bold (** or __) and italic (* or _)
   text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   text = text.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   text = text.replace(/(^|\W)_([^_]+)_(?=\W|$)/g, '$1<em>$2</em>');
+  return text;
+}
 
-  // Restore inline code spans
+function renderInline(raw: string, allowLinks: boolean): string {
+  const codeSpans: string[] = [];
+  const linkTokens: string[] = [];
+
+  // 1. Protect inline code spans from raw input (escape code content once)
+  let text = raw.replace(/`([^`]+)`/g, (_m, code: string) => {
+    const idx = codeSpans.length;
+    codeSpans.push(`<code>${escapeHtml(code)}</code>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+
+  // 2. Parse Markdown links [label](url) or [label](url "title") / [label](url 'title')
+  //    on raw text so URLs with '&' or quotes are validated unescaped and escaped once.
+  text = text.replace(
+    /\[([^\]]+)\]\(((?:[^()\s]+|\([^()\s]*\))+)(?:\s+(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'))?\s*\)/g,
+    (_m, label: string, rawHref: string, dqTitle?: string, sqTitle?: string) => {
+      const safeHref = sanitizeMarkdownHref(rawHref);
+      const renderedLabel = formatInlinePlain(label);
+      const idx = linkTokens.length;
+      if (!safeHref) {
+        linkTokens.push(`[${renderedLabel}]`);
+      } else if (!allowLinks) {
+        linkTokens.push(`${renderedLabel} (${escapeHtml(safeHref)})`);
+      } else {
+        const rawTitle = dqTitle ?? sqTitle;
+        const cleanTitle = rawTitle ? rawTitle.replace(/\\(["'\\])/g, '$1') : '';
+        const titleAttr = cleanTitle ? ` title="${escapeHtml(cleanTitle)}"` : '';
+        linkTokens.push(
+          `<a href="${escapeHtml(safeHref)}"${titleAttr} target="_blank" rel="noopener noreferrer">${renderedLabel}</a>`
+        );
+      }
+      return `\u0000LINK${idx}\u0000`;
+    }
+  );
+
+  // 3. Escape remaining raw HTML and apply bold/italic formatting
+  text = formatInlinePlain(text);
+
+  // 4. Restore links and inline code spans
+  text = text.replace(/\u0000LINK(\d+)\u0000/g, (_m, idx: string) => linkTokens[Number(idx)] ?? '');
   text = text.replace(/\u0000CODE(\d+)\u0000/g, (_m, idx: string) => codeSpans[Number(idx)] ?? '');
   return text;
 }
@@ -123,8 +141,8 @@ export function renderMarkdownToHtml(markdown: string, opts: { allowLinks?: bool
       continue;
     }
 
-    // Heading (# to ######)
-    const headingMatch = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    // Heading (# to ######) — only strip closing hashes preceded by whitespace
+    const headingMatch = /^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/.exec(line);
     if (headingMatch) {
       const level = headingMatch[1].length;
       out.push(`<h${level}>${renderInline(headingMatch[2], allowLinks)}</h${level}>`);

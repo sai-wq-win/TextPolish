@@ -935,16 +935,17 @@ export const TOOL_METADATA: ToolMeta[] = [
     metaDescription: 'Convert pasted text or local documents between letter cases and programming naming conventions locally in your browser.',
     explanation: [
       'Supports nine case modes: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE.',
-      'Uses Unicode-aware word tokenization so accented characters and non-Latin scripts are preserved safely without corruption.',
-      'Preserves line breaks across multi-line text and provides one-click copy or .txt download.'
+      'Uses Unicode-aware word tokenization so accented characters, combining marks, and non-Latin scripts are preserved safely without corruption.',
+      'Extracts plain text from .docx files and exports .txt output; original DOCX styling and layout are not preserved.'
     ],
     steps: [
       'Paste text or upload a .txt, .md, or .docx file.',
       'Select the target case mode.',
-      'Inspect the converted preview, copy the result, or download as a text file.'
+      'Inspect the converted preview, copy the result, or download as a .txt file.'
     ],
     faqs: [
-      { q: 'Does Title Case handle every language perfectly?', a: 'Title Case follows standard English-style minor-word rules and Unicode word boundaries; specialized linguistic rules for every language are not claimed.' }
+      { q: 'Does Title Case handle every language perfectly?', a: 'Title Case follows standard English-style minor-word rules and Unicode word boundaries; specialized linguistic rules for every language are not claimed.' },
+      { q: 'Is DOCX formatting preserved?', a: 'No. Case Converter extracts plain text from .docx files and exports a plain .txt file without original fonts, styles, or layout.' }
     ],
     relatedIds: ['clean-text', 'line-tools', 'count-words']
   },
@@ -959,15 +960,16 @@ export const TOOL_METADATA: ToolMeta[] = [
     explanation: [
       'Normalizes CRLF and LF line endings cleanly and lets you compose trimming, blank-line removal, deduplication, sorting, reversing, line numbering, prefix/suffix wrapping, and substring filtering.',
       'Deduplication supports both case-sensitive and case-insensitive matching while preserving the first occurrence order.',
-      'Shows before-and-after line counts and downloads the processed lines as .txt.'
+      'Extracts plain text from .docx files, shows before-and-after line counts, and downloads the processed lines as .txt (DOCX formatting is not preserved).'
     ],
     steps: [
       'Paste lines or load a .txt, .md, .csv, .tsv, or .docx file.',
       'Choose sorting, deduplication, filtering, numbering, or prefix/suffix options.',
-      'Review the output lines and copy or download the result.'
+      'Review the output lines and copy or download the .txt result.'
     ],
     faqs: [
-      { q: 'Are blank lines removed automatically?', a: 'No. Meaningful blank lines are preserved unless you enable the Remove blank lines option.' }
+      { q: 'Are blank lines removed automatically?', a: 'No. Meaningful blank lines are preserved unless you enable the Remove blank lines option.' },
+      { q: 'Is DOCX formatting preserved?', a: 'No. Line Tools extracts plain text from .docx files and exports plain .txt lines without original document formatting.' }
     ],
     relatedIds: ['case-convert', 'reference-sorter', 'clean-text']
   },
