@@ -29,7 +29,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Writing',
     shortLabel: 'Writing',
     description: 'Word counts, text cleanup, draft comparison, placeholder text, and English readability.',
-    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff', 'lorem-gen']
+    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff', 'lorem-gen', 'case-convert', 'line-tools', 'md-preview', 'md-print']
   },
   {
     id: 'research-citations',
@@ -146,7 +146,11 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'pass-forge': ['Local'],
   'hash-gen': ['Text', 'File'],
   'uuid-gen': ['Local'],
-  'lorem-gen': ['Local']
+  'lorem-gen': ['Local'],
+  'case-convert': ['TXT', 'MD', 'DOCX'],
+  'line-tools': ['TXT', 'MD', 'CSV', 'TSV', 'DOCX'],
+  'md-preview': ['MD', 'TXT'],
+  'md-print': ['MD', 'TXT']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

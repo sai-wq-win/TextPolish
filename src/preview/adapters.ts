@@ -436,6 +436,54 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'sync',
     reversible: true,
     limitations: 'Bounded placeholder text generation (max 50 paragraphs, 200 sentences, or 2000 words).'
+  },
+  {
+    toolId: 'case-convert',
+    supportedInputs: ['.txt', '.md', '.docx'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Title Case follows English-style minor-word rules and Unicode word boundaries; linguistic rules for every language are not claimed.'
+  },
+  {
+    toolId: 'line-tools',
+    supportedInputs: ['.txt', '.md', '.csv', '.tsv', '.docx'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Normalizes CRLF/LF line endings; blank lines are preserved unless removal is enabled.'
+  },
+  {
+    toolId: 'md-preview',
+    supportedInputs: ['.md', '.txt'],
+    mode: 'rich-document',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Raw HTML is escaped for safety; javascript:/data: links are blocked and remote images are not loaded.'
+  },
+  {
+    toolId: 'md-print',
+    supportedInputs: ['.md', '.txt'],
+    mode: 'rich-document',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'approximate',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Produces a self-contained print-ready HTML file with @page CSS; final pagination depends on your browser print dialog.'
   }
 ];
 
