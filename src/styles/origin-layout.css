@@ -37,7 +37,6 @@
 .origin-app .hero h1 {
   font-family: var(--display);
   font-weight: 700;
-  font-stretch: 70%;
   letter-spacing: 0.005em;
 }
 
@@ -106,8 +105,8 @@
   mix-blend-mode: multiply;
 }
 
-html[data-origin-theme="dark"] .origin-app .mark::after,
-html[data-origin-theme="blueprint"] .origin-app .mark::after {
+:root[data-origin-theme="dark"] .origin-app .mark::after,
+:root[data-origin-theme="blueprint"] .origin-app .mark::after {
   mix-blend-mode: screen;
 }
 
@@ -218,13 +217,14 @@ html[data-origin-theme="blueprint"] .origin-app .mark::after {
 
 .origin-app .hero h1 {
   font-weight: 800;
-  font-stretch: 68%;
-  font-size: clamp(52px, 7.4vw, 104px);
-  line-height: 0.92;
+  font-size: clamp(34px, 6.2vw, 96px);
+  line-height: 0.96;
   letter-spacing: -0.005em;
   margin: 0 0 22px;
   text-wrap: balance;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 
 .origin-app .hero-copy p {
@@ -283,8 +283,8 @@ html[data-origin-theme="blueprint"] .origin-app .mark::after {
   animation: origin-settle2 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html[data-origin-theme="dark"] .origin-app .marks.b,
-html[data-origin-theme="blueprint"] .origin-app .marks.b {
+:root[data-origin-theme="dark"] .origin-app .marks.b,
+:root[data-origin-theme="blueprint"] .origin-app .marks.b {
   mix-blend-mode: screen;
 }
 
@@ -296,20 +296,18 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   from { transform: translate(30px, 30px); }
 }
 
-.origin-app #dropIn { width: 100%; min-width: 0; }
+.origin-app [data-origin-drop-in] { width: 100%; min-width: 0; }
 
-.origin-app #dropIn h2 {
+.origin-app [data-origin-drop-in] h2 {
   font-weight: 800;
-  font-stretch: 70%;
-  font-size: 42px;
-  line-height: 1;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.08;
   margin: 0 0 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  hyphens: manual;
 }
 
-.origin-app #dropIn > p {
+.origin-app [data-origin-drop-in] > p {
   margin: 0 0 22px;
   color: var(--ink-2);
   max-width: 440px;
@@ -662,9 +660,8 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
 
 .origin-app .grp-h h2 {
   font-weight: 800;
-  font-stretch: 68%;
-  font-size: 54px;
-  line-height: 0.9;
+  font-size: clamp(28px, 4.2vw, 52px);
+  line-height: 0.98;
   margin: 0 0 8px;
 }
 
@@ -730,10 +727,9 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
 }
 
 .origin-app .deck-group-head h2 {
-  font-size: 30px;
+  font-size: clamp(22px, 3vw, 30px);
   font-weight: 800;
-  font-stretch: 70%;
-  line-height: 1;
+  line-height: 1.08;
   margin: 0;
 }
 
@@ -1150,9 +1146,9 @@ html[data-origin-theme="blueprint"] .origin-app .marks.b {
   color: #fff;
 }
 
-html[data-origin-theme="dark"] .origin-app .btn-spatial-primary,
-html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
-  color: #10131f;
+:root[data-origin-theme="dark"] .origin-app .btn-spatial-primary,
+:root[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
+  color: var(--on-accent);
 }
 
 .origin-app .btn-spatial-primary:hover:not(:disabled) {
@@ -1320,10 +1316,11 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
 .origin-app .font-semibold { font-weight: 600; }
 .origin-app .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* CJK typography: allow natural expansion and strict line breaking */
+/* Natural word-boundary wrapping for headings; CJK uses strict line-breaking */
 .origin-app :is(h1, h2, h3, .rt b, .deck-card b) {
-  overflow-wrap: break-word;
-  hyphens: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 
 .origin-app :lang(ja) :is(h1, h2, h3, p, .rt small, .deck-card small),
@@ -1358,7 +1355,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
 
 @media (max-width: 820px) {
   .origin-app .hero { grid-template-columns: 1fr; gap: 42px; padding-bottom: 60px; }
-  .origin-app .hero h1 { font-size: 76px; }
+  .origin-app .hero h1 { font-size: clamp(38px, 8.5vw, 68px); }
   .origin-app .drop { min-height: 410px; }
   .origin-app .deck-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .origin-app .footer-main { grid-template-columns: 1.5fr 1fr 1fr; }
@@ -1373,7 +1370,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   .origin-app .site-footer { padding-inline: 18px; }
   .origin-app .top { flex-wrap: wrap; row-gap: 10px; }
   .origin-app .drop { padding: 30px 24px; min-height: 280px; }
-  .origin-app #dropIn h2 { font-size: 34px; }
+  .origin-app [data-origin-drop-in] h2 { font-size: clamp(24px, 6.5vw, 34px); }
   .origin-app #studioDesc,
   .origin-app .ws-top .io,
   .origin-app .io,
@@ -1389,7 +1386,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   .origin-app .origin-main,
   .origin-app .site-footer { padding-inline: 18px; }
   .origin-app .theme-switch button { padding: 5px 8px; font-size: 11px; }
-  .origin-app .hero h1 { font-size: 58px; }
+  .origin-app .hero h1 { font-size: clamp(32px, 9.2vw, 48px); }
   .origin-app .drop { padding: 20px 18px; min-height: 400px; }
   .origin-app .specimen-stage { height: 220px; }
   .origin-app .specimen-caption { display: block; }
@@ -1400,7 +1397,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
   .origin-app .footer-brand { grid-column: 1 / -1; }
   .origin-app .footer-bottom { display: block; }
   .origin-app .footer-bottom span { display: block; margin-top: 8px; }
-  .origin-app .grp-h h2 { font-size: 44px; }
+  .origin-app .grp-h h2 { font-size: clamp(26px, 7.5vw, 38px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1424,7 +1421,7 @@ html[data-origin-theme="blueprint"] .origin-app .btn-spatial-primary {
 .origin-app .row:disabled,
 .origin-app .deck-card:disabled {
   cursor: not-allowed;
-  opacity: 0.62;
+  opacity: 0.9;
 }
 .origin-app .row:disabled:hover { background: transparent; }
 .origin-app .row:disabled:hover b { color: inherit; }
@@ -1653,5 +1650,54 @@ body.origin-shell-active .panel-body--split {
 body.origin-shell-active .panel .btn-primary {
   background: var(--blue);
   border-color: var(--blue);
-  color: #fff;
+  color: var(--on-accent);
+}
+
+/* Tool empty/staging state inside #dropIn */
+.origin-app .origin-empty-formats {
+  margin: 0 0 12px;
+  font: 12.5px/1.5 var(--mono);
+  color: var(--muted);
+}
+
+.origin-app .origin-empty-incompatible {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 5px;
+  background: var(--danger-soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.origin-app .origin-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Studio availability notes and counts */
+.origin-app .studio-count-badge {
+  display: inline-block;
+  margin-top: 6px;
+  font: 11.5px/1.4 var(--mono);
+  color: var(--muted);
+}
+
+.origin-app .studio-empty-note {
+  margin: 4px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }

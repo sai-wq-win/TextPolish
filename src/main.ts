@@ -1672,17 +1672,25 @@ if (originRootEl) {
   const originController = initOriginDashboard(originRootEl, {
     disableGlobalShortcuts: true,
     onFileSelected: files => seedOriginFiles(files),
+    onFilesCleared: () => {
+      selectedIds.clear();
+      renderAllFileState();
+    },
+    isToolCompatible: (toolId, files) => {
+      const tool = getToolById(toolId);
+      return Boolean(tool && toolEnabled(tool, files));
+    },
     onLaunchTool: (toolId, files) => {
       seedOriginFiles(files);
       const tool = getToolById(toolId);
       if (!tool) return;
-      if (toolEnabled(tool, getSelectedFiles())) {
+      const selected = getSelectedFiles();
+      if (toolEnabled(tool, selected)) {
         void runToolById(toolId);
       } else {
-        // Keep the user in Origin; ask for a compatible file instead of switching
-        // to the hidden legacy workbench.
+        // Keep the user in Origin and display a clear empty/incompatible-file prompt.
+        originController.showToolPrompt(tool, selected);
         showToast(t('tools.addFileToStart'));
-        document.querySelector<HTMLInputElement>('[data-origin-file-input]')?.click();
       }
     }
   });
