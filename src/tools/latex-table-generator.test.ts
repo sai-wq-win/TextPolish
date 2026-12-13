@@ -269,4 +269,35 @@ John,"He said \"Hello\""`;
       await expect(runToolWithInput(csv, { alignment: 'mixed', customAlignment: 'lcr' })).rejects.toThrow('Alignment specification has 3 columns but table has 2 columns');
     });
   });
+
+  describe('Audit regression fixes', () => {
+    it('preserves newlines inside quoted CSV fields without splitting into extra rows', async () => {
+      const csv = 'Name,Notes\n"Alice","Line 1\nLine 2"\n"Bob","Single"';
+      const result = await runToolWithInput(csv);
+      const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
+      expect(content.split('\\\\').length - 1).toBe(3); // 1 header + 2 data rows
+      expect(content).toContain('Line 1\nLine 2');
+    });
+
+    it('normalizes uppercase custom alignments like LCR and L|C|R consistently', async () => {
+      const csv = 'A,B,C\n1,2,3';
+      const r1 = await runToolWithInput(csv, { alignment: 'mixed', customAlignment: 'LCR' });
+      const c1 = new TextDecoder().decode(await r1.outputs[0].blob.arrayBuffer());
+      expect(c1).toContain('\\begin{tabular}{lcr}');
+
+      const r2 = await runToolWithInput(csv, { alignment: 'mixed', customAlignment: 'L|C|R' });
+      const c2 = new TextDecoder().decode(await r2.outputs[0].blob.arrayBuffer());
+      expect(c2).toContain('\\begin{tabular}{l|c|r}');
+    });
+
+    it('escapes backslashes, tildes, and carets in cells without double-escaping braces', async () => {
+      const csv = 'Symbol,Meaning\n\\,Backslash\n~,Tilde\n^,Caret';
+      const result = await runToolWithInput(csv);
+      const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
+      expect(content).toContain('\\textbackslash{}');
+      expect(content).toContain('\\textasciitilde{}');
+      expect(content).toContain('\\textasciicircum{}');
+      expect(content).not.toContain('\\textbackslash\\{\\}');
+    });
+  });
 });

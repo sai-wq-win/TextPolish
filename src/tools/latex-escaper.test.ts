@@ -29,23 +29,22 @@ const runUnescapeTool = async (input: string, options: Record<string, unknown> =
 
 describe('LaTeX Escaper', () => {
   describe('Escape mode', () => {
-    it('escapes backslash (current implementation escapes braces)', async () => {
+    it('escapes backslash to \\textbackslash{} without double-escaping braces', async () => {
       const result = await runTool('\\');
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      // Current implementation escapes braces in replacement strings
-      expect(content).toBe('\\textbackslash\\{\\}');
+      expect(content).toBe('\\textbackslash{}');
     });
 
-    it('escapes tilde (current implementation escapes braces)', async () => {
+    it('escapes tilde to \\textasciitilde{} without double-escaping braces', async () => {
       const result = await runTool('~');
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      expect(content).toBe('\\textasciitilde\\{\\}');
+      expect(content).toBe('\\textasciitilde{}');
     });
 
-    it('escapes caret', async () => {
+    it('escapes caret to \\textasciicircum{} without double-escaping braces', async () => {
       const result = await runTool('^');
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      expect(content).toBe('\\textasciicircum\\{\\}');
+      expect(content).toBe('\\textasciicircum{}');
     });
 
     it('escapes underscore', async () => {
@@ -96,44 +95,46 @@ describe('LaTeX Escaper', () => {
       expect(content).toBe("''");
     });
 
-    it('escapes multiple special characters', async () => {
+    it('escapes multiple special characters in a single pass', async () => {
       const result = await runTool('_&%$#{}~\\^"');
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      expect(content).toContain('\\_');
-      expect(content).toContain('\\&');
-      expect(content).toContain('\\%');
-      expect(content).toContain('\\$');
-      expect(content).toContain('\\#');
-      expect(content).toContain('\\{');
-      expect(content).toContain('\\}');
-      // Note: current implementation escapes braces in textasciitilde and textasciicircum
-      expect(content).toContain('\\textasciitilde\\{\\}');
-      expect(content).toContain('\\textasciicircum\\{\\}');
-      expect(content).toContain('\\textbackslash\\{\\}');
-      expect(content).toContain("''");
+      expect(content).toBe("\\_\\&\\%\\$\\#\\{\\}\\textasciitilde{}\\textbackslash{}\\textasciicircum{}''");
     });
   });
 
   describe('Preserve existing sequences', () => {
-    it('attempts to preserve already-escaped sequences', async () => {
-      const result = await runTool('\\_');
+    it('preserves already-escaped sequences verbatim', async () => {
+      const result = await runTool('\\_ \\textbackslash{} \\textasciitilde{} \\{ \\}');
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      // The preserveExisting logic attempts to preserve but may not fully restore
-      expect(content).toBeDefined();
+      expect(content).toBe('\\_ \\textbackslash{} \\textasciitilde{} \\{ \\}');
     });
 
-    it('handles mixed escaped and unescaped', async () => {
-      const result = await runTool('_ \\_ & \\&');
+    it('handles mixed escaped and unescaped characters accurately', async () => {
+      const result = await runTool('_ \\_ & \\& ~ \\textasciitilde{}');
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      expect(content.length).toBeGreaterThan(0);
+      expect(content).toBe('\\_ \\_ \\& \\& \\textasciitilde{} \\textasciitilde{}');
+    });
+
+    it('is idempotent on repeated escape runs when preserveExisting is enabled', async () => {
+      const first = await runTool('A_1 & 100% \\ ~ ^');
+      const firstOut = new TextDecoder().decode(await first.outputs[0].blob.arrayBuffer());
+      const second = await runTool(firstOut);
+      const secondOut = new TextDecoder().decode(await second.outputs[0].blob.arrayBuffer());
+      expect(secondOut).toBe(firstOut);
     });
   });
 
-  describe('Unicode escaping', () => {
+  describe('Unicode escaping and unescaping', () => {
     it('escapes non-ASCII Unicode when enabled', async () => {
       const result = await runTool('αβγ', { escapeUnicode: true });
       const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
-      expect(content).toContain('\\char"');
+      expect(content).toBe('\\char"03B1\\char"03B2\\char"03B3');
+    });
+
+    it('unescapes valid Unicode \\char"XXXX sequences and leaves invalid/surrogate ones intact', async () => {
+      const result = await runUnescapeTool('A=\\char"0041, e=\\char"00E9, zh=\\char"4E2D, adj=\\char"0041\\char"00E9, bad=\\char"D800 \\char"110000 \\char"ZZZZ');
+      const content = new TextDecoder().decode(await result.outputs[0].blob.arrayBuffer());
+      expect(content).toBe('A=A, e=é, zh=中, adj=Aé, bad=\\char"D800 \\char"110000 \\char"ZZZZ');
     });
 
     it('does not escape ASCII when Unicode escaping enabled', async () => {

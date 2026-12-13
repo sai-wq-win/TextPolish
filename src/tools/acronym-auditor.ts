@@ -242,29 +242,6 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
       }
     }
 
-    // Check for inconsistent capitalization in definitions (only if truly different, not just case)
-    if (options.checkCaseConsistency && state.definitions.length > 1) {
-      const uniqueOriginal = new Set(state.definitions.map(d => d.text));
-      if (uniqueOriginal.size > 1) {
-        const uniqueLower = new Set(state.definitions.map(d => d.text.toLowerCase()));
-        if (uniqueLower.size > 1) {
-          // Already caught as redefined
-        } else {
-          // Same text, different capitalization only
-          findings.push({
-            acronym,
-            firstOccurrence: state.firstUse ?? state.definitions[0].position,
-            definition: state.definitions[0].text,
-            issueType: 'inconsistent-case',
-            severity: 'info',
-            suggestedAction: t('acronym.action.standardize'),
-            occurrences: state.occurrencesOutsideDefs,
-            definitions: state.definitions
-          });
-        }
-      }
-    }
-
     // Check for plural forms
     if (options.checkPlurals) {
       // Check if plural form (acronym + 's') appears in the text

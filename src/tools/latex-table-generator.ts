@@ -90,19 +90,67 @@ function parseCsvLine(line: string, delimiter: string): string[] {
   return result;
 }
 
-function parseTable(text: string, options: ParseOptions): ParsedTable {
-  const lines = text.split('\n').filter(line => {
-    if (options.skipEmptyRows) return line.trim().length > 0;
-    return true;
-  });
+function parseDelimitedText(text: string, delimiter: string, skipEmptyRows: boolean): string[][] {
+  const normalized = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let current = '';
+  let inQuotes = false;
+  let i = 0;
 
-  if (lines.length === 0) {
-    return { headers: [], rows: [], hasHeader: false };
+  while (i < normalized.length) {
+    const char = normalized[i];
+
+    if (char === '"') {
+      if (inQuotes && i + 1 < normalized.length && normalized[i + 1] === '"') {
+        current += '"';
+        i += 2;
+        continue;
+      }
+      inQuotes = !inQuotes;
+      i++;
+      continue;
+    }
+
+    if (char === delimiter && !inQuotes) {
+      row.push(current);
+      current = '';
+      i++;
+      continue;
+    }
+
+    if (char === '\n' && !inQuotes) {
+      row.push(current);
+      const isEmptyRow = row.every(cell => cell.trim().length === 0);
+      if (!skipEmptyRows || !isEmptyRow) {
+        rows.push(row);
+      }
+      row = [];
+      current = '';
+      i++;
+      continue;
+    }
+
+    current += char;
+    i++;
   }
 
-  const allRows: string[][] = [];
-  for (const line of lines) {
-    allRows.push(parseCsvLine(line, options.delimiter));
+  if (current.length > 0 || row.length > 0) {
+    row.push(current);
+    const isEmptyRow = row.every(cell => cell.trim().length === 0);
+    if (!skipEmptyRows || !isEmptyRow) {
+      rows.push(row);
+    }
+  }
+
+  return rows;
+}
+
+function parseTable(text: string, options: ParseOptions): ParsedTable {
+  const allRows = parseDelimitedText(text, options.delimiter, options.skipEmptyRows);
+
+  if (allRows.length === 0) {
+    return { headers: [], rows: [], hasHeader: false };
   }
 
   // Normalize row lengths
@@ -141,19 +189,27 @@ function parseTable(text: string, options: ParseOptions): ParsedTable {
   };
 }
 
+const TABLE_LATEX_MAP: Record<string, string> = {
+  '\\': '\\textbackslash{}',
+  '~': '\\textasciitilde{}',
+  '^': '\\textasciicircum{}',
+  '_': '\\_',
+  '&': '\\&',
+  '%': '\\%',
+  '$': '\\$',
+  '#': '\\#',
+  '{': '\\{',
+  '}': '\\}',
+  '"': "''"
+};
+
 function escapeLatex(text: string): string {
-  return text
-    .replace(/\\/g, '\\textbackslash{}')
-    .replace(/~/g, '\\textasciitilde{}')
-    .replace(/\^/g, '\\textasciicircum{}')
-    .replace(/_/g, '\\_')
-    .replace(/&/g, '\\&')
-    .replace(/%/g, '\\%')
-    .replace(/\$/g, '\\$')
-    .replace(/#/g, '\\#')
-    .replace(/{/g, '\\{')
-    .replace(/}/g, '\\}')
-    .replace(/"/g, "''");
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    out += TABLE_LATEX_MAP[ch] ?? ch;
+  }
+  return out;
 }
 
 function generateLatexTable(parsed: ParsedTable, options: {
@@ -172,30 +228,31 @@ function generateLatexTable(parsed: ParsedTable, options: {
   // Support both original alignment options ('left', 'center', 'right', 'mixed')
   // and expanded column specs ('ll', 'cc', 'rr', 'lcr', 'l|c|r', etc.)
   let colSpec: string;
-  const isExpandedColSpec = /^[lcr|]+$/.test(alignment) && !['left', 'center', 'right', 'mixed'].includes(alignment.toLowerCase());
+  const normalizedAlign = alignment.toLowerCase();
+  const isExpandedColSpec = /^[lcr|]+$/.test(normalizedAlign) && !['left', 'center', 'right', 'mixed'].includes(normalizedAlign);
   
-  if (alignment.includes('|') || /[lcr]\|/.test(alignment)) {
+  if (normalizedAlign.includes('|') || /[lcr]\|/.test(normalizedAlign)) {
     // Custom alignment with potential vertical separators (e.g., "l|c|r")
     // Validate: only l, c, r, | allowed
-    if (!/^[lcr|]+$/i.test(alignment)) {
+    if (!/^[lcr|]+$/.test(normalizedAlign)) {
       throw new Error(t('err.latexTableInvalidAlignment'));
     }
     // Count alignment characters (excluding |)
-    const alignmentChars = alignment.split('').filter(c => c !== '|');
+    const alignmentChars = normalizedAlign.split('').filter(c => c !== '|');
     if (alignmentChars.length !== colCount) {
       throw new Error(t('err.latexTableAlignmentCount', { expected: colCount, actual: alignmentChars.length }));
     }
-    colSpec = alignment;
+    colSpec = normalizedAlign;
   } else if (isExpandedColSpec) {
     // Already expanded column spec (e.g., 'll', 'cc', 'rr', 'lcr')
     // Validate length matches column count
-    if (alignment.length !== colCount) {
-      throw new Error(t('err.latexTableAlignmentCount', { expected: colCount, actual: alignment.length }));
+    if (normalizedAlign.length !== colCount) {
+      throw new Error(t('err.latexTableAlignmentCount', { expected: colCount, actual: normalizedAlign.length }));
     }
-    colSpec = alignment;
-  } else if (alignment) {
+    colSpec = normalizedAlign;
+  } else if (normalizedAlign) {
     // Simple alignment: repeat the character for each column
-    const alignChar = alignment === 'left' ? 'l' : alignment === 'center' ? 'c' : 'r';
+    const alignChar = normalizedAlign === 'center' ? 'c' : normalizedAlign === 'right' ? 'r' : 'l';
     colSpec = alignChar.repeat(colCount);
   } else {
     colSpec = 'l'.repeat(colCount);
@@ -328,6 +385,12 @@ function parseMarkdownTable(text: string): ParsedTable {
   for (let i = startRow; i < lines.length; i++) {
     const cells = parseMarkdownLine(lines[i].slice(1, -1));
     rows.push(cells);
+  }
+
+  const maxCols = Math.max(headers.length, ...rows.map(r => r.length));
+  while (headers.length < maxCols) headers.push(`Column ${headers.length + 1}`);
+  for (const row of rows) {
+    while (row.length < maxCols) row.push('');
   }
 
   return { headers, rows, hasHeader: true };
@@ -480,7 +543,7 @@ export const latexTableGeneratorTool: Tool = {
       if (alignmentChars.length !== parsed.headers.length) {
         throw new Error(t('err.latexTableAlignmentCount', { expected: parsed.headers.length, actual: alignmentChars.length }));
       }
-      alignmentForGenerator = customAlignment;  // Pass custom alignment to generator
+      alignmentForGenerator = customAlignment.toLowerCase();  // Pass normalized custom alignment to generator
     } else {
       alignmentForGenerator = alignment;  // Pass original alignment option
     }

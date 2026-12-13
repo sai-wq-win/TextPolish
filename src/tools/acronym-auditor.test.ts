@@ -89,10 +89,11 @@ describe('Acronym Auditor', () => {
   });
 
   describe('Capitalization inconsistencies', () => {
-    it('flags capitalization-only differences when option enabled', async () => {
+    it('flags capitalization-only differences once when option enabled', async () => {
       const result = await runToolJson('Photocatalytic water splitting (PWS) is a process. PHOTOCATALYTIC WATER SPLITTING (PWS) works well.', { checkCaseConsistency: true });
       const infos = result.filter((f: any) => f.severity === 'info' && f.issueType === 'inconsistent-case');
-      expect(infos.some((f: any) => f.acronym === 'PWS')).toBe(true);
+      expect(infos).toHaveLength(1);
+      expect(infos[0].acronym).toBe('PWS');
     });
 
     it('does not flag capitalization-only differences when option disabled', async () => {
