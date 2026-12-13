@@ -15,9 +15,11 @@ interface AcronymFinding {
 
 interface AcronymState {
   acronym: string;
-  firstUse: number | null;
+  firstUse: number | null; // First use OUTSIDE of definitions
   definitions: Array<{ text: string; position: number }>;
-  occurrences: number[];
+  allOccurrences: number[]; // All occurrences including inside definitions
+  occurrencesOutsideDefs: number[]; // Occurrences outside definitions
+  definitionRanges: Array<{ start: number; end: number }>; // Ranges of definition text
   ignored: boolean;
 }
 
@@ -63,6 +65,10 @@ function isLikelyAcronym(word: string): boolean {
   return true;
 }
 
+function isPositionInRange(pos: number, ranges: Array<{ start: number; end: number }>): boolean {
+  return ranges.some(r => pos >= r.start && pos < r.end);
+}
+
 function extractPotentialAcronyms(text: string): Map<string, AcronymState> {
   const acronyms = new Map<string, AcronymState>();
 
@@ -80,14 +86,18 @@ function extractPotentialAcronyms(text: string): Map<string, AcronymState> {
 
   // Look for parenthetical definitions: "Full Name (ACRONYM)"
   const defRegex = /([A-Za-z][A-Za-z0-9\s\-]{2,})\s*\(([A-Z]{2,}[A-Z0-9]*)\)/g;
-  const definitions = new Map<string, Array<{ text: string; position: number }>>();
+  const definitions = new Map<string, Array<{ text: string; position: number; range: { start: number; end: number } }>>();
 
   while ((match = defRegex.exec(text)) !== null) {
     const fullForm = match[1].trim();
     const acronym = match[2].toUpperCase();
     if (isLikelyAcronym(acronym)) {
       if (!definitions.has(acronym)) definitions.set(acronym, []);
-      definitions.get(acronym)!.push({ text: fullForm, position: match.index });
+      definitions.get(acronym)!.push({ 
+        text: fullForm, 
+        position: match.index,
+        range: { start: match.index, end: match.index + match[0].length }
+      });
     }
   }
 
@@ -98,7 +108,19 @@ function extractPotentialAcronyms(text: string): Map<string, AcronymState> {
     const fullForm = match[2].trim();
     if (isLikelyAcronym(acronym)) {
       if (!definitions.has(acronym)) definitions.set(acronym, []);
-      definitions.get(acronym)!.push({ text: fullForm, position: match.index });
+      definitions.get(acronym)!.push({ 
+        text: fullForm, 
+        position: match.index,
+        range: { start: match.index, end: match.index + match[0].length }
+      });
+    }
+  }
+
+  // Collect all definition ranges for later exclusion
+  const allDefRanges: Array<{ start: number; end: number }> = [];
+  for (const defs of definitions.values()) {
+    for (const def of defs) {
+      allDefRanges.push(def.range);
     }
   }
 
@@ -111,15 +133,23 @@ function extractPotentialAcronyms(text: string): Map<string, AcronymState> {
       acronyms.set(upper, {
         acronym: upper,
         firstUse: null,
-        definitions: definitions.get(upper) ?? [],
-        occurrences: [],
+        definitions: definitions.get(upper)?.map(d => ({ text: d.text, position: d.position })) ?? [],
+        allOccurrences: [],
+        occurrencesOutsideDefs: [],
+        definitionRanges: definitions.get(upper)?.map(d => d.range) ?? [],
         ignored: false
       });
     }
     const state = acronyms.get(upper)!;
-    state.occurrences.push(start);
-    if (state.firstUse === null || start < state.firstUse) {
-      state.firstUse = start;
+    state.allOccurrences.push(start);
+    
+    // Check if this occurrence is inside a definition
+    const inDefinition = isPositionInRange(start, allDefRanges);
+    if (!inDefinition) {
+      state.occurrencesOutsideDefs.push(start);
+      if (state.firstUse === null || start < state.firstUse) {
+        state.firstUse = start;
+      }
     }
   }
 
@@ -132,8 +162,8 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
   for (const [acronym, state] of acronyms) {
     if (state.ignored) continue;
 
-    // Check for undefined acronyms
-    if (state.definitions.length === 0 && state.occurrences.length > 0) {
+    // Check for undefined acronyms (used outside definitions but never defined)
+    if (state.definitions.length === 0 && state.occurrencesOutsideDefs.length > 0) {
       findings.push({
         acronym,
         firstOccurrence: state.firstUse!,
@@ -141,13 +171,13 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
         issueType: 'undefined',
         severity: 'error',
         suggestedAction: t('acronym.action.define'),
-        occurrences: state.occurrences,
+        occurrences: state.occurrencesOutsideDefs,
         definitions: []
       });
     }
 
-    // Check for unused definitions
-    if (state.definitions.length > 0 && state.occurrences.length === 0) {
+    // Check for unused definitions (defined but never used outside definitions)
+    if (state.definitions.length > 0 && state.occurrencesOutsideDefs.length === 0) {
       for (const def of state.definitions) {
         findings.push({
           acronym,
@@ -164,22 +194,38 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
 
     // Check for multiple definitions
     if (state.definitions.length > 1) {
+      // Check for truly conflicting definitions (different text, not just case)
       const uniqueDefs = new Set(state.definitions.map(d => d.text.toLowerCase()));
       if (uniqueDefs.size > 1) {
         findings.push({
           acronym,
-          firstOccurrence: state.firstUse!,
+          firstOccurrence: state.firstUse ?? state.definitions[0].position,
           definition: state.definitions[0].text,
           issueType: 'redefined',
           severity: 'error',
           suggestedAction: t('acronym.action.consolidate'),
-          occurrences: state.occurrences,
+          occurrences: state.occurrencesOutsideDefs,
           definitions: state.definitions
         });
+      } else if (options.checkCaseConsistency) {
+        // Same text but different capitalization - only flag if option enabled
+        const uniqueOriginal = new Set(state.definitions.map(d => d.text));
+        if (uniqueOriginal.size > 1) {
+          findings.push({
+            acronym,
+            firstOccurrence: state.firstUse ?? state.definitions[0].position,
+            definition: state.definitions[0].text,
+            issueType: 'inconsistent-case',
+            severity: 'info',
+            suggestedAction: t('acronym.action.standardize'),
+            occurrences: state.occurrencesOutsideDefs,
+            definitions: state.definitions
+          });
+        }
       }
     }
 
-    // Check for defined after first use
+    // Check for defined after first use (outside definitions)
     if (state.definitions.length > 0 && state.firstUse !== null) {
       const earliestDef = Math.min(...state.definitions.map(d => d.position));
       if (earliestDef > state.firstUse) {
@@ -190,37 +236,44 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
           issueType: 'defined-after-use',
           severity: 'warning',
           suggestedAction: t('acronym.action.moveDefinition'),
-          occurrences: state.occurrences,
+          occurrences: state.occurrencesOutsideDefs,
           definitions: state.definitions
         });
       }
     }
 
-    // Check for inconsistent capitalization in definitions
+    // Check for inconsistent capitalization in definitions (only if truly different, not just case)
     if (options.checkCaseConsistency && state.definitions.length > 1) {
-      const lowerDefs = state.definitions.map(d => d.text.toLowerCase());
-      const uniqueLower = new Set(lowerDefs);
-      if (uniqueLower.size > 1) {
-        findings.push({
-          acronym,
-          firstOccurrence: state.firstUse!,
-          definition: state.definitions[0].text,
-          issueType: 'inconsistent-case',
-          severity: 'info',
-          suggestedAction: t('acronym.action.standardize'),
-          occurrences: state.occurrences,
-          definitions: state.definitions
-        });
+      const uniqueOriginal = new Set(state.definitions.map(d => d.text));
+      if (uniqueOriginal.size > 1) {
+        const uniqueLower = new Set(state.definitions.map(d => d.text.toLowerCase()));
+        if (uniqueLower.size > 1) {
+          // Already caught as redefined
+        } else {
+          // Same text, different capitalization only
+          findings.push({
+            acronym,
+            firstOccurrence: state.firstUse ?? state.definitions[0].position,
+            definition: state.definitions[0].text,
+            issueType: 'inconsistent-case',
+            severity: 'info',
+            suggestedAction: t('acronym.action.standardize'),
+            occurrences: state.occurrencesOutsideDefs,
+            definitions: state.definitions
+          });
+        }
       }
     }
 
     // Check for plural forms
     if (options.checkPlurals) {
-      const pluralForms = state.occurrences.filter(pos => {
+      const pluralOccurrences = state.occurrencesOutsideDefs.filter(pos => {
         const context = text.slice(Math.max(0, pos - 2), pos + acronym.length + 2);
-        return /\b[A-Z]{2,}[A-Z0-9]*s\b/.test(context) && context.includes(acronym + 's');
+        // Check for acronym + 's' as a word boundary
+        const pluralForm = acronym + 's';
+        return context.includes(pluralForm) && /\b[A-Z]{2,}[A-Z0-9]*s\b/.test(context);
       });
-      if (pluralForms.length > 0 && pluralForms.length < state.occurrences.length) {
+      if (pluralOccurrences.length > 0 && pluralOccurrences.length < state.occurrencesOutsideDefs.length) {
         findings.push({
           acronym,
           firstOccurrence: state.firstUse!,
@@ -228,7 +281,7 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
           issueType: 'inconsistent-plural',
           severity: 'info',
           suggestedAction: t('acronym.action.checkPlural'),
-          occurrences: state.occurrences,
+          occurrences: state.occurrencesOutsideDefs,
           definitions: state.definitions
         });
       }

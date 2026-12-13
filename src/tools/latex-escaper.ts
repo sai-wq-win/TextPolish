@@ -17,20 +17,20 @@ const LATEX_RESERVED = [
   { char: '"', replacement: "''", name: 'Double quote' }
 ] as const;
 
-// Characters that are commonly escaped but might be part of already-escaped sequences
-const ESCAPED_SEQUENCES = [
-  /\\textbackslash\{\}/g,
-  /\\textasciitilde\{\}/g,
-  /\\textasciicircum\{\}/g,
-  /\\_/g,
-  /\\&/g,
-  /\\%/g,
-  /\\\$/g,
-  /\\#/g,
-  /\\{/g,
-  /\\}/g,
-  /''/g
-];
+// Supported already-escaped sequences to preserve
+const ESCAPED_PATTERNS = [
+  { pattern: /\\textbackslash\{\}/g, original: '\\textbackslash{}', char: '\\' },
+  { pattern: /\\textasciitilde\{\}/g, original: '\\textasciitilde{}', char: '~' },
+  { pattern: /\\textasciicircum\{\}/g, original: '\\textasciicircum{}', char: '^' },
+  { pattern: /\\_/g, original: '\\_', char: '_' },
+  { pattern: /\\&/g, original: '\\&', char: '&' },
+  { pattern: /\\%/g, original: '\\%', char: '%' },
+  { pattern: /\\\$/g, original: '\\$', char: '$' },
+  { pattern: /\\#/g, original: '\\#', char: '#' },
+  { pattern: /\\{/g, original: '\\{', char: '{' },
+  { pattern: /\\}/g, original: '\\}', char: '}' },
+  { pattern: /''/g, original: "''", char: '"' }
+] as const;
 
 function escapeLatex(text: string, options: {
   preserveExisting: boolean;
@@ -39,30 +39,36 @@ function escapeLatex(text: string, options: {
   let result = text;
 
   if (options.preserveExisting) {
-    // Mark already-escaped sequences to avoid double-escaping
-    const placeholders: string[] = [];
-    ESCAPED_SEQUENCES.forEach((regex, idx) => {
-      const placeholder = `__LATEX_ESCAPED_${idx}__`;
-      result = result.replace(regex, () => {
-        placeholders.push(placeholder);
+    // Step 1: Find and mark all already-escaped sequences with unique placeholders
+    const preserved: Array<{ placeholder: string; original: string }> = [];
+    
+    for (let i = 0; i < ESCAPED_PATTERNS.length; i++) {
+      const { pattern, original } = ESCAPED_PATTERNS[i];
+      // Use a unique placeholder that won't appear in normal text
+      const placeholder = `\u0000ESCAPED_${i}_${Date.now()}_${Math.random().toString(36).slice(2)}\u0000`;
+      
+      result = result.replace(pattern, () => {
+        preserved.push({ placeholder, original });
         return placeholder;
       });
-    });
+    }
 
-    // Now escape remaining reserved characters
+    // Step 2: Escape all remaining unescaped reserved characters
     for (const { char, replacement } of LATEX_RESERVED) {
-      // Escape the regex special characters
+      // We need to be careful: some characters like backslash are regex special
       const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Only replace characters that are NOT part of an already-escaped sequence
+      // Since we've already replaced all escaped sequences with placeholders,
+      // we can safely do a global replace
       result = result.replace(new RegExp(escapedChar, 'g'), replacement);
     }
 
-    // Restore preserved sequences
-    placeholders.forEach((placeholder, idx) => {
-      const original = ESCAPED_SEQUENCES[idx].source;
-      // Find what this placeholder corresponds to
-      result = result.replace(new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), 
-        original.replace(/\\\\/g, '\\').replace(/\{\}/g, '{}'));
-    });
+    // Step 3: Restore preserved sequences
+    for (const { placeholder, original } of preserved) {
+      // The placeholder contains special regex chars, escape them
+      const escapedPlaceholder = placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      result = result.replace(new RegExp(escapedPlaceholder, 'g'), original);
+    }
   } else {
     // Simple escape all reserved characters
     for (const { char, replacement } of LATEX_RESERVED) {
@@ -75,7 +81,7 @@ function escapeLatex(text: string, options: {
   if (options.escapeUnicode) {
     result = result.replace(/[^\x00-\x7F]/g, char => {
       const code = char.codePointAt(0);
-      if (code !== undefined && code > 127) {
+      if (code !== undefined && code > 127 && code <= 0x10FFFF) {
         return `\\char"${code.toString(16).toUpperCase()}`;
       }
       return char;
@@ -101,7 +107,13 @@ function unescapeLatex(text: string): string {
     [/\\{/g, '{'],
     [/\\}/g, '}'],
     [/''/g, '"'],
-    [/\\char"([0-9A-F]+)/gi, (_match: string, hex: string) => String.fromCodePoint(parseInt(hex, 16))]
+    [/\\char"([0-9A-F]+)/gi, (_match: string, hex: string) => {
+      const code = parseInt(hex, 16);
+      if (code >= 0 && code <= 0x10FFFF) {
+        return String.fromCodePoint(code);
+      }
+      return _match; // Return original if invalid
+    }]
   ];
 
   for (const [regex, replacement] of reverseMap) {
