@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { categoryOf, extOf } from '../utils/format';
 import { academicFormatterTool } from './academic-formatter';
+import { acronymAuditorTool } from './acronym-auditor';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
 import { bibtexCleanerTool } from './bibtex-cleaner';
@@ -11,6 +12,8 @@ import { countWordsTool } from './count-words';
 import { coverLetterStudioTool } from './cover-letter-studio';
 import { extractPagesTool } from './extract-pages';
 import { imagesToPdfTool } from './images-to-pdf';
+import { latexEscaperTool } from './latex-escaper';
+import { latexTableGeneratorTool } from './latex-table-generator';
 import { limitCheckerTool } from './limit-checker';
 import { mergePdfsTool } from './merge-pdfs';
 import { pdfToTextTool } from './pdf-to-text';
@@ -57,7 +60,10 @@ const toolDefinitions: Tool[] = [
   academicFormatterTool,
   referenceAuditTool,
   researchAuditTool,
-  templateStudioTool
+  templateStudioTool,
+  latexTableGeneratorTool,
+  latexEscaperTool,
+  acronymAuditorTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

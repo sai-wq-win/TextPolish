@@ -8,7 +8,8 @@ export type ToolCategoryId =
   | 'utilities'
   | 'career-applications'
   | 'academic-formatting'
-  | 'templates-blueprints';
+  | 'templates-blueprints'
+  | 'latex-manuscript';
 
 export interface ToolCategoryMeta {
   id: ToolCategoryId;
@@ -99,6 +100,15 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     shortLabel: 'Templates',
     description: 'Structured document templates with local preview and export.',
     toolIds: ['template-studio']
+  },
+  {
+    id: 'latex-manuscript',
+    labelKey: 'cat.latexManuscript',
+    descKey: 'cat.latexManuscript.desc',
+    label: 'LaTeX & Manuscript',
+    shortLabel: 'LaTeX & Manuscript',
+    description: 'LaTeX table generation, text escaping, and acronym auditing for manuscripts.',
+    toolIds: ['latex-table-generator', 'latex-escaper', 'acronym-auditor']
   }
 ];
 
@@ -129,7 +139,10 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'academic-formatter': ['PDF', 'DOCX', 'MD'],
   'reference-audit': ['BIB', 'TXT', 'MD', 'DOCX'],
   'research-audit': ['TXT', 'MD', 'DOCX'],
-  'template-studio': ['PDF', 'DOCX', 'MD', 'JSON']
+  'template-studio': ['PDF', 'DOCX', 'MD', 'JSON'],
+  'latex-table-generator': ['CSV', 'TSV', 'MD', 'TXT'],
+  'latex-escaper': ['TXT', 'MD', 'TEX'],
+  'acronym-auditor': ['TXT', 'MD', 'DOCX']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {
