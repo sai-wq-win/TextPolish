@@ -11,11 +11,14 @@ import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
 import { coverLetterStudioTool } from './cover-letter-studio';
 import { extractPagesTool } from './extract-pages';
+import { hashGenTool } from './hash-gen';
 import { imagesToPdfTool } from './images-to-pdf';
 import { latexEscaperTool } from './latex-escaper';
 import { latexTableGeneratorTool } from './latex-table-generator';
 import { limitCheckerTool } from './limit-checker';
+import { loremGenTool } from './lorem-gen';
 import { mergePdfsTool } from './merge-pdfs';
+import { passForgeTool } from './pass-forge';
 import { pdfToTextTool } from './pdf-to-text';
 import { readabilityTool } from './readability';
 import { redactHelperTool } from './redact-helper';
@@ -31,6 +34,7 @@ import { submissionPackTool } from './submission-pack';
 import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import type { Tool } from './types';
+import { uuidGenTool } from './uuid-gen';
 import { throwIfAborted } from '../utils/pdf-utils';
 
 const toolDefinitions: Tool[] = [
@@ -63,7 +67,11 @@ const toolDefinitions: Tool[] = [
   templateStudioTool,
   latexTableGeneratorTool,
   latexEscaperTool,
-  acronymAuditorTool
+  acronymAuditorTool,
+  passForgeTool,
+  hashGenTool,
+  uuidGenTool,
+  loremGenTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

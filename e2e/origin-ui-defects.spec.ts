@@ -289,8 +289,8 @@ test.describe('Defect D: Empty studios, single-tool studio, and WIP availability
       await expect(emptyStudios).toHaveCount(2);
       await expect(emptyStudios.first()).toContainText(/Work in progress|Coming later/i);
 
-      // Single-tool studio (security) remains functional and clearly counts 1 tool
-      await expect(page.locator('[data-origin-studio-list="security"] button')).toHaveCount(1);
+      // Populated studio (security) remains functional (redact-helper + Batch 1 security tools)
+      await expect(page.locator('[data-origin-studio-list="security"] button')).toHaveCount(4);
 
       // Multi-tool studio (documents) remains populated
       const docCount = await page.locator('[data-origin-studio-list="documents"] button').count();

@@ -28,8 +28,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.writing.desc',
     label: 'Writing',
     shortLabel: 'Writing',
-    description: 'Word counts, text cleanup, draft comparison, and English readability.',
-    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff']
+    description: 'Word counts, text cleanup, draft comparison, placeholder text, and English readability.',
+    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff', 'lorem-gen']
   },
   {
     id: 'research-citations',
@@ -71,8 +71,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.utilities.desc',
     label: 'Utilities',
     shortLabel: 'Utilities',
-    description: 'Image-to-PDF bundling and local pattern redaction.',
-    toolIds: ['images-to-pdf', 'redact-helper']
+    description: 'Image-to-PDF bundling, local pattern redaction, password generation, hashing, and UUID v4.',
+    toolIds: ['images-to-pdf', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen']
   },
   {
     id: 'career-applications',
@@ -142,7 +142,11 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'template-studio': ['PDF', 'DOCX', 'MD', 'JSON'],
   'latex-table-generator': ['CSV', 'TSV', 'MD', 'TXT'],
   'latex-escaper': ['TXT', 'MD', 'TEX'],
-  'acronym-auditor': ['TXT', 'MD', 'DOCX']
+  'acronym-auditor': ['TXT', 'MD', 'DOCX'],
+  'pass-forge': ['Local'],
+  'hash-gen': ['Text', 'File'],
+  'uuid-gen': ['Local'],
+  'lorem-gen': ['Local']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

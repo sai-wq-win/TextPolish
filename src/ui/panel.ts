@@ -34,8 +34,12 @@ export function initResultPanel(
   const optionsBody = document.getElementById('panel-options-body') as HTMLElement;
   const previewStageEl = document.getElementById('panel-preview-stage') as HTMLElement;
   const previewEl = document.getElementById('panel-preview') as HTMLElement;
+  const copyItemsEl = document.getElementById('panel-copy-items') as HTMLElement | null;
   const previewWorkspace = createPreviewWorkspace(previewStageEl, previewEl);
   const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
+  const copyBtn = document.getElementById('panel-copy-btn') as HTMLButtonElement | null;
+  const regenerateBtn = document.getElementById('panel-regenerate-btn') as HTMLButtonElement | null;
+  const clearBtn = document.getElementById('panel-clear-btn') as HTMLButtonElement | null;
   const stageBtn = document.getElementById('stage-output-btn') as HTMLButtonElement | null;
   const reportBtn = document.getElementById('report-problem-btn') as HTMLAnchorElement | null;
 
@@ -50,6 +54,63 @@ export function initResultPanel(
   let rejectPendingAbort: (() => void) | null = null;
   let lastFocused: HTMLElement | null = null;
   let runSeq = 0;
+
+  function renderCopyItems(items?: string[]): void {
+    if (!copyItemsEl) return;
+    copyItemsEl.innerHTML = '';
+    if (!items || items.length === 0) {
+      copyItemsEl.hidden = true;
+      return;
+    }
+    copyItemsEl.hidden = false;
+    const list = document.createElement('ul');
+    list.className = 'copy-items-list';
+    items.forEach((value, idx) => {
+      const li = document.createElement('li');
+      li.className = 'copy-item-row';
+      const code = document.createElement('code');
+      code.className = 'copy-item-value';
+      code.textContent = value;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-secondary btn-sm';
+      btn.dataset.copyItemIndex = String(idx);
+      btn.textContent = t('panel.copyItem');
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          btn.textContent = t('panel.copied');
+          window.setTimeout(() => {
+            if (btn.isConnected) btn.textContent = t('panel.copyItem');
+          }, 1200);
+        } catch {
+          summaryEl.textContent = t('panel.copyFailed');
+        }
+      });
+      li.append(code, btn);
+      list.appendChild(li);
+    });
+    copyItemsEl.appendChild(list);
+  }
+
+  function updateActionButtons(): void {
+    const hasOutputs = Boolean(activeResult && activeResult.outputs.length > 0);
+    const hasCopyable = Boolean(
+      activeResult && ((activeResult.copyableItems?.length ?? 0) > 0 || activeResult.previewText.length > 0)
+    );
+    if (copyBtn) {
+      copyBtn.hidden = !hasCopyable && !hasOutputs;
+      copyBtn.disabled = !hasCopyable && !hasOutputs;
+    }
+    if (regenerateBtn) {
+      regenerateBtn.hidden = !activeTool?.allowRegenerate;
+      regenerateBtn.disabled = !activeTool?.allowRegenerate;
+    }
+    if (clearBtn) {
+      clearBtn.hidden = !activeTool?.allowClear;
+      clearBtn.disabled = !activeTool?.allowClear;
+    }
+  }
 
   function clearFieldErrors(): void {
     optionsBody.querySelectorAll<HTMLElement>('.field-error').forEach(el => {
@@ -284,7 +345,9 @@ export function initResultPanel(
     errorEl.textContent = '';
     summaryEl.textContent = t('panel.processing');
     previewWorkspace.showLoading();
+    renderCopyItems(undefined);
     exportBtn.disabled = true;
+    if (copyBtn) copyBtn.disabled = true;
     if (stageBtn) stageBtn.hidden = true;
     activeResult = null;
 
@@ -310,11 +373,15 @@ export function initResultPanel(
       });
       if (mySeq !== runSeq || controller.signal.aborted) return;
       exportBtn.disabled = result.outputs.length === 0;
+      renderCopyItems(result.copyableItems && result.copyableItems.length > 1 ? result.copyableItems : undefined);
+      updateActionButtons();
       updateStageButton();
     } catch (err) {
       if (mySeq !== runSeq || controller.signal.aborted) return;
       activeResult = null;
+      renderCopyItems(undefined);
       exportBtn.disabled = true;
+      updateActionButtons();
       updateStageButton();
 
       if (err instanceof FieldValidationError) {
@@ -335,6 +402,7 @@ export function initResultPanel(
     } finally {
       if (mySeq === runSeq && activeResult) {
         exportBtn.disabled = activeResult.outputs.length === 0;
+        updateActionButtons();
         updateStageButton();
       }
     }
@@ -347,6 +415,55 @@ export function initResultPanel(
     }
     onExported(activeTool, activeFiles);
     close();
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!activeResult) return;
+    let textToCopy = '';
+    if (activeResult.copyableItems && activeResult.copyableItems.length > 0) {
+      textToCopy = activeResult.copyableItems.join('\n');
+    } else if (activeResult.outputs.length > 0 && activeResult.outputs[0].blob.type.startsWith('text/')) {
+      textToCopy = await activeResult.outputs[0].blob.text();
+    } else {
+      textToCopy = activeResult.previewText;
+    }
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      const prev = summaryEl.textContent;
+      summaryEl.textContent = t('panel.copied');
+      window.setTimeout(() => {
+        if (summaryEl.textContent === t('panel.copied') && prev) summaryEl.textContent = prev;
+      }, 1500);
+    } catch {
+      summaryEl.textContent = t('panel.copyFailed');
+    }
+  });
+
+  regenerateBtn?.addEventListener('click', () => {
+    if (!activeTool?.allowRegenerate) return;
+    void executeTool();
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    if (!activeTool?.allowClear) return;
+    activeController?.abort();
+    runSeq++;
+    activeResult = null;
+    activeFiles = [];
+    renderCopyItems(undefined);
+    optionsBody.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input[type="text"]').forEach(input => {
+      if (input.dataset.fieldKey && input.dataset.fieldKey !== 'customSymbols') {
+        input.value = '';
+        optionValues[input.dataset.fieldKey] = '';
+      }
+    });
+    previewWorkspace.reset();
+    clearFieldErrors();
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+    summaryEl.textContent = t('panel.cleared');
+    exportBtn.disabled = true;
+    if (copyBtn) copyBtn.disabled = true;
   });
 
   stageBtn?.addEventListener('click', () => {
@@ -378,11 +495,13 @@ export function initResultPanel(
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       previewWorkspace.reset();
+      renderCopyItems(undefined);
       panel.hidden = true;
       backdrop.hidden = true;
       activeTool = null;
       activeFiles = [];
       activeResult = null;
+      optionValues = {};
     }, 170);
   }
 

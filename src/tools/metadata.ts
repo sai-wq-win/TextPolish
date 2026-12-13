@@ -833,6 +833,97 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Are files uploaded?', a: 'No. All processing happens locally in your browser.' }
     ],
     relatedIds: ['latex-escaper', 'latex-table-generator', 'academic-formatter', 'research-audit']
+  },
+  {
+    id: 'pass-forge',
+    slug: 'pass-forge',
+    name: 'Password Generator',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'business', 'writers', 'students'],
+    shortDesc: 'Generate random passwords locally with the Web Crypto API.',
+    metaDescription: 'Generate cryptographically random passwords in your browser using crypto.getRandomValues() with unbiased sampling and zero storage.',
+    explanation: [
+      'Uses crypto.getRandomValues() with rejection sampling so every character in the selected pool has equal probability.',
+      'Supports configurable length (8–128), batch count (1–25), character classes, ambiguous-character filtering, custom symbols, and excluded characters.',
+      'Generated passwords stay in memory inside your browser tab and are never logged or saved to localStorage or IndexedDB.'
+    ],
+    steps: [
+      'Choose desired password length and quantity.',
+      'Toggle lowercase, uppercase, numbers, symbols, and optional exclusions.',
+      'Copy individual passwords, copy the list, regenerate, or clear.'
+    ],
+    faqs: [
+      { q: 'Are generated passwords saved anywhere?', a: 'No. Passwords are generated in memory only and never persisted to storage or sent over the network.' },
+      { q: 'How is randomness generated?', a: 'It uses the browser Web Crypto API (crypto.getRandomValues()) with rejection sampling to eliminate modulo bias.' }
+    ],
+    relatedIds: ['uuid-gen', 'hash-gen', 'redact-helper']
+  },
+  {
+    id: 'hash-gen',
+    slug: 'hash-gen',
+    name: 'Hash Generator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'researchers', 'business'],
+    shortDesc: 'Compute SHA-1, SHA-256, SHA-384, and SHA-512 digests locally.',
+    metaDescription: 'Compute SHA-1, SHA-256, SHA-384, and SHA-512 cryptographic digests for text or local files up to 50 MB using Web Crypto.',
+    explanation: [
+      'Uses native crypto.subtle.digest() in your browser without uploading files or sending text to any server.',
+      'Supports SHA-256, SHA-384, SHA-512, and legacy SHA-1 (clearly labeled as unsuitable for security-sensitive integrity checks).',
+      'Checksums verify file equality against a trusted digest; a hash alone does not prove authenticity.'
+    ],
+    steps: [
+      'Select a hash algorithm (SHA-256 recommended).',
+      'Paste text or select a local file up to 50 MB.',
+      'Copy the hexadecimal digest or clear the workspace.'
+    ],
+    faqs: [
+      { q: 'Is SHA-1 safe for security verification?', a: 'No. SHA-1 is provided only for legacy compatibility and is unsuitable for security-sensitive integrity verification.' },
+      { q: 'Should I use this to hash user passwords?', a: 'No. Fast SHA digests are general-purpose checksums, not password-hashing KDFs.' }
+    ],
+    relatedIds: ['pass-forge', 'uuid-gen', 'redact-helper']
+  },
+  {
+    id: 'uuid-gen',
+    slug: 'uuid-gen',
+    name: 'UUID Generator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'researchers', 'business'],
+    shortDesc: 'Generate batches of random UUID v4 identifiers locally.',
+    metaDescription: 'Generate RFC 4122 UUID v4 identifiers locally in your browser using crypto.randomUUID() or crypto.getRandomValues().',
+    explanation: [
+      'Uses crypto.randomUUID() (or crypto.getRandomValues() with RFC 4122 version 4 and variant bits) without Math.random().',
+      'Supports batches of 1–100 UUIDs, uppercase/lowercase formatting, and optional hyphens.',
+      'UUID v4 relies on 122 random bits; collisions are statistically negligible but never mathematically guaranteed impossible.'
+    ],
+    steps: [
+      'Set the batch size (1–100) and formatting options.',
+      'Copy individual UUIDs, copy all, or regenerate.'
+    ],
+    faqs: [
+      { q: 'Are UUIDs guaranteed globally unique?', a: 'UUID v4 uses 122 random bits, making collisions extraordinarily unlikely, though not mathematically guaranteed across all systems.' }
+    ],
+    relatedIds: ['pass-forge', 'hash-gen', 'lorem-gen']
+  },
+  {
+    id: 'lorem-gen',
+    slug: 'lorem-gen',
+    name: 'Placeholder Text',
+    audience: 'writers',
+    audiences: ['writers', 'students', 'professionals', 'business'],
+    shortDesc: 'Generate placeholder paragraphs, sentences, or words offline.',
+    metaDescription: 'Generate clean placeholder paragraphs, sentences, or words locally for layout and document drafts without external requests.',
+    explanation: [
+      'Generates bounded batches of paragraphs (1–50), sentences (1–200), or words (1–2000) locally.',
+      'Supports starting with the standard "Lorem ipsum dolor sit amet..." opening or a randomized opening.'
+    ],
+    steps: [
+      'Choose paragraphs, sentences, or words and set the quantity.',
+      'Toggle the classic starting phrase if desired, then copy, regenerate, or clear.'
+    ],
+    faqs: [
+      { q: 'Does this work offline?', a: 'Yes. All placeholder text is generated locally in your browser.' }
+    ],
+    relatedIds: ['count-words', 'clean-text', 'template-studio']
   }
 ];
 
