@@ -6,6 +6,7 @@ import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { bibliographyConverterTool } from './bibliography-converter';
+import { caseConvertTool } from './case-convert';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
@@ -16,7 +17,10 @@ import { imagesToPdfTool } from './images-to-pdf';
 import { latexEscaperTool } from './latex-escaper';
 import { latexTableGeneratorTool } from './latex-table-generator';
 import { limitCheckerTool } from './limit-checker';
+import { lineToolsTool } from './line-tools';
 import { loremGenTool } from './lorem-gen';
+import { mdPreviewTool } from './md-preview';
+import { mdPrintTool } from './md-print';
 import { mergePdfsTool } from './merge-pdfs';
 import { passForgeTool } from './pass-forge';
 import { pdfToTextTool } from './pdf-to-text';
@@ -71,7 +75,11 @@ const toolDefinitions: Tool[] = [
   passForgeTool,
   hashGenTool,
   uuidGenTool,
-  loremGenTool
+  loremGenTool,
+  caseConvertTool,
+  lineToolsTool,
+  mdPreviewTool,
+  mdPrintTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

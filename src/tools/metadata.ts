@@ -924,6 +924,100 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does this work offline?', a: 'Yes. All placeholder text is generated locally in your browser.' }
     ],
     relatedIds: ['count-words', 'clean-text', 'template-studio']
+  },
+  {
+    id: 'case-convert',
+    slug: 'case-convert',
+    name: 'Case Converter',
+    audience: 'writers',
+    audiences: ['writers', 'students', 'professionals', 'analysts'],
+    shortDesc: 'Convert text between UPPERCASE, lowercase, Title Case, camelCase, snake_case, and more.',
+    metaDescription: 'Convert pasted text or local documents between letter cases and programming naming conventions locally in your browser.',
+    explanation: [
+      'Supports nine case modes: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE.',
+      'Uses Unicode-aware word tokenization so accented characters, combining marks, and non-Latin scripts are preserved safely without corruption.',
+      'Extracts plain text from .docx files and exports .txt output; original DOCX styling and layout are not preserved.'
+    ],
+    steps: [
+      'Paste text or upload a .txt, .md, or .docx file.',
+      'Select the target case mode.',
+      'Inspect the converted preview, copy the result, or download as a .txt file.'
+    ],
+    faqs: [
+      { q: 'Does Title Case handle every language perfectly?', a: 'Title Case follows standard English-style minor-word rules and Unicode word boundaries; specialized linguistic rules for every language are not claimed.' },
+      { q: 'Is DOCX formatting preserved?', a: 'No. Case Converter extracts plain text from .docx files and exports a plain .txt file without original fonts, styles, or layout.' }
+    ],
+    relatedIds: ['clean-text', 'line-tools', 'count-words']
+  },
+  {
+    id: 'line-tools',
+    slug: 'line-tools',
+    name: 'Line Tools',
+    audience: 'writers',
+    audiences: ['writers', 'analysts', 'researchers', 'professionals'],
+    shortDesc: 'Trim, deduplicate, sort, reverse, number, filter, or wrap lines of text.',
+    metaDescription: 'Clean, sort, deduplicate, number, filter, and wrap lines of text locally in your browser without uploading files.',
+    explanation: [
+      'Normalizes CRLF and LF line endings cleanly and lets you compose trimming, blank-line removal, deduplication, sorting, reversing, line numbering, prefix/suffix wrapping, and substring filtering.',
+      'Deduplication supports both case-sensitive and case-insensitive matching while preserving the first occurrence order.',
+      'Extracts plain text from .docx files, shows before-and-after line counts, and downloads the processed lines as .txt (DOCX formatting is not preserved).'
+    ],
+    steps: [
+      'Paste lines or load a .txt, .md, .csv, .tsv, or .docx file.',
+      'Choose sorting, deduplication, filtering, numbering, or prefix/suffix options.',
+      'Review the output lines and copy or download the .txt result.'
+    ],
+    faqs: [
+      { q: 'Are blank lines removed automatically?', a: 'No. Meaningful blank lines are preserved unless you enable the Remove blank lines option.' },
+      { q: 'Is DOCX formatting preserved?', a: 'No. Line Tools extracts plain text from .docx files and exports plain .txt lines without original document formatting.' }
+    ],
+    relatedIds: ['case-convert', 'reference-sorter', 'clean-text']
+  },
+  {
+    id: 'md-preview',
+    slug: 'md-preview',
+    name: 'Markdown Preview',
+    audience: 'writers',
+    audiences: ['writers', 'students', 'researchers', 'professionals'],
+    shortDesc: 'Render Markdown safely offline with headings, lists, code blocks, links, and tables.',
+    metaDescription: 'Preview Markdown documents offline with strict HTML escaping, safe link filtering, and zero network requests.',
+    explanation: [
+      'Renders headings, paragraphs, line breaks, bold, italic, inline code, fenced code blocks, blockquotes, ordered/unordered lists, horizontal rules, links, and GFM-style tables.',
+      'Treats all Markdown input as untrusted: raw HTML tags are escaped, event handlers cannot execute, javascript: links are blocked, and remote images are never fetched.',
+      'Exports sanitized HTML locally when needed.'
+    ],
+    steps: [
+      'Paste Markdown or load a .md or .txt file.',
+      'Inspect the rendered preview beside the output summary.',
+      'Copy or download the sanitized HTML file.'
+    ],
+    faqs: [
+      { q: 'Can embedded HTML or scripts run in the preview?', a: 'No. Raw HTML is escaped as literal text and dangerous link schemes such as javascript: or data: are neutralized.' }
+    ],
+    relatedIds: ['md-print', 'count-words', 'clean-text']
+  },
+  {
+    id: 'md-print',
+    slug: 'md-print',
+    name: 'Markdown Print',
+    audience: 'writers',
+    audiences: ['writers', 'students', 'researchers', 'professionals', 'business'],
+    shortDesc: 'Convert Markdown into a self-contained, print-ready offline HTML document.',
+    metaDescription: 'Turn Markdown into a clean, print-formatted, self-contained HTML document with embedded print CSS and no external dependencies.',
+    explanation: [
+      'Generates a standalone HTML document with embedded @page margins, typography, heading page-break guards, code blocks, and styled tables.',
+      'Contains zero external fonts, stylesheets, CDNs, or scripts—open the downloaded HTML in any browser and use File -> Print or Save as PDF.',
+      'Supports optional page breaks before top-level headings and escapes all untrusted HTML.'
+    ],
+    steps: [
+      'Paste Markdown or upload a .md or .txt file.',
+      'Optionally set a document title and toggle page breaks before headings.',
+      'Download the self-contained print HTML and open it in your browser print dialog.'
+    ],
+    faqs: [
+      { q: 'Does this upload my Markdown to create a PDF?', a: 'No. It builds a self-contained offline HTML file with print CSS that you can print or save as PDF directly from your browser.' }
+    ],
+    relatedIds: ['md-preview', 'academic-formatter', 'template-studio']
   }
 ];
 

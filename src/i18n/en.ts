@@ -1099,7 +1099,27 @@ export const en = {
   'sum.uuidGenerated': 'Generated {count} UUID v4 value(s)',
   'err.loremInvalidUnit': 'Invalid placeholder unit.',
   'err.loremCountRange': 'Quantity must be an integer between {min} and {max}.',
-  'sum.loremGenerated': 'Generated {count} {unit}'
+  'sum.loremGenerated': 'Generated {count} {unit}',
+  'tool.case-convert.name': 'Case Converter',
+  'tool.case-convert.desc': 'Convert text between UPPERCASE, lowercase, Title Case, camelCase, and snake_case',
+  'tool.line-tools.name': 'Line Tools',
+  'tool.line-tools.desc': 'Trim, deduplicate, sort, reverse, number, filter, or wrap lines locally',
+  'tool.md-preview.name': 'Markdown Preview',
+  'tool.md-preview.desc': 'Render Markdown safely offline with sanitized HTML output',
+  'tool.md-print.name': 'Markdown Print',
+  'tool.md-print.desc': 'Convert Markdown into a self-contained, print-ready offline HTML document',
+  'err.caseConvertNoInput': 'Paste text or select a .txt, .md, or .docx file to convert.',
+  'prev.caseConvertHeader': 'Case Conversion ({mode})',
+  'prev.caseConvertNote': 'Title Case follows English-style minor-word rules and Unicode word boundaries.',
+  'sum.caseConverted': 'Converted text to {mode}',
+  'err.lineToolsNoInput': 'Paste lines or select a text file to process.',
+  'prev.lineToolsHeader': 'Line Tools Output',
+  'prev.lineToolsCounts': 'Lines: {before} -> {after}',
+  'sum.lineToolsDone': 'Processed {before} line(s) into {after} line(s)',
+  'err.mdNoInput': 'Paste Markdown or select a .md or .txt file.',
+  'sum.mdPreviewReady': 'Rendered Markdown preview ({chars} chars)',
+  'sum.mdPrintReady': 'Built self-contained print-ready HTML document',
+  'prev.mdPrintNote': 'Open the downloaded HTML file in your browser and use File -> Print (or Save as PDF). Zero external fonts or scripts.'
 } as const;
 
 export type MessageKey = keyof typeof en;

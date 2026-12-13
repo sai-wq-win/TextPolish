@@ -60,7 +60,7 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('submission-pack', 'documents', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
   // Documents — WIP demo entries
   WIP('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
-  WIP('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc']),
+  REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
   // Images — all demo entries are WIP (no real image tools in the existing catalogue)
   WIP('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
   WIP('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
@@ -89,10 +89,10 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('latex-escaper', 'writing', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
   REAL('acronym-auditor', 'writing', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
   REAL('lorem-gen', 'writing', 'none>text', ['lorem', 'placeholder', 'dummy', 'copy']),
-  // Writing — WIP demo entries
-  WIP('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake']),
-  WIP('md-preview', 'writing', 'md>html', ['markdown', 'md', 'write']),
-  WIP('line-tools', 'writing', 'text>text', ['lines', 'sort', 'unique']),
+  // Writing — Batch 2 tools
+  REAL('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake', 'uppercase', 'lowercase', 'title']),
+  REAL('md-preview', 'writing', 'md>html', ['markdown', 'md', 'preview', 'write']),
+  REAL('line-tools', 'writing', 'text>text', ['lines', 'sort', 'unique', 'dedupe', 'trim']),
   // Data — supplementary real tools
   REAL('bibtex-cleaner', 'data', 'bib>bib', ['bib', 'references', 'clean']),
   REAL('bibliography-converter', 'data', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
