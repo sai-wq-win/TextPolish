@@ -85,6 +85,9 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('reference-audit', 'writing', 'bib txt>audit', ['citations', 'doi', 'audit']),
   REAL('research-audit', 'writing', 'text>audit', ['research', 'structure']),
   REAL('template-studio', 'writing', 'text>pdf docx', ['templates', 'documents']),
+  REAL('latex-table-generator', 'writing', 'csv md>tex', ['latex', 'table', 'csv', 'tsv', 'markdown', 'tex']),
+  REAL('latex-escaper', 'writing', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
+  REAL('acronym-auditor', 'writing', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
   // Writing — WIP demo entries
   WIP('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake']),
   WIP('md-preview', 'writing', 'md>html', ['markdown', 'md', 'write']),
@@ -92,6 +95,7 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   WIP('lorem-gen', 'writing', 'none>text', ['lorem', 'dummy', 'copy']),
   // Data — supplementary real tools
   REAL('bibtex-cleaner', 'data', 'bib>bib', ['bib', 'references', 'clean']),
+  REAL('bibliography-converter', 'data', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
   REAL('application-tracker', 'data', 'csv json>log', ['applications', 'tracking']),
   // Data — WIP demo entries
   WIP('json-format', 'data', 'json>json', ['json', 'lint', 'pretty']),
@@ -208,8 +212,12 @@ function optionsForFile(file: File): string[] {
     return ['merge-pdfs', 'split-pdf', 'extract-pages', 'rotate-delete-pages', 'pdf-to-text', 'remove-pdf-metadata'];
   }
   if (ext === '.jpg' || ext === '.jpeg' || ext === '.png') return ['images-to-pdf'];
-  if (ext === '.bib') return ['bibtex-cleaner', 'citation-formatter', 'reference-sorter'];
-  if (ext === '.json' || ext === '.csv') return ['application-tracker', 'template-studio', 'submission-pack'];
+  if (ext === '.bib') return ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter'];
+  if (ext === '.ris') return ['bibliography-converter'];
+  if (ext === '.tex') return ['latex-escaper'];
+  if (ext === '.tsv') return ['latex-table-generator'];
+  if (ext === '.json') return ['bibliography-converter', 'application-tracker', 'template-studio'];
+  if (ext === '.csv') return ['latex-table-generator', 'application-tracker', 'submission-pack'];
   if (ext === '.txt' || ext === '.md' || ext === '.docx') {
     return ['count-words', 'clean-text', 'limit-checker', 'readability', 'text-diff', 'redact-helper'];
   }

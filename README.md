@@ -4,7 +4,7 @@
 
 *One origin. Infinite possibilities.*
 
-Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **26 focused document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **30 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
 [Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
@@ -12,7 +12,7 @@ Origin is a free, open-source, local-first, privacy-focused document and product
 
 ## Workspaces
 
-Origin organizes 26 tools across six dedicated workspaces:
+Origin organizes 30 implemented tools across six dedicated workspaces:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -21,7 +21,7 @@ Origin organizes 26 tools across six dedicated workspaces:
 - **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
 - **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
 
-## Tools (26 built-in utilities)
+## Tools (30 built-in utilities)
 
 ### Text and writing
 
@@ -52,6 +52,7 @@ Origin organizes 26 tools across six dedicated workspaces:
 | Tool | Accepts | What it does |
 | --- | --- | --- |
 | BibTeX cleaner | `BIB` | Parses `.bib` libraries (including `@string` macros, `#` concatenation, and Unicode normalization), removes duplicate entries by DOI or title, disambiguates duplicate keys, sorts keys, and flags missing fields. |
+| Bibliography format converter | `BIB`, `RIS`, `JSON` | Converts reference entries locally between BibTeX, RIS, and CSL-JSON formats. |
 | Citation formatter | `BIB`, `TXT`, `MD`, pasted text | Formats bibliographies in APA 7, MLA 9, Harvard, IEEE, and Chicago (Author-Date) via `citeproc`, exporting `.txt`, `.md`, or `.docx`. |
 | Reference list sorter | `TXT`, `MD`, `DOCX`, `BIB` | Sorts reference lists alphabetically, optionally removes exact duplicates, and flags near-duplicates across Latin, CJK, and Hangul text; exports `.txt` or `.md`. |
 | Reference & citation auditor | `TXT`, `MD`, `DOCX`, `BIB` | Cross-checks in-text citations against bibliography entries to surface missing or uncited references. |
@@ -68,6 +69,14 @@ Origin organizes 26 tools across six dedicated workspaces:
 | Cover Letter Studio | Structured input | Drafts tailored cover letters locally with `.txt`, `.md`, and `.docx` export. |
 | ATS Resume Analyzer | `TXT`, `MD`, `DOCX`, `PDF` | Compares a resume against a target job description to highlight keyword alignment and formatting readiness. |
 | Application Tracker | Local records | Tracks job and academic applications locally in your browser without cloud sync. |
+
+### LaTeX and manuscript
+
+| Tool | Accepts | What it does |
+| --- | --- | --- |
+| LaTeX Table Generator | `CSV`, `TSV`, `MD`, `TXT` | Converts CSV, TSV, or Markdown tables into LaTeX `tabular`/`table` environments with custom alignment and `booktabs` options. |
+| LaTeX Escaper | `TXT`, `MD`, `TEX` | Escapes reserved LaTeX characters and `\char"XXXX` Unicode sequences in a single pass, or reverses common unambiguous escapes. |
+| Acronym Auditor | `TXT`, `MD`, `DOCX` | Audits manuscripts for undefined, unused, redefined, out-of-order, or inconsistently capitalized/pluralized acronyms. |
 
 ## Privacy and architecture
 

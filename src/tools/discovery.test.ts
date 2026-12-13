@@ -3,6 +3,7 @@ import { DICTIONARIES, SUPPORTED_LOCALES } from '../i18n';
 import { TOOL_CATEGORIES, TOOL_FORMATS_BY_ID, getCategoryForToolId } from './categories';
 import { TOOL_METADATA, WORKSPACES, normalizeAudienceId, type ToolAudience } from './metadata';
 import { TOOLS } from './registry';
+import { ORIGIN_CATALOGUE } from '../ui/origin-dashboard';
 
 describe('Origin unified 6-workspace taxonomy & discovery', () => {
   const EXPECTED_AUDIENCES: ToolAudience[] = [
@@ -59,6 +60,14 @@ describe('Origin unified 6-workspace taxonomy & discovery', () => {
       expect(meta, `Missing metadata for ${tool.id}`).toBeDefined();
       expect(TOOL_FORMATS_BY_ID[tool.id]?.length).toBeGreaterThan(0);
       expect(getCategoryForToolId(tool.id).toolIds).toContain(tool.id);
+    }
+  });
+
+  it('registers every implemented tool in Origin ORIGIN_CATALOGUE without duplicates', () => {
+    const originRealIds = ORIGIN_CATALOGUE.filter(e => e.kind === 'tool').map(e => e.toolId);
+    expect(new Set(originRealIds).size).toBe(originRealIds.length);
+    for (const tool of TOOLS) {
+      expect(originRealIds, `Missing ${tool.id} from ORIGIN_CATALOGUE`).toContain(tool.id);
     }
   });
 });

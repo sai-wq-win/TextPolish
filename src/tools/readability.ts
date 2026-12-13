@@ -25,16 +25,34 @@ export function countSyllablesEnglish(word: string): number {
 const PASSIVE_REGEX =
   /\b(?:am|is|are|was|were|be|been|being)\s+(?:[a-z]+ly\s+)?(?:[a-z]+ed|built|chosen|done|drawn|driven|eaten|found|given|known|made|paid|put|read|run|said|seen|sent|set|shown|spoken|taken|taught|told|written)\b/gi;
 
+const NON_TERMINAL_ABBREVS =
+  /\b(?:Dr|Mr|Mrs|Ms|Mx|Prof|Sr|Jr|Rev|Hon|Pres|Gov|Gen|Col|Lt|Capt|Sgt|St|Fig|Eq|Sec|Vol|No|Ch|App|Art|Ref|vs|ca|approx|et al|e\.g|i\.e|p|pp|ed|eds|Jan|Feb|Mar|Apr|Aug|Sep|Sept|Oct|Nov|Dec)\.(?=\s+[A-Za-z0-9(\["'“‘])/gi;
+
+const CLAUSE_ABBREVS =
+  /\b(?:etc|U\.S|U\.K|U\.S\.A|Ph\.D|M\.D|B\.A|M\.A|B\.S|M\.S|a\.m|p\.m)\.(?=\s+[a-z0-9,;:)\]"'”’])/g;
+
+export function countEnglishSentences(text: string): number {
+  // Mask non-boundary abbreviation dots first, then internal dots (decimals like 3.14, domains, filenames)
+  const masked = text
+    .trim()
+    .replace(NON_TERMINAL_ABBREVS, m => m.slice(0, -1) + '\u0000')
+    .replace(CLAUSE_ABBREVS, m => m.slice(0, -1) + '\u0000')
+    .replace(/([A-Za-z0-9])\.(?=[A-Za-z0-9])/g, '$1\u0000')
+    .replace(/\.\.\.(?=\s+[a-z])/g, '\u0000');
+
+  const sentenceChunks = masked
+    .split(/[.!?]+/)
+    .map(s => s.trim())
+    .filter(s => /[A-Za-z0-9]/.test(s));
+
+  return sentenceChunks.length;
+}
+
 export function analyzeReadability(text: string): ReadabilityStats {
   const wordMatches = text.match(/[A-Za-z]+(?:['\u2019][A-Za-z]+)?/g) ?? [];
   const words = wordMatches.length;
 
-  const sentenceChunks = text
-    .trim()
-    .split(/[.!?]+/)
-    .map(s => s.trim())
-    .filter(s => /[A-Za-z0-9]/.test(s));
-  const sentences = words === 0 ? 0 : Math.max(1, sentenceChunks.length);
+  const sentences = words === 0 ? 0 : Math.max(1, countEnglishSentences(text));
 
   let syllables = 0;
   for (const w of wordMatches) {
