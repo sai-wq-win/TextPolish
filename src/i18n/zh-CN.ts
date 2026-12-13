@@ -1154,7 +1154,7 @@ export const zhCN: TranslationDict = {
   'err.regexNoPattern': '请输入正则表达式模式。',
   'err.regexInputTooLong': '测试文本超出 {max} 字符安全上限。',
   'err.regexInvalid': '无效的正则表达式：{detail}',
-  'err.regexWorkerRequired': '由于隔离 Web Worker 不可用，已阻止高风险回溯模式。',
+  'err.regexWorkerRequired': '正则求值需要隔离的 Web Worker，但当前环境不可用。',
   'err.regexTimeout': '正则执行在 {ms} 毫秒后超时，已终止 Worker。',
   'err.regexWorkerFailed': '正则 Worker 意外失败并已终止。',
   'prev.regexHeader': '正则匹配结果（{count} 处）',

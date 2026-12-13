@@ -1159,7 +1159,7 @@ export const ko: TranslationDict = {
   'err.regexNoPattern': '정규식 패턴을 입력하세요.',
   'err.regexInputTooLong': '테스트 텍스트가 {max}자 안전 제한을 초과합니다.',
   'err.regexInvalid': '잘못된 정규식입니다: {detail}',
-  'err.regexWorkerRequired': '격리된 Web Worker를 사용할 수 없어 고위험 역추적 패턴이 차단되었습니다.',
+  'err.regexWorkerRequired': '정규식 평가에는 격리된 Web Worker가 필요하지만 현재 환경에서 사용할 수 없습니다.',
   'err.regexTimeout': '정규식 실행이 {ms}ms를 초과하여 워커가 종료되었습니다.',
   'err.regexWorkerFailed': '정규식 워커가 예기치 않게 실패하여 종료되었습니다.',
   'prev.regexHeader': '정규식 일치 ({count}개)',

@@ -1154,7 +1154,7 @@ export const ar: TranslationDict = {
   'err.regexNoPattern': 'أدخل نمط تعبير نمطي.',
   'err.regexInputTooLong': 'يتجاوز نص الاختبار حد الأمان البالغ {max} حرفاً.',
   'err.regexInvalid': 'تعبير نمطي غير صالح: {detail}',
-  'err.regexWorkerRequired': 'تم حظر النمط عالي الخطورة لعدم توفر Web Worker معزول.',
+  'err.regexWorkerRequired': 'يتطلب تقييم التعابير النمطية Web Worker معزولاً، وهو غير متاح في هذه البيئة.',
   'err.regexTimeout': 'انتهت مهلة تنفيذ Regex بعد {ms} مللي ثانية وتم إنهاء العامل.',
   'err.regexWorkerFailed': 'فشل عامل Regex بشكل غير متوقع وتم إنهاؤه.',
   'prev.regexHeader': 'تطابقات Regex ({count})',

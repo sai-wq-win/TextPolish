@@ -1159,7 +1159,7 @@ export const ja: TranslationDict = {
   'err.regexNoPattern': '正規表現パターンを入力してください。',
   'err.regexInputTooLong': 'テスト文字列が上限（{max} 文字）を超えています。',
   'err.regexInvalid': '無効な正規表現です: {detail}',
-  'err.regexWorkerRequired': '独立した Web Worker が利用できないため、高リスクのバックトラックパターンをブロックしました。',
+  'err.regexWorkerRequired': '正規表現の評価には独立した Web Worker が必要ですが、この環境では利用できません。',
   'err.regexTimeout': '正規表現の実行が {ms} ms でタイムアウトしたため、ワーカーを終了しました。',
   'err.regexWorkerFailed': 'Regex ワーカーが予期せず失敗し、終了されました。',
   'prev.regexHeader': '正規表現の一致（{count} 件）',

@@ -1156,7 +1156,7 @@ export const es: TranslationDict = {
   'err.regexNoPattern': 'Introduce un patrón de expresión regular.',
   'err.regexInputTooLong': 'El texto supera el límite de seguridad de {max} caracteres.',
   'err.regexInvalid': 'Expresión regular inválida: {detail}',
-  'err.regexWorkerRequired': 'Patrón con riesgo de backtracking bloqueado porque no hay un Web Worker aislado disponible.',
+  'err.regexWorkerRequired': 'La evaluación de Regex requiere un Web Worker aislado, no disponible en este entorno.',
   'err.regexTimeout': 'La ejecución de Regex superó {ms} ms y el worker fue terminado.',
   'err.regexWorkerFailed': 'El worker de Regex falló inesperadamente y fue terminado.',
   'prev.regexHeader': 'Coincidencias Regex ({count})',

@@ -1166,7 +1166,7 @@ export const TOOL_METADATA: ToolMeta[] = [
     shortDesc: 'Test JavaScript regular expressions, flags, and capture groups locally.',
     metaDescription: 'Test JavaScript RegExp patterns, flags, indices, and named/numbered capture groups locally with zero-length match safety.',
     explanation: [
-      'Evaluates patterns inside an isolated, terminable Web Worker with a 2-second deadline and fails closed on high-risk patterns if Workers are unavailable.',
+      'Evaluates all patterns inside an isolated, terminable Web Worker with a 2-second deadline and fails closed if Workers are unavailable.',
       'Safely advances past zero-length matches to prevent infinite loops and caps input at 100,000 characters (5,000 matches).',
       'Warns on nested-quantifier patterns prone to catastrophic backtracking.'
     ],
@@ -1176,7 +1176,7 @@ export const TOOL_METADATA: ToolMeta[] = [
       'Inspect highlighted matches, indices, and capture groups.'
     ],
     faqs: [
-      { q: 'How are expensive or backtracking patterns handled?', a: 'Matching runs inside an isolated Web Worker that is terminated after 2 seconds or on cancellation, and high-risk patterns fail closed if Workers are unavailable.' }
+      { q: 'How are expensive or backtracking patterns handled?', a: 'Matching runs inside an isolated Web Worker that is terminated after 2 seconds or on cancellation, and fails closed if Workers are unavailable.' }
     ],
     relatedIds: ['url-parser', 'line-tools', 'clean-text']
   },

@@ -1183,7 +1183,7 @@ export const en = {
   'err.regexNoPattern': 'Enter a regular expression pattern.',
   'err.regexInputTooLong': 'Test text exceeds the {max}-character safety limit.',
   'err.regexInvalid': 'Invalid regular expression: {detail}',
-  'err.regexWorkerRequired': 'High-risk backtracking pattern blocked because an isolated Web Worker is unavailable.',
+  'err.regexWorkerRequired': 'Regex evaluation requires an isolated Web Worker, which is unavailable in this environment.',
   'err.regexTimeout': 'Regex execution timed out after {ms} ms and the worker was terminated.',
   'err.regexWorkerFailed': 'Regex worker failed unexpectedly and was terminated.',
   'prev.regexHeader': 'Regex Matches ({count})',

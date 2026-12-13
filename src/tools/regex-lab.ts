@@ -2,7 +2,6 @@ import { t } from '../i18n';
 import { escapeHtml, readTextFromFile } from '../utils/format';
 import { createAbortError, throwIfAborted } from '../utils/pdf-utils';
 import {
-  executeRegexMatches,
   hasBacktrackingRisk,
   MAX_REGEX_INPUT_CHARS,
   MAX_REGEX_MATCH_CAP,
@@ -41,32 +40,9 @@ function createRegexWorker(): Worker | null {
   }
 }
 
-export function runRegexTest(
-  pattern: string,
-  flags: string,
-  input: string
-): RegexTestReport {
-  if (!pattern) {
-    throw new Error(t('err.regexNoPattern'));
-  }
-  if (input.length > MAX_REGEX_INPUT_CHARS) {
-    throw new Error(t('err.regexInputTooLong', { max: MAX_REGEX_INPUT_CHARS }));
-  }
-
-  try {
-    new RegExp(pattern, flags);
-  } catch (err) {
-    throw new Error(
-      t('err.regexInvalid', { detail: err instanceof Error ? err.message : String(err) })
-    );
-  }
-
-  return executeRegexMatches(pattern, flags, input);
-}
-
 /**
  * Evaluate a user-supplied regular expression inside an isolated, terminable Web Worker
- * with a bounded execution deadline. Fails closed on high-risk patterns if Workers are unavailable.
+ * with a bounded execution deadline. Always fails closed if Workers are unavailable.
  */
 export async function runRegexInWorker(
   pattern: string,
@@ -93,10 +69,7 @@ export async function runRegexInWorker(
 
   const worker = opts.workerFactory ? opts.workerFactory() : createRegexWorker();
   if (!worker) {
-    if (hasBacktrackingRisk(pattern)) {
-      throw new Error(t('err.regexWorkerRequired'));
-    }
-    return executeRegexMatches(pattern, flags, input);
+    throw new Error(t('err.regexWorkerRequired'));
   }
 
   const timeoutMs = opts.timeoutMs ?? REGEX_WORKER_TIMEOUT_MS;

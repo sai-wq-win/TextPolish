@@ -1156,7 +1156,7 @@ export const fr: TranslationDict = {
   'err.regexNoPattern': 'Saisissez un motif d’expression régulière.',
   'err.regexInputTooLong': 'Le texte dépasse la limite de sécurité de {max} caractères.',
   'err.regexInvalid': 'Expression régulière invalide : {detail}',
-  'err.regexWorkerRequired': 'Motif à risque de backtracking bloqué car aucun Web Worker isolé n’est disponible.',
+  'err.regexWorkerRequired': 'L’évaluation Regex nécessite un Web Worker isolé, indisponible dans cet environnement.',
   'err.regexTimeout': 'L’exécution Regex a expiré après {ms} ms et le worker a été arrêté.',
   'err.regexWorkerFailed': 'Le worker Regex a échoué et a été arrêté.',
   'prev.regexHeader': 'Correspondances Regex ({count})',
