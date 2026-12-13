@@ -938,6 +938,8 @@ export const ja: TranslationDict = {
   'sum.latexTableGenerated': '{rows} 行 {cols} 列の LaTeX 表を生成しました。',
   'err.latexTableNoInput': '入力データがありません。CSV、TSV、Markdown ファイルを選択するか、データを貼り付けてください。',
   'err.latexTableEmpty': '入力から表データが見つかりません。',
+  'err.latexTableInvalidAlignment': '無効な配置文字列です。l、c、r、| のみ使用可能です。',
+  'err.latexTableAlignmentCount': '配置指定が {actual} 列ですが、表は {expected} 列です。',
 
   // LaTeX Escaper messages
   'prev.latexEscaperHeader': '=== LaTeX エスケープ ===',

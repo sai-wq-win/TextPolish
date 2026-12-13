@@ -938,6 +938,8 @@ export const ko: TranslationDict = {
   'sum.latexTableGenerated': '{rows}행 {cols}열 LaTeX 표를 생성했습니다.',
   'err.latexTableNoInput': '입력 데이터가 없습니다. CSV, TSV, Markdown 파일을 선택하거나 데이터를 붙여넣으세요.',
   'err.latexTableEmpty': '입력에서 표 데이터를 찾을 수 없습니다.',
+  'err.latexTableInvalidAlignment': '잘못된 정렬 문자열입니다. l, c, r, | 문자만 사용하세요.',
+  'err.latexTableAlignmentCount': '정렬 지정이 {actual}열인데 표는 {expected}열입니다.',
 
   // LaTeX Escaper messages
   'prev.latexEscaperHeader': '=== LATEX 이스케이프 ===',

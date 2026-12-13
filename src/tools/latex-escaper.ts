@@ -17,19 +17,19 @@ const LATEX_RESERVED = [
   { char: '"', replacement: "''", name: 'Double quote' }
 ] as const;
 
-// Supported already-escaped sequences to preserve
-const ESCAPED_PATTERNS = [
-  { pattern: /\\textbackslash\{\}/g, original: '\\textbackslash{}', char: '\\' },
-  { pattern: /\\textasciitilde\{\}/g, original: '\\textasciitilde{}', char: '~' },
-  { pattern: /\\textasciicircum\{\}/g, original: '\\textasciicircum{}', char: '^' },
-  { pattern: /\\_/g, original: '\\_', char: '_' },
-  { pattern: /\\&/g, original: '\\&', char: '&' },
-  { pattern: /\\%/g, original: '\\%', char: '%' },
-  { pattern: /\\\$/g, original: '\\$', char: '$' },
-  { pattern: /\\#/g, original: '\\#', char: '#' },
-  { pattern: /\\{/g, original: '\\{', char: '{' },
-  { pattern: /\\}/g, original: '\\}', char: '}' },
-  { pattern: /''/g, original: "''", char: '"' }
+// Supported already-escaped sequences to preserve (longer patterns first)
+const ESCAPED_SEQUENCES = [
+  { pattern: '\\textbackslash{}', original: '\\' },
+  { pattern: '\\textasciitilde{}', original: '~' },
+  { pattern: '\\textasciicircum{}', original: '^' },
+  { pattern: '\\_', original: '_' },
+  { pattern: '\\&', original: '&' },
+  { pattern: '\\%', original: '%' },
+  { pattern: '\\$', original: '$' },
+  { pattern: '\\#', original: '#' },
+  { pattern: '\\{', original: '{' },
+  { pattern: '\\}', original: '}' },
+  { pattern: "''", original: '"' }
 ] as const;
 
 function escapeLatex(text: string, options: {
@@ -41,13 +41,18 @@ function escapeLatex(text: string, options: {
   if (options.preserveExisting) {
     // Step 1: Find and mark all already-escaped sequences with unique placeholders
     const preserved: Array<{ placeholder: string; original: string }> = [];
+    let placeholderCounter = 0;
     
-    for (let i = 0; i < ESCAPED_PATTERNS.length; i++) {
-      const { pattern, original } = ESCAPED_PATTERNS[i];
-      // Use a unique placeholder that won't appear in normal text
-      const placeholder = `\u0000ESCAPED_${i}_${Date.now()}_${Math.random().toString(36).slice(2)}\u0000`;
+    // Sort by pattern length descending to match longer patterns first
+    const sortedSequences: Array<{ pattern: string; original: string }> = [...ESCAPED_SEQUENCES].sort((a, b) => b.pattern.length - a.pattern.length);
+    
+    for (const seq of sortedSequences) {
+      const { pattern, original } = seq;
+      const placeholder = `\u0001PRESERVED_${placeholderCounter++}\u0001`;
+      const escapedPattern = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escapedPattern, 'g');
       
-      result = result.replace(pattern, () => {
+      result = result.replace(regex, () => {
         preserved.push({ placeholder, original });
         return placeholder;
       });
@@ -55,17 +60,12 @@ function escapeLatex(text: string, options: {
 
     // Step 2: Escape all remaining unescaped reserved characters
     for (const { char, replacement } of LATEX_RESERVED) {
-      // We need to be careful: some characters like backslash are regex special
       const escapedChar = char.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      // Only replace characters that are NOT part of an already-escaped sequence
-      // Since we've already replaced all escaped sequences with placeholders,
-      // we can safely do a global replace
       result = result.replace(new RegExp(escapedChar, 'g'), replacement);
     }
 
     // Step 3: Restore preserved sequences
     for (const { placeholder, original } of preserved) {
-      // The placeholder contains special regex chars, escape them
       const escapedPlaceholder = placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       result = result.replace(new RegExp(escapedPlaceholder, 'g'), original);
     }
@@ -95,28 +95,35 @@ function unescapeLatex(text: string): string {
   let result = text;
 
   // Handle common LaTeX escape sequences that can be safely reversed
-  const reverseMap: Array<[RegExp, string | ((match: string, hex: string) => string)]> = [
-    [/\\textbackslash\{\}/g, '\\'],
-    [/\\textasciitilde\{\}/g, '~'],
-    [/\\textasciicircum\{\}/g, '^'],
-    [/\\_/g, '_'],
-    [/\\&/g, '&'],
-    [/\\%/g, '%'],
-    [/\\\$/g, '$'],
-    [/\\#/g, '#'],
-    [/\\{/g, '{'],
-    [/\\}/g, '}'],
-    [/''/g, '"'],
-    [/\\char"([0-9A-F]+)/gi, (_match: string, hex: string) => {
+  // Order matters: longer patterns first
+  const reverseMap: Array<{ pattern: string; replacement: string | ((match: string, hex: string) => string) }> = [
+    { pattern: '\\textbackslash{}', replacement: '\\' },
+    { pattern: '\\textasciitilde{}', replacement: '~' },
+    { pattern: '\\textasciicircum{}', replacement: '^' },
+    { pattern: '\\_', replacement: '_' },
+    { pattern: '\\&', replacement: '&' },
+    { pattern: '\\%', replacement: '%' },
+    { pattern: '\\$', replacement: '$' },
+    { pattern: '\\#', replacement: '#' },
+    { pattern: '\\{', replacement: '{' },
+    { pattern: '\\}', replacement: '}' },
+    { pattern: "''", replacement: '"' },
+    { pattern: '\\char"', replacement: (_match: string, hex: string) => {
       const code = parseInt(hex, 16);
       if (code >= 0 && code <= 0x10FFFF) {
         return String.fromCodePoint(code);
       }
       return _match; // Return original if invalid
-    }]
+    } }
   ];
 
-  for (const [regex, replacement] of reverseMap) {
+  // Sort by pattern length descending to match longer patterns first
+  const sortedReverseMap = [...reverseMap].sort((a, b) => b.pattern.length - a.pattern.length);
+
+  for (const { pattern, replacement } of sortedReverseMap) {
+    const escapedPattern = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escapedPattern, 'g');
+    
     if (typeof replacement === 'function') {
       result = result.replace(regex, replacement as (substring: string, ...args: string[]) => string);
     } else {

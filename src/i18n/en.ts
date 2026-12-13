@@ -961,6 +961,8 @@ export const en = {
   'sum.latexTableGenerated': 'Generated LaTeX table with {rows} rows and {cols} columns.',
   'err.latexTableNoInput': 'No input data. Select a CSV, TSV, or Markdown file, or paste data.',
   'err.latexTableEmpty': 'No table data found in input.',
+  'err.latexTableInvalidAlignment': 'Invalid alignment string. Use only l, c, r, and | characters.',
+  'err.latexTableAlignmentCount': 'Alignment specification has {actual} columns but table has {expected} columns.',
 
   // LaTeX Escaper messages
   'prev.latexEscaperHeader': '=== LATEX ESCAPER ===',

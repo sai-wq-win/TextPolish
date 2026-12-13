@@ -933,6 +933,8 @@ export const ar: TranslationDict = {
   'sum.latexTableGenerated': 'تم إنشاء جدول LaTeX بـ {rows} صف و {cols} عمود.',
   'err.latexTableNoInput': 'لا توجد بيانات إدخال. اختر ملف CSV أو TSV أو Markdown، أو الصق بيانات.',
   'err.latexTableEmpty': 'لم يتم العثور على بيانات جداول في الإدخال.',
+  'err.latexTableInvalidAlignment': 'سلسلة محاذاة غير صالحة. استخدم فقط محارف l، c، r، |.',
+  'err.latexTableAlignmentCount': 'تحديد المحاذاة به {actual} عمود لكن الجدول به {expected} عمود.',
 
   // LaTeX Escaper messages
   'prev.latexEscaperHeader': '=== أداة تهريب LATEX ===',

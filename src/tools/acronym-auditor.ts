@@ -267,13 +267,17 @@ function analyzeAcronyms(acronyms: Map<string, AcronymState>, text: string, opti
 
     // Check for plural forms
     if (options.checkPlurals) {
-      const pluralOccurrences = state.occurrencesOutsideDefs.filter(pos => {
-        const context = text.slice(Math.max(0, pos - 2), pos + acronym.length + 2);
-        // Check for acronym + 's' as a word boundary
-        const pluralForm = acronym + 's';
-        return context.includes(pluralForm) && /\b[A-Z]{2,}[A-Z0-9]*s\b/.test(context);
-      });
-      if (pluralOccurrences.length > 0 && pluralOccurrences.length < state.occurrencesOutsideDefs.length) {
+      // Check if plural form (acronym + 's') appears in the text
+      const pluralForm = acronym + 's';
+      const pluralRegex = new RegExp(`\\b${pluralForm}\\b`, 'g');
+      const pluralMatches = text.match(pluralRegex);
+      const hasPlural = pluralMatches && pluralMatches.length > 0;
+      
+      // Also check if singular form appears (outside definitions)
+      const hasSingular = state.occurrencesOutsideDefs.length > 0;
+      
+      // Flag if both singular (outside definitions) and plural forms exist
+      if (hasPlural && hasSingular) {
         findings.push({
           acronym,
           firstOccurrence: state.firstUse!,

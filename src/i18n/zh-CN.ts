@@ -933,6 +933,8 @@ export const zhCN: TranslationDict = {
   'sum.latexTableGenerated': '已生成 {rows} 行 {cols} 列的 LaTeX 表格。',
   'err.latexTableNoInput': '无输入数据。请选择 CSV、TSV 或 Markdown 文件，或粘贴数据。',
   'err.latexTableEmpty': '输入中未检测到表格数据。',
+  'err.latexTableInvalidAlignment': '无效的对齐字符串。仅可使用 l、c、r、| 字符。',
+  'err.latexTableAlignmentCount': '对齐指定有 {actual} 列，但表格有 {expected} 列。',
 
   // LaTeX Escaper messages
   'prev.latexEscaperHeader': '=== LATEX 转义器 ===',

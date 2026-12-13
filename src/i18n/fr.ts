@@ -935,6 +935,8 @@ export const fr: TranslationDict = {
   'sum.latexTableGenerated': 'Tableau LaTeX généré avec {rows} lignes et {cols} colonnes.',
   'err.latexTableNoInput': 'Aucune donnée d\'entrée. Sélectionnez un fichier CSV, TSV ou Markdown, ou collez des données.',
   'err.latexTableEmpty': 'Aucune donnée de tableau trouvée dans l\'entrée.',
+  'err.latexTableInvalidAlignment': 'Chaîne d\'alignement invalide. Utilisez uniquement les caractères l, c, r et |.',
+  'err.latexTableAlignmentCount': 'L\'alignement spécifie {actual} colonnes mais le tableau en a {expected}.',
 
   // LaTeX Escaper messages
   'prev.latexEscaperHeader': '=== ÉCHAPPEUR LATEX ===',
