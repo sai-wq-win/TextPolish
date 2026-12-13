@@ -148,6 +148,10 @@ export interface OriginDashboardOptions {
   onLaunchTool?: (toolId: string, files: File[]) => void;
   /** Seed files in the host; returns the incoming files that ended up selected. */
   onFileSelected?: (files: File[]) => File[];
+  /** Notify the host when the user clears selected files in Origin. */
+  onFilesCleared?: () => void;
+  /** Check whether selected files satisfy the target tool's requirements. */
+  isToolCompatible?: (toolId: string, files: File[]) => boolean;
   /** When mounted inside the legacy workspace, let the host own Ctrl/Cmd+K and `/`. */
   disableGlobalShortcuts?: boolean;
 }
@@ -158,6 +162,8 @@ export interface OriginDashboardController {
   refresh: () => void;
   /** Show a host-staged output file in the drop zone (already seeded by the host). */
   showStagedFile: (file: File) => void;
+  /** Show an accessible empty/incompatible-file prompt for a selected tool. */
+  showToolPrompt: (tool: Tool, incompatibleFiles?: File[]) => void;
 }
 
 function tr(key: string, vars?: Record<string, string | number>): string {
@@ -220,6 +226,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     view: 'index' as OriginView,
     specimen: 0,
     openToolId: null as string | null,
+    pendingToolId: null as string | null,
+    incompatibleFiles: [] as File[],
     selectedFiles: [] as File[],
     zoom: 1,
     recentCleared: false,
@@ -499,21 +507,48 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       list.dataset.originStudioList = studio.id;
       entries.forEach((entry) => list.appendChild(entryElement(entry)));
 
+      const countLabel =
+        entries.length === 0
+          ? tr('origin.wip.label')
+          : entries.length === 1
+            ? tr('origin.studio.toolCountOne')
+            : tr('origin.studio.toolCountMany', { count: entries.length });
+
+      if (entries.length === 0) {
+        section.dataset.originStudioEmpty = 'true';
+      }
+
       if (state.view === 'deck') {
         section.className = 'deck-group';
         const headNum = String(ORIGIN_STUDIOS.indexOf(studio) + 1).padStart(2, '0');
-        section.innerHTML = `<div class="deck-group-head"><h2></h2><span>${headNum} / ${String(ORIGIN_STUDIOS.length).padStart(2, '0')}</span></div>`;
+        section.innerHTML = `<div class="deck-group-head"><h2></h2><span>${headNum} / ${String(ORIGIN_STUDIOS.length).padStart(2, '0')} · ${escapeHtml(countLabel)}</span></div>`;
         const h2 = section.querySelector('h2');
         if (h2) h2.textContent = tr(studio.nameKey);
-        if (entries.length) section.appendChild(list);
+        if (entries.length) {
+          section.appendChild(list);
+        } else {
+          const note = document.createElement('div');
+          note.className = 'studio-empty-note';
+          note.innerHTML = `<span class="wip-badge">${escapeHtml(tr('origin.wip.label'))}</span><span>${escapeHtml(tr('origin.studio.comingLater'))}</span>`;
+          section.appendChild(note);
+        }
       } else {
         section.className = 'grp';
-        section.innerHTML = `<div class="grp-h"><h2></h2><p></p></div>`;
+        section.innerHTML = `<div class="grp-h"><h2></h2><p></p><span class="studio-count-badge"></span></div>`;
         const h2 = section.querySelector('h2');
         const p = section.querySelector('p');
+        const badge = section.querySelector('.studio-count-badge');
         if (h2) h2.textContent = tr(studio.nameKey);
-        if (p) p.textContent = tr(studio.taglineKey);
-        if (entries.length) section.appendChild(list);
+        if (p) p.textContent = entries.length ? tr(studio.taglineKey) : tr('origin.studio.comingLater');
+        if (badge) badge.textContent = countLabel;
+        if (entries.length) {
+          section.appendChild(list);
+        } else {
+          const note = document.createElement('div');
+          note.className = 'studio-empty-note';
+          note.innerHTML = `<span class="wip-badge">${escapeHtml(tr('origin.wip.label'))}</span><span>${escapeHtml(tr('origin.studio.comingLater'))}</span>`;
+          section.appendChild(note);
+        }
       }
       groupsEl.appendChild(section);
     });
@@ -710,10 +745,86 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     }
   }
 
+  function renderToolEmptyState(tool: Tool, incompatible: File[] = []): void {
+    if (!dropIn) return;
+    state.pendingToolId = tool.id;
+    state.incompatibleFiles = incompatible;
+    const toolName = getToolName(tool.id, tool.name);
+    const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? tool.accepts.map((ext) => ext.replace('.', '').toUpperCase())).join(', ');
+    const minFilesNote =
+      tool.needs > 1 ? ` ${tr('origin.empty.minFiles', { count: tool.needs })}` : '';
+
+    dropIn.innerHTML = '';
+    const kicker = document.createElement('div');
+    kicker.className = 'drop-kicker';
+    const kLeft = document.createElement('span');
+    kLeft.textContent = tr('origin.empty.kicker');
+    const kRight = document.createElement('span');
+    kRight.textContent = ioForTool(tool);
+    kicker.append(kLeft, kRight);
+
+    const heading = document.createElement('h2');
+    heading.textContent = toolName;
+
+    const prompt = document.createElement('p');
+    prompt.textContent = tr('origin.empty.prompt', { name: toolName });
+
+    const formatsEl = document.createElement('p');
+    formatsEl.className = 'origin-empty-formats';
+    formatsEl.textContent = `${tr('origin.empty.acceptedFormats', { formats })}${minFilesNote}`;
+
+    dropIn.append(kicker, heading, prompt, formatsEl);
+
+    if (incompatible.length > 0) {
+      const warn = document.createElement('p');
+      warn.className = 'origin-empty-incompatible';
+      warn.setAttribute('role', 'status');
+      warn.textContent = tr('origin.empty.incompatible', {
+        files: incompatible.map((f) => f.name).join(', '),
+        name: toolName,
+        formats
+      });
+      dropIn.appendChild(warn);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'origin-empty-actions';
+    const chooseBtn = document.createElement('button');
+    chooseBtn.type = 'button';
+    chooseBtn.className = 'btn-spatial btn-spatial-primary';
+    chooseBtn.dataset.originChoose = '';
+    chooseBtn.textContent = tr('origin.empty.chooseFile');
+    chooseBtn.addEventListener('click', () => fileInput?.click());
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'linkish';
+    cancelBtn.dataset.originClearTool = '';
+    cancelBtn.textContent = tr('origin.empty.cancel');
+    cancelBtn.addEventListener('click', () => {
+      state.pendingToolId = null;
+      state.incompatibleFiles = [];
+      renderDrop(state.selectedFiles.length ? state.selectedFiles : null, { notifyHost: false });
+    });
+
+    actions.append(chooseBtn, cancelBtn);
+    dropIn.appendChild(actions);
+
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    chooseBtn.focus({ preventScroll: true });
+  }
+
   function renderDrop(files: File[] | null, opts: { notifyHost?: boolean } = {}): void {
     if (!dropIn) return;
     if (!files || files.length === 0) {
+      const hadFiles = state.selectedFiles.length > 0;
       state.selectedFiles = [];
+      state.pendingToolId = null;
+      state.incompatibleFiles = [];
+      if (hadFiles && opts.notifyHost !== false) {
+        options.onFilesCleared?.();
+      }
       updateSpecimen();
       return;
     }
@@ -722,9 +833,35 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     if (accepted.length === 0) {
       // Host validation refused/skipped everything (reason already toasted there).
       state.selectedFiles = [];
+      if (state.pendingToolId) {
+        const pendingTool = getToolById(state.pendingToolId);
+        if (pendingTool) {
+          renderToolEmptyState(pendingTool, files);
+          return;
+        }
+      }
       updateSpecimen();
       return;
     }
+
+    if (state.pendingToolId) {
+      const pendingTool = getToolById(state.pendingToolId);
+      const compatible = pendingTool
+        ? (options.isToolCompatible ? options.isToolCompatible(pendingTool.id, accepted) : true)
+        : false;
+      if (pendingTool && compatible) {
+        state.pendingToolId = null;
+        state.incompatibleFiles = [];
+        state.selectedFiles = accepted;
+        launchTool(pendingTool.id, accepted);
+        return;
+      }
+      if (pendingTool) {
+        renderToolEmptyState(pendingTool, accepted);
+        return;
+      }
+    }
+
     state.selectedFiles = accepted;
     const file = accepted[0];
     const totalSize = accepted.reduce((sum, f) => sum + f.size, 0);
@@ -851,7 +988,12 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     renderGroups();
     renderRecent();
     renderFooterTags();
-    if (!state.selectedFiles.length) updateSpecimen();
+    if (state.pendingToolId) {
+      const pendingTool = getToolById(state.pendingToolId);
+      if (pendingTool) renderToolEmptyState(pendingTool, state.incompatibleFiles);
+    } else if (!state.selectedFiles.length) {
+      updateSpecimen();
+    }
     if (state.openToolId) {
       const tool = getToolById(state.openToolId);
       if (tool) openStudioShell(tool, state.selectedFiles[0] ?? null);
@@ -884,7 +1026,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       event.preventDefault();
       closeTool();
       if (searchInput) searchInput.value = '';
-      state.selectedFiles = [];
       renderDrop(null);
       renderGroups();
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1077,6 +1218,11 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       window.setTimeout(() => searchInput?.focus(), 30);
     } else if (event.key === 'Escape') {
       if (state.openToolId) closeTool();
+      else if (state.pendingToolId) {
+        state.pendingToolId = null;
+        state.incompatibleFiles = [];
+        renderDrop(state.selectedFiles.length ? state.selectedFiles : null, { notifyHost: false });
+      }
       else if (state.selectedFiles.length) renderDrop(null);
     }
   });
@@ -1085,6 +1231,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     openTool: (toolId, file = null) => launchTool(toolId, file ? [file] : state.selectedFiles),
     closeTool,
     refresh,
-    showStagedFile: (file: File) => renderDrop([file], { notifyHost: false })
+    showStagedFile: (file: File) => renderDrop([file], { notifyHost: false }),
+    showToolPrompt: (tool: Tool, incompatibleFiles: File[] = []) => renderToolEmptyState(tool, incompatibleFiles)
   };
 }
