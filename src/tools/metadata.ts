@@ -1110,6 +1110,98 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'How are fractional seconds handled?', a: 'In seconds mode, fractional seconds are multiplied by 1000 and rounded to the nearest millisecond.' }
     ],
     relatedIds: ['json-format', 'csv-json', 'uuid-gen']
+  },
+  {
+    id: 'yaml-json',
+    slug: 'yaml-json',
+    name: 'YAML <-> JSON Converter',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'researchers'],
+    shortDesc: 'Convert a safe YAML 1.2 subset to JSON and JSON to YAML locally.',
+    metaDescription: 'Convert between YAML and JSON locally in your browser with prototype-pollution protection and explicit rejection of unsupported YAML tags or aliases.',
+    explanation: [
+      'Supports a safe YAML 1.2 Core-Schema subset: block mappings, sequences, flow collections, quoted/multiline (| and >) strings, numbers, booleans, and null.',
+      'Protects against prototype pollution (__proto__, constructor, prototype) and never executes YAML tags or custom constructors.',
+      'Explicitly rejects unsupported constructs (anchors &, aliases *, merge keys <<, custom tags !, tab indentation, and multi-document --- streams) instead of silently corrupting data.'
+    ],
+    steps: [
+      'Select YAML -> JSON or JSON -> YAML.',
+      'Paste YAML/JSON or upload a .yaml, .yml, .json, or .txt file.',
+      'Inspect the converted output, copy it, or download the result.'
+    ],
+    faqs: [
+      { q: 'Does this support the entire YAML 1.2 specification?', a: 'No. It supports a safe Core-Schema subset and explicitly rejects anchors, aliases, merge keys, custom tags, and multi-document streams.' }
+    ],
+    relatedIds: ['json-format', 'csv-json', 'text-diff']
+  },
+  {
+    id: 'url-parser',
+    slug: 'url-parser',
+    name: 'URL Parser',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'researchers'],
+    shortDesc: 'Inspect URL components and duplicate query parameters or encode/decode URLs locally.',
+    metaDescription: 'Parse URLs into protocol, host, path, query parameters, and hash, or encode/decode URL components locally using native URL APIs.',
+    explanation: [
+      'Uses the native browser URL and URLSearchParams APIs while preserving duplicate query parameter names and their exact order.',
+      'Requires an explicit Base URL for relative URLs rather than guessing one, and strips credentials (username and password) from all outputs.',
+      'Distinguishes component encoding/decoding (encodeURIComponent/decodeURIComponent) from full-URL encoding/decoding (encodeURI/decodeURI).'
+    ],
+    steps: [
+      'Choose Parse URL or one of the encode/decode modes.',
+      'Enter an absolute URL (or a relative URL together with a Base URL).',
+      'Inspect structured components and query parameters or copy individual values.'
+    ],
+    faqs: [
+      { q: 'What is the difference between component encoding and full URL encoding?', a: 'Component encoding escapes reserved delimiters like /, ?, &, and = for use inside query values, while full URL encoding preserves URL structure.' }
+    ],
+    relatedIds: ['json-format', 'base64-tool', 'regex-lab']
+  },
+  {
+    id: 'regex-lab',
+    slug: 'regex-lab',
+    name: 'Regex Tester',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'researchers'],
+    shortDesc: 'Test JavaScript regular expressions, flags, and capture groups locally.',
+    metaDescription: 'Test JavaScript RegExp patterns, flags, indices, and named/numbered capture groups locally with zero-length match safety.',
+    explanation: [
+      'Evaluates all patterns inside an isolated, terminable Web Worker with a 2-second deadline and fails closed if Workers are unavailable.',
+      'Safely advances past zero-length matches to prevent infinite loops and caps input at 100,000 characters (5,000 matches).',
+      'Warns on nested-quantifier patterns prone to catastrophic backtracking.'
+    ],
+    steps: [
+      'Enter a regular expression pattern and flags.',
+      'Paste test text or load a .txt or .md file.',
+      'Inspect highlighted matches, indices, and capture groups.'
+    ],
+    faqs: [
+      { q: 'How are expensive or backtracking patterns handled?', a: 'Matching runs inside an isolated Web Worker that is terminated after 2 seconds or on cancellation, and fails closed if Workers are unavailable.' }
+    ],
+    relatedIds: ['url-parser', 'line-tools', 'clean-text']
+  },
+  {
+    id: 'jwt-decode',
+    slug: 'jwt-decode',
+    name: 'JWT Decoder',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts'],
+    shortDesc: 'Decode JWT headers and payload claims locally without verifying signatures.',
+    metaDescription: 'Inspect JSON Web Token headers, payloads, and standard timestamp claims locally in transient memory without network requests or signature verification.',
+    explanation: [
+      'Decoding is not signature verification. This tool does not establish that a token is authentic, valid, or trustworthy.',
+      'Decodes Base64URL segments with UTF-8 validation and formats standard claims (iss, sub, aud, exp, nbf, iat, jti) against your local clock.',
+      'Keeps token contents in transient memory only—never persisted to storage, never logged, and never sent over the network.'
+    ],
+    steps: [
+      'Paste a three-segment JWT (header.payload.signature).',
+      'Inspect the decoded header, payload, and timestamp claim checks.',
+      'Click Clear when finished; avoid pasting production credentials in shared environments.'
+    ],
+    faqs: [
+      { q: 'Does decoding a JWT prove it is valid or authentic?', a: 'No. Decoding only reads Base64URL-encoded JSON; it does not verify cryptographic signatures or trust.' }
+    ],
+    relatedIds: ['base64-tool', 'hash-gen', 'json-format']
   }
 ];
 

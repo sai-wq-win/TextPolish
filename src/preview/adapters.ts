@@ -532,6 +532,54 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'JavaScript Date range (±8.64e15 ms); fractional seconds rounded to nearest millisecond.'
+  },
+  {
+    toolId: 'yaml-json',
+    supportedInputs: ['.yaml', '.yml', '.json', '.txt'],
+    mode: 'before-after',
+    originalMode: 'structured-data',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Safe YAML 1.2 Core-Schema subset; anchors, aliases, merge keys, custom tags, and multi-document streams are rejected.'
+  },
+  {
+    toolId: 'url-parser',
+    supportedInputs: ['.txt'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Relative URLs require an explicit Base URL; passwords in userinfo are masked in preview.'
+  },
+  {
+    toolId: 'regex-lab',
+    supportedInputs: ['.txt', '.md'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'JavaScript RegExp engine (max 100,000 chars, 5,000 matches); synchronous matching cannot be interrupted by JS timeout.'
+  },
+  {
+    toolId: 'jwt-decode',
+    supportedInputs: ['.txt', '.jwt'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Decoding only—does not verify signatures or establish token authenticity; transient memory only.'
   }
 ];
 
