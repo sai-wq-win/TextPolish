@@ -1,17 +1,41 @@
 /* Origin theme — Dark */
-html[data-origin-theme="dark"] {
+:root[data-origin-theme="dark"],
+:root[data-theme][data-origin-theme="dark"] {
   color-scheme: dark;
   --paper: #13141b;
   --sheet: #1b1d27;
   --ink: #ecebe6;
-  --ink-2: #c3c4cc;
-  --muted: #9195a8;
+  --ink-2: #c9cad4;
+  --muted: #a0a4b8;
   --line: #2d3040;
   --blue: #8da3ff;
   --pink: #ff7db4;
   --glass-hover: #232634;
-  --border-strong: #424659;
-  --faint: #5f6376;
+  --border-strong: #464a5e;
+  --faint: #969aaf;
   --accent-glow: rgba(141, 163, 255, 0.14);
   --shadow-lg: 0 12px 32px -16px #000;
+
+  /* Shared workspace & panel tokens */
+  --bg: var(--paper);
+  --surface: var(--sheet);
+  --surface-elevated: #232634;
+  --surface-subtle: #171922;
+  --surface-hover: #292d3d;
+  --border: var(--line);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --accent: var(--blue);
+  --accent-hover: #a5b7ff;
+  --accent-soft: rgba(141, 163, 255, 0.16);
+  --on-accent: #10131f;
+  --focus-ring: var(--blue);
+  --danger: #ff8a8a;
+  --danger-soft: rgba(255, 138, 138, 0.14);
+  --success: #64d896;
+  --success-soft: rgba(100, 216, 150, 0.14);
+  --warning: #f2bc64;
+  --warning-soft: rgba(242, 188, 100, 0.14);
+  --toast-bg: #ecebe6;
+  --toast-text: #13141b;
 }

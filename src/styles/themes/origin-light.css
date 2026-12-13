@@ -1,17 +1,41 @@
 /* Origin theme — Light */
-html[data-origin-theme="light"] {
+:root[data-origin-theme="light"],
+:root[data-theme][data-origin-theme="light"] {
   color-scheme: light;
   --paper: #edece6;
   --sheet: #fbfaf6;
   --ink: #1a1d2b;
-  --ink-2: #454a5c;
-  --muted: #65697d;
+  --ink-2: #3d4254;
+  --muted: #565a6e;
   --line: #d3d2ca;
-  --blue: #2b4fe0;
+  --blue: #2344cc;
   --pink: #ec3f8a;
   --glass-hover: #f3f2ec;
   --border-strong: #b3b2aa;
-  --faint: #9a9ca8;
-  --accent-glow: rgba(43, 79, 224, 0.1);
+  --faint: #5b5f73;
+  --accent-glow: rgba(35, 68, 204, 0.1);
   --shadow-lg: 0 12px 32px -16px rgba(26, 29, 43, 0.25);
+
+  /* Shared workspace & panel tokens */
+  --bg: var(--paper);
+  --surface: var(--sheet);
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f3f2ec;
+  --surface-hover: #e7e5dd;
+  --border: var(--line);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --accent: var(--blue);
+  --accent-hover: #1b36a8;
+  --accent-soft: rgba(35, 68, 204, 0.1);
+  --on-accent: #ffffff;
+  --focus-ring: var(--blue);
+  --danger: #b4232a;
+  --danger-soft: rgba(180, 35, 42, 0.1);
+  --success: #166f46;
+  --success-soft: rgba(22, 111, 70, 0.1);
+  --warning: #8a4606;
+  --warning-soft: rgba(138, 70, 6, 0.12);
+  --toast-bg: #1a1d2b;
+  --toast-text: #fbfaf6;
 }
