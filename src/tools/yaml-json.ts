@@ -315,6 +315,12 @@ export function parseYamlSubset(yamlText: string): unknown {
       continue;
     }
     if (trimmed === '...') {
+      for (let rem = idx + 1; rem < rawLines.length; rem++) {
+        const remStripped = stripYamlComment(rawLines[rem]).trim();
+        if (remStripped) {
+          throw new Error(t('err.yamlTrailingAfterEnd', { line: rem + 1 }));
+        }
+      }
       break;
     }
 
@@ -332,19 +338,40 @@ export function parseYamlSubset(yamlText: string): unknown {
 
   let cursor = 0;
 
-  function parseBlockScalar(header: string, parentIndent: number, headerLineNum: number): string {
-    const style = header[0] as '|' | '>';
-    const chompMatch = /([+-])/.exec(header.slice(1));
-    const chomp = chompMatch ? chompMatch[1] : 'clip';
+  function parseBlockScalarHeader(header: string): { style: '|' | '>'; chomp: 'clip' | 'strip' | 'keep'; explicitIndent: number | null } | null {
+    const m = /^([|>])(?:([+-])([1-9])?|([1-9])([+-])?)?$/.exec(header);
+    if (!m) return null;
+    const style = m[1] as '|' | '>';
+    const chompSym = m[2] ?? m[5];
+    const indentDigit = m[3] ?? m[4];
+    const chomp = chompSym === '-' ? 'strip' : chompSym === '+' ? 'keep' : 'clip';
+    return {
+      style,
+      chomp,
+      explicitIndent: indentDigit ? Number(indentDigit) : null
+    };
+  }
 
-    // Determine block scalar indentation from the first non-empty raw line
+  function parseBlockScalar(header: string, parentIndent: number, headerLineNum: number): string {
+    const parsedHeader = parseBlockScalarHeader(header);
+    if (!parsedHeader) {
+      throw new Error(t('err.yamlSyntax', { line: headerLineNum }));
+    }
+    const { style, chomp, explicitIndent } = parsedHeader;
+
+    // Determine block scalar indentation from explicit indicator or first non-empty raw line
     const baseRawIdx = headerLineNum; // 1-based next line index in rawLines
-    let blockIndent = -1;
+    let blockIndent = explicitIndent !== null ? parentIndent + explicitIndent : -1;
     const collected: string[] = [];
 
     for (let r = baseRawIdx; r < rawLines.length; r++) {
       const rl = rawLines[r];
-      const leadLen = (/^ */.exec(rl)?.[0].length) ?? 0;
+      const leadMatch = /^([ \t]*)/.exec(rl);
+      const lead = leadMatch ? leadMatch[1] : '';
+      if (lead.includes('\t')) {
+        throw new Error(t('err.yamlTabIndent', { line: r + 1 }));
+      }
+      const leadLen = lead.length;
       if (!rl.trim()) {
         collected.push('');
         continue;
@@ -364,12 +391,7 @@ export function parseYamlSubset(yamlText: string): unknown {
     }
 
     while (collected.length > 0 && collected[collected.length - 1] === '' && chomp !== 'keep') {
-      if (chomp === 'strip') {
-        collected.pop();
-      } else {
-        // clip: keep at most one trailing newline
-        collected.pop();
-      }
+      collected.pop();
     }
 
     let body: string;
@@ -433,7 +455,7 @@ export function parseYamlSubset(yamlText: string): unknown {
         continue;
       }
 
-      if (/^[|>][+-]?\d*$/.test(afterDash)) {
+      if (/^[|>][+-]?\d*$/.test(afterDash) || /^[|>]\d+[+-]?$/.test(afterDash)) {
         arr.push(parseBlockScalar(afterDash, seqIndent, dashLineNum));
         continue;
       }
@@ -448,7 +470,7 @@ export function parseYamlSubset(yamlText: string): unknown {
           } else {
             setSafeProperty(obj, inlineKv.key, null);
           }
-        } else if (/^[|>][+-]?\d*$/.test(inlineKv.rest)) {
+        } else if (/^[|>][+-]?\d*$/.test(inlineKv.rest) || /^[|>]\d+[+-]?$/.test(inlineKv.rest)) {
           setSafeProperty(obj, inlineKv.key, parseBlockScalar(inlineKv.rest, itemIndent, dashLineNum));
         } else {
           setSafeProperty(obj, inlineKv.key, parseScalar(inlineKv.rest, dashLineNum));
@@ -465,7 +487,7 @@ export function parseYamlSubset(yamlText: string): unknown {
             } else {
               setSafeProperty(obj, sibKv.key, null);
             }
-          } else if (/^[|>][+-]?\d*$/.test(sibKv.rest)) {
+          } else if (/^[|>][+-]?\d*$/.test(sibKv.rest) || /^[|>]\d+[+-]?$/.test(sibKv.rest)) {
             setSafeProperty(obj, sibKv.key, parseBlockScalar(sibKv.rest, itemIndent, sibling.lineNum));
           } else {
             setSafeProperty(obj, sibKv.key, parseScalar(sibKv.rest, sibling.lineNum));
@@ -508,7 +530,7 @@ export function parseYamlSubset(yamlText: string): unknown {
         } else {
           setSafeProperty(obj, kv.key, null);
         }
-      } else if (/^[|>][+-]?\d*$/.test(kv.rest)) {
+      } else if (/^[|>][+-]?\d*$/.test(kv.rest) || /^[|>]\d+[+-]?$/.test(kv.rest)) {
         setSafeProperty(obj, kv.key, parseBlockScalar(kv.rest, mapIndent, keyLineNum));
       } else {
         setSafeProperty(obj, kv.key, parseScalar(kv.rest, keyLineNum));

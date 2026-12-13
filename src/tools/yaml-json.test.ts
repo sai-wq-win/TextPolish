@@ -56,6 +56,32 @@ describe('yamlJsonTool', () => {
     expect(() => parseYamlSubset('<<: *base')).toThrow(/merge key/i);
     expect(() => parseYamlSubset('val: !custom foo')).toThrow(/custom tags/i);
     expect(() => parseYamlSubset('a: 1\n---\nb: 2')).toThrow(/multi-document/i);
+    expect(() => parseYamlSubset('a: 1\n...\nb: 2')).toThrow(/document-end/i);
+    expect(() => parseYamlSubset('text: |0\n  hi')).toThrow(/syntax/i);
+  });
+
+  it('handles document-end (...) with comments/blanks and block scalar indentation/chomping indicators', () => {
+    const withEnd = parseYamlSubset('---\na: 1\n...\n# trailing comment\n\n');
+    expect(withEnd).toEqual({ a: 1 });
+
+    const block = parseYamlSubset([
+      'lit2: |2',
+      '    indented two',
+      '  base',
+      'strip1: |2-',
+      '  hello',
+      'strip2: |-2',
+      '  world',
+      'fold2: >2',
+      '  one',
+      '  two'
+    ].join('\n'));
+    expect(block).toEqual({
+      lit2: '  indented two\nbase\n',
+      strip1: 'hello',
+      strip2: 'world',
+      fold2: 'one two\n'
+    });
   });
 
   it('prevents prototype pollution via __proto__, constructor, and prototype keys', () => {

@@ -14,8 +14,11 @@ describe('urlParserTool', () => {
     );
     expect(res.protocol).toBe('https:');
     expect(res.origin).toBe('https://example.com:8443');
-    expect(res.username).toBe('alice');
+    expect(res.hasUsername).toBe(true);
     expect(res.hasPassword).toBe(true);
+    expect(res.href).toBe('https://example.com:8443/docs/page?tag=b&tag=a&q=hello%20world#sec');
+    expect(res.href).not.toContain('alice');
+    expect(res.href).not.toContain('secret');
     expect(res.hostname).toBe('example.com');
     expect(res.port).toBe('8443');
     expect(res.pathname).toBe('/docs/page');
@@ -45,13 +48,27 @@ describe('urlParserTool', () => {
     expect(() => transformUrlString('%E0%A4%A', 'decode-component')).toThrow(/percent/i);
   });
 
-  it('masks password in previewText and exports parsed-url.json via run()', async () => {
+  it('redacts both username and password from previewText, JSON Blob, and every copyableItems entry', async () => {
     const res = await urlParserTool.run(
       [],
-      runOpts({ mode: 'parse', baseUrl: '', textInput: 'https://user:topsecret@example.com/' })
+      runOpts({ mode: 'parse', baseUrl: '', textInput: 'https://aliceuser:topsecret99@example.com/path?x=1' })
     );
-    expect(res.previewText).not.toContain('topsecret');
-    expect(res.previewText).toContain('password present, hidden');
-    expect(res.outputs[0].name).toBe('parsed-url.json');
+    expect(res.previewText).not.toContain('aliceuser');
+    expect(res.previewText).not.toContain('topsecret99');
+    expect(res.previewText).toContain('username present, redacted');
+    expect(res.previewText).toContain('password present, redacted');
+
+    const jsonText = await res.outputs[0].blob.text();
+    expect(jsonText).not.toContain('aliceuser');
+    expect(jsonText).not.toContain('topsecret99');
+    for (const item of res.copyableItems ?? []) {
+      expect(item).not.toContain('aliceuser');
+      expect(item).not.toContain('topsecret99');
+    }
+
+    const plain = parseUrlDetails('https://example.com/public?ok=1');
+    expect(plain.hasUsername).toBe(false);
+    expect(plain.hasPassword).toBe(false);
+    expect(plain.href).toBe('https://example.com/public?ok=1');
   });
 });

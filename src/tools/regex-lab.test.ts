@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { hasBacktrackingRisk, MAX_REGEX_INPUT_CHARS, regexLabTool, runRegexTest } from './regex-lab';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  hasBacktrackingRisk,
+  MAX_REGEX_INPUT_CHARS,
+  regexLabTool,
+  runRegexInWorker,
+  runRegexTest
+} from './regex-lab';
 
 const runOpts = (values: Record<string, string | boolean>) => ({
   values,
@@ -43,9 +49,76 @@ describe('regexLabTool', () => {
     expect(warnRes.backtrackingWarning).toBe(true);
   });
 
-  it('produces accessible previewText, previewHtml, and regex-matches.json via run()', async () => {
-    const res = await regexLabTool.run([], runOpts({ pattern: '(a+)+', flags: 'g', textInput: 'aa' }));
-    expect(res.previewText).toContain('cannot be stopped by a timeout');
+  it('fails closed on high-risk patterns without Worker, and handles worker success/timeout/abort/cleanup', async () => {
+    // Without Worker, high-risk backtracking pattern must fail closed (no sync fallback)
+    await expect(runRegexInWorker('(a+)+$', '', 'aaaa')).rejects.toThrow(/Web Worker/i);
+
+    // Worker success + terminate cleanup
+    const terminateOk = vi.fn();
+    const okWorker = {
+      onmessage: null as ((ev: MessageEvent) => void) | null,
+      onerror: null as ((ev: Event) => void) | null,
+      terminate: terminateOk,
+      postMessage(msg: { id: number }) {
+        queueMicrotask(() => {
+          okWorker.onmessage?.({
+            data: {
+              id: msg.id,
+              ok: true,
+              report: {
+                pattern: '(a+)+$',
+                flags: 'g',
+                matches: [{ index: 0, end: 2, text: 'aa', groups: ['aa'], namedGroups: {} }],
+                truncated: false,
+                backtrackingWarning: true
+              }
+            }
+          } as MessageEvent);
+        });
+      }
+    } as unknown as Worker;
+    const okReport = await runRegexInWorker('(a+)+$', 'g', 'aa', {
+      workerFactory: () => okWorker
+    });
+    expect(okReport.matches).toHaveLength(1);
+    expect(terminateOk).toHaveBeenCalledTimes(1);
+
+    // Worker timeout + terminate cleanup
+    const terminateTimeout = vi.fn();
+    await expect(
+      runRegexInWorker('a+', 'g', 'aaa', {
+        timeoutMs: 25,
+        workerFactory: () =>
+          ({
+            onmessage: null,
+            onerror: null,
+            terminate: terminateTimeout,
+            postMessage() {}
+          }) as unknown as Worker
+      })
+    ).rejects.toThrow(/timed out/i);
+    expect(terminateTimeout).toHaveBeenCalledTimes(1);
+
+    // Worker abort/cancellation + terminate cleanup
+    const terminateAbort = vi.fn();
+    const ac = new AbortController();
+    const pending = runRegexInWorker('a+', 'g', 'aaa', {
+      signal: ac.signal,
+      timeoutMs: 5000,
+      workerFactory: () =>
+        ({
+          onmessage: null,
+          onerror: null,
+          terminate: terminateAbort,
+          postMessage() {}
+        }) as unknown as Worker
+    });
+    ac.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(terminateAbort).toHaveBeenCalledTimes(1);
+
+    // Safe pattern via regexLabTool.run() still succeeds
+    const res = await regexLabTool.run([], runOpts({ pattern: 'a+', flags: 'g', textInput: 'aa' }));
     expect(res.previewHtml).toContain('[#1: aa]');
     expect(res.outputs[0].name).toBe('regex-matches.json');
   });

@@ -13,7 +13,7 @@ export interface ParsedUrlReport {
   href: string;
   protocol: string;
   origin: string;
-  username: string;
+  hasUsername: boolean;
   hasPassword: boolean;
   hostname: string;
   port: string;
@@ -50,12 +50,18 @@ export function parseUrlDetails(rawUrl: string, baseUrl = ''): ParsedUrlReport {
     queryParams.push({ key, value });
   });
 
+  const hasUsername = parsed.username.length > 0;
+  const hasPassword = parsed.password.length > 0;
+  const sanitized = new URL(parsed.href);
+  sanitized.username = '';
+  sanitized.password = '';
+
   return {
-    href: parsed.href,
+    href: sanitized.href,
     protocol: parsed.protocol,
     origin: parsed.origin,
-    username: parsed.username,
-    hasPassword: parsed.password.length > 0,
+    hasUsername,
+    hasPassword,
     hostname: parsed.hostname,
     port: parsed.port,
     pathname: parsed.pathname,
@@ -164,9 +170,9 @@ export const urlParserTool: Tool = {
       `Hash:     ${parsed.hash || '(none)'}`
     ];
 
-    if (parsed.username || parsed.hasPassword) {
+    if (parsed.hasUsername || parsed.hasPassword) {
       lines.push(
-        `Userinfo: ${parsed.username || '(empty)'}${parsed.hasPassword ? ' : (password present, hidden)' : ''}`
+        `Userinfo: ${parsed.hasUsername ? '(username present, redacted)' : '(none)'}${parsed.hasPassword ? ' : (password present, redacted)' : ''}`
       );
     }
 

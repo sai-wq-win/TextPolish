@@ -1,31 +1,44 @@
 import { t } from '../i18n';
 import { escapeHtml, readTextFromFile } from '../utils/format';
+import { createAbortError, throwIfAborted } from '../utils/pdf-utils';
+import {
+  executeRegexMatches,
+  hasBacktrackingRisk,
+  MAX_REGEX_INPUT_CHARS,
+  MAX_REGEX_MATCH_CAP,
+  type RegexMatchEntry,
+  type RegexTestReport
+} from '../utils/regex-exec';
+import type { RegexWorkerResponse } from '../workers/regex.worker';
 import type { Tool } from './types';
 
-export const MAX_REGEX_INPUT_CHARS = 100_000;
-const MAX_MATCH_CAP = 5_000;
+export {
+  hasBacktrackingRisk,
+  MAX_REGEX_INPUT_CHARS,
+  MAX_REGEX_MATCH_CAP,
+  type RegexMatchEntry,
+  type RegexTestReport
+};
 
-export interface RegexMatchEntry {
-  index: number;
-  end: number;
-  text: string;
-  groups: Array<string | undefined>;
-  namedGroups: Record<string, string | undefined>;
+export const REGEX_WORKER_TIMEOUT_MS = 2_000;
+
+export interface RegexWorkerOptions {
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  workerFactory?: () => Worker | null;
 }
 
-export interface RegexTestReport {
-  pattern: string;
-  flags: string;
-  matches: RegexMatchEntry[];
-  truncated: boolean;
-  backtrackingWarning: boolean;
-}
+let nextRegexJobId = 1;
 
-/**
- * Heuristic check for common nested-quantifier patterns prone to catastrophic backtracking.
- */
-export function hasBacktrackingRisk(pattern: string): boolean {
-  return /\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)[+*{]/.test(pattern);
+function createRegexWorker(): Worker | null {
+  if (typeof Worker === 'undefined') return null;
+  try {
+    return new Worker(new URL('../workers/regex.worker.ts', import.meta.url), {
+      type: 'module'
+    });
+  } catch {
+    return null;
+  }
 }
 
 export function runRegexTest(
@@ -40,61 +53,115 @@ export function runRegexTest(
     throw new Error(t('err.regexInputTooLong', { max: MAX_REGEX_INPUT_CHARS }));
   }
 
-  let re: RegExp;
   try {
-    re = new RegExp(pattern, flags);
+    new RegExp(pattern, flags);
   } catch (err) {
     throw new Error(
       t('err.regexInvalid', { detail: err instanceof Error ? err.message : String(err) })
     );
   }
 
-  const backtrackingWarning = hasBacktrackingRisk(pattern);
-  const matches: RegexMatchEntry[] = [];
-  let truncated = false;
+  return executeRegexMatches(pattern, flags, input);
+}
 
-  if (!re.global && !re.sticky) {
-    const m = re.exec(input);
-    if (m) {
-      matches.push({
-        index: m.index,
-        end: m.index + m[0].length,
-        text: m[0],
-        groups: m.slice(1),
-        namedGroups: m.groups ? { ...m.groups } : {}
-      });
-    }
-  } else {
-    re.lastIndex = 0;
-    const isUnicode = re.unicode || (re as unknown as { unicodeSets?: boolean }).unicodeSets === true;
-    while (matches.length < MAX_MATCH_CAP) {
-      const m = re.exec(input);
-      if (!m) break;
-      matches.push({
-        index: m.index,
-        end: m.index + m[0].length,
-        text: m[0],
-        groups: m.slice(1),
-        namedGroups: m.groups ? { ...m.groups } : {}
-      });
-      if (m[0].length === 0) {
-        if (re.lastIndex >= input.length) break;
-        const cp = input.codePointAt(re.lastIndex);
-        re.lastIndex += isUnicode && cp !== undefined && cp > 0xffff ? 2 : 1;
-      }
-    }
-    if (matches.length >= MAX_MATCH_CAP) {
-      truncated = true;
-    }
+/**
+ * Evaluate a user-supplied regular expression inside an isolated, terminable Web Worker
+ * with a bounded execution deadline. Fails closed on high-risk patterns if Workers are unavailable.
+ */
+export async function runRegexInWorker(
+  pattern: string,
+  flags: string,
+  input: string,
+  opts: RegexWorkerOptions = {}
+): Promise<RegexTestReport> {
+  throwIfAborted(opts.signal);
+
+  if (!pattern) {
+    throw new Error(t('err.regexNoPattern'));
+  }
+  if (input.length > MAX_REGEX_INPUT_CHARS) {
+    throw new Error(t('err.regexInputTooLong', { max: MAX_REGEX_INPUT_CHARS }));
   }
 
-  return {
-    pattern,
-    flags,
-    matches,
-    truncated,
-    backtrackingWarning
-  };
+  try {
+    new RegExp(pattern, flags);
+  } catch (err) {
+    throw new Error(
+      t('err.regexInvalid', { detail: err instanceof Error ? err.message : String(err) })
+    );
+  }
+
+  const worker = opts.workerFactory ? opts.workerFactory() : createRegexWorker();
+  if (!worker) {
+    if (hasBacktrackingRisk(pattern)) {
+      throw new Error(t('err.regexWorkerRequired'));
+    }
+    return executeRegexMatches(pattern, flags, input);
+  }
+
+  const timeoutMs = opts.timeoutMs ?? REGEX_WORKER_TIMEOUT_MS;
+  const id = nextRegexJobId++;
+
+  return new Promise<RegexTestReport>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const cleanup = () => {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      opts.signal?.removeEventListener('abort', onAbort);
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+    };
+
+    const finish = (cb: () => void) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      cb();
+    };
+
+    const onAbort = () => {
+      finish(() => reject(createAbortError()));
+    };
+
+    timer = setTimeout(() => {
+      finish(() => reject(new Error(t('err.regexTimeout', { ms: timeoutMs }))));
+    }, timeoutMs);
+
+    worker.onmessage = (event: MessageEvent<RegexWorkerResponse>) => {
+      const data = event.data;
+      if (!data || data.id !== id) return;
+      finish(() => {
+        if (data.ok) {
+          resolve(data.report);
+        } else if (data.isCompileError) {
+          reject(new Error(t('err.regexInvalid', { detail: data.error })));
+        } else {
+          reject(new Error(data.error));
+        }
+      });
+    };
+
+    worker.onerror = () => {
+      finish(() => reject(new Error(t('err.regexWorkerFailed'))));
+    };
+
+    opts.signal?.addEventListener('abort', onAbort, { once: true });
+    if (opts.signal?.aborted) {
+      onAbort();
+      return;
+    }
+
+    try {
+      worker.postMessage({ id, pattern, flags, input });
+    } catch (err) {
+      finish(() => reject(err instanceof Error ? err : new Error(String(err))));
+    }
+  });
 }
 
 function buildHighlightedPreviewHtml(input: string, matches: RegexMatchEntry[]): string {
@@ -165,7 +232,7 @@ export const regexLabTool: Tool = {
       source = textInput;
     }
 
-    const res = runRegexTest(pattern, flags, source);
+    const res = await runRegexInWorker(pattern, flags, source, { signal: options.signal });
     const lines: string[] = [
       t('prev.regexHeader', { count: res.matches.length }),
       `/${res.pattern}/${res.flags}`
@@ -175,7 +242,7 @@ export const regexLabTool: Tool = {
       lines.push('', t('prev.regexBacktrackWarn'));
     }
     if (res.truncated) {
-      lines.push(t('prev.regexTruncated', { cap: MAX_MATCH_CAP }));
+      lines.push(t('prev.regexTruncated', { cap: MAX_REGEX_MATCH_CAP }));
     }
 
     lines.push('');

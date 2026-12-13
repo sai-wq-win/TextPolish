@@ -100,8 +100,8 @@ Origin organizes 46 implemented tools across six dedicated workspaces:
 | Base64 Encoder / Decoder | `TXT`, `B64`, `MD`, `JSON`, `CSV` | Encodes UTF-8 text to Base64 and decodes Base64 back to text safely using `TextEncoder`/`TextDecoder` (encoding only, not encryption). |
 | Unix Timestamp Converter | Local, `TXT` | Converts explicit Unix seconds/milliseconds and ISO 8601 dates across UTC and browser-local timezones. |
 | YAML <-> JSON Converter | `YAML`, `YML`, `JSON`, `TXT` | Converts a safe YAML 1.2 Core-Schema subset (mappings, sequences, flow collections, multiline scalars) to JSON and JSON to YAML, rejecting anchors, aliases, merge keys, and custom tags. |
-| URL Parser | `URL`, `TXT` | Parses URLs into protocol, host, path, duplicate-preserving query parameters, and hash (requiring explicit Base URL for relative URLs), plus component vs full-URL encoding/decoding. |
-| Regex Tester | `TXT`, `MD` | Tests JavaScript `RegExp` patterns, flags, indices, and capture groups locally with zero-length match protection, 100k-char cap, and backtracking warnings. |
+| URL Parser | `URL`, `TXT` | Parses URLs into protocol, host, path, duplicate-preserving query parameters, and hash (requiring explicit Base URL for relative URLs and redacting credentials from all outputs), plus component vs full-URL encoding/decoding. |
+| Regex Tester | `TXT`, `MD` | Tests JavaScript `RegExp` patterns, flags, indices, and capture groups inside an isolated, terminable Web Worker (2 s deadline) with zero-length match protection, 100k-char cap, and backtracking warnings. |
 | JWT Decoder | `JWT`, `TXT` | Decodes JWT headers, payloads, and timestamp claims in transient memory without network requests or signature verification (decoding is not verification). |
 
 ## Privacy and architecture
