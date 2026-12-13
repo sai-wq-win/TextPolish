@@ -850,6 +850,21 @@ describe('Regression: CSL-JSON Validation', () => {
     expect(() => parseCslJson(cslJson)).toThrow("must have 'family', 'given', or 'literal'");
   });
 
+  it('Rejects item with editor missing family/given/literal', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', editor: [{}] }]);
+    expect(() => parseCslJson(cslJson)).toThrow("must have 'family', 'given', or 'literal'");
+  });
+
+  it('Rejects item with invalid editor array member (not object)', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', editor: ['not an object'] }]);
+    expect(() => parseCslJson(cslJson)).toThrow("must be an object or null");
+  });
+
+  it('Rejects item with invalid author array member (not object)', () => {
+    const cslJson = JSON.stringify([{ id: 'test', title: 'Test', author: ['not an object'] }]);
+    expect(() => parseCslJson(cslJson)).toThrow("must be an object or null");
+  });
+
   it('Rejects item with invalid issued structure', () => {
     const cslJson = JSON.stringify([{ id: 'test', title: 'Test', issued: 'not an object' }]);
     expect(() => parseCslJson(cslJson)).toThrow("'issued' must be an object");
@@ -954,5 +969,125 @@ describe('Regression: CSL-JSON Validation', () => {
     const items = parseCslJson(cslJson);
     const losses = trackCslToBibtexLoss(items[0]);
     expect(losses.some(l => l.field === 'unknownField')).toBe(true);
+  });
+
+  // Regression tests for loss tracking with normalized CSL-JSON
+  describe('Regression: Loss Tracking with Normalized CSL-JSON', () => {
+    it('does not report false losses for standard kebab-case fields after parseCslJson normalization', () => {
+      const cslJson = JSON.stringify([{
+        id: 'test1',
+        type: 'article-journal',
+        title: 'Test Article',
+        author: [{ family: 'Smith', given: 'John' }],
+        'container-title': 'Test Journal',
+        'container-title-short': 'Short Title',
+        volume: '10',
+        issue: '2',
+        page: '45--67',
+        issued: { 'date-parts': [[2024]] },
+        publisher: 'Test Publisher',
+        'publisher-place': 'New York',
+        DOI: '10.1000/test',
+        URL: 'https://example.com',
+        note: 'A note',
+        abstract: 'An abstract',
+        keyword: ['kw1', 'kw2'],
+        language: 'en',
+        edition: '2',
+        ISSN: '1234-5678',
+        ISBN: '978-1234567890',
+        'page-first': '45',
+        'number-of-pages': '23'
+      }]);
+      
+      const items = parseCslJson(cslJson);
+      const losses = trackCslToBibtexLoss(items[0]);
+      
+      // All standard fields should NOT generate losses
+      expect(losses.length).toBe(0);
+    });
+
+    it('does not report false losses for standard camelCase fields directly', () => {
+      // Simulate an already-normalized item (camelCase keys)
+      const normalizedItem = {
+        id: 'test1',
+        type: 'article-journal',
+        title: 'Test Article',
+        author: [{ family: 'Smith', given: 'John' }],
+        containerTitle: 'Test Journal',
+        containerTitleShort: 'Short Title',
+        volume: '10',
+        issue: '2',
+        page: '45--67',
+        issued: { dateParts: [[2024]] },
+        publisher: 'Test Publisher',
+        publisherPlace: 'New York',
+        DOI: '10.1000/test',
+        URL: 'https://example.com',
+        note: 'A note',
+        abstract: 'An abstract',
+        keyword: ['kw1', 'kw2'],
+        language: 'en',
+        edition: '2',
+        ISSN: '1234-5678',
+        ISBN: '978-1234567890',
+        pageFirst: '45',
+        numberOfPages: '23'
+      };
+      
+      const losses = trackCslToBibtexLoss(normalizedItem as any);
+      
+      // All standard fields in camelCase should NOT generate losses
+      expect(losses.length).toBe(0);
+    });
+
+    it('still reports genuinely unsupported fields after normalization', () => {
+      const cslJson = JSON.stringify([{
+        id: 'test',
+        type: 'article-journal',
+        title: 'Test',
+        unknownField: 'should be reported as loss',
+        anotherUnknown: 'also reported'
+      }]);
+      
+      const items = parseCslJson(cslJson);
+      const losses = trackCslToBibtexLoss(items[0]);
+      
+      expect(losses.some(l => l.field === 'unknownField')).toBe(true);
+      expect(losses.some(l => l.field === 'anotherUnknown')).toBe(true);
+    });
+
+    it('reports unsupported fields in camelCase directly', () => {
+      const normalizedItem = {
+        id: 'test',
+        type: 'article-journal',
+        title: 'Test',
+        unknownField: 'should be reported as loss'
+      };
+      
+      const losses = trackCslToBibtexLoss(normalizedItem as any);
+      
+      expect(losses.some(l => l.field === 'unknownField')).toBe(true);
+    });
+
+    it('handles mixed standard and unknown fields correctly', () => {
+      const cslJson = JSON.stringify([{
+        id: 'test',
+        type: 'article-journal',
+        title: 'Test',
+        'container-title': 'Test Journal',
+        unknownField: 'should be reported',
+        anotherStandard: 'volume'
+      }]);
+      
+      const items = parseCslJson(cslJson);
+      const losses = trackCslToBibtexLoss(items[0]);
+      
+      // Only unknownField should be reported (anotherStandard is not a real CSL field but will be reported as unknown)
+      expect(losses.some(l => l.field === 'unknownField')).toBe(true);
+      expect(losses.some(l => l.field === 'anotherStandard')).toBe(true);
+      // container-title should NOT be reported
+      expect(losses.some(l => l.field === 'container-title' || l.field === 'containerTitle')).toBe(false);
+    });
   });
 });

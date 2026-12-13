@@ -309,6 +309,19 @@ function validateCslItem(item: unknown, index: number): CslItem {
     if (!Array.isArray(obj.editor)) {
       throw new Error(`CSL-JSON item at index ${index}: 'editor' must be an array`);
     }
+    for (let i = 0; i < obj.editor.length; i++) {
+      const editor = obj.editor[i];
+      if (editor && typeof editor === 'object') {
+        const hasFamily = typeof (editor as any).family === 'string';
+        const hasGiven = typeof (editor as any).given === 'string';
+        const hasLiteral = typeof (editor as any).literal === 'string';
+        if (!hasFamily && !hasGiven && !hasLiteral) {
+          throw new Error(`CSL-JSON item at index ${index}, editor[${i}]: must have 'family', 'given', or 'literal'`);
+        }
+      } else if (editor !== null && editor !== undefined) {
+        throw new Error(`CSL-JSON item at index ${index}, editor[${i}]: must be an object or null`);
+      }
+    }
   }
   
   // Validate issued structure if present
@@ -772,6 +785,17 @@ function trackRisToCslLoss(risEntry: RisEntry): ConversionLoss[] {
   return trackRisToBibtexLoss(risEntry);
 }
 
+/** Convert a key to kebab-case for comparison with supported fields, preserving known uppercase fields */
+function toKebabCaseForLossCheck(key: string): string {
+  // Fields that should remain uppercase in CSL-JSON (matching denormalizeCslItem)
+  const uppercaseFields = new Set(['DOI', 'URL', 'ISSN', 'ISBN', 'PMID', 'PMCID', 'ORCID']);
+  if (uppercaseFields.has(key)) {
+    return key;
+  }
+  // Convert camelCase to kebab-case
+  return key.replace(/([A-Z])/g, '-$1').toLowerCase();
+}
+
 function trackCslToBibtexLoss(item: CslItem): ConversionLoss[] {
   const losses: ConversionLoss[] = [];
   // Check standard CSL-JSON kebab-case properties
@@ -782,7 +806,9 @@ function trackCslToBibtexLoss(item: CslItem): ConversionLoss[] {
     'page-first', 'number-of-pages'
   ]);
   for (const key of Object.keys(item)) {
-    if (!supportedFields.has(key)) {
+    // Normalize key to kebab-case for comparison (handles both standard and normalized formats)
+    const normalizedKey = toKebabCaseForLossCheck(key);
+    if (!supportedFields.has(normalizedKey)) {
       losses.push({ field: key, reason: 'No standard BibTeX equivalent' });
     }
   }
