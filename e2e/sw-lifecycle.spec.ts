@@ -51,7 +51,24 @@ async function startTempServer(
   return { server, origin: `http://127.0.0.1:${addr.port}` };
 }
 
-async function seedMinimalSite(dir: string, opts: { cacheName: string; entryFile: string; sharedRelease: string; swNonce?: string }) {
+async function detectDistBasePath(distDir: string): Promise<string> {
+  const html = await readFile(path.join(distDir, 'app', 'index.html'), 'utf8');
+  return html.includes('/TextPolish/assets/') ? '/TextPolish/' : '/';
+}
+
+async function seedMinimalSite(
+  dir: string,
+  opts: {
+    cacheName: string;
+    entryFile: string;
+    sharedRelease: string;
+    swNonce?: string;
+    basePath?: string;
+    extraAssets?: Record<string, string>;
+  }
+) {
+  const basePath = opts.basePath || '/';
+  const withBase = (p: string) => `${basePath}${p.replace(/^\//, '')}`;
   const appShellPages = [
     'index.html',
     'app/index.html',
@@ -67,7 +84,7 @@ async function seedMinimalSite(dir: string, opts: { cacheName: string; entryFile
   for (const rel of appShellPages) {
     const html =
       rel === 'app/index.html'
-        ? `<!DOCTYPE html><html><head><title>App ${opts.sharedRelease}</title></head><body><h1>App ${opts.sharedRelease}</h1><script type="module" src="/assets/${opts.entryFile}"></script></body></html>`
+        ? `<!DOCTYPE html><html><head><title>App ${opts.sharedRelease}</title></head><body><h1>App ${opts.sharedRelease}</h1><script type="module" src="${withBase(`/assets/${opts.entryFile}`)}"></script></body></html>`
         : `<!DOCTYPE html><html><head><title>${rel}</title></head><body>${rel}</body></html>`;
     await writeFile(path.join(dir, rel), html);
   }
@@ -78,25 +95,35 @@ async function seedMinimalSite(dir: string, opts: { cacheName: string; entryFile
     path.join(dir, 'assets', 'shared.js'),
     `export const release = ${JSON.stringify(opts.sharedRelease)};\n`
   );
+  const extraPaths: string[] = [];
+  if (opts.extraAssets) {
+    for (const [relPath, content] of Object.entries(opts.extraAssets)) {
+      const cleanRel = relPath.replace(/^\//, '');
+      await mkdir(path.join(dir, path.dirname(cleanRel)), { recursive: true });
+      await writeFile(path.join(dir, cleanRel), content);
+      extraPaths.push(`/${cleanRel}`);
+    }
+  }
   await writeFile(
     path.join(dir, 'assets', opts.entryFile),
     `
       window.__ENTRY_URL__ = import.meta.url;
-      window.__LOAD_SHARED__ = () => import('/assets/shared.js');
+      window.__LOAD_SHARED__ = () => import(${JSON.stringify(withBase('/assets/shared.js'))});
       if ('serviceWorker' in navigator) {
-        const pin = () => {
+        const sendLease = (type) => {
           const c = navigator.serviceWorker.controller;
           if (!c) return Promise.resolve({ ok: false });
           return new Promise(resolve => {
             const ch = new MessageChannel();
             const t = setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 1500);
             ch.port1.onmessage = e => { clearTimeout(t); resolve(e.data); };
-            c.postMessage({ type: 'LEASE_PIN', entryUrl: import.meta.url }, [ch.port2]);
+            c.postMessage({ type, entryUrl: import.meta.url }, [ch.port2]);
           });
         };
-        window.__PIN_LEASE__ = pin;
-        navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready).then(pin);
-        navigator.serviceWorker.addEventListener('controllerchange', pin);
+        window.__PIN_LEASE__ = () => sendLease('LEASE_PIN');
+        window.__RENEW_LEASE__ = () => sendLease('LEASE_RENEW');
+        navigator.serviceWorker.register(${JSON.stringify(withBase('/sw.js'))}).then(() => navigator.serviceWorker.ready).then(() => sendLease('LEASE_PIN'));
+        navigator.serviceWorker.addEventListener('controllerchange', () => sendLease('LEASE_PIN'));
       }
     `
   );
@@ -104,7 +131,7 @@ async function seedMinimalSite(dir: string, opts: { cacheName: string; entryFile
   await writeFile(
     path.join(dir, 'asset-manifest.json'),
     JSON.stringify({
-      assets: [`/assets/${opts.entryFile}`, '/assets/shared.js']
+      assets: [`/assets/${opts.entryFile}`, '/assets/shared.js', ...extraPaths]
     })
   );
 
@@ -170,14 +197,13 @@ test.describe('Phase 1 Service-Worker Lifecycle', () => {
       });
       expect(modB).toBe('B');
 
-      // Closing pageA cleans up pageA's lease on next housekeeping/activate
+      // Closing pageA and renewing on pageB verifies LEASE_RENEW acknowledgement
       await pageA.close();
-      await pageB.evaluate(async () => {
-        const c = navigator.serviceWorker.controller;
-        if (!c) return;
-        const ch = new MessageChannel();
-        c.postMessage({ type: 'LEASE_RENEW', entryUrl: (window as unknown as { __ENTRY_URL__: string }).__ENTRY_URL__ }, [ch.port2]);
+      const renewRes = await pageB.evaluate(async () => {
+        return await (window as unknown as { __RENEW_LEASE__: () => Promise<{ ok: boolean; physicalCache?: string }> }).__RENEW_LEASE__();
       });
+      expect(renewRes.ok).toBe(true);
+      expect(renewRes.physicalCache).toBeTruthy();
     } finally {
       await context.close();
       await new Promise<void>(resolve => server.close(() => resolve()));
@@ -336,24 +362,28 @@ test.describe('Phase 1 Service-Worker Lifecycle', () => {
     }
   });
 
-  test('rejects invalid clientIds/out-of-scope entryUrls and preserves busy-page state on controllerchange', async ({ browser }, testInfo) => {
+  test('rejects invalid/ambiguous/expired leases, detects base path, and preserves busy-page state on controllerchange', async ({ browser }, testInfo) => {
     const tmpSite = testInfo.outputPath('lease-validation');
     await cp(path.resolve('dist'), tmpSite, { recursive: true });
-    // Ensure root base in copied dist if built with /TextPolish/ or /
-    const { server, origin } = await startTempServer(tmpSite);
+    const basePath = await detectDistBasePath(tmpSite);
+    const { server, origin } = await startTempServer(tmpSite, basePath);
     const context = await browser.newContext();
 
     try {
       const page = await context.newPage();
-      await page.goto(`${origin}/app/`);
+      await page.goto(`${origin}${basePath}app/`);
       await expect(page.locator('[data-origin-search]')).toBeVisible();
       await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
       });
       await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true);
 
-      // Out-of-scope and unknown entryUrl rejections
-      const rejections = await page.evaluate(async () => {
+      // First installation must NOT trigger an "Update ready" toast
+      const toastTextOnFirstInstall = await page.locator('#toast').textContent();
+      expect(toastTextOnFirstInstall || '').not.toContain('Update available');
+
+      // Out-of-scope, unknown, ambiguous, and expired lease rejections
+      const rejections = await page.evaluate(async bp => {
         const send = (payload: Record<string, unknown>) =>
           new Promise<{ ok: boolean; reason?: string }>(resolve => {
             const ch = new MessageChannel();
@@ -361,13 +391,77 @@ test.describe('Phase 1 Service-Worker Lifecycle', () => {
             navigator.serviceWorker.controller?.postMessage(payload, [ch.port2]);
           });
         const outOfScope = await send({ type: 'LEASE_PIN', entryUrl: 'https://evil.example/assets/main.js' });
-        const unknown = await send({ type: 'LEASE_PIN', entryUrl: `${location.origin}/assets/does-not-exist.js` });
-        return { outOfScope, unknown };
-      });
+        const unknown = await send({ type: 'LEASE_PIN', entryUrl: `${location.origin}${bp}assets/does-not-exist.js` });
+
+        // Ambiguous entryUrl: two committed generations both claim the same shared entry URL, and client has no lease
+        const meta = await caches.open('textpolish-meta');
+        const sharedEntry = `${location.origin}${bp}assets/ambiguous-entry.js`;
+        for (const id of ['textpolish-gen-ambig-1', 'textpolish-gen-ambig-2']) {
+          const c = await caches.open(id);
+          await c.put(sharedEntry, new Response('export {};', { headers: { 'Content-Type': 'application/javascript' } }));
+          await meta.put(
+            `${bp}.textpolish-gen/${id}`,
+            new Response(
+              JSON.stringify({
+                physicalCache: id,
+                logicalName: 'textpolish-ambig',
+                releaseFingerprint: id,
+                requiredUrls: [sharedEntry],
+                entryAssets: [sharedEntry],
+                status: 'committed',
+                createdAt: Date.now()
+              })
+            )
+          );
+        }
+        await send({ type: 'LEASE_RELEASE' });
+        const ambiguous = await send({ type: 'LEASE_PIN', entryUrl: sharedEntry });
+
+        // Expired lease (> 24h old) must not resolve ambiguous entryUrl
+        const leaseKeys = (await meta.keys()).filter(k => new URL(k.url).pathname.startsWith(`${bp}.textpolish-lease/`));
+        for (const lk of leaseKeys) {
+          await meta.delete(lk);
+        }
+        // Seed a lease with an expired pinnedAt under a matching clientId by pinning a unique entry first, then backdating it
+        const uniqueEntry = `${location.origin}${bp}assets/expirable-entry.js`;
+        const expCache = await caches.open('textpolish-gen-exp-1');
+        await expCache.put(uniqueEntry, new Response('export {};', { headers: { 'Content-Type': 'application/javascript' } }));
+        await meta.put(
+          `${bp}.textpolish-gen/textpolish-gen-exp-1`,
+          new Response(
+            JSON.stringify({
+              physicalCache: 'textpolish-gen-exp-1',
+              logicalName: 'textpolish-exp',
+              releaseFingerprint: 'exp-1',
+              requiredUrls: [uniqueEntry],
+              entryAssets: [uniqueEntry, sharedEntry],
+              status: 'committed',
+              createdAt: Date.now()
+            })
+          )
+        );
+        const expCache2 = await caches.open('textpolish-gen-exp-1');
+        await expCache2.put(sharedEntry, new Response('export {};', { headers: { 'Content-Type': 'application/javascript' } }));
+        await send({ type: 'LEASE_PIN', entryUrl: uniqueEntry });
+        const freshLeaseKeys = (await meta.keys()).filter(k => new URL(k.url).pathname.startsWith(`${bp}.textpolish-lease/`));
+        for (const lk of freshLeaseKeys) {
+          const old = await (await meta.match(lk))?.json();
+          if (old) {
+            old.pinnedAt = Date.now() - 25 * 60 * 60 * 1000;
+            await meta.put(lk, new Response(JSON.stringify(old)));
+          }
+        }
+        const expiredRenew = await send({ type: 'LEASE_RENEW', entryUrl: sharedEntry });
+
+        return { outOfScope, unknown, ambiguous, expiredRenew };
+      }, basePath);
+
       expect(rejections.outOfScope).toEqual({ ok: false, reason: 'out-of-scope' });
       expect(rejections.unknown).toEqual({ ok: false, reason: 'unknown' });
+      expect(rejections.ambiguous).toEqual({ ok: false, reason: 'ambiguous' });
+      expect(rejections.expiredRenew).toEqual({ ok: false, reason: 'ambiguous' });
 
-      // Busy-page safety: stage text in a tool and ensure controllerchange/vite:preloadError does not reload
+      // Busy-page safety: stage text in a tool and ensure BOTH vite:preloadError AND real controllerchange do not reload
       await page.locator('[data-origin-search]').fill('json formatter');
       await page.getByRole('button', { name: /JSON Formatter/i }).and(page.locator('button.row')).click();
       await page.locator('#opt-textInput').fill('{"busy": true}');
@@ -375,6 +469,163 @@ test.describe('Phase 1 Service-Worker Lifecycle', () => {
         window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
       });
       await expect(page.locator('#opt-textInput')).toHaveValue('{"busy": true}');
+
+      // Trigger a real SW update -> skipWaiting -> activate -> controllerchange while busy
+      const swPath = path.join(tmpSite, 'sw.js');
+      const oldSw = await readFile(swPath, 'utf8');
+      await writeFile(swPath, oldSw + '\n// busy-controllerchange-update\n');
+      await page.evaluate(async () => {
+        (window as unknown as { __CTRL_CHANGED__?: boolean }).__CTRL_CHANGED__ = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          (window as unknown as { __CTRL_CHANGED__?: boolean }).__CTRL_CHANGED__ = true;
+        });
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update();
+      });
+      await expect.poll(() => page.evaluate(() => Boolean((window as unknown as { __CTRL_CHANGED__?: boolean }).__CTRL_CHANGED__))).toBe(true);
+      await expect(page.locator('#opt-textInput')).toHaveValue('{"busy": true}');
+    } finally {
+      await context.close();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      await rm(tmpSite, { recursive: true, force: true });
+    }
+  });
+
+  test('H2: pinned A client never receives Release B subresource when asset is absent from A', async ({ browser }, testInfo) => {
+    const tmpSite = testInfo.outputPath('strict-isolation');
+    await seedMinimalSite(tmpSite, { cacheName: 'textpolish-iso', entryFile: 'entry-a.js', sharedRelease: 'A', swNonce: '1' });
+    const { server, origin } = await startTempServer(tmpSite);
+    const context = await browser.newContext();
+
+    try {
+      const pageA = await context.newPage();
+      await pageA.goto(`${origin}/app/`);
+      await expect.poll(() => pageA.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+      await expect.poll(async () => {
+        const res = await pageA.evaluate(() => (window as unknown as { __PIN_LEASE__: () => Promise<{ ok: boolean }> }).__PIN_LEASE__());
+        return res.ok;
+      }).toBe(true);
+
+      // Deploy Release B which adds /assets/only-in-b.js (absent from Release A)
+      await seedMinimalSite(tmpSite, {
+        cacheName: 'textpolish-iso',
+        entryFile: 'entry-b.js',
+        sharedRelease: 'B',
+        swNonce: '2',
+        extraAssets: { '/assets/only-in-b.js': 'export const fromB = "SECRET_B";\n' }
+      });
+
+      await pageA.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update();
+      });
+      await expect.poll(() =>
+        pageA.evaluate(async () => {
+          const meta = await caches.open('textpolish-meta');
+          const keys = await meta.keys();
+          let committed = 0;
+          for (const k of keys) {
+            if (!new URL(k.url).pathname.startsWith('/.textpolish-gen/')) continue;
+            const j = await (await meta.match(k))?.json();
+            if (j?.status === 'committed') committed++;
+          }
+          return committed;
+        })
+      ).toBe(2);
+
+      // Offline: A-pinned tab requesting /assets/only-in-b.js must NOT get Release B's cached file
+      await context.setOffline(true);
+      const statusForA = await pageA.evaluate(async () => {
+        const res = await fetch('/assets/only-in-b.js');
+        return { status: res.status, text: await res.text() };
+      });
+      expect(statusForA.status).toBe(503);
+      expect(statusForA.text).not.toContain('SECRET_B');
+
+      // New B tab CAN load /assets/only-in-b.js offline
+      const pageB = await context.newPage();
+      await pageB.goto(`${origin}/app/`);
+      const textForB = await pageB.evaluate(async () => {
+        const res = await fetch('/assets/only-in-b.js');
+        return { status: res.status, text: await res.text() };
+      });
+      expect(textForB.status).toBe(200);
+      expect(textForB.text).toContain('SECRET_B');
+    } finally {
+      await context.close();
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      await rm(tmpSite, { recursive: true, force: true });
+    }
+  });
+
+  test('H1/M2: /TextPolish/ subpath registration, lease pinning, staging cleanup, and offline reload', async ({ browser }, testInfo) => {
+    const tmpSite = testInfo.outputPath('subpath-site');
+    const basePath = '/TextPolish/';
+    await seedMinimalSite(tmpSite, {
+      cacheName: 'textpolish-sub-1',
+      entryFile: 'entry-sub.js',
+      sharedRelease: 'SUB-1',
+      swNonce: '1',
+      basePath
+    });
+    const { server, origin } = await startTempServer(tmpSite, basePath);
+    const context = await browser.newContext();
+
+    try {
+      const page = await context.newPage();
+      await page.goto(`${origin}${basePath}app/`);
+      await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+      const pinRes = await page.evaluate(() =>
+        (window as unknown as { __PIN_LEASE__: () => Promise<{ ok: boolean; physicalCache?: string }> }).__PIN_LEASE__()
+      );
+      expect(pinRes.ok).toBe(true);
+
+      // Seed an abandoned staging cache, then deploy an update so activate cleans staging while keeping live gen
+      await page.evaluate(async bp => {
+        const meta = await caches.open('textpolish-meta');
+        await caches.open('textpolish-gen-abandoned-staging');
+        await meta.put(
+          `${bp}.textpolish-gen/textpolish-gen-abandoned-staging`,
+          new Response(
+            JSON.stringify({
+              physicalCache: 'textpolish-gen-abandoned-staging',
+              logicalName: 'textpolish-sub-old',
+              releaseFingerprint: 'abandoned',
+              requiredUrls: [],
+              entryAssets: [],
+              status: 'staging',
+              createdAt: Date.now()
+            })
+          )
+        );
+      }, basePath);
+
+      await seedMinimalSite(tmpSite, {
+        cacheName: 'textpolish-sub-2',
+        entryFile: 'entry-sub-2.js',
+        sharedRelease: 'SUB-2',
+        swNonce: '2',
+        basePath
+      });
+      await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update();
+      });
+      await expect.poll(() =>
+        page.evaluate(async bp => {
+          const meta = await caches.open('textpolish-meta');
+          const cur = await (await meta.match(`${bp}.textpolish-current`))?.json();
+          return cur?.logicalName ?? null;
+        }, basePath)
+      ).toBe('textpolish-sub-2');
+
+      const cacheKeysAfterActivate = await page.evaluate(() => caches.keys());
+      expect(cacheKeysAfterActivate).not.toContain('textpolish-gen-abandoned-staging');
+      expect(cacheKeysAfterActivate).toContain(pinRes.physicalCache);
+
+      await context.setOffline(true);
+      await page.reload();
+      await expect(page.locator('h1')).toHaveText('App SUB-2');
     } finally {
       await context.close();
       await new Promise<void>(resolve => server.close(() => resolve()));

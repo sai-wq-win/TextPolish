@@ -54,8 +54,9 @@ function sendSwMessage(
 export function initServiceWorkerLifecycle(opts: SwLifecycleOptions): void {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
-  const hadControllerOnBoot = Boolean(navigator.serviceWorker.controller);
+  let hadController = Boolean(navigator.serviceWorker.controller);
   let updatePending = false;
+  let updateNotified = false;
 
   const pinOrRenew = async (type: 'LEASE_PIN' | 'LEASE_RENEW') => {
     const controller = navigator.serviceWorker.controller;
@@ -64,13 +65,8 @@ export function initServiceWorkerLifecycle(opts: SwLifecycleOptions): void {
   };
 
   const evaluateUpdateState = () => {
-    if (!updatePending) return;
-    if (!opts.isIdle()) {
-      opts.onUpdateNotice?.(() => {
-        if (opts.isIdle()) window.location.reload();
-      });
-      return;
-    }
+    if (!updatePending || updateNotified) return;
+    updateNotified = true;
     opts.onUpdateNotice?.(() => {
       if (opts.isIdle()) window.location.reload();
     });
@@ -95,6 +91,7 @@ export function initServiceWorkerLifecycle(opts: SwLifecycleOptions): void {
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
               updatePending = true;
+              updateNotified = false;
               evaluateUpdateState();
             }
           });
@@ -112,10 +109,9 @@ export function initServiceWorkerLifecycle(opts: SwLifecycleOptions): void {
       })
       .then(() => {
         if (navigator.serviceWorker.controller) {
+          hadController = true;
           void pinOrRenew('LEASE_PIN');
-          if (!hadControllerOnBoot || navigator.serviceWorker.controller) {
-            opts.onOfflineReady?.();
-          }
+          opts.onOfflineReady?.();
         }
       })
       .catch(() => {
@@ -123,14 +119,20 @@ export function initServiceWorkerLifecycle(opts: SwLifecycleOptions): void {
       });
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      updatePending = true;
+      const wasControlled = hadController;
+      hadController = Boolean(navigator.serviceWorker.controller);
       void pinOrRenew('LEASE_PIN');
-      // Never auto-reload or navigate on controllerchange; reevaluate update state only
-      evaluateUpdateState();
+      if (wasControlled) {
+        updatePending = true;
+        updateNotified = false;
+        // Never auto-reload or navigate on controllerchange; reevaluate update state only
+        evaluateUpdateState();
+      }
     });
 
     navigator.serviceWorker.addEventListener('message', event => {
       if (event.data && event.data.type === 'OFFLINE_READY') {
+        hadController = Boolean(navigator.serviceWorker.controller) || hadController;
         void pinOrRenew('LEASE_PIN');
         opts.onOfflineReady?.();
       }

@@ -551,32 +551,34 @@ self.addEventListener('fetch', event => {
       const { currentPointer, currentGen } = await readCurrentGeneration(metaCache);
       const searchOrder = [];
 
-      // 1. Client-aware pinned generation first for subresources of an already-loaded document.
-      //    Navigations use current committed generation so reloads/returning tabs pick up new builds.
-      if (event.clientId && request.mode !== 'navigate') {
-        const validated = await validateClientLease(metaCache, event.clientId, currentPointer);
+      if (request.mode !== 'navigate') {
+        // Subresources: strict generation isolation — never mix releases.
+        // Pinned clients search ONLY their leased generation; unpinned clients search ONLY currentGen.
+        const validated = event.clientId
+          ? await validateClientLease(metaCache, event.clientId, currentPointer)
+          : null;
         if (validated) {
           searchOrder.push(validated.gen.physicalCache);
+        } else if (currentGen) {
+          searchOrder.push(currentGen.physicalCache);
         }
-      }
-
-      // 2. Authoritative current generation
-      if (currentGen && !searchOrder.includes(currentGen.physicalCache)) {
-        searchOrder.push(currentGen.physicalCache);
-      }
-
-      // 3. Other retained authoritative generations (newest first)
-      const allGens = await listMetaRecords(metaCache, META_PREFIX_GEN);
-      const otherGens = [];
-      for (const rec of allGens) {
-        if (searchOrder.includes(rec.data.physicalCache)) continue;
-        if (await isGenerationAuthoritative(rec.data, currentPointer, metaCache)) {
-          otherGens.push(rec.data);
+      } else {
+        // Navigations: use current committed generation first, then retained authoritative generations.
+        if (currentGen) {
+          searchOrder.push(currentGen.physicalCache);
         }
-      }
-      otherGens.sort((a, b) => (b.committedAt || b.createdAt || 0) - (a.committedAt || a.createdAt || 0));
-      for (const g of otherGens) {
-        searchOrder.push(g.physicalCache);
+        const allGens = await listMetaRecords(metaCache, META_PREFIX_GEN);
+        const otherGens = [];
+        for (const rec of allGens) {
+          if (searchOrder.includes(rec.data.physicalCache)) continue;
+          if (await isGenerationAuthoritative(rec.data, currentPointer, metaCache)) {
+            otherGens.push(rec.data);
+          }
+        }
+        otherGens.sort((a, b) => (b.committedAt || b.createdAt || 0) - (a.committedAt || a.createdAt || 0));
+        for (const g of otherGens) {
+          searchOrder.push(g.physicalCache);
+        }
       }
 
       // Read-only Cache API lookup preserving ignoreVary: true
