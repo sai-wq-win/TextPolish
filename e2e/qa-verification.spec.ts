@@ -291,8 +291,8 @@ test('returning tab picks up a new build when sw.js cache name changes', async (
     await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
 
     const oldCaches = await page.evaluate(() => caches.keys());
-    expect(oldCaches.length).toBe(1);
-    expect(oldCaches[0]).toMatch(/^textpolish-[0-9a-f]{12}$/);
+    expect(oldCaches).toContain('textpolish-meta');
+    expect(oldCaches.some(k => /^textpolish-gen-textpolish-[0-9a-f]{12}-[0-9a-f]+$/.test(k))).toBe(true);
 
     // Simulate a second deployment: stamped sw.js cache name + updated app/index.html.
     const swFile = path.join(tmpSite, 'sw.js');
@@ -313,8 +313,18 @@ test('returning tab picks up a new build when sw.js cache name changes', async (
     });
 
     await expect
-      .poll(() => page.evaluate(() => caches.keys()), { timeout: 15_000 })
-      .toEqual(['textpolish-0000newbuild']);
+      .poll(
+        () =>
+          page.evaluate(async () => {
+            const meta = await caches.open('textpolish-meta');
+            const res = await meta.match('/.textpolish-current');
+            if (!res) return null;
+            const data = await res.json();
+            return data?.logicalName ?? null;
+          }),
+        { timeout: 15_000 }
+      )
+      .toBe('textpolish-0000newbuild');
 
     await page.reload();
     const buildMeta = await page.evaluate(() =>
