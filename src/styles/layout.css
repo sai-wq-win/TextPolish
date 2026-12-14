@@ -107,6 +107,8 @@ img, svg {
 }
 
 .noscript-banner {
+  position: relative;
+  z-index: 350;
   padding: var(--space-3) var(--space-4);
   background: var(--warning-soft);
   color: var(--warning);
