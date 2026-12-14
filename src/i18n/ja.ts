@@ -1174,5 +1174,7 @@ export const ja: TranslationDict = {
   'err.jwtInvalidJson': '復号された JWT の {part} が有効な JSON ではありません。',
   'prev.jwtSecurityNotice': 'デコードは署名検証ではありません。このツールはトークンの真正性・有効性・信頼性を証明しません。',
   'prev.jwtSharedEnvWarn': '警告: 共有端末や公開環境で本番用認証情報や機密トークンを貼り付けないでください。',
-  'sum.jwtDecoded': 'JWT をデコードしました（alg: {alg}）— 署名未検証'
+  'sum.jwtDecoded': 'JWT をデコードしました（alg: {alg}）— 署名未検証',
+  'sw.updateReady': '新しいバージョンが利用可能です。作業が落ち着いたら再読み込みしてください。',
+  'sw.preloadBlocked': '新しいビルドが利用可能ですが、現在の作業は保持されています。終了後に再読み込みしてください。'
 };

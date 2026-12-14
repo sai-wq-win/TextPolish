@@ -1171,5 +1171,7 @@ export const es: TranslationDict = {
   'err.jwtInvalidJson': 'El segmento {part} del JWT decodificado no es JSON válido.',
   'prev.jwtSecurityNotice': 'Decodificar no es verificar la firma. Esta herramienta no demuestra que un token sea auténtico, válido o confiable.',
   'prev.jwtSharedEnvWarn': 'Advertencia: no pegues credenciales de producción en entornos compartidos o públicos.',
-  'sum.jwtDecoded': 'JWT decodificado (alg: {alg}) — firma NO verificada'
+  'sum.jwtDecoded': 'JWT decodificado (alg: {alg}) — firma NO verificada',
+  'sw.updateReady': 'Hay una nueva versión lista. Recarga cuando estés inactivo para cambiar.',
+  'sw.preloadBlocked': 'Hay una compilación más reciente disponible, pero tu trabajo actual se conserva. Recarga al terminar.'
 };

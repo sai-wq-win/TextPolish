@@ -11,6 +11,7 @@ import { CHANGELOG } from './data/changelog';
 import { SUPPORT_DONATION_LABEL, SUPPORT_DONATION_URL } from './config/support';
 import { initLanguageSwitcher, onLocaleChange, translateDocument } from './i18n';
 import { initThemeToggle } from './ui/theme-toggle';
+import { initServiceWorkerLifecycle } from './utils/sw-client';
 
 const toggleBtn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
 initThemeToggle(toggleBtn, null);
@@ -58,9 +59,9 @@ if (changelogRoot) {
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
-      // Ignore registration failures
-    });
+  initServiceWorkerLifecycle({
+    entryUrl: import.meta.url,
+    baseUrl: import.meta.env.BASE_URL,
+    isIdle: () => true
   });
 }

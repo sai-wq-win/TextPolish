@@ -1169,5 +1169,7 @@ export const zhCN: TranslationDict = {
   'err.jwtInvalidJson': '解码后的 JWT {part} 不是有效的 JSON。',
   'prev.jwtSecurityNotice': '解码不等于签名验证。本工具无法证明令牌的真实性、有效性或可信度。',
   'prev.jwtSharedEnvWarn': '警告：请勿在公共或共享环境中粘贴生产凭据或敏感令牌。',
-  'sum.jwtDecoded': '已解码 JWT（alg: {alg}）— 未验证签名'
+  'sum.jwtDecoded': '已解码 JWT（alg: {alg}）— 未验证签名',
+  'sw.updateReady': '新版本已就绪，空闲时刷新页面即可切换。',
+  'sw.preloadBlocked': '已有较新构建可用，已保留您当前的工作内容，完成后请刷新页面。'
 };

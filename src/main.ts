@@ -53,6 +53,7 @@ import {
   recordRecentToolId,
   toggleFavouriteTool
 } from './utils/storage';
+import { initServiceWorkerLifecycle } from './utils/sw-client';
 import { GUIDED_WORKFLOWS, getWorkflowById, type GuidedWorkflow } from './workflows/workflows';
 
 /* ===== TYPES & CONSTANTS ===== */
@@ -1626,25 +1627,32 @@ function markOfflineReady(): void {
   offlineSubEl.textContent = t('offline.readySub');
 }
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`)
-      .then(() => navigator.serviceWorker.ready)
-      .then(() => {
-        if (navigator.serviceWorker.controller) {
-          markOfflineReady();
-        }
-      })
-      .catch(() => {
-        // Ignore service worker registration errors
-      });
+function isAppIdle(): boolean {
+  const panelEl = document.getElementById('panel');
+  const panelOpen = Boolean(panelEl && !panelEl.hidden);
+  const shortcutsOpen = !shortcutsBackdropEl.hidden;
+  const mobileNavOpen = appShellEl.classList.contains('mobile-nav-open');
+  return (
+    runningToolId === null &&
+    getSelectedFiles().length === 0 &&
+    !panelOpen &&
+    !shortcutsOpen &&
+    !mobileNavOpen
+  );
+}
 
-    navigator.serviceWorker.addEventListener('message', event => {
-      if (event.data && event.data.type === 'OFFLINE_READY') {
-        markOfflineReady();
-      }
-    });
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  initServiceWorkerLifecycle({
+    entryUrl: import.meta.url,
+    baseUrl: import.meta.env.BASE_URL,
+    isIdle: isAppIdle,
+    onOfflineReady: markOfflineReady,
+    onUpdateNotice: () => {
+      showToast(t('sw.updateReady'));
+    },
+    onPreloadBlocked: () => {
+      showToast(t('sw.preloadBlocked'));
+    }
   });
 }
 
