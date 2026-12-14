@@ -1198,7 +1198,9 @@ export const en = {
   'err.jwtInvalidJson': 'Decoded JWT {part} is not valid JSON.',
   'prev.jwtSecurityNotice': 'Decoding is not signature verification. This tool does not establish that a token is authentic, valid, or trustworthy.',
   'prev.jwtSharedEnvWarn': 'Warning: Do not paste production credentials or sensitive tokens in shared or public environments.',
-  'sum.jwtDecoded': 'Decoded JWT (alg: {alg}) — signature NOT verified'
+  'sum.jwtDecoded': 'Decoded JWT (alg: {alg}) — signature NOT verified',
+  'sw.updateReady': 'A new version of TextPolish is ready. Reload when idle to switch.',
+  'sw.preloadBlocked': 'A newer build is available, but your current work is preserved. Reload when finished.'
 } as const;
 
 export type MessageKey = keyof typeof en;

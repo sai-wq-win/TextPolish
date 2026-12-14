@@ -1174,5 +1174,7 @@ export const ko: TranslationDict = {
   'err.jwtInvalidJson': '디코딩된 JWT {part}가 유효한 JSON이 아닙니다.',
   'prev.jwtSecurityNotice': '디코딩은 서명 검증이 아닙니다. 이 도구는 토큰의 진위, 유효성 또는 신뢰성을 보장하지 않습니다.',
   'prev.jwtSharedEnvWarn': '경고: 공용 또는 공유 환경에 운영 자격 증명이나 민감한 토큰을 붙여넣지 마세요.',
-  'sum.jwtDecoded': 'JWT 디코딩됨 (alg: {alg}) — 서명 미검증'
+  'sum.jwtDecoded': 'JWT 디코딩됨 (alg: {alg}) — 서명 미검증',
+  'sw.updateReady': '새 버전이 준비되었습니다. 유휴 상태일 때 새로고침하여 전환하세요.',
+  'sw.preloadBlocked': '새 빌드가 있지만 현재 작업이 보존되었습니다. 완료 후 새로고침하세요.'
 };

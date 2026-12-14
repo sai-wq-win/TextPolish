@@ -1169,5 +1169,7 @@ export const ar: TranslationDict = {
   'err.jwtInvalidJson': 'جزء {part} المفكوك من JWT ليس JSON صالحاً.',
   'prev.jwtSecurityNotice': 'فك الترميز ليس تحققاً من التوقيع. لا تثبت هذه الأداة صحة الرمز أو موثوقيته.',
   'prev.jwtSharedEnvWarn': 'تحذير: لا تلصق بيانات اعتماد إنتاجية أو رموزاً حساسة في بيئات عامة أو مشتركة.',
-  'sum.jwtDecoded': 'تم فك رمز JWT (alg: {alg}) — لم يُتحقق من التوقيع'
+  'sum.jwtDecoded': 'تم فك رمز JWT (alg: {alg}) — لم يُتحقق من التوقيع',
+  'sw.updateReady': 'يتوفر إصدار جديد. أعد التحميل عند الانتهاء للتبديل.',
+  'sw.preloadBlocked': 'يتوفر بناء أحدث، وتم الحفاظ على عملك الحالي. أعد التحميل عند الانتهاء.'
 };
