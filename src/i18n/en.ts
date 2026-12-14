@@ -594,6 +594,18 @@ export const en = {
   'tool.latex-escaper.desc': 'Escape or unescape text for LaTeX.',
   'tool.acronym-auditor.name': 'Acronym Auditor',
   'tool.acronym-auditor.desc': 'Audit manuscript for undefined, unused, or inconsistent acronyms.',
+  'tool.duplicate-citation-finder.name': 'Duplicate Citation Finder',
+  'tool.duplicate-citation-finder.desc': 'Find duplicate citation entries and conflicting keys in BibTeX or reference lists.',
+  'tool.title-case-brace-fixer.name': 'Title Case & Brace Fixer',
+  'tool.title-case-brace-fixer.desc': 'Fix title casing and protect brace-wrapped terms in BibTeX titles.',
+  'tool.page-range-fixer.name': 'Page Range & En-Dash Fixer',
+  'tool.page-range-fixer.desc': 'Normalize page ranges, convert hyphens to en-dashes, expand shorthand, and fix reversed ranges.',
+  'tool.credit-author-generator.name': 'CRediT Author Contribution Generator',
+  'tool.credit-author-generator.desc': 'Generate CRediT author contribution tables and statements for manuscripts.',
+  'tool.author-affiliation-formatter.name': 'Author & Affiliation Formatter',
+  'tool.author-affiliation-formatter.desc': 'Format author lists with affiliations, emails, ORCIDs, and contribution markers for manuscripts.',
+  'tool.double-blind-anonymizer.name': 'Double-Blind Manuscript Anonymizer',
+  'tool.double-blind-anonymizer.desc': 'Anonymize manuscripts for double-blind peer review by masking author names, affiliations, emails, and other identifying information.',
 
   // Tool options (labels & choices)
   'opt.wordLimit.label': 'Word limit check (optional)',
@@ -696,6 +708,67 @@ export const en = {
   'opt.ignoredAcronyms.placeholder': 'e.g., DNA, RNA, USA, CPU',
   'opt.checkPlurals.label': 'Flag inconsistent plural forms',
   'opt.checkCaseConsistency.label': 'Flag inconsistent capitalization in definitions',
+
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'Match by DOI (exact)',
+  'opt.checkByTitleAuthorYear.label': 'Match by normalised title, first author, and year',
+  'opt.checkKeyConflicts.label': 'Report case-insensitive and suspiciously similar citation keys',
+  'opt.includePageRangeWarnings.label': 'Report reversed or ambiguous page ranges',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': 'Preserve brace-wrapped terms (e.g., {NASA}, {XPS}, {SnO2})',
+  'opt.protectLatexCommands.label': 'Preserve LaTeX commands (\\emph{}, \\textbf{}, \\url{}, etc.)',
+  'opt.caseMode.label': 'Title case mode',
+  'opt.caseMode.sentence': 'Sentence case (first word capitalised, rest lower)',
+  'opt.caseMode.title': 'Title Case (major words capitalised)',
+  'opt.caseMode.lower': 'lowercase (all lower, protected terms preserved)',
+  'opt.caseMode.upper': 'UPPERCASE (all upper, protected terms preserved)',
+  'opt.caseMode.none': 'No case change (only validate brace balance)',
+  'opt.fixUnbalancedBraces.label': 'Attempt to fix unbalanced braces in titles',
+  'opt.reportChanges.label': 'Report all title case changes in detail',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'Convert hyphens to en-dashes (--)',
+  'opt.expandShorthand.label': 'Expand shorthand ranges (e.g., 112-8 → 112--118)',
+  'opt.fixReversed.label': 'Warn on reversed ranges (start > end) but keep original order',
+  'opt.handleMultiRanges.label': 'Process multiple ranges separated by commas',
+  'opt.preserveArticleNumbers.label': 'Preserve article numbers / eLocators (e.g., e12345, 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': 'Number of authors',
+  'opt.creditOutputFormat.label': 'Output format',
+  'opt.creditOutputFormat.statement': 'CRediT Statement (text)',
+  'opt.creditOutputFormat.table': 'Contribution Table (TSV for spreadsheets)',
+  'opt.creditOutputFormat.json': 'Structured JSON',
+  'opt.creditOutputFormat.all': 'All formats',
+  'opt.creditAuthorsJson.label': 'Author data (JSON array, optional)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': 'Output style',
+  'opt.outputStyle.standard': 'Standard (Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': 'Grouped by affiliation',
+  'opt.outputStyle.numbered': 'Numbered list (1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'LaTeX \\author/\\affil format',
+  'opt.outputStyle.apa': 'APA style (Name, A. A.^1, Name, B. B.^2)',
+  'opt.outputStyle.json': 'Structured JSON',
+  'opt.includeAffiliationNumbers.label': 'Number affiliations in output',
+  'opt.includeEmails.label': 'Include email addresses',
+  'opt.includeOrcids.label': 'Include ORCID IDs',
+  'opt.markEqualContribution.label': 'Mark equal contribution (†)',
+  'opt.markCorresponding.label': 'Mark corresponding author (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': 'Mask author-like names',
+  'opt.maskEmails.label': 'Mask email addresses',
+  'opt.maskOrcids.label': 'Mask ORCID IDs',
+  'opt.maskUrls.label': 'Mask URLs',
+  'opt.maskDois.label': 'Mask DOIs',
+  'opt.maskGrants.label': 'Mask grant/funding numbers',
+  'opt.maskAffiliations.label': 'Mask institutional affiliations',
+  'opt.maskAddresses.label': 'Mask street addresses',
+  'opt.maskPhones.label': 'Mask phone numbers',
+  'opt.removeAcknowledgments.label': 'Remove acknowledgments/funding section',
+  'opt.customPatterns.label': 'Custom regex patterns (one per line)',
 
   // Accessibility & static labels
   'nav.homeAria': 'Origin home',
@@ -997,6 +1070,59 @@ export const en = {
   'acronym.action.moveDefinition': 'Move definition before first use.',
   'acronym.action.standardize': 'Standardize capitalization across all definitions.',
   'acronym.action.checkPlural': 'Check plural usage; ensure consistency with singular form.',
+
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== DUPLICATE CITATION FINDER ===',
+  'prev.dupEntries': 'Entries parsed: {count}',
+  'prev.dupUnique': 'Unique entries: {count}',
+  'prev.dupGroups': 'Duplicate groups: {count}',
+  'prev.dupTotal': 'Total duplicates: {count}',
+  'prev.dupKeyConflicts': 'Key conflicts:',
+  'prev.dupPageRanges': 'Page range warnings:',
+  'prev.dupPreviewHeader': '=== REPORT PREVIEW ===',
+  'sum.dupFinder': 'Found {unique} unique entries, {duplicates} duplicates, {conflicts} key conflicts.',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== TITLE CASE & BRACE FIXER ===',
+  'prev.tcbProcessed': 'Titles processed: {count}',
+  'prev.tcbChanged': 'Titles changed: {count}',
+  'prev.tcbWarnings': 'Brace warnings: {count}',
+  'prev.tcbChangesHeader': 'Changes:',
+  'prev.tcbBraceWarnings': 'Brace warnings:',
+  'prev.tcbPreviewHeader': '=== FIXED PREVIEW ===',
+  'sum.tcbFixed': 'Processed {processed} titles, changed {changed}, {warnings} brace warnings.',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== PAGE RANGE & EN-DASH FIXER ===',
+  'prev.prfEntries': 'Entries parsed: {count}',
+  'prev.prfWithPages': 'Entries with page fields: {count}',
+  'prev.prfFixed': 'Ranges fixed: {count}',
+  'prev.prfWarnings': 'Warnings: {count}',
+  'prev.prfChangesHeader': 'Changes:',
+  'prev.prfWarningsList': 'Warnings:',
+  'prev.prfPreviewHeader': '=== FIXED PREVIEW ===',
+  'sum.prfFixed': 'Fixed {fixed} page ranges in {entries} entries ({warnings} warnings).',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== CRediT AUTHOR CONTRIBUTION GENERATOR ===',
+  'prev.creditAuthors': 'Authors: {count}',
+  'prev.creditRoles': 'CRediT roles available: {count}',
+  'sum.creditGenerated': 'Generated CRediT contributions for {authors} authors ({format}).',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== AUTHOR & AFFILIATION FORMATTER ===',
+  'prev.affAuthors': 'Authors: {count}',
+  'prev.affAffiliations': 'Affiliations: {count}',
+  'sum.affFormatted': 'Formatted {authors} authors with {affiliations} affiliations ({style}).',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== DOUBLE-BLIND MANUSCRIPT ANONYMIZER ===',
+  'prev.anonOriginal': 'Original length: {count} characters',
+  'prev.anonAnonymized': 'Anonymized length: {count} characters',
+  'prev.anonPatterns': 'Active patterns: {count}',
+  'prev.anonTotal': 'Total matches masked: {count}',
+  'prev.anonPreviewHeader': '=== ANONYMIZED PREVIEW ===',
+  'sum.anonDone': 'Anonymized manuscript using {patterns} patterns ({total} total matches masked).',
 
   'prev.citHeader': '=== {style} ({count} reference(s)) ===',
   'prev.refTotal': 'Total references:         {count}',

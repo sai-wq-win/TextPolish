@@ -579,6 +579,18 @@ export const ko: TranslationDict = {
   'tool.latex-escaper.desc': '텍스트를 LaTeX용으로 이스케이프하거나 이스케이프 해제.',
   'tool.acronym-auditor.name': '약어 감사기',
   'tool.acronym-auditor.desc': '원고의 미정의·미사용·불일치 약어를 점검합니다.',
+  'tool.duplicate-citation-finder.name': '중복 인용 검색기',
+  'tool.duplicate-citation-finder.desc': 'BibTeX 또는 참고문헌 목록에서 중복 항목과 충돌하는 키를 찾습니다.',
+  'tool.title-case-brace-fixer.name': '제목 대소문자·중괄호 수정기',
+  'tool.title-case-brace-fixer.desc': 'BibTeX 제목의 대소문자를 수정하고 중괄호 보호 용어를 유지합니다.',
+  'tool.page-range-fixer.name': '페이지 범위·긴 대시 수정기',
+  'tool.page-range-fixer.desc': '페이지 범위를 정규화하고 하이픈을 긴 대시로 변환, 약식 표기 확장, 역순 범위 수정.',
+  'tool.credit-author-generator.name': 'CRediT 저자 기여도 생성기',
+  'tool.credit-author-generator.desc': '원고용 CRediT 저자 기여도 표와 진술문을 생성합니다.',
+  'tool.author-affiliation-formatter.name': '저자·소속 포맷터',
+  'tool.author-affiliation-formatter.desc': '소속·이메일·ORCID·기여 마커를 포함한 저자 목록을 원고용으로 포맷합니다.',
+  'tool.double-blind-anonymizer.name': '이중 맹검 원고 익명화기',
+  'tool.double-blind-anonymizer.desc': '저자명·소속·이메일 등 식별 정보를 마스킹하여 이중 맹검 심사용 원고를 익명화합니다.',
 
   'opt.wordLimit.label': '단어 제한 확인(선택)',
   'opt.wordLimit.placeholder': '예: 1500',
@@ -681,6 +693,67 @@ export const ko: TranslationDict = {
   'opt.checkPlurals.label': '복수형 불일치 감지',
   'opt.checkCaseConsistency.label': '정의의 대소문자 불일치 감지',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'DOI 기준 일치 (완전 일치)',
+  'opt.checkByTitleAuthorYear.label': '정규화된 제목·제1저자·연도 기준 일치',
+  'opt.checkKeyConflicts.label': '대소문자 무시 키 충돌 및 유사 키 보고',
+  'opt.includePageRangeWarnings.label': '역순·모호한 페이지 범위 보고',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': '중괄호 보호 용어 유지 (예: {NASA}, {XPS}, {SnO2})',
+  'opt.protectLatexCommands.label': 'LaTeX 명령어 유지 (\\emph{}, \\textbf{}, \\url{} 등)',
+  'opt.caseMode.label': '제목 대소문자 모드',
+  'opt.caseMode.sentence': '문장 첫 글자 대문자(첫 단어만 대문자, 나머지는 소문자)',
+  'opt.caseMode.title': '제목 케이스(주요 단어 대문자)',
+  'opt.caseMode.lower': '소문자(모두 소문자, 보호 용어는 유지)',
+  'opt.caseMode.upper': '대문자(모두 대문자, 보호 용어는 유지)',
+  'opt.caseMode.none': '대소문자 변경 없음(중괄호 검증만)',
+  'opt.fixUnbalancedBraces.label': '불균형 중괄호 자동 수정 시도',
+  'opt.reportChanges.label': '모든 대소문자 변경 상세 보고',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': '하이픈을 긴 대시(--)로 변환',
+  'opt.expandShorthand.label': '약식 범위 확장 (예: 112-8 → 112--118)',
+  'opt.fixReversed.label': '역순 범위(시작 > 끝) 경고 후 원래 순서 유지',
+  'opt.handleMultiRanges.label': '쉼표 구분 다중 범위 처리',
+  'opt.preserveArticleNumbers.label': '논문 번호/eLocator 유지 (예: e12345, 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': '저자 수',
+  'opt.creditOutputFormat.label': '출력 형식',
+  'opt.creditOutputFormat.statement': 'CRediT 진술문(텍스트)',
+  'opt.creditOutputFormat.table': '기여도 표(TSV)',
+  'opt.creditOutputFormat.json': '구조화 JSON',
+  'opt.creditOutputFormat.all': '모든 형식',
+  'opt.creditAuthorsJson.label': '저자 데이터(JSON 배열, 선택)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': '출력 스타일',
+  'opt.outputStyle.standard': '표준(Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': '소속별 그룹화',
+  'opt.outputStyle.numbered': '번호 매기기 리스트(1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'LaTeX \\author/\\affil 형식',
+  'opt.outputStyle.apa': 'APA 스타일(Name, I.^1, Name, I.^2)',
+  'opt.outputStyle.json': '구조화 JSON',
+  'opt.includeAffiliationNumbers.label': '소속 번호 매기기',
+  'opt.includeEmails.label': '이메일 주소 포함',
+  'opt.includeOrcids.label': 'ORCID 포함',
+  'opt.markEqualContribution.label': '동일 기여 표시(†)',
+  'opt.markCorresponding.label': '교신 저자 표시(*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': '저자명류 마스킹',
+  'opt.maskEmails.label': '이메일 주소 마스킹',
+  'opt.maskOrcids.label': 'ORCID 마스킹',
+  'opt.maskUrls.label': 'URL 마스킹',
+  'opt.maskDois.label': 'DOI 마스킹',
+  'opt.maskGrants.label': '연구비/지원 번호 마스킹',
+  'opt.maskAffiliations.label': '소속 기관 마스킹',
+  'opt.maskAddresses.label': '주소 마스킹',
+  'opt.maskPhones.label': '전화번호 마스킹',
+  'opt.removeAcknowledgments.label': '감사의 글/지원 섹션 제거',
+  'opt.customPatterns.label': '사용자 정의 정규식 패턴(줄별 1개)',
+
   'nav.homeAria': 'Origin 홈',
   'nav.breadcrumbAria': '이동 경로',
   'onboarding.ariaLabel': '빠른 시작 안내',
@@ -760,6 +833,12 @@ export const ko: TranslationDict = {
   'sum.citationFormatted': '{count}개 참고문헌을 {style} 스타일로 변환했습니다.',
   'sum.referenceSorter': '{kept}개 참고문헌을 정렬했습니다(유사 중복 {near}쌍 표시).',
   'sum.submissionPack': '{count}개 결과물을 submission-pack.zip으로 묶었습니다.',
+  'sum.dupFinder': '고유 {unique}개, 중복 {duplicates}개, 키 충돌 {conflicts}개 발견.',
+  'sum.tcbFixed': '{processed}개 중 {changed}개 변경, 중괄호 경고 {warnings}개.',
+  'sum.prfFixed': '{entries}개 항목 중 {fixed}개 범위 수정({warnings}개 경고).',
+  'sum.creditGenerated': '{authors}명 저자에 대한 CRediT 기여도 생성({format}).',
+  'sum.affFormatted': '{authors}명 저자, {affiliations}개 소속으로 포맷 완료({style}).',
+  'sum.anonDone': '{patterns}개 패턴으로 익명화 완료(총 {total}개 마스킹).',
 
   'about.title': 'Origin 소개',
   'about.p1':
@@ -974,6 +1053,59 @@ export const ko: TranslationDict = {
   'acronym.action.moveDefinition': '정의를 첫 사용보다 앞으로 옮기세요.',
   'acronym.action.standardize': '모든 정의에서 대소문자를 통일하세요.',
   'acronym.action.checkPlural': '복수형 사용을 확인하고 단수형과 일관성을 맞추세요.',
+
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== 중복 인용 검색기 ===',
+  'prev.dupEntries': '파싱된 항목: {count}',
+  'prev.dupUnique': '고유 항목: {count}',
+  'prev.dupGroups': '중복 그룹: {count}',
+  'prev.dupTotal': '총 중복: {count}',
+  'prev.dupKeyConflicts': '키 충돌:',
+  'prev.dupPageRanges': '페이지 범위 경고:',
+  'prev.dupPreviewHeader': '=== 리포트 미리보기 ===',
+  'sum.dupFinder': '고유 {unique}개, 중복 {duplicates}개, 키 충돌 {conflicts}개 발견.',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== 제목 대소문자·중괄호 수정기 ===',
+  'prev.tcbProcessed': '처리된 제목: {count}',
+  'prev.tcbChanged': '변경된 제목: {count}',
+  'prev.tcbWarnings': '중괄호 경고: {count}',
+  'prev.tcbChangesHeader': '변경 사항:',
+  'prev.tcbBraceWarnings': '中括弧 경고:',
+  'prev.tcbPreviewHeader': '=== 수정본 미리보기 ===',
+  'sum.tcbFixed': '{processed}개 중 {changed}개 변경, 중괄호 경고 {warnings}개.',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== 페이지 범위·긴 대시 수정기 ===',
+  'prev.prfEntries': '항목 수: {count}',
+  'prev.prfWithPages': '페이지 필드 포함: {count}',
+  'prev.prfFixed': '수정된 범위: {count}',
+  'prev.prfWarnings': '경고: {count}',
+  'prev.prfChangesHeader': '변경 사항:',
+  'prev.prfWarningsList': '경고:',
+  'prev.prfPreviewHeader': '=== 수정본 미리보기 ===',
+  'sum.prfFixed': '{entries}개 항목 중 {fixed}개 범위 수정({warnings}개 경고).',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== CRediT 저자 기여도 생성기 ===',
+  'prev.creditAuthors': '저자 수: {count}',
+  'prev.creditRoles': 'CRediT 역할 수: {count}',
+  'sum.creditGenerated': '{authors}명 저자에 대한 CRediT 기여도 생성({format}).',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== 저자·소속 포맷터 ===',
+  'prev.affAuthors': '저자 수: {count}',
+  'prev.affAffiliations': '소속 수: {count}',
+  'sum.affFormatted': '{authors}명 저자, {affiliations}개 소속으로 포맷 완료({style}).',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== 이중 맹검 원고 익명화기 ===',
+  'prev.anonOriginal': '원본 길이: {count}자',
+  'prev.anonAnonymized': '익명화 후 길이: {count}자',
+  'prev.anonPatterns': '활성 패턴: {count}',
+  'prev.anonTotal': '총 마스킹 수: {count}',
+  'prev.anonPreviewHeader': '=== 익명화 미리보기 ===',
+  'sum.anonDone': '{patterns}개 패턴으로 익명화 완료(총 {total}개 마스킹).',
 
   'prev.citHeader': '=== {style} (참고문헌 {count}건) ===',
   'prev.refTotal': '전체 참고문헌:  {count}',

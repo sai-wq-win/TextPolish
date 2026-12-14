@@ -577,6 +577,18 @@ export const ar: TranslationDict = {
   'tool.latex-escaper.desc': 'تهريب أو إلغاء تهريب النص لـ LaTeX.',
   'tool.acronym-auditor.name': 'مدقق الاختصارات',
   'tool.acronym-auditor.desc': 'فحص المخطوطات للاختصارات غير المعرفة أو غير المستخدمة أو غير المتسقة.',
+  'tool.duplicate-citation-finder.name': 'باحث الاستشهادات المكررة',
+  'tool.duplicate-citation-finder.desc': 'العثور على إدخالات الاستشهاد المكررة والمفاتيح المتعارضة في BibTeX أو قوائم المراجع.',
+  'tool.title-case-brace-fixer.name': 'مصحح حالة العنوان والأقواس',
+  'tool.title-case-brace-fixer.desc': 'إصلاح حالة العنوان وحماية المصطلحات داخل الأقواس في عناوين BibTeX.',
+  'tool.page-range-fixer.name': 'مصحح نطاقات الصفحات والشرطة الطويلة',
+  'tool.page-range-fixer.desc': 'توحيد نطاقات الصفحات، تحويل الشرطة إلى شرطة طويلة، توسيع الاختصارات، وإصلاح النطاقات المعكوسة.',
+  'tool.credit-author-generator.name': 'منشئ إسهامات مؤلفين CRediT',
+  'tool.credit-author-generator.desc': 'إنشاء جداول وإقرارات إسهامات المؤلفين CRediT للمخطوطات.',
+  'tool.author-affiliation-formatter.name': 'منسق المؤلفين والانتماءات',
+  'tool.author-affiliation-formatter.desc': 'تنسيق قوائم المؤلفين مع الانتماءات والبريد الإلكتروني و ORCID وعلامات الإسهام للمخطوطات.',
+  'tool.double-blind-anonymizer.name': 'مجهول مخطوطات المراجعة المزدوجة',
+  'tool.double-blind-anonymizer.desc': 'إخفاء أسماء المؤلفين والانتماءات والبريد الإلكتروني ومعلومات التعريف الأخرى للمخطوطات لمراجعة الأقران المزدوجة التعمية.',
 
   'opt.wordLimit.label': 'فحص حد الكلمات (اختياري)',
   'opt.wordLimit.placeholder': 'مثال: 1500',
@@ -679,6 +691,67 @@ export const ar: TranslationDict = {
   'opt.checkPlurals.label': 'رصد صيغ الجمع غير المتسقة',
   'opt.checkCaseConsistency.label': 'رصد اختلاف حالة الحروف في التعريفات',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'مطابقة بواسطة DOI (مطابقة تامة)',
+  'opt.checkByTitleAuthorYear.label': 'مطابقة بواسطة العنوان المعياري والمؤلف الأول والسنة',
+  'opt.checkKeyConflicts.label': 'الإبلاغ عن تضارب مفاتيح غير حساسة لحالة الأحرف ومفاتيح مشبوهة التشابه',
+  'opt.includePageRangeWarnings.label': 'الإبلاغ عن نطاقات صفحات معكوسة أو غامضة',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': 'حماية المصطلحات داخل الأقواس (مثل {NASA}، {XPS}، {SnO2})',
+  'opt.protectLatexCommands.label': 'حماية أوامر LaTeX (\\emph{}، \\textbf{}، \\url{}، إلخ)',
+  'opt.caseMode.label': 'وضع حالة العنوان',
+  'opt.caseMode.sentence': 'حالة الجملة (الحرف الأول كبير، الباقي صغير)',
+  'opt.caseMode.title': 'حالة العنوان (الكلمات الرئيسية كبيرة)',
+  'opt.caseMode.lower': 'أحرف صغيرة (الكل صغير، المصطلحات المحمية محفوظة)',
+  'opt.caseMode.upper': 'أحرف كبيرة (الكل كبير، المصطلحات المحمية محفوظة)',
+  'opt.caseMode.none': 'بدون تغيير حالة (فحص توازن الأقواس فقط)',
+  'opt.fixUnbalancedBraces.label': 'محاولة إصلاح الأقواس غير المتوازنة',
+  'opt.reportChanges.label': 'الإبلاغ عن جميع تغييرات حالة العنوان بالتفصيل',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'تحويل الشرطة إلى شرطة طويلة (--)',
+  'opt.expandShorthand.label': 'توسيع الاختصارات (مثل 112-8 → 112--118)',
+  'opt.fixReversed.label': 'تحذير من النطاقات المعكوسة (البداية > النهاية) مع الحفاظ على الترتيب',
+  'opt.handleMultiRanges.label': 'معالجة نطاقات متعددة مفصولة بفواصل',
+  'opt.preserveArticleNumbers.label': 'الحفاظ على أرقام المقالات/المحددات الإلكترونية (مثل e12345، 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': 'عدد المؤلفين',
+  'opt.creditOutputFormat.label': 'صيغة الإخراج',
+  'opt.creditOutputFormat.statement': 'إقرار CRediT (نص)',
+  'opt.creditOutputFormat.table': 'جدول الإسهامات (TSV)',
+  'opt.creditOutputFormat.json': 'JSON منظم',
+  'opt.creditOutputFormat.all': 'جميع الصيغ',
+  'opt.creditAuthorsJson.label': 'بيانات المؤلفين (مصفوفة JSON، اختياري)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': 'نمط الإخراج',
+  'opt.outputStyle.standard': 'قياسي (Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': 'مجمع حسب الانتماء',
+  'opt.outputStyle.numbered': 'قائمة مرقمة (1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'صيغة LaTeX \\author/\\affil',
+  'opt.outputStyle.apa': 'نمط APA (Name, I.^1, Name, I.^2)',
+  'opt.outputStyle.json': 'JSON منظم',
+  'opt.includeAffiliationNumbers.label': 'ترقيم الانتماءات',
+  'opt.includeEmails.label': 'تضمين عناوين البريد الإلكتروني',
+  'opt.includeOrcids.label': 'تضمين ORCID',
+  'opt.markEqualContribution.label': 'تمييز الإسهام المتساوي (†)',
+  'opt.markCorresponding.label': 'تمييز المؤلف المسؤول للمراسلة (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': 'إخفاء الأسماء الشبيهة بأسماء المؤلفين',
+  'opt.maskEmails.label': 'إخفاء عناوين البريد الإلكتروني',
+  'opt.maskOrcids.label': 'إخفاء ORCID',
+  'opt.maskUrls.label': 'إخفاء الروابط (URLs)',
+  'opt.maskDois.label': 'إخفاء DOIs',
+  'opt.maskGrants.label': 'إخفاء أرقام المنح/التمويل',
+  'opt.maskAffiliations.label': 'إخفاء الانتماءات المؤسسية',
+  'opt.maskAddresses.label': 'إخفاء العناوين البريدية',
+  'opt.maskPhones.label': 'إخفاء أرقام الهواتف',
+  'opt.removeAcknowledgments.label': 'إزالة قسم الشكر/التمويل',
+  'opt.customPatterns.label': 'أنماط تعبيرات منتظمة مخصصة (واحد لكل سطر)',
+
   'nav.homeAria': 'الصفحة الرئيسية لـ Origin',
   'nav.breadcrumbAria': 'مسار التنقل',
   'onboarding.ariaLabel': 'دليل البدء السريع',
@@ -758,6 +831,12 @@ export const ar: TranslationDict = {
   'sum.citationFormatted': 'تم تنسيق {count} مرجع بنمط {style}.',
   'sum.referenceSorter': 'تم فرز {kept} مرجع (تنبيه إلى {near} زوج متشابه).',
   'sum.submissionPack': 'تم تجميع {count} مخرج في submission-pack.zip.',
+  'sum.dupFinder': 'تم العثور على {unique} إدخال فريد، {duplicates} تكرار، {conflicts} تعارض مفاتيح.',
+  'sum.tcbFixed': 'تمت معالجة {processed} عنوان، تعديل {changed}، تحذيرات أقواس {warnings}.',
+  'sum.prfFixed': 'تم إصلاح {fixed} نطاق صفحات في {entries} إدخال ({warnings} تحذيرات).',
+  'sum.creditGenerated': 'تم إنشاء إسهامات CRediT لـ {authors} مؤلف ({format}).',
+  'sum.affFormatted': 'تم تنسيق {authors} مؤلف مع {affiliations} انتماء ({style}).',
+  'sum.anonDone': 'تم تجيهل المخطوطة باستخدام {patterns} نمط ({total} تطابق مخفي).',
 
   'about.title': 'حول Origin',
   'about.p1': 'تطلب معظم أدوات PDF والنصوص على الإنترنت رفع الأوراق غير المنشورة أو الواجبات أو المسودات إلى خوادم بعيدة.',
@@ -969,6 +1048,59 @@ export const ar: TranslationDict = {
   'acronym.action.moveDefinition': 'انقل التعريف قبل أول استخدام.',
   'acronym.action.standardize': 'وحّد حالة الحروف في جميع التعريفات.',
   'acronym.action.checkPlural': 'راجع صيغ الجمع؛ تأكد من اتساقها مع المفرد.',
+
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== باحث الاستشهادات المكررة ===',
+  'prev.dupEntries': 'الإدخالات المحللة: {count}',
+  'prev.dupUnique': 'الإدخالات الفريدة: {count}',
+  'prev.dupGroups': 'مجموعات التكرار: {count}',
+  'prev.dupTotal': 'إجمالي التكرارات: {count}',
+  'prev.dupKeyConflicts': 'تعارضات المفاتيح:',
+  'prev.dupPageRanges': 'تحذيرات نطاقات الصفحات:',
+  'prev.dupPreviewHeader': '=== معاينة التقرير ===',
+  'sum.dupFinder': 'تم العثور على {unique} إدخال فريد، {duplicates} تكرار، {conflicts} تعارض مفاتيح.',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== مصحح حالة العنوان والأقواس ===',
+  'prev.tcbProcessed': 'العناوين المعالجة: {count}',
+  'prev.tcbChanged': 'العناوين المعدلة: {count}',
+  'prev.tcbWarnings': 'تحذيرات الأقواس: {count}',
+  'prev.tcbChangesHeader': 'التغييرات:',
+  'prev.tcbBraceWarnings': 'تحذيرات الأقواس:',
+  'prev.tcbPreviewHeader': '=== معاينة المصحح ===',
+  'sum.tcbFixed': 'تمت معالجة {processed} عنوان، تعديل {changed}، تحذيرات أقواس {warnings}.',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== مصحح نطاقات الصفحات والشرطة الطويلة ===',
+  'prev.prfEntries': 'الإدخالات: {count}',
+  'prev.prfWithPages': 'الإدخالات ذات حقول صفحات: {count}',
+  'prev.prfFixed': 'النطاقات المصلحة: {count}',
+  'prev.prfWarnings': 'التحذيرات: {count}',
+  'prev.prfChangesHeader': 'التغييرات:',
+  'prev.prfWarningsList': 'التحذيرات:',
+  'prev.prfPreviewHeader': '=== معاينة المصحح ===',
+  'sum.prfFixed': 'تم إصلاح {fixed} نطاق صفحات في {entries} إدخال ({warnings} تحذيرات).',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== منشئ إسهامات CRediT ===',
+  'prev.creditAuthors': 'المؤلفون: {count}',
+  'prev.creditRoles': 'أدوار CRediT المتاحة: {count}',
+  'sum.creditGenerated': 'تم إنشاء إسهامات CRediT لـ {authors} مؤلف ({format}).',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== منسق المؤلفين والانتماءات ===',
+  'prev.affAuthors': 'المؤلفون: {count}',
+  'prev.affAffiliations': 'الانتماءات: {count}',
+  'sum.affFormatted': 'تم تنسيق {authors} مؤلف مع {affiliations} انتماء ({style}).',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== مجهول مخطوطات المراجعة المزدوجة ===',
+  'prev.anonOriginal': 'الطول الأصلي: {count} حرف',
+  'prev.anonAnonymized': 'الطول بعد التجيهل: {count} حرف',
+  'prev.anonPatterns': 'الأنماط النشطة: {count}',
+  'prev.anonTotal': 'إجمالي التطابقات المخفية: {count}',
+  'prev.anonPreviewHeader': '=== معاينة مجهولة ===',
+  'sum.anonDone': 'تم تجيهل المخطوطة باستخدام {patterns} نمط ({total} تطابق مخفي).',
 
   'prev.citHeader': '=== {style} ({count} مرجعاً) ===',
   'prev.refTotal': 'إجمالي المراجع:         {count}',

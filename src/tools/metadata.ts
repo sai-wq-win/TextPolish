@@ -1202,6 +1202,174 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does decoding a JWT prove it is valid or authentic?', a: 'No. Decoding only reads Base64URL-encoded JSON; it does not verify cryptographic signatures or trust.' }
     ],
     relatedIds: ['base64-tool', 'hash-gen', 'json-format']
+  },
+  {
+    id: 'duplicate-citation-finder',
+    slug: 'duplicate-citation-finder',
+    name: 'Duplicate Citation Finder',
+    audience: 'researchers',
+    audiences: ['researchers', 'students'],
+    shortDesc: 'Find duplicate citation entries and conflicting keys in BibTeX or reference lists',
+    metaDescription: 'Detect duplicate BibTeX entries by DOI or normalized title/author/year, report conflicting citation keys, and flag page range issues locally.',
+    explanation: [
+      'Duplicate Citation Finder parses your .bib files or pasted references and identifies entries that share the same DOI or have the same normalized title, first author, and year.',
+      'It also reports case-insensitive key conflicts and suspiciously similar keys (e.g., smith2024 vs smith2024a) that may indicate duplicate entries with typos.',
+      'Page range warnings flag reversed ranges (start > end) and ambiguous shorthand notation.',
+      'All analysis happens locally in your browser with no network requests.'
+    ],
+    steps: [
+      'Select one or more .bib files, or paste BibTeX entries directly.',
+      'Choose which detection methods to enable (DOI, title/author/year, key conflicts, page ranges).',
+      'Review the duplicate groups, key conflicts, and page range warnings.',
+      'Export the detailed report as a text file.'
+    ],
+    faqs: [
+      { q: 'How are duplicates detected?', a: 'Entries with the same DOI or the same normalized title, first author, and year are treated as duplicates.' },
+      { q: 'Does it modify my .bib file?', a: 'No. It only analyzes and reports findings. Your original file is never altered.' },
+      { q: 'Can it detect near-duplicates with different DOIs?', a: 'Yes, by matching normalized titles with the same first author and year.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'citation-formatter', 'reference-sorter']
+  },
+  {
+    id: 'title-case-brace-fixer',
+    slug: 'title-case-brace-fixer',
+    name: 'Title Case & Brace Fixer',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Fix title casing and protect brace-wrapped terms in BibTeX titles',
+    metaDescription: 'Apply sentence case or Title Case to BibTeX titles while preserving brace-wrapped terms (e.g., {NASA}) and LaTeX commands locally.',
+    explanation: [
+      'Title Case & Brace Fixer processes BibTeX title fields (title, booktitle, journal) to apply consistent casing.',
+      'It offers multiple modes: Sentence case (first word capitalized), Title Case (major words capitalized), lowercase, UPPERCASE, or no change (validation only).',
+      'Brace-wrapped terms like {NASA}, {XPS}, {SnO2} and LaTeX commands like \\emph{}, \\textbf{}, \\url{} are preserved unchanged.',
+      'Optionally fixes unbalanced braces and reports all changes in detail.',
+      'All processing happens locally in your browser.'
+    ],
+    steps: [
+      'Select a .bib file or paste BibTeX entries.',
+      'Choose the casing mode and protection options.',
+      'Review the reported changes and brace warnings.',
+      'Export the fixed .bib file and detailed report.'
+    ],
+    faqs: [
+      { q: 'Does it handle LaTeX commands correctly?', a: 'Yes, common LaTeX commands like \\emph{}, \\textbf{}, \\url{} are detected and preserved.' },
+      { q: 'Can it fix unbalanced braces?', a: 'Optionally, yes. It can attempt to balance mismatched braces in titles.' },
+      { q: 'Does it support Title Case for non-English titles?', a: 'Title Case follows English-style minor-word rules and Unicode word boundaries.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'latex-escaper', 'citation-formatter']
+  },
+  {
+    id: 'page-range-fixer',
+    slug: 'page-range-fixer',
+    name: 'Page Range & En-Dash Fixer',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Normalize page ranges, convert hyphens to en-dashes, expand shorthand, and fix reversed ranges',
+    metaDescription: 'Normalize BibTeX page ranges locally: convert hyphens to en-dashes (--), expand shorthand (112-8 → 112--118), flag reversed ranges.',
+    explanation: [
+      'Page Range & En-Dash Fixer processes the pages field in BibTeX entries to standardize page range formatting.',
+      'It converts hyphens to en-dashes (--), expands shorthand ranges (e.g., 112-8 becomes 112--118), and handles multiple ranges separated by commas.',
+      'Article numbers and eLocators (e.g., e12345, 12345) are preserved automatically.',
+      'Reversed ranges (start > end) are flagged with warnings but kept in original order.',
+      'All processing happens locally in your browser.'
+    ],
+    steps: [
+      'Select a .bib file or paste BibTeX entries.',
+      'Enable the normalization options you want (hyphens to en-dashes, shorthand expansion, etc.).',
+      'Review the fixed ranges and any warnings.',
+      'Export the corrected .bib file and report.'
+    ],
+    faqs: [
+      { q: 'Does it modify article numbers like e12345?', a: 'No. Article numbers and eLocators are detected and preserved unchanged.' },
+      { q: 'Can it fix ranges in other fields besides pages?', a: 'Yes, it also checks other fields for page range patterns.' },
+      { q: 'How are reversed ranges handled?', a: 'They are flagged with a warning but kept in their original order.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'title-case-brace-fixer', 'citation-formatter']
+  },
+  {
+    id: 'credit-author-generator',
+    slug: 'credit-author-generator',
+    name: 'CRediT Author Contribution Generator',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Generate CRediT author contribution tables and statements for manuscripts',
+    metaDescription: 'Create CRediT (Contributor Roles Taxonomy) author contribution statements and tables locally with 14 standard roles.',
+    explanation: [
+      'CRediT Author Contribution Generator helps you create standardized author contribution statements using the NISO CRediT taxonomy.',
+      'It supports all 14 CRediT roles: Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Resources, Data Curation, Writing – Original Draft, Writing – Review & Editing, Visualization, Supervision, Project Administration, and Funding Acquisition.',
+      'You can specify author names and their roles, or start with placeholder authors.',
+      'Output formats include a human-readable statement, a TSV table for spreadsheets, structured JSON, or all formats combined.',
+      'All generation happens locally in your browser.'
+    ],
+    steps: [
+      'Set the number of authors.',
+      'Choose the output format (Statement, Table, JSON, or All).',
+      'Optionally paste author data as JSON with names and roles.',
+      'Generate and export the CRediT contributions.'
+    ],
+    faqs: [
+      { q: 'What are the 14 CRediT roles?', a: 'Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Resources, Data Curation, Writing – Original Draft, Writing – Review & Editing, Visualization, Supervision, Project Administration, Funding Acquisition.' },
+      { q: 'Can I import author data from a file?', a: 'Yes, you can paste JSON array data with author names and role arrays.' },
+      { q: 'Is the output compatible with journal submission systems?', a: 'The TSV and JSON outputs are structured for easy integration; the statement format follows standard CRediT conventions.' }
+    ],
+    relatedIds: ['author-affiliation-formatter', 'template-studio', 'academic-formatter']
+  },
+  {
+    id: 'author-affiliation-formatter',
+    slug: 'author-affiliation-formatter',
+    name: 'Author & Affiliation Formatter',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers', 'professionals'],
+    shortDesc: 'Format author lists with affiliations, emails, ORCIDs, and contribution markers for manuscripts',
+    metaDescription: 'Format author lists for manuscripts with multiple output styles (Standard, Grouped, Numbered, LaTeX, APA, JSON) including affiliations, emails, ORCIDs, and contribution markers.',
+    explanation: [
+      'Author & Affiliation Formatter helps you prepare properly formatted author lists for manuscript submissions.',
+      'It supports parsing author lines with superscript affiliations, emails, ORCIDs, and contribution markers († for equal contribution, * for corresponding author).',
+      'Output styles include: Standard (Name^1, Name^2...), Grouped by affiliation, Numbered list, LaTeX \\author/\\affil format, APA style, and structured JSON.',
+      'Affiliations are automatically numbered and listed at the end.',
+      'All formatting happens locally in your browser.'
+    ],
+    steps: [
+      'Paste author list (one per line) with affiliation markers like Name^1 or Name[1,2].',
+      'Add affiliation lines starting with ^1, ^2, etc.',
+      'Choose output style and options (emails, ORCIDs, contribution markers).',
+      'Export the formatted author list.'
+    ],
+    faqs: [
+      { q: 'What input formats are supported?', a: 'Plain text (one author per line with ^1, [1,2] markers), or JSON array with structured author data.' },
+      { q: 'Can it handle corresponding author and equal contribution markers?', a: 'Yes, use * or ✉ for corresponding author, † or ‡ for equal contribution.' },
+      { q: 'Does it generate LaTeX-compatible output?', a: 'Yes, the LaTeX output style produces \\author{} and \\affil[] commands ready for LaTeX documents.' }
+    ],
+    relatedIds: ['credit-author-generator', 'academic-formatter', 'template-studio']
+  },
+  {
+    id: 'double-blind-anonymizer',
+    slug: 'double-blind-anonymizer',
+    name: 'Double-Blind Manuscript Anonymizer',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Anonymize manuscripts for double-blind peer review by masking author names, affiliations, emails, and other identifying information',
+    metaDescription: 'Automatically mask author names, affiliations, emails, ORCIDs, URLs, DOIs, grant numbers, addresses, and phone numbers in manuscripts for double-blind peer review.',
+    explanation: [
+      'Double-Blind Manuscript Anonymizer helps prepare manuscripts for double-blind peer review by automatically masking identifying information.',
+      'It uses pattern matching to detect and mask: author-like names, email addresses, ORCID IDs, URLs, DOIs, grant/funding numbers, institutional affiliations, street addresses, and phone numbers.',
+      'Optionally removes the Acknowledgments/Funding section entirely.',
+      'Supports custom regex patterns for project-specific identifiers.',
+      'Always manually review the anonymized output—pattern matching cannot detect contextual clues like self-citations or unique methodology descriptions.',
+      'All processing happens locally in your browser; no content leaves your device.'
+    ],
+    steps: [
+      'Paste manuscript text or select .txt/.md/.tex files.',
+      'Enable the masking categories you need (names, emails, affiliations, etc.).',
+      'Optionally add custom regex patterns for project-specific identifiers.',
+      'Review the anonymized preview and export the masked manuscript and report.'
+    ],
+    faqs: [
+      { q: 'Does this guarantee complete anonymity?', a: 'No. Pattern matching only detects structured identifiers. Contextual clues like self-citations, unique datasets, or distinctive methodology may still reveal authorship. Always manually review.' },
+      { q: 'Can I add custom patterns?', a: 'Yes, add custom regex patterns (one per line) to mask project-specific identifiers.' },
+      { q: 'Does it process PDF files?', a: 'No. It processes plain text, Markdown, and LaTeX source files. For PDFs, extract text first using PDF to text tool.' }
+    ],
+    relatedIds: ['redact-helper', 'remove-pdf-metadata', 'academic-formatter']
   }
 ];
 

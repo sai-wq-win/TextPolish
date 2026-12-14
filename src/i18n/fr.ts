@@ -579,6 +579,18 @@ export const fr: TranslationDict = {
   'tool.latex-escaper.desc': 'Échapper ou déséchapper du texte pour LaTeX.',
   'tool.acronym-auditor.name': 'Auditeur d\'acronymes',
   'tool.acronym-auditor.desc': 'Auditer un manuscrit pour acronymes non définis, inutilisés ou incohérents.',
+  'tool.duplicate-citation-finder.name': 'Détecteur de citations dupliquées',
+  'tool.duplicate-citation-finder.desc': 'Trouver les entrées de citations dupliquées et les clés en conflit dans BibTeX ou les listes de références.',
+  'tool.title-case-brace-fixer.name': 'Correcteur de casse et accolades dans les titres',
+  'tool.title-case-brace-fixer.desc': 'Corriger la casse des titres et protéger les termes entre accolades dans BibTeX.',
+  'tool.page-range-fixer.name': 'Correcteur de plages de pages et tirets longs',
+  'tool.page-range-fixer.desc': 'Normaliser les plages de pages, convertir les tirets en tirets longs, développer les abréviations et corriger les plages inversées.',
+  'tool.credit-author-generator.name': 'Générateur de contributions CRediT',
+  'tool.credit-author-generator.desc': 'Générer des tableaux et déclarations de contribution d\'auteurs CRediT pour les manuscrits.',
+  'tool.author-affiliation-formatter.name': 'Formateur d\'auteurs et affiliations',
+  'tool.author-affiliation-formatter.desc': 'Formater les listes d\'auteurs avec affiliations, emails, ORCID et marqueurs de contribution pour les manuscrits.',
+  'tool.double-blind-anonymizer.name': 'Anonymiseur de manuscrit pour révision aveugle',
+  'tool.double-blind-anonymizer.desc': 'Anonymiser les manuscrits pour la révision par les pairs en double aveugle en masquant les noms, affiliations, emails et autres informations identifiantes.',
 
   'opt.wordLimit.label': 'Limite de mots (optionnel)',
   'opt.wordLimit.placeholder': 'ex. 1500',
@@ -681,6 +693,67 @@ export const fr: TranslationDict = {
   'opt.checkPlurals.label': 'Signaler pluriels incohérents',
   'opt.checkCaseConsistency.label': 'Signaler casse incohérente dans définitions',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'Correspondre par DOI (exact)',
+  'opt.checkByTitleAuthorYear.label': 'Correspondre par titre normalisé, premier auteur et année',
+  'opt.checkKeyConflicts.label': 'Signaler les clés de citation insensibles à la casse et suspectes',
+  'opt.includePageRangeWarnings.label': 'Signaler les plages de pages inversées ou ambiguës',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': 'Conserver les termes entre accolades (ex. {NASA}, {XPS}, {SnO2})',
+  'opt.protectLatexCommands.label': 'Conserver les commandes LaTeX (\\emph{}, \\textbf{}, \\url{}, etc.)',
+  'opt.caseMode.label': 'Mode de casse du titre',
+  'opt.caseMode.sentence': 'Casse de phrase (premier mot en majuscule, reste en minuscule)',
+  'opt.caseMode.title': 'Casse de titre (mots principaux en majuscule)',
+  'opt.caseMode.lower': 'minuscule (tout en minuscule, termes protégés conservés)',
+  'opt.caseMode.upper': 'MAJUSCULE (tout en majuscule, termes protégés conservés)',
+  'opt.caseMode.none': 'Aucun changement de casse (validation des accolades seulement)',
+  'opt.fixUnbalancedBraces.label': 'Tenter de corriger les accolades non équilibrées',
+  'opt.reportChanges.label': 'Signaler tous les changements de casse en détail',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'Convertir les tirets en tirets longs (--)',
+  'opt.expandShorthand.label': 'Développer les plages abrégées (ex. 112-8 → 112--118)',
+  'opt.fixReversed.label': 'Signaler les plages inversées (début > fin) mais conserver l\'ordre',
+  'opt.handleMultiRanges.label': 'Traiter plusieurs plages séparées par des virgules',
+  'opt.preserveArticleNumbers.label': 'Conserver les numéros d\'article / eLocators (ex. e12345, 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': 'Nombre d\'auteurs',
+  'opt.creditOutputFormat.label': 'Format de sortie',
+  'opt.creditOutputFormat.statement': 'Déclaration CRediT (texte)',
+  'opt.creditOutputFormat.table': 'Tableau de contributions (TSV)',
+  'opt.creditOutputFormat.json': 'JSON structuré',
+  'opt.creditOutputFormat.all': 'Tous les formats',
+  'opt.creditAuthorsJson.label': 'Données auteurs (array JSON, optionnel)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': 'Style de sortie',
+  'opt.outputStyle.standard': 'Standard (Nom^1, Nom^2, …)',
+  'opt.outputStyle.grouped': 'Groupé par affiliation',
+  'opt.outputStyle.numbered': 'Liste numérotée (1. Nom^1, 2. Nom^2, …)',
+  'opt.outputStyle.latex': 'Format LaTeX \\author/\\affil',
+  'opt.outputStyle.apa': 'Style APA (Nom, I.^1, Nom, I.^2)',
+  'opt.outputStyle.json': 'JSON structuré',
+  'opt.includeAffiliationNumbers.label': 'Numéroter les affiliations',
+  'opt.includeEmails.label': 'Inclure les adresses e-mail',
+  'opt.includeOrcids.label': 'Inclure les ORCID',
+  'opt.markEqualContribution.label': 'Marquer contribution égale (†)',
+  'opt.markCorresponding.label': 'Marquer auteur correspondant (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': 'Masquer les noms d\'auteurs',
+  'opt.maskEmails.label': 'Masquer les adresses e-mail',
+  'opt.maskOrcids.label': 'Masquer les ORCID',
+  'opt.maskUrls.label': 'Masquer les URLs',
+  'opt.maskDois.label': 'Masquer les DOIs',
+  'opt.maskGrants.label': 'Masquer les numéros de subvention/financement',
+  'opt.maskAffiliations.label': 'Masquer les affiliations institutionnelles',
+  'opt.maskAddresses.label': 'Masquer les adresses postales',
+  'opt.maskPhones.label': 'Masquer les numéros de téléphone',
+  'opt.removeAcknowledgments.label': 'Supprimer la section remerciements/financement',
+  'opt.customPatterns.label': 'Motifs regex personnalisés (un par ligne)',
+
   'nav.homeAria': 'Accueil Origin',
   'nav.breadcrumbAria': "Fil d'Ariane",
   'onboarding.ariaLabel': 'Guide de démarrage rapide',
@@ -760,6 +833,12 @@ export const fr: TranslationDict = {
   'sum.citationFormatted': '{count} référence(s) formatée(s) en {style}.',
   'sum.referenceSorter': '{kept} référence(s) triée(s) ({near} paire(s) similaire(s) signalée(s)).',
   'sum.submissionPack': '{count} sortie(s) regroupée(s) dans submission-pack.zip.',
+  'sum.dupFinder': 'Trouvé {unique} entrées uniques, {duplicates} doublons, {conflicts} conflits de clés.',
+  'sum.tcbFixed': '{processed} titres traités, {changed} modifiés, {warnings} avertissements d\'accolades.',
+  'sum.prfFixed': '{fixed} plages de pages corrigées dans {entries} entrées ({warnings} avertissements).',
+  'sum.creditGenerated': 'Contributions CRediT générées pour {authors} auteur(s) ({format}).',
+  'sum.affFormatted': '{authors} auteur(s) formaté(s) avec {affiliations} affiliation(s) ({style}).',
+  'sum.anonDone': 'Manuscrit anonymisé avec {patterns} motifs ({total} correspondances masquées).',
 
   'about.title': 'À propos de Origin',
   'about.p1': 'La plupart des outils PDF et texte en ligne demandent d’envoyer vos articles, copies ou manuscrits sur des serveurs distants.',
@@ -971,6 +1050,59 @@ export const fr: TranslationDict = {
   'acronym.action.moveDefinition': 'Déplacer la définition avant la première occurrence.',
   'acronym.action.standardize': 'Standardiser la casse dans toutes les définitions.',
   'acronym.action.checkPlural': 'Vérifier l\'usage du pluriel ; assurer cohérence avec le singulier.',
+
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== DÉTECTEUR DE CITATIONS DUPLIQUÉES ===',
+  'prev.dupEntries': 'Entrées analysées : {count}',
+  'prev.dupUnique': 'Entrées uniques : {count}',
+  'prev.dupGroups': 'Groupes de doublons : {count}',
+  'prev.dupTotal': 'Total doublons : {count}',
+  'prev.dupKeyConflicts': 'Conflits de clés :',
+  'prev.dupPageRanges': 'Avertissements plages pages :',
+  'prev.dupPreviewHeader': '=== APERÇU DU RAPPORT ===',
+  'sum.dupFinder': 'Trouvé {unique} entrées uniques, {duplicates} doublons, {conflicts} conflits de clés.',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== CORRECTEUR DE CASSE ET ACCOLADES ===',
+  'prev.tcbProcessed': 'Titres traités : {count}',
+  'prev.tcbChanged': 'Titres modifiés : {count}',
+  'prev.tcbWarnings': 'Avertissements d\'accolades : {count}',
+  'prev.tcbChangesHeader': 'Changements :',
+  'prev.tcbBraceWarnings': 'Avertissements d\'accolades :',
+  'prev.tcbPreviewHeader': '=== APERÇU CORRIGÉ ===',
+  'sum.tcbFixed': '{processed} titres traités, {changed} modifiés, {warnings} avertissements d\'accolades.',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== CORRECTEUR DE PLAGES ET TIRETS LONGS ===',
+  'prev.prfEntries': 'Entrées analysées : {count}',
+  'prev.prfWithPages': 'Entrées avec champs pages : {count}',
+  'prev.prfFixed': 'Plages corrigées : {count}',
+  'prev.prfWarnings': 'Avertissements : {count}',
+  'prev.prfChangesHeader': 'Changements :',
+  'prev.prfWarningsList': 'Avertissements :',
+  'prev.prfPreviewHeader': '=== APERÇU CORRIGÉ ===',
+  'sum.prfFixed': '{fixed} plages de pages corrigées dans {entries} entrées ({warnings} avertissements).',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== GÉNÉRATEUR DE CONTRIBUTIONS CRediT ===',
+  'prev.creditAuthors': 'Auteurs : {count}',
+  'prev.creditRoles': 'Rôles CRediT disponibles : {count}',
+  'sum.creditGenerated': 'Contributions CRediT générées pour {authors} auteur(s) ({format}).',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== FORMATEUR D\'AUTEURS ET AFFILIATIONS ===',
+  'prev.affAuthors': 'Auteurs : {count}',
+  'prev.affAffiliations': 'Affiliations : {count}',
+  'sum.affFormatted': '{authors} auteur(s) formaté(s) avec {affiliations} affiliation(s) ({style}).',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== ANONYMISEUR MANUSCRIT RÉVISION AVEUGLE ===',
+  'prev.anonOriginal': 'Longueur originale : {count} caractères',
+  'prev.anonAnonymized': 'Longueur anonymisée : {count} caractères',
+  'prev.anonPatterns': 'Motifs actifs : {count}',
+  'prev.anonTotal': 'Total correspondances masquées : {count}',
+  'prev.anonPreviewHeader': '=== APERÇU ANONYMISÉ ===',
+  'sum.anonDone': 'Manuscrit anonymisé avec {patterns} motifs ({total} correspondances masquées).',
 
   'prev.citHeader': '=== {style} ({count} référence(s)) ===',
   'prev.refTotal': 'Total références :          {count}',

@@ -579,6 +579,18 @@ export const ja: TranslationDict = {
   'tool.latex-escaper.desc': 'テキストを LaTeX 用にエスケープまたはアンエスケープ。',
   'tool.acronym-auditor.name': '略語監査',
   'tool.acronym-auditor.desc': '原稿の未定義・未使用・不整合な略語を検査。',
+  'tool.duplicate-citation-finder.name': '重複引用検出',
+  'tool.duplicate-citation-finder.desc': 'BibTeX または文献リスト内の重複エントリと衝突するキーを検出。',
+  'tool.title-case-brace-fixer.name': 'タイトル大文字小文字・波括弧修正',
+  'tool.title-case-brace-fixer.desc': 'BibTeX タイトルの大文字小文字を修正し、波括弧保護用語を保持。',
+  'tool.page-range-fixer.name': 'ページ範囲・全角ダッシュ修正',
+  'tool.page-range-fixer.desc': 'ページ範囲を正規化、ハイフンを全角ダッシュに変換、略記を展開、逆順範囲を修正。',
+  'tool.credit-author-generator.name': 'CRediT 著者貢献生成',
+  'tool.credit-author-generator.desc': '原稿用の CRediT 著者貢献テーブルと声明を生成。',
+  'tool.author-affiliation-formatter.name': '著者・所属フォーマッタ',
+  'tool.author-affiliation-formatter.desc': '所属、メール、ORCID、貢献マーカー付き著者リストを原稿用に整形。',
+  'tool.double-blind-anonymizer.name': 'ダブルブラインド原稿匿名化',
+  'tool.double-blind-anonymizer.desc': '著者名、所属、メール等の識別情報をマスキングし、ダブルブラインド査読用に原稿を匿名化。',
 
   'opt.wordLimit.label': '語数上限チェック（任意）',
   'opt.wordLimit.placeholder': '例: 1500',
@@ -681,6 +693,67 @@ export const ja: TranslationDict = {
   'opt.checkPlurals.label': '複数形の不整合を検出',
   'opt.checkCaseConsistency.label': '定義の大文字小文字不整合を検出',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'DOI による一致 (完全一致)',
+  'opt.checkByTitleAuthorYear.label': '正規化タイトル・筆頭著者・年での一致',
+  'opt.checkKeyConflicts.label': '大文字小文字を区別しないキー衝突と疑わしい類似キーを報告',
+  'opt.includePageRangeWarnings.label': '逆順・曖昧なページ範囲を報告',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': '波括弧保護用語を保持 (例: {NASA}, {XPS}, {SnO2})',
+  'opt.protectLatexCommands.label': 'LaTeX コマンドを保持 (\\emph{}, \\textbf{}, \\url{} 等)',
+  'opt.caseMode.label': 'タイトル大文字小文字モード',
+  'opt.caseMode.sentence': '文頭大文字 (最初の単語のみ大文字、他は小文字)',
+  'opt.caseMode.title': 'タイトルケース (主要単語を大文字)',
+  'opt.caseMode.lower': '小文字 (すべて小文字、保護用語は保持)',
+  'opt.caseMode.upper': '大文字 (すべて大文字、保護用語は保持)',
+  'opt.caseMode.none': '大文字小文字変更なし (波括弧の検証のみ)',
+  'opt.fixUnbalancedBraces.label': '不均衡な波括弧の自動修正を試みる',
+  'opt.reportChanges.label': 'すべての大文字小文字変更を詳細に報告',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'ハイフンを全角ダッシュ (--) に変換',
+  'opt.expandShorthand.label': '略記範囲を展開 (例: 112-8 → 112--118)',
+  'opt.fixReversed.label': '逆順範囲 (開始 > 終了) を警告しつつ元の順序を維持',
+  'opt.handleMultiRanges.label': 'カンマ区切りの複数範囲を処理',
+  'opt.preserveArticleNumbers.label': '論文番号 / eLocator を保持 (例: e12345, 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': '著者数',
+  'opt.creditOutputFormat.label': '出力形式',
+  'opt.creditOutputFormat.statement': 'CRediT 声明 (テキスト)',
+  'opt.creditOutputFormat.table': '貢献テーブル (TSV)',
+  'opt.creditOutputFormat.json': '構造化 JSON',
+  'opt.creditOutputFormat.all': 'すべての形式',
+  'opt.creditAuthorsJson.label': '著者データ (JSON 配列、任意)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': '出力スタイル',
+  'opt.outputStyle.standard': '標準 (Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': '所属ごとにグループ化',
+  'opt.outputStyle.numbered': '番号付きリスト (1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'LaTeX \\author/\\affil 形式',
+  'opt.outputStyle.apa': 'APA 形式 (Name, I.^1, Name, I.^2)',
+  'opt.outputStyle.json': '構造化 JSON',
+  'opt.includeAffiliationNumbers.label': '所属に番号を付与',
+  'opt.includeEmails.label': 'メールアドレスを含める',
+  'opt.includeOrcids.label': 'ORCID を含める',
+  'opt.markEqualContribution.label': '同等貢献をマーク (†)',
+  'opt.markCorresponding.label': '責任著者をマーク (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': '著者名らしきものをマスク',
+  'opt.maskEmails.label': 'メールアドレスをマスク',
+  'opt.maskOrcids.label': 'ORCID をマスク',
+  'opt.maskUrls.label': 'URL をマスク',
+  'opt.maskDois.label': 'DOI をマスク',
+  'opt.maskGrants.label': '助成金/資金番号をマスク',
+  'opt.maskAffiliations.label': '所属機関をマスク',
+  'opt.maskAddresses.label': '住所をマスク',
+  'opt.maskPhones.label': '電話番号をマスク',
+  'opt.removeAcknowledgments.label': '謝辞/資金提供セクションを削除',
+  'opt.customPatterns.label': 'カスタム正規表現パターン (1 行 1 パターン)',
+
   'nav.homeAria': 'Origin ホーム',
   'nav.breadcrumbAria': 'パンくずリスト',
   'onboarding.ariaLabel': 'クイックスタートガイド',
@@ -760,6 +833,12 @@ export const ja: TranslationDict = {
   'sum.citationFormatted': '{count} 件の文献を {style} 形式で整形しました。',
   'sum.referenceSorter': '{kept} 件の文献を並べ替えました（類似候補 {near} 組）。',
   'sum.submissionPack': '{count} 件の出力を submission-pack.zip にまとめました。',
+  'sum.dupFinder': 'ユニーク {unique} 件、重複 {duplicates} 件、キー競合 {conflicts} 件を検出。',
+  'sum.tcbFixed': '{processed} 件中 {changed} 件変更、波括弧警告 {warnings} 件。',
+  'sum.prfFixed': '{entries} 件中 {fixed} 範囲修正（{warnings} 警告）。',
+  'sum.creditGenerated': '{authors} 名の著者に対する CRediT 貢献を生成（{format}）。',
+  'sum.affFormatted': '{authors} 名の著者を {affiliations} 所属で整形（{style}）。',
+  'sum.anonDone': '{patterns} パターンで匿名化完了（総マスク数 {total}）。',
 
   'about.title': 'Origin について',
   'about.p1':
@@ -974,6 +1053,59 @@ export const ja: TranslationDict = {
   'acronym.action.moveDefinition': '定義を初出より前に移動してください。',
   'acronym.action.standardize': 'すべての定義で大文字小文字を統一してください。',
   'acronym.action.checkPlural': '複数形の使用を確認し、単数形との整合性を確保してください。',
+
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== 重複引用検出 ===',
+  'prev.dupEntries': '解析エントリ数: {count}',
+  'prev.dupUnique': 'ユニークエントリ数: {count}',
+  'prev.dupGroups': '重複グループ数: {count}',
+  'prev.dupTotal': '重複総数: {count}',
+  'prev.dupKeyConflicts': 'キー競合:',
+  'prev.dupPageRanges': 'ページ範囲警告:',
+  'prev.dupPreviewHeader': '=== レポートプレビュー ===',
+  'sum.dupFinder': 'ユニーク {unique} 件、重複 {duplicates} 件、キー競合 {conflicts} 件を検出。',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== タイトル大文字小文字・波括弧修正 ===',
+  'prev.tcbProcessed': '処理タイトル数: {count}',
+  'prev.tcbChanged': '変更タイトル数: {count}',
+  'prev.tcbWarnings': '波括弧警告数: {count}',
+  'prev.tcbChangesHeader': '変更内容:',
+  'prev.tcbBraceWarnings': '波括弧警告:',
+  'prev.tcbPreviewHeader': '=== 修正済みプレビュー ===',
+  'sum.tcbFixed': '{processed} 件中 {changed} 件変更、波括弧警告 {warnings} 件。',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== ページ範囲・全角ダッシュ修正 ===',
+  'prev.prfEntries': 'エントリ数: {count}',
+  'prev.prfWithPages': 'ページフィールドあり: {count}',
+  'prev.prfFixed': '修正範囲数: {count}',
+  'prev.prfWarnings': '警告数: {count}',
+  'prev.prfChangesHeader': '変更内容:',
+  'prev.prfWarningsList': '警告:',
+  'prev.prfPreviewHeader': '=== 修正済みプレビュー ===',
+  'sum.prfFixed': '{entries} 件中 {fixed} 範囲修正（{warnings} 警告）。',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== CRediT 著者貢献生成 ===',
+  'prev.creditAuthors': '著者数: {count}',
+  'prev.creditRoles': 'CRediT 役割数: {count}',
+  'sum.creditGenerated': '{authors} 名の著者に対する CRediT 貢献を生成（{format}）。',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== 著者・所属フォーマッタ ===',
+  'prev.affAuthors': '著者数: {count}',
+  'prev.affAffiliations': '所属数: {count}',
+  'sum.affFormatted': '{authors} 名の著者を {affiliations} 所属で整形（{style}）。',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== ダブルブラインド原稿匿名化 ===',
+  'prev.anonOriginal': '元の文字数: {count} 文字',
+  'prev.anonAnonymized': '匿名化後文字数: {count} 文字',
+  'prev.anonPatterns': '有効パターン数: {count}',
+  'prev.anonTotal': 'マスク総数: {count}',
+  'prev.anonPreviewHeader': '=== 匿名化プレビュー ===',
+  'sum.anonDone': '{patterns} パターンで匿名化完了（総マスク数 {total}）。',
 
   'prev.citHeader': '=== {style}（{count} 件の参考文献） ===',
   'prev.refTotal': '参考文献の総数:   {count}',

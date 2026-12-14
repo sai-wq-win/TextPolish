@@ -4,6 +4,7 @@ import { academicFormatterTool } from './academic-formatter';
 import { acronymAuditorTool } from './acronym-auditor';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
+import { authorAffiliationFormatterTool } from './author-affiliation-formatter';
 import { base64Tool } from './base64-tool';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { bibliographyConverterTool } from './bibliography-converter';
@@ -12,7 +13,10 @@ import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
 import { countWordsTool } from './count-words';
 import { coverLetterStudioTool } from './cover-letter-studio';
+import { creditAuthorGeneratorTool } from './credit-author-generator';
 import { csvJsonTool } from './csv-json';
+import { doubleBlindAnonymizerTool } from './double-blind-anonymizer';
+import { duplicateCitationFinderTool } from './duplicate-citation-finder';
 import { extractPagesTool } from './extract-pages';
 import { hashGenTool } from './hash-gen';
 import { imagesToPdfTool } from './images-to-pdf';
@@ -26,6 +30,7 @@ import { loremGenTool } from './lorem-gen';
 import { mdPreviewTool } from './md-preview';
 import { mdPrintTool } from './md-print';
 import { mergePdfsTool } from './merge-pdfs';
+import { pageRangeFixerTool } from './page-range-fixer';
 import { passForgeTool } from './pass-forge';
 import { pdfToTextTool } from './pdf-to-text';
 import { readabilityTool } from './readability';
@@ -43,6 +48,7 @@ import { submissionPackTool } from './submission-pack';
 import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import { timeEpochTool } from './time-epoch';
+import { titleCaseBraceFixerTool } from './title-case-brace-fixer';
 import type { Tool } from './types';
 import { urlParserTool } from './url-parser';
 import { uuidGenTool } from './uuid-gen';
@@ -68,6 +74,9 @@ const toolDefinitions: Tool[] = [
   bibliographyConverterTool,
   citationFormatterTool,
   referenceSorterTool,
+  duplicateCitationFinderTool,
+  titleCaseBraceFixerTool,
+  pageRangeFixerTool,
   submissionPackTool,
   atsAnalyzerTool,
   resumeStudioTool,
@@ -80,6 +89,9 @@ const toolDefinitions: Tool[] = [
   latexTableGeneratorTool,
   latexEscaperTool,
   acronymAuditorTool,
+  creditAuthorGeneratorTool,
+  authorAffiliationFormatterTool,
+  doubleBlindAnonymizerTool,
   passForgeTool,
   hashGenTool,
   uuidGenTool,

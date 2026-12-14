@@ -580,6 +580,78 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'Decoding only—does not verify signatures or establish token authenticity; transient memory only.'
+  },
+  {
+    toolId: 'duplicate-citation-finder',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Detects duplicate BibTeX entries by DOI or normalized title/author/year; reports key conflicts and page range warnings.'
+  },
+  {
+    toolId: 'title-case-brace-fixer',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Applies sentence case, Title Case, or validates brace balance; preserves LaTeX commands and brace-wrapped terms.'
+  },
+  {
+    toolId: 'page-range-fixer',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Normalizes page ranges in BibTeX; converts hyphens to en-dashes, expands shorthand, flags reversed ranges.'
+  },
+  {
+    toolId: 'credit-author-generator',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'sync',
+    reversible: true,
+    limitations: 'Generates CRediT author contribution tables (TSV), statements (text), or JSON; bounded to 20 authors and 14 CRediT roles.'
+  },
+  {
+    toolId: 'author-affiliation-formatter',
+    supportedInputs: ['.txt', '.md', '.json'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Formats author lists with affiliations, emails, ORCIDs, and contribution markers; supports Standard, Grouped, Numbered, LaTeX, APA, and JSON output styles.'
+  },
+  {
+    toolId: 'double-blind-anonymizer',
+    supportedInputs: ['.txt', '.md', '.tex'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Pattern-based anonymization only; cannot detect contextual identifiers like self-citations or unique methodology descriptions. Always manually review output.'
   }
 ];
 

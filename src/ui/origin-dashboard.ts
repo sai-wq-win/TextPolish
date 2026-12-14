@@ -89,6 +89,9 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('latex-escaper', 'writing', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
   REAL('acronym-auditor', 'writing', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
   REAL('lorem-gen', 'writing', 'none>text', ['lorem', 'placeholder', 'dummy', 'copy']),
+  REAL('credit-author-generator', 'writing', 'none>credittable', ['credit', 'authors', 'contributions', 'taxonomy']),
+  REAL('author-affiliation-formatter', 'writing', 'text>authors', ['authors', 'affiliations', 'orcid', 'latex', 'apa']),
+  REAL('double-blind-anonymizer', 'writing', 'text>masked', ['anonymize', 'blind', 'review', 'mask', 'pii']),
   // Writing — Batch 2 tools
   REAL('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake', 'uppercase', 'lowercase', 'title']),
   REAL('md-preview', 'writing', 'md>html', ['markdown', 'md', 'preview', 'write']),
@@ -106,6 +109,9 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('regex-lab', 'data', 'text>matches', ['regex', 'pattern', 'match', 'groups']),
   REAL('jwt-decode', 'data', 'jwt>json', ['jwt', 'token', 'claims']),
   REAL('time-epoch', 'data', 'unix<>iso', ['timestamp', 'unix', 'iso', 'epoch', 'utc']),
+  REAL('duplicate-citation-finder', 'data', 'bib txt>audit', ['bib', 'citations', 'duplicates', 'keys']),
+  REAL('title-case-brace-fixer', 'data', 'bib>bib', ['bib', 'titlecase', 'braces', 'latex']),
+  REAL('page-range-fixer', 'data', 'bib>bib', ['bib', 'pages', 'ranges', 'endash']),
   // Design — WIP demo entries
   WIP('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
   WIP('gradient-lab', 'design', 'none>css', ['css', 'gradient']),

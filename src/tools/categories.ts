@@ -37,8 +37,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.researchCitations.desc',
     label: 'Research & Citations',
     shortLabel: 'Research & Citations',
-    description: 'BibTeX cleanup, reference formatting in five styles, list sorting, and format conversion.',
-    toolIds: ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter']
+    description: 'BibTeX cleanup, reference formatting in five styles, list sorting, format conversion, duplicate detection, and title/page-range fixing.',
+    toolIds: ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter', 'duplicate-citation-finder', 'title-case-brace-fixer', 'page-range-fixer']
   },
   {
     id: 'documents-pdfs',
@@ -107,8 +107,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.latexManuscript.desc',
     label: 'LaTeX & Manuscript',
     shortLabel: 'LaTeX & Manuscript',
-    description: 'LaTeX table generation, text escaping, and acronym auditing for manuscripts.',
-    toolIds: ['latex-table-generator', 'latex-escaper', 'acronym-auditor']
+    description: 'LaTeX table generation, text escaping, acronym auditing, CRediT author contributions, author affiliations, and double-blind anonymization.',
+    toolIds: ['latex-table-generator', 'latex-escaper', 'acronym-auditor', 'credit-author-generator', 'author-affiliation-formatter', 'double-blind-anonymizer']
   }
 ];
 
@@ -131,6 +131,9 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'bibliography-converter': ['BIB', 'RIS', 'JSON'],
   'citation-formatter': ['BIB', 'TXT', 'MD', 'Paste'],
   'reference-sorter': ['TXT', 'MD', 'DOCX', 'BIB'],
+  'duplicate-citation-finder': ['BIB', 'TXT', 'MD'],
+  'title-case-brace-fixer': ['BIB', 'TXT', 'MD'],
+  'page-range-fixer': ['BIB', 'TXT', 'MD'],
   'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX'],
   'ats-analyzer': ['PDF', 'DOCX', 'MD', 'TXT'],
   'resume-studio': ['PDF', 'DOCX', 'MD'],
@@ -143,6 +146,9 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'latex-table-generator': ['CSV', 'TSV', 'MD', 'TXT'],
   'latex-escaper': ['TXT', 'MD', 'TEX'],
   'acronym-auditor': ['TXT', 'MD', 'DOCX'],
+  'credit-author-generator': ['Local', 'JSON', 'TXT'],
+  'author-affiliation-formatter': ['TXT', 'MD', 'JSON'],
+  'double-blind-anonymizer': ['TXT', 'MD', 'TEX'],
   'pass-forge': ['Local'],
   'hash-gen': ['Text', 'File'],
   'uuid-gen': ['Local'],
