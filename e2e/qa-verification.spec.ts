@@ -315,13 +315,13 @@ test('returning tab picks up a new build when sw.js cache name changes', async (
     await expect
       .poll(
         () =>
-          page.evaluate(async () => {
+          page.evaluate(async bp => {
             const meta = await caches.open('textpolish-meta');
-            const res = await meta.match('/.textpolish-current');
+            const res = await meta.match(`${bp}.textpolish-current`);
             if (!res) return null;
             const data = await res.json();
             return data?.logicalName ?? null;
-          }),
+          }, basePath),
         { timeout: 15_000 }
       )
       .toBe('textpolish-0000newbuild');
