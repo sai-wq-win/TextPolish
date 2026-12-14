@@ -1063,7 +1063,6 @@ export const ja: TranslationDict = {
   'prev.dupKeyConflicts': 'キー競合:',
   'prev.dupPageRanges': 'ページ範囲警告:',
   'prev.dupPreviewHeader': '=== レポートプレビュー ===',
-  'sum.dupFinder': 'ユニーク {unique} 件、重複 {duplicates} 件、キー競合 {conflicts} 件を検出。',
 
   // Title Case & Brace Fixer messages
   'prev.tcbHeader': '=== タイトル大文字小文字・波括弧修正 ===',
@@ -1073,7 +1072,6 @@ export const ja: TranslationDict = {
   'prev.tcbChangesHeader': '変更内容:',
   'prev.tcbBraceWarnings': '波括弧警告:',
   'prev.tcbPreviewHeader': '=== 修正済みプレビュー ===',
-  'sum.tcbFixed': '{processed} 件中 {changed} 件変更、波括弧警告 {warnings} 件。',
 
   // Page Range & En-Dash Fixer messages
   'prev.prfHeader': '=== ページ範囲・全角ダッシュ修正 ===',
@@ -1084,19 +1082,16 @@ export const ja: TranslationDict = {
   'prev.prfChangesHeader': '変更内容:',
   'prev.prfWarningsList': '警告:',
   'prev.prfPreviewHeader': '=== 修正済みプレビュー ===',
-  'sum.prfFixed': '{entries} 件中 {fixed} 範囲修正（{warnings} 警告）。',
 
   // CRediT Author Contribution Generator messages
   'prev.creditHeader': '=== CRediT 著者貢献生成 ===',
   'prev.creditAuthors': '著者数: {count}',
   'prev.creditRoles': 'CRediT 役割数: {count}',
-  'sum.creditGenerated': '{authors} 名の著者に対する CRediT 貢献を生成（{format}）。',
 
   // Author & Affiliation Formatter messages
   'prev.affHeader': '=== 著者・所属フォーマッタ ===',
   'prev.affAuthors': '著者数: {count}',
   'prev.affAffiliations': '所属数: {count}',
-  'sum.affFormatted': '{authors} 名の著者を {affiliations} 所属で整形（{style}）。',
 
   // Double-Blind Manuscript Anonymizer messages
   'prev.anonHeader': '=== ダブルブラインド原稿匿名化 ===',
@@ -1105,7 +1100,6 @@ export const ja: TranslationDict = {
   'prev.anonPatterns': '有効パターン数: {count}',
   'prev.anonTotal': 'マスク総数: {count}',
   'prev.anonPreviewHeader': '=== 匿名化プレビュー ===',
-  'sum.anonDone': '{patterns} パターンで匿名化完了（総マスク数 {total}）。',
 
   'prev.citHeader': '=== {style}（{count} 件の参考文献） ===',
   'prev.refTotal': '参考文献の総数:   {count}',

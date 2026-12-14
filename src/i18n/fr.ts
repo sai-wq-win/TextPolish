@@ -1060,7 +1060,6 @@ export const fr: TranslationDict = {
   'prev.dupKeyConflicts': 'Conflits de clés :',
   'prev.dupPageRanges': 'Avertissements plages pages :',
   'prev.dupPreviewHeader': '=== APERÇU DU RAPPORT ===',
-  'sum.dupFinder': 'Trouvé {unique} entrées uniques, {duplicates} doublons, {conflicts} conflits de clés.',
 
   // Title Case & Brace Fixer messages
   'prev.tcbHeader': '=== CORRECTEUR DE CASSE ET ACCOLADES ===',
@@ -1070,7 +1069,6 @@ export const fr: TranslationDict = {
   'prev.tcbChangesHeader': 'Changements :',
   'prev.tcbBraceWarnings': 'Avertissements d\'accolades :',
   'prev.tcbPreviewHeader': '=== APERÇU CORRIGÉ ===',
-  'sum.tcbFixed': '{processed} titres traités, {changed} modifiés, {warnings} avertissements d\'accolades.',
 
   // Page Range & En-Dash Fixer messages
   'prev.prfHeader': '=== CORRECTEUR DE PLAGES ET TIRETS LONGS ===',
@@ -1081,19 +1079,16 @@ export const fr: TranslationDict = {
   'prev.prfChangesHeader': 'Changements :',
   'prev.prfWarningsList': 'Avertissements :',
   'prev.prfPreviewHeader': '=== APERÇU CORRIGÉ ===',
-  'sum.prfFixed': '{fixed} plages de pages corrigées dans {entries} entrées ({warnings} avertissements).',
 
   // CRediT Author Contribution Generator messages
   'prev.creditHeader': '=== GÉNÉRATEUR DE CONTRIBUTIONS CRediT ===',
   'prev.creditAuthors': 'Auteurs : {count}',
   'prev.creditRoles': 'Rôles CRediT disponibles : {count}',
-  'sum.creditGenerated': 'Contributions CRediT générées pour {authors} auteur(s) ({format}).',
 
   // Author & Affiliation Formatter messages
   'prev.affHeader': '=== FORMATEUR D\'AUTEURS ET AFFILIATIONS ===',
   'prev.affAuthors': 'Auteurs : {count}',
   'prev.affAffiliations': 'Affiliations : {count}',
-  'sum.affFormatted': '{authors} auteur(s) formaté(s) avec {affiliations} affiliation(s) ({style}).',
 
   // Double-Blind Manuscript Anonymizer messages
   'prev.anonHeader': '=== ANONYMISEUR MANUSCRIT RÉVISION AVEUGLE ===',
@@ -1102,7 +1097,6 @@ export const fr: TranslationDict = {
   'prev.anonPatterns': 'Motifs actifs : {count}',
   'prev.anonTotal': 'Total correspondances masquées : {count}',
   'prev.anonPreviewHeader': '=== APERÇU ANONYMISÉ ===',
-  'sum.anonDone': 'Manuscrit anonymisé avec {patterns} motifs ({total} correspondances masquées).',
 
   'prev.citHeader': '=== {style} ({count} référence(s)) ===',
   'prev.refTotal': 'Total références :          {count}',

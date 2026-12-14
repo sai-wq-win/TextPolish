@@ -1058,17 +1058,15 @@ export const ar: TranslationDict = {
   'prev.dupKeyConflicts': 'تعارضات المفاتيح:',
   'prev.dupPageRanges': 'تحذيرات نطاقات الصفحات:',
   'prev.dupPreviewHeader': '=== معاينة التقرير ===',
-  'sum.dupFinder': 'تم العثور على {unique} إدخال فريد، {duplicates} تكرار، {conflicts} تعارض مفاتيح.',
 
   // Title Case & Brace Fixer messages
   'prev.tcbHeader': '=== مصحح حالة العنوان والأقواس ===',
   'prev.tcbProcessed': 'العناوين المعالجة: {count}',
   'prev.tcbChanged': 'العناوين المعدلة: {count}',
-  'prev.tcbWarnings': 'تحذيرات الأقواس: {count}',
+  'prev.tcbWarnings': '警告 الأقواس: {count}',
   'prev.tcbChangesHeader': 'التغييرات:',
   'prev.tcbBraceWarnings': 'تحذيرات الأقواس:',
   'prev.tcbPreviewHeader': '=== معاينة المصحح ===',
-  'sum.tcbFixed': 'تمت معالجة {processed} عنوان، تعديل {changed}، تحذيرات أقواس {warnings}.',
 
   // Page Range & En-Dash Fixer messages
   'prev.prfHeader': '=== مصحح نطاقات الصفحات والشرطة الطويلة ===',
@@ -1079,19 +1077,16 @@ export const ar: TranslationDict = {
   'prev.prfChangesHeader': 'التغييرات:',
   'prev.prfWarningsList': 'التحذيرات:',
   'prev.prfPreviewHeader': '=== معاينة المصحح ===',
-  'sum.prfFixed': 'تم إصلاح {fixed} نطاق صفحات في {entries} إدخال ({warnings} تحذيرات).',
 
   // CRediT Author Contribution Generator messages
   'prev.creditHeader': '=== منشئ إسهامات CRediT ===',
   'prev.creditAuthors': 'المؤلفون: {count}',
   'prev.creditRoles': 'أدوار CRediT المتاحة: {count}',
-  'sum.creditGenerated': 'تم إنشاء إسهامات CRediT لـ {authors} مؤلف ({format}).',
 
   // Author & Affiliation Formatter messages
   'prev.affHeader': '=== منسق المؤلفين والانتماءات ===',
   'prev.affAuthors': 'المؤلفون: {count}',
   'prev.affAffiliations': 'الانتماءات: {count}',
-  'sum.affFormatted': 'تم تنسيق {authors} مؤلف مع {affiliations} انتماء ({style}).',
 
   // Double-Blind Manuscript Anonymizer messages
   'prev.anonHeader': '=== مجهول مخطوطات المراجعة المزدوجة ===',
@@ -1100,7 +1095,6 @@ export const ar: TranslationDict = {
   'prev.anonPatterns': 'الأنماط النشطة: {count}',
   'prev.anonTotal': 'إجمالي التطابقات المخفية: {count}',
   'prev.anonPreviewHeader': '=== معاينة مجهولة ===',
-  'sum.anonDone': 'تم تجيهل المخطوطة باستخدام {patterns} نمط ({total} تطابق مخفي).',
 
   'prev.citHeader': '=== {style} ({count} مرجعاً) ===',
   'prev.refTotal': 'إجمالي المراجع:         {count}',

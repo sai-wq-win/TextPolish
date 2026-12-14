@@ -53,4 +53,10 @@
   <url><loc>https://sai-wq-win.github.io/TextPolish/tools/url-parser/</loc></url>
   <url><loc>https://sai-wq-win.github.io/TextPolish/tools/regex-lab/</loc></url>
   <url><loc>https://sai-wq-win.github.io/TextPolish/tools/jwt-decode/</loc></url>
+  <url><loc>https://sai-wq-win.github.io/TextPolish/tools/duplicate-citation-finder/</loc></url>
+  <url><loc>https://sai-wq-win.github.io/TextPolish/tools/title-case-brace-fixer/</loc></url>
+  <url><loc>https://sai-wq-win.github.io/TextPolish/tools/page-range-fixer/</loc></url>
+  <url><loc>https://sai-wq-win.github.io/TextPolish/tools/credit-author-generator/</loc></url>
+  <url><loc>https://sai-wq-win.github.io/TextPolish/tools/author-affiliation-formatter/</loc></url>
+  <url><loc>https://sai-wq-win.github.io/TextPolish/tools/double-blind-anonymizer/</loc></url>
 </urlset>

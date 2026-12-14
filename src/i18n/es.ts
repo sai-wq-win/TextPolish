@@ -1060,7 +1060,6 @@ export const es: TranslationDict = {
   'prev.dupKeyConflicts': 'Conflictos de claves:',
   'prev.dupPageRanges': 'Advertencias de rangos de páginas:',
   'prev.dupPreviewHeader': '=== VISTA PREVIA DEL INFORME ===',
-  'sum.dupFinder': 'Encontradas {unique} entradas únicas, {duplicates} duplicados, {conflicts} conflictos de claves.',
 
   // Title Case & Brace Fixer messages
   'prev.tcbHeader': '=== CORRECTOR DE MAYÚSCULAS Y LLAVES EN TÍTULOS ===',
@@ -1070,7 +1069,6 @@ export const es: TranslationDict = {
   'prev.tcbChangesHeader': 'Cambios:',
   'prev.tcbBraceWarnings': 'Advertencias de llaves:',
   'prev.tcbPreviewHeader': '=== VISTA PREVIA CORREGIDA ===',
-  'sum.tcbFixed': 'Procesados {processed} títulos, modificados {changed}, advertencias de llaves {warnings}.',
 
   // Page Range & En-Dash Fixer messages
   'prev.prfHeader': '=== CORRECTOR DE RANGOS DE PÁGINAS Y GUION LARGO ===',
@@ -1081,19 +1079,16 @@ export const es: TranslationDict = {
   'prev.prfChangesHeader': 'Cambios:',
   'prev.prfWarningsList': 'Advertencias:',
   'prev.prfPreviewHeader': '=== VISTA PREVIA CORREGIDA ===',
-  'sum.prfFixed': '{fixed} rangos de páginas corregidos en {entries} entradas ({warnings} advertencias).',
 
   // CRediT Author Contribution Generator messages
   'prev.creditHeader': '=== GENERADOR DE CONTRIBUCIONES CRediT ===',
   'prev.creditAuthors': 'Autores: {count}',
   'prev.creditRoles': 'Roles CRediT disponibles: {count}',
-  'sum.creditGenerated': 'Contribuciones CRediT generadas para {authors} autores ({format}).',
 
   // Author & Affiliation Formatter messages
   'prev.affHeader': '=== FORMATEADOR DE AUTORES Y AFILIACIONES ===',
   'prev.affAuthors': 'Autores: {count}',
   'prev.affAffiliations': 'Afiliaciones: {count}',
-  'sum.affFormatted': '{authors} autores formateados con {affiliations} afiliaciones ({style}).',
 
   // Double-Blind Manuscript Anonymizer messages
   'prev.anonHeader': '=== ANONIMIZADOR DE MANUSCRITOS PARA REVISIÓN CIEGA ===',
@@ -1102,7 +1097,6 @@ export const es: TranslationDict = {
   'prev.anonPatterns': 'Patrones activos: {count}',
   'prev.anonTotal': 'Total de coincidencias enmascaradas: {count}',
   'prev.anonPreviewHeader': '=== VISTA PREVIA ANONIMIZADA ===',
-  'sum.anonDone': 'Manuscrito anonimizado con {patterns} patrones ({total} coincidencias enmascaradas).',
 
   'prev.citHeader': '=== {style} ({count} referencia(s)) ===',
   'prev.refTotal': 'Total de referencias:       {count}',

@@ -1063,7 +1063,6 @@ export const ko: TranslationDict = {
   'prev.dupKeyConflicts': '키 충돌:',
   'prev.dupPageRanges': '페이지 범위 경고:',
   'prev.dupPreviewHeader': '=== 리포트 미리보기 ===',
-  'sum.dupFinder': '고유 {unique}개, 중복 {duplicates}개, 키 충돌 {conflicts}개 발견.',
 
   // Title Case & Brace Fixer messages
   'prev.tcbHeader': '=== 제목 대소문자·중괄호 수정기 ===',
@@ -1073,7 +1072,6 @@ export const ko: TranslationDict = {
   'prev.tcbChangesHeader': '변경 사항:',
   'prev.tcbBraceWarnings': '中括弧 경고:',
   'prev.tcbPreviewHeader': '=== 수정본 미리보기 ===',
-  'sum.tcbFixed': '{processed}개 중 {changed}개 변경, 중괄호 경고 {warnings}개.',
 
   // Page Range & En-Dash Fixer messages
   'prev.prfHeader': '=== 페이지 범위·긴 대시 수정기 ===',
@@ -1084,19 +1082,16 @@ export const ko: TranslationDict = {
   'prev.prfChangesHeader': '변경 사항:',
   'prev.prfWarningsList': '경고:',
   'prev.prfPreviewHeader': '=== 수정본 미리보기 ===',
-  'sum.prfFixed': '{entries}개 항목 중 {fixed}개 범위 수정({warnings}개 경고).',
 
   // CRediT Author Contribution Generator messages
   'prev.creditHeader': '=== CRediT 저자 기여도 생성기 ===',
   'prev.creditAuthors': '저자 수: {count}',
   'prev.creditRoles': 'CRediT 역할 수: {count}',
-  'sum.creditGenerated': '{authors}명 저자에 대한 CRediT 기여도 생성({format}).',
 
   // Author & Affiliation Formatter messages
   'prev.affHeader': '=== 저자·소속 포맷터 ===',
   'prev.affAuthors': '저자 수: {count}',
   'prev.affAffiliations': '소속 수: {count}',
-  'sum.affFormatted': '{authors}명 저자, {affiliations}개 소속으로 포맷 완료({style}).',
 
   // Double-Blind Manuscript Anonymizer messages
   'prev.anonHeader': '=== 이중 맹검 원고 익명화기 ===',
@@ -1105,7 +1100,6 @@ export const ko: TranslationDict = {
   'prev.anonPatterns': '활성 패턴: {count}',
   'prev.anonTotal': '총 마스킹 수: {count}',
   'prev.anonPreviewHeader': '=== 익명화 미리보기 ===',
-  'sum.anonDone': '{patterns}개 패턴으로 익명화 완료(총 {total}개 마스킹).',
 
   'prev.citHeader': '=== {style} (참고문헌 {count}건) ===',
   'prev.refTotal': '전체 참고문헌:  {count}',

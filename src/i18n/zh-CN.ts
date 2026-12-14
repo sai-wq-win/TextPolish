@@ -1058,7 +1058,6 @@ export const zhCN: TranslationDict = {
   'prev.dupKeyConflicts': '键冲突：',
   'prev.dupPageRanges': '页码范围警告：',
   'prev.dupPreviewHeader': '=== 报告预览 ===',
-  'sum.dupFinder': '找到 {unique} 个唯一条目，{duplicates} 个重复，{conflicts} 个键冲突。',
 
   // Title Case & Brace Fixer messages
   'prev.tcbHeader': '=== 标题大小写与大括号修正 ===',
@@ -1068,7 +1067,6 @@ export const zhCN: TranslationDict = {
   'prev.tcbChangesHeader': '变更详情：',
   'prev.tcbBraceWarnings': '大括号警告：',
   'prev.tcbPreviewHeader': '=== 修正预览 ===',
-  'sum.tcbFixed': '处理 {processed} 个标题，修改 {changed} 个，大括号警告 {warnings} 个。',
 
   // Page Range & En-Dash Fixer messages
   'prev.prfHeader': '=== 页码范围与破折号修正 ===',
@@ -1079,19 +1077,16 @@ export const zhCN: TranslationDict = {
   'prev.prfChangesHeader': '变更详情：',
   'prev.prfWarningsList': '警告：',
   'prev.prfPreviewHeader': '=== 修正预览 ===',
-  'sum.prfFixed': '在 {entries} 个条目中修正 {fixed} 个页码范围（{warnings} 个警告）。',
 
   // CRediT Author Contribution Generator messages
   'prev.creditHeader': '=== CRediT 作者贡献生成器 ===',
   'prev.creditAuthors': '作者数：{count}',
   'prev.creditRoles': 'CRediT 角色数：{count}',
-  'sum.creditGenerated': '为 {authors} 位作者生成 CRediT 贡献（{format}）。',
 
   // Author & Affiliation Formatter messages
   'prev.affHeader': '=== 作者与单位格式化 ===',
   'prev.affAuthors': '作者数：{count}',
   'prev.affAffiliations': '单位数：{count}',
-  'sum.affFormatted': '已格式化 {authors} 位作者和 {affiliations} 个单位（{style}）。',
 
   // Double-Blind Manuscript Anonymizer messages
   'prev.anonHeader': '=== 双盲手稿匿名化 ===',
@@ -1100,7 +1095,6 @@ export const zhCN: TranslationDict = {
   'prev.anonPatterns': '活动模式数：{count}',
   'prev.anonTotal': '遮蔽总数：{count}',
   'prev.anonPreviewHeader': '=== 匿名化预览 ===',
-  'sum.anonDone': '使用 {patterns} 个模式完成匿名化（共遮蔽 {total} 处）。',
 
   'prev.citHeader': '=== {style}（{count} 条参考文献） ===',
   'prev.refTotal': '文献总数：      {count}',
