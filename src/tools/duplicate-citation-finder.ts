@@ -101,10 +101,10 @@ export const duplicateCitationFinderTool: Tool = {
       throw new Error('Operation cancelled');
     }
 
-    const checkByDoi = Boolean(options.values.checkByDoi);
-    const checkByTitleAuthorYear = Boolean(options.values.checkByTitleAuthorYear);
-    const checkKeyConflicts = Boolean(options.values.checkKeyConflicts);
-    const includePageRangeWarnings = Boolean(options.values.includePageRangeWarnings);
+    const checkByDoi = options.values.checkByDoi !== false;
+    const checkByTitleAuthorYear = options.values.checkByTitleAuthorYear !== false;
+    const checkKeyConflicts = options.values.checkKeyConflicts !== false;
+    const includePageRangeWarnings = options.values.includePageRangeWarnings !== false;
     const textInput = String(options.values.textInput ?? '');
 
     const rawParts: string[] = [];

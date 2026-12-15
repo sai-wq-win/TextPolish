@@ -295,6 +295,12 @@ export const titleCaseBraceFixerTool: Tool = {
       defaultValue: true
     },
     {
+      type: 'checkbox',
+      key: 'transformJournal',
+      label: 'Also transform journal/booktitle fields (default: only title)',
+      defaultValue: false
+    },
+    {
       type: 'select',
       key: 'caseMode',
       label: 'Title case mode',
@@ -333,11 +339,12 @@ export const titleCaseBraceFixerTool: Tool = {
       throw new Error('Operation cancelled');
     }
 
-    const protectBraces = Boolean(options.values.protectBraces);
-    const protectLatexCommands = Boolean(options.values.protectLatexCommands);
+    const protectBraces = options.values.protectBraces !== false;
+    const protectLatexCommands = options.values.protectLatexCommands !== false;
+    const transformJournal = options.values.transformJournal === true;
     const caseMode = String(options.values.caseMode ?? 'sentence');
-    const fixUnbalancedBraces = Boolean(options.values.fixUnbalancedBraces);
-    const reportChanges = Boolean(options.values.reportChanges);
+    const fixUnbalancedBraces = options.values.fixUnbalancedBraces === true;
+    const reportChanges = options.values.reportChanges !== false;
     const textInput = String(options.values.textInput ?? '');
 
     const rawParts: string[] = [];
@@ -369,7 +376,8 @@ export const titleCaseBraceFixerTool: Tool = {
       if (options.signal?.aborted) throw new Error('Operation cancelled');
       
       let modifiedEntry = entry;
-      const fieldsToCheck = ['title', 'booktitle', 'journal'];
+      // Only transform title by default; journal/booktitle only if transformJournal is enabled
+      const fieldsToCheck = ['title', ...(transformJournal ? ['booktitle', 'journal'] : [])];
 
       for (const fieldName of fieldsToCheck) {
         if (options.signal?.aborted) throw new Error('Operation cancelled');
@@ -412,8 +420,15 @@ export const titleCaseBraceFixerTool: Tool = {
         }
 
         if (newValue !== originalValue) {
-          modifiedEntry = { ...modifiedEntry, fields: new Map(modifiedEntry.fields) };
+          modifiedEntry = { 
+            ...modifiedEntry, 
+            fields: new Map(modifiedEntry.fields),
+            expressions: modifiedEntry.expressions ? new Map(modifiedEntry.expressions) : undefined
+          };
           modifiedEntry.fields.set(fieldName, newValue);
+          if (modifiedEntry.expressions) {
+            modifiedEntry.expressions.delete(fieldName);
+          }
         }
       }
       return modifiedEntry;

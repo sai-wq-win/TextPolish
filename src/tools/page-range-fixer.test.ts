@@ -37,10 +37,16 @@ describe('Page Range & En-Dash Fixer', () => {
       expect(result.copyableItems![1]).toContain('112-118');
     });
 
-    it('expands shorthand ranges (112-8 -> 112–118)', async () => {
+    it('expands shorthand ranges (112-8 -> 112–118) with hyphenToEndash=true', async () => {
       const input = makeEntry('pages = {112-8}');
       const result = await runTool({ textInput: input, expandShorthand: true });
       expect(result.copyableItems![1]).toContain(`112${EN_DASH}118`);
+    });
+
+    it('expands shorthand ranges (112-8 -> 112-118) with hyphenToEndash=false', async () => {
+      const input = makeEntry('pages = {112-8}');
+      const result = await runTool({ textInput: input, expandShorthand: true, hyphenToEndash: false });
+      expect(result.copyableItems![1]).toContain('112-118');
     });
 
     it('expands shorthand ranges (112-18 -> 112–118)', async () => {
@@ -108,6 +114,43 @@ describe('Page Range & En-Dash Fixer', () => {
       const input = makeEntry('pages = {112-118, 200–205}');
       const result = await runTool({ textInput: input, hyphenToEndash: true });
       expect(result.copyableItems![1]).toContain(`112${EN_DASH}118, 200–205`);
+    });
+  });
+
+  describe('hyphenToEndash: false with shorthand expansion', () => {
+    it('expands shorthand but preserves hyphens when hyphenToEndash=false', async () => {
+      const input = makeEntry('pages = {112-8}');
+      const result = await runTool({ textInput: input, expandShorthand: true, hyphenToEndash: false });
+      expect(result.copyableItems![1]).toContain('112-118');
+      expect(result.copyableItems![1]).not.toContain(EN_DASH);
+    });
+
+    it('expands shorthand (112-18) but preserves hyphens when hyphenToEndash=false', async () => {
+      const input = makeEntry('pages = {112-18}');
+      const result = await runTool({ textInput: input, expandShorthand: true, hyphenToEndash: false });
+      expect(result.copyableItems![1]).toContain('112-118');
+      expect(result.copyableItems![1]).not.toContain(EN_DASH);
+    });
+
+    it('handles reversed ranges with hyphenToEndash=false', async () => {
+      const input = makeEntry('pages = {118-112}');
+      const result = await runTool({ textInput: input, fixReversed: true, hyphenToEndash: false });
+      expect(result.copyableItems![1]).toContain('118-112');
+      expect(result.copyableItems![1]).not.toContain(EN_DASH);
+      expect(result.copyableItems![0]).toContain('Reversed page range');
+    });
+
+    it('handles multiple ranges with hyphenToEndash=false', async () => {
+      const input = makeEntry('pages = {1-5, 8, 10-12}');
+      const result = await runTool({ textInput: input, handleMultiRanges: true, hyphenToEndash: false });
+      expect(result.copyableItems![1]).toContain('1-5, 8, 10-12');
+      expect(result.copyableItems![1]).not.toContain(EN_DASH);
+    });
+
+    it('preserves article numbers with hyphenToEndash=false', async () => {
+      const input = makeEntry('pages = {e12345}');
+      const result = await runTool({ textInput: input, preserveArticleNumbers: true, hyphenToEndash: false });
+      expect(result.copyableItems![1]).toContain('e12345');
     });
   });
 

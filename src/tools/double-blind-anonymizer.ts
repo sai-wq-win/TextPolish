@@ -7,7 +7,6 @@ interface AnonymizationRule {
   replacement: string;
   description: string;
   maxMatchLength?: number;
-  // Context filter function
   contextFilter?: (match: string, index: number, fullText: string) => boolean;
 }
 
@@ -18,8 +17,8 @@ const ACKNOWLEDGMENT_HEADINGS = [
   'funding',
   'funding information',
   'financial support',
-  'grant support',
-  'support'
+  'grant support'
+  // 'support' removed - too generic, causes over-redaction
 ];
 
 // Technical terms that should not be masked
@@ -53,12 +52,13 @@ const DEFAULT_RULES: AnonymizationRule[] = [
   { pattern: /\bhttps?:\/\/[^\s]{0,200}/g, replacement: '[URL]', description: 'URLs', maxMatchLength: 250 },
   // DOIs
   { pattern: /\b10\.\d{4,9}\/[-._;()/:A-Z0-9]{0,100}\b/gi, replacement: '[DOI]', description: 'DOIs', maxMatchLength: 150 },
-  // Grant numbers (common patterns)
-  { pattern: /\b(?:Grant|Award|Contract|Funding)[:\s#]*([A-Z0-9\-\/]{1,50})/gi, replacement: '[GRANT]', description: 'Grant numbers', maxMatchLength: 80 },
+  // Grant numbers (common patterns) - require explicit grant/award/contract number after keyword
+  { pattern: /\b(?:Grant|Award|Contract)[:\s#]*([A-Z0-9\-\/]{1,50})/gi, replacement: '[GRANT]', description: 'Grant numbers', maxMatchLength: 80 },
   // Institutional affiliations (lines starting with university/institute/department) - only at line start
   { pattern: /^(?:University|Institute|Department|School|College|Laboratory|Lab|Center|Centre|Hospital|Clinic|Foundation|Academy|Corporation|Inc\.|LLC|Ltd\.|Co\.)[^\n]{0,200}/gmi, replacement: '[AFFILIATION]', description: 'Institutional affiliations', maxMatchLength: 250 },
   // Addresses (street, city, state, zip patterns) - run BEFORE author names to prevent "Main St" being masked as name
-  { pattern: /\b\d+\s+[A-Za-z\s]{1,50}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Way|Circle|Cir)\b[^\n]{0,100}/gi, replacement: '[ADDRESS]', description: 'Street addresses', maxMatchLength: 200 },
+  // Match lines that look like addresses: start with number, have street name with letters, end with street suffix
+  { pattern: /^\d+\s+[A-Za-z][A-Za-z\s]*(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Way|Circle|Cir)\b.*$/gmi, replacement: '[ADDRESS]', description: 'Street addresses', maxMatchLength: 200 },
   // Phone numbers
   { pattern: /\b(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g, replacement: '[PHONE]', description: 'Phone numbers', maxMatchLength: 20 },
   // LaTeX \author command
@@ -145,28 +145,37 @@ function shouldPreserveAsAuthorName(match: string): boolean {
 }
 
 function removeAcknowledgmentSections(text: string): { text: string; count: number } {
-  let result = text;
-  let count = 0;
+  // Collect all matches first with their positions
+  const matches: Array<{ start: number; end: number; heading: string }> = [];
   
-  // Find acknowledgment/funding sections by heading
   for (const heading of ACKNOWLEDGMENT_HEADINGS) {
-    // Match heading followed by content until next major section or end
     const headingRegex = new RegExp(
       `(^|\\n)\\s*${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:\n]([\\s\\S]*?)(?=\\n\\s*(?:References|Bibliography|Abstract|Introduction|Methods|Results|Discussion|Conclusion|Appendix|Supplementary|$))`,
       'gi'
     );
-    const matches = [...result.matchAll(headingRegex)];
-    if (matches.length > 0) {
-      // Replace from heading to end of section
-      for (const match of matches) {
-        const start = match.index!;
-        const end = start + match[0].length;
-        const before = result.slice(0, start);
-        const after = result.slice(end);
-        result = before + '\n[ACKNOWLEDGMENTS REMOVED]\n' + after;
-        count++;
+    let match;
+    while ((match = headingRegex.exec(text)) !== null) {
+      const start = match.index!;
+      const end = start + match[0].length;
+      matches.push({ start, end, heading });
+      // Prevent infinite loop on zero-width matches
+      if (match.index === headingRegex.lastIndex) {
+        headingRegex.lastIndex++;
       }
     }
+  }
+  
+  // Sort matches by start position (descending) so we can replace from end to start
+  matches.sort((a, b) => b.start - a.start);
+  
+  let result = text;
+  let count = 0;
+  
+  for (const match of matches) {
+    const before = result.slice(0, match.start);
+    const after = result.slice(match.end);
+    result = before + '\n[ACKNOWLEDGMENTS REMOVED]\n' + after;
+    count++;
   }
   
   return { text: result, count };
@@ -364,16 +373,16 @@ export const doubleBlindAnonymizerTool: Tool = {
       throw new Error('Operation cancelled');
     }
 
-    const maskNames = Boolean(opts.values.maskNames);
-    const maskEmails = Boolean(opts.values.maskEmails);
-    const maskOrcids = Boolean(opts.values.maskOrcids);
-    const maskUrls = Boolean(opts.values.maskUrls);
-    const maskDois = Boolean(opts.values.maskDois);
-    const maskGrants = Boolean(opts.values.maskGrants);
-    const maskAffiliations = Boolean(opts.values.maskAffiliations);
-    const maskAddresses = Boolean(opts.values.maskAddresses);
-    const maskPhones = Boolean(opts.values.maskPhones);
-    const removeAcknowledgments = Boolean(opts.values.removeAcknowledgments);
+    const maskNames = opts.values.maskNames !== false;
+    const maskEmails = opts.values.maskEmails !== false;
+    const maskOrcids = opts.values.maskOrcids !== false;
+    const maskUrls = opts.values.maskUrls !== false;
+    const maskDois = opts.values.maskDois !== false;
+    const maskGrants = opts.values.maskGrants !== false;
+    const maskAffiliations = opts.values.maskAffiliations !== false;
+    const maskAddresses = opts.values.maskAddresses !== false;
+    const maskPhones = opts.values.maskPhones !== false;
+    const removeAcknowledgments = opts.values.removeAcknowledgments !== false;
     const customPatternsText = String(opts.values.customPatterns ?? '');
     const textInput = String(opts.values.textInput ?? '');
 

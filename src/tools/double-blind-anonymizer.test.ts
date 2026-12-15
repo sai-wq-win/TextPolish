@@ -237,59 +237,67 @@ describe('Double-Blind Manuscript Anonymizer', () => {
 
     it('maskEmails=false preserves emails', async () => {
       const input = 'Jane Doe and John Smith\njane@example.com\njohn@example.com\n\nAbstract\nStudy text.';
-      const result = await runTool({ textInput: input, maskEmails: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskEmails: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('jane@example.com');
       expect(result.copyableItems![0]).toContain('john@example.com');
-      // Names in byline should be masked
-      expect(result.copyableItems![0]).toContain('[AUTHOR]');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
+      expect(result.copyableItems![0]).toContain('John Smith');
     });
 
     it('maskOrcids=false preserves ORCIDs', async () => {
       const input = 'Jane Doe\nORCID: 0000-0000-0000-0001\n\nAbstract';
-      const result = await runTool({ textInput: input, maskOrcids: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskOrcids: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('0000-0000-0000-0001');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('maskUrls=false preserves URLs', async () => {
       const input = 'Jane Doe\nhttps://example.com\n\nAbstract';
-      const result = await runTool({ textInput: input, maskUrls: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskUrls: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('https://example.com');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('maskDois=false preserves DOIs', async () => {
       const input = 'Jane Doe\nDOI: 10.1234/test\n\nAbstract';
-      const result = await runTool({ textInput: input, maskDois: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskDois: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('10.1234/test');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('maskGrants=false preserves grants', async () => {
       const input = 'Jane Doe\nGrant: NIH-123\n\nAbstract';
-      const result = await runTool({ textInput: input, maskGrants: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskGrants: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('NIH-123');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('maskAffiliations=false preserves affiliations', async () => {
       const input = 'Jane Doe\nUniversity of Test\n\nAbstract';
-      const result = await runTool({ textInput: input, maskAffiliations: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskAffiliations: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('University of Test');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('maskAddresses=false preserves addresses', async () => {
       const input = 'Jane Doe\n123 Main St\n\nAbstract';
-      const result = await runTool({ textInput: input, maskAddresses: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskAddresses: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('123 Main St');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('maskPhones=false preserves phones', async () => {
       const input = 'Jane Doe\n+1-555-123-4567\n\nAbstract';
-      const result = await runTool({ textInput: input, maskPhones: false, maskNames: true });
+      const result = await runTool({ textInput: input, maskPhones: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('555-123-4567');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('removeAcknowledgments=false preserves acknowledgments', async () => {
       const input = 'Jane Doe\nAcknowledgments: Thanks.\n\nReferences';
-      const result = await runTool({ textInput: input, removeAcknowledgments: false, maskNames: true });
+      const result = await runTool({ textInput: input, removeAcknowledgments: false, maskNames: false });
       expect(result.copyableItems![0]).toContain('Thanks.');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
   });
 

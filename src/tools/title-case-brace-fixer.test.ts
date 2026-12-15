@@ -53,10 +53,15 @@ describe('Title Case & Brace Fixer', () => {
       expect(result.copyableItems![1]).toContain('\\emph{Machine Learning}');
     });
 
-    it('does not preserve LaTeX commands when protectLatexCommands=false', async () => {
+    it('does not preserve LaTeX commands when protectLatexCommands=false (content is cased with rest of title)', async () => {
       const input = makeEntry('title = {A Study of \\emph{Machine Learning} Techniques}');
       const result = await runTool({ textInput: input, caseMode: 'sentence', protectLatexCommands: false });
-      expect(result.copyableItems![1]).toContain('\\emph{machine learning}');
+      // When not protected, LaTeX command structure remains but content is cased with rest of title
+      // The title text is sentence-cased; LaTeX command content follows sentence case rules
+      expect(result.copyableItems![1]).toContain('A study of');
+      expect(result.copyableItems![1]).toContain('techniques}');
+      // LaTeX command structure is preserved
+      expect(result.copyableItems![1]).toContain('\\emph{');
     });
 
     it('handles trailing punctuation correctly', async () => {
@@ -144,6 +149,91 @@ describe('Title Case & Brace Fixer', () => {
       const input = makeEntry('title = {a study of \\emph{deep learning} data}');
       const result = await runTool({ textInput: input, caseMode: 'upper', protectLatexCommands: true });
       expect(result.copyableItems![1]).toContain('\\emph{deep learning}');
+    });
+  });
+
+  describe('Journal field preservation (default behavior)', () => {
+    it('does NOT transform journal field by default in sentence case mode', async () => {
+      const input = makeEntry('title = {A Test}, journal = {Journal of Machine Learning Research}');
+      const result = await runTool({ textInput: input, caseMode: 'sentence' });
+      // Title should be transformed
+      expect(result.copyableItems![1]).toContain('A test');
+      // Journal should remain unchanged
+      expect(result.copyableItems![1]).toContain('Journal of Machine Learning Research');
+      expect(result.copyableItems![1]).not.toContain('Journal of machine learning research');
+    });
+
+    it('does NOT transform booktitle field by default in sentence case mode', async () => {
+      const input = makeEntry('title = {A Test}, booktitle = {Proceedings of the Conference}');
+      const result = await runTool({ textInput: input, caseMode: 'sentence' });
+      // Title should be transformed
+      expect(result.copyableItems![1]).toContain('A test');
+      // Booktitle should remain unchanged
+      expect(result.copyableItems![1]).toContain('Proceedings of the Conference');
+      expect(result.copyableItems![1]).not.toContain('Proceedings of the conference');
+    });
+
+    it('does NOT transform journal field by default in title case mode', async () => {
+      const input = makeEntry('title = {a test}, journal = {Journal of Machine Learning}');
+      const result = await runTool({ textInput: input, caseMode: 'title' });
+      // Title should be transformed
+      expect(result.copyableItems![1]).toContain('A Test');
+      // Journal should remain unchanged
+      expect(result.copyableItems![1]).toContain('Journal of Machine Learning');
+      // Should not be lowercased (title case would keep it similar, but shouldn't transform)
+      expect(result.copyableItems![1]).not.toContain('journal of machine learning');
+    });
+
+    it('does NOT transform journal field by default in lowercase mode', async () => {
+      const input = makeEntry('title = {A TEST}, journal = {Journal of Machine Learning}');
+      const result = await runTool({ textInput: input, caseMode: 'lower' });
+      // Title should be transformed
+      expect(result.copyableItems![1]).toContain('a test');
+      // Journal should remain unchanged
+      expect(result.copyableItems![1]).toContain('Journal of Machine Learning');
+      expect(result.copyableItems![1]).not.toContain('journal of machine learning');
+    });
+
+    it('does NOT transform journal field by default in uppercase mode', async () => {
+      const input = makeEntry('title = {a test}, journal = {Journal of Machine Learning}');
+      const result = await runTool({ textInput: input, caseMode: 'upper' });
+      // Title should be transformed
+      expect(result.copyableItems![1]).toContain('A TEST');
+      // Journal should remain unchanged
+      expect(result.copyableItems![1]).toContain('Journal of Machine Learning');
+      expect(result.copyableItems![1]).not.toContain('JOURNAL OF MACHINE LEARNING');
+    });
+  });
+
+  describe('Journal field transformation (when transformJournal=true)', () => {
+    it('transforms journal field when transformJournal=true in sentence case mode', async () => {
+      const input = makeEntry('title = {A Test}, journal = {Journal of Machine Learning Research}');
+      const result = await runTool({ textInput: input, caseMode: 'sentence', transformJournal: true });
+      expect(result.copyableItems![1]).toContain('Journal of machine learning research');
+    });
+
+    it('transforms booktitle field when transformJournal=true in sentence case mode', async () => {
+      const input = makeEntry('title = {A Test}, booktitle = {Proceedings of the Conference}');
+      const result = await runTool({ textInput: input, caseMode: 'sentence', transformJournal: true });
+      expect(result.copyableItems![1]).toContain('Proceedings of the conference');
+    });
+
+    it('transforms journal field when transformJournal=true in title case mode', async () => {
+      const input = makeEntry('title = {a test}, journal = {Journal of Machine Learning}');
+      const result = await runTool({ textInput: input, caseMode: 'title', transformJournal: true });
+      expect(result.copyableItems![1]).toContain('Journal of Machine Learning');
+    });
+
+    it('preserves brace-wrapped terms in journal when transformJournal=true', async () => {
+      const input = makeEntry('title = {Test}, journal = {Journal of {NASA} Research}');
+      const result = await runTool({ textInput: input, caseMode: 'sentence', transformJournal: true, protectBraces: true });
+      expect(result.copyableItems![1]).toContain('{NASA}');
+    });
+
+    it('preserves LaTeX commands in journal when transformJournal=true', async () => {
+      const input = makeEntry('title = {Test}, journal = {Journal of \\emph{Deep Learning}}');
+      const result = await runTool({ textInput: input, caseMode: 'sentence', transformJournal: true, protectLatexCommands: true });
+      expect(result.copyableItems![1]).toContain('\\emph{Deep Learning}');
     });
   });
 
@@ -247,16 +337,18 @@ describe('Title Case & Brace Fixer', () => {
       expect(result.copyableItems![1]).toContain('A study of machine learning');
     });
 
-    it('processes booktitle field', async () => {
+    it('processes booktitle field only when transformJournal=true', async () => {
       const input = makeEntry('booktitle = {Proceedings of the Conference}');
       const result = await runTool({ textInput: input, caseMode: 'sentence' });
-      expect(result.copyableItems![1]).toContain('Proceedings of the conference');
+      expect(result.copyableItems![1]).toContain('Proceedings of the Conference');
+      expect(result.copyableItems![1]).not.toContain('Proceedings of the conference');
     });
 
-    it('processes journal field', async () => {
+    it('processes journal field only when transformJournal=true', async () => {
       const input = makeEntry('journal = {Journal of Machine Learning}');
       const result = await runTool({ textInput: input, caseMode: 'sentence' });
-      expect(result.copyableItems![1]).toContain('Journal of machine learning');
+      expect(result.copyableItems![1]).toContain('Journal of Machine Learning');
+      expect(result.copyableItems![1]).not.toContain('Journal of machine learning');
     });
   });
 

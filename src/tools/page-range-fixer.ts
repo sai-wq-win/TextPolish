@@ -8,6 +8,10 @@ import type { Tool } from './types';
 
 const PAGE_RANGE_FIELDS = ['pages', 'page', 'pagerange'];
 
+function getSeparator(hyphenToEndash: boolean): string {
+  if (hyphenToEndash) return '–'; // actual en-dash
+  return '-';
+}
 
 /**
  * Normalizes a single page range string with options.
@@ -55,11 +59,6 @@ function normalizePageRangeWithOptions(
   }
 
   return { normalized, warnings, changed };
-}
-
-function getSeparator(hyphenToEndash: boolean): string {
-  if (hyphenToEndash) return '–'; // actual en-dash
-  return '-';
 }
 
 /**
@@ -110,31 +109,31 @@ function processSingleRange(
       
       if (isValidExpansion) {
         const newEnd = isAmbiguous ? expandedEnd : expandedEnd;
-        normalized = `${start}–${newEnd}`;
+        normalized = `${start}${separator}${newEnd}`;
         changed = true;
         if (end < start && end >= 10) {
           warnings.push(`Ambiguous shorthand range: ${normalized}, expanded to ${expandedEnd}`);
         }
       } else {
         // Invalid expansion - keep original with normalized separator
-        normalized = `${start}–${end}`;
+        normalized = `${start}${separator}${end}`;
         if (separator !== '-') changed = true;
       }
     } else if (start > end) {
       if (options.fixReversed) {
-        warnings.push(`Reversed page range: ${start}–${end} (start > end)`);
+        warnings.push(`Reversed page range: ${start}${separator}${end} (start > end)`);
       }
-      // Keep original order but use en-dash
-      normalized = `${start}–${end}`;
+      // Keep original order but use selected separator
+      normalized = `${start}${separator}${end}`;
       changed = true;
     } else {
-      // Normal range - just ensure en-dash
-      normalized = `${start}–${end}`;
+      // Normal range - just ensure selected separator
+      normalized = `${start}${separator}${end}`;
       if (separator !== '-') changed = true;
     }
   } else if (options.hyphenToEndash && /-/.test(normalized)) {
-    // Has hyphens but not a simple range - convert hyphens to en-dashes
-    normalized = normalized.replace(/-/g, '–');
+    // Has hyphens but not a simple range - convert hyphens to selected separator
+    normalized = normalized.replace(/-/g, separator);
     changed = true;
   }
 
@@ -195,11 +194,11 @@ export const pageRangeFixerTool: Tool = {
       throw new Error('Operation cancelled');
     }
 
-    const hyphenToEndash = Boolean(options.values.hyphenToEndash);
-    const expandShorthand = Boolean(options.values.expandShorthand);
-    const fixReversed = Boolean(options.values.fixReversed);
-    const handleMultiRanges = Boolean(options.values.handleMultiRanges);
-    const preserveArticleNumbers = Boolean(options.values.preserveArticleNumbers);
+    const hyphenToEndash = options.values.hyphenToEndash !== false;
+    const expandShorthand = options.values.expandShorthand !== false;
+    const fixReversed = options.values.fixReversed !== false;
+    const handleMultiRanges = options.values.handleMultiRanges !== false;
+    const preserveArticleNumbers = options.values.preserveArticleNumbers !== false;
     const textInput = String(options.values.textInput ?? '');
 
     const rawParts: string[] = [];

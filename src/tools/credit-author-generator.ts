@@ -20,10 +20,15 @@ const CRediT_ROLES = [
 
 function escapeTsvCell(cell: string): string {
   // Properly escape for TSV: replace tabs, newlines, carriage returns with spaces
-  // and escape double quotes by doubling them
-  return cell
+  // Escape double quotes by doubling them
+  // Escape leading =, +, -, @ to prevent spreadsheet formula injection
+  let escaped = cell
     .replace(/[\t\n\r]/g, ' ')
     .replace(/"/g, '""');
+  if (/^[@=+\-]/.test(escaped)) {
+    escaped = "'" + escaped;
+  }
+  return escaped;
 }
 
 function generateCreditStatement(authors: Array<{ name: string; roles: string[] }>): string {
@@ -51,7 +56,7 @@ function generateCreditTable(authors: Array<{ name: string; roles: string[] }>):
     }
     return cells.join('\t');
   });
-  return 'CONTRIBUTION TABLE (TSV)\n=========================\n\n' + [header, ...rows].join('\n');
+  return [header, ...rows].join('\n');
 }
 
 function generateCreditJson(authors: Array<{ name: string; roles: string[] }>): string {
@@ -62,7 +67,7 @@ function generateCreditJson(authors: Array<{ name: string; roles: string[] }>): 
       return { id, label: role?.label ?? id, description: role?.desc ?? '' };
     })
   }));
-  return 'STRUCTURED JSON\n===============\n\n' + JSON.stringify(output, null, 2);
+  return JSON.stringify(output, null, 2);
 }
 
 function parseAuthorCount(value: string): number {
@@ -80,7 +85,7 @@ function parseAuthorCount(value: string): number {
 export const creditAuthorGeneratorTool: Tool = {
   id: 'credit-author-generator',
   name: 'CRediT Author Contribution Generator',
-  accepts: ['.json'],
+  accepts: [], // No file uploads - JSON author data is provided via textarea
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
@@ -91,7 +96,7 @@ export const creditAuthorGeneratorTool: Tool = {
     {
       type: 'number',
       key: 'creditAuthorCount',
-      label: 'Number of authors',
+      label: 'Number of authors (used when no JSON author data provided)',
       defaultValue: '2',
       min: 1,
       placeholder: '2'
@@ -111,7 +116,7 @@ export const creditAuthorGeneratorTool: Tool = {
     {
       type: 'textarea',
       key: 'creditAuthorsJson',
-      label: 'Author data (JSON array, required)',
+      label: 'Author data (JSON array, optional)',
       defaultValue: '',
       placeholder: '[{"name": "Jane Doe", "roles": ["conceptualization", "writing-original"]}, {"name": "John Smith", "roles": ["methodology", "software"]}]'
     }
@@ -128,6 +133,7 @@ export const creditAuthorGeneratorTool: Tool = {
 
     let authors: Array<{ name: string; roles: string[] }> = [];
 
+    // Parse authors from pasted JSON
     if (authorsJson.trim()) {
       let parsed: unknown;
       try {
@@ -138,19 +144,19 @@ export const creditAuthorGeneratorTool: Tool = {
       if (!Array.isArray(parsed)) {
         throw new Error('Author data must be a JSON array');
       }
-      authors = parsed.map((a: any, index: number) => {
+      for (const a of parsed) {
         const name = String(a.name ?? '').trim();
         if (!name) {
-          throw new Error(`Author at index ${index} must have a non-empty name`);
+          throw new Error('Author entry must have a non-empty name');
         }
         const roles = Array.isArray(a.roles) 
           ? a.roles.map(String).filter((r: string) => CRediT_ROLES.some(cr => cr.id === r))
           : [];
-        return { name, roles };
-      });
+        authors.push({ name, roles });
+      }
     }
 
-    // If no valid authors from JSON, create placeholder authors
+    // If no valid authors from JSON, create placeholder authors based on authorCount
     if (authors.length === 0) {
       authors = Array.from({ length: authorCount }, (_, i) => ({
         name: `Author ${i + 1}`,
@@ -158,15 +164,8 @@ export const creditAuthorGeneratorTool: Tool = {
       }));
     }
 
-    // Ensure we have at least authorCount authors
-    while (authors.length < authorCount) {
-      authors.push({ name: `Author ${authors.length + 1}`, roles: [] as string[] });
-    }
-
-    // Trim to authorCount if more were provided in JSON
-    if (authors.length > authorCount) {
-      authors = authors.slice(0, authorCount);
-    }
+    // If we have authors from JSON, we use all of them (don't truncate to authorCount)
+    // The authorCount is only used as a default when no JSON is provided
 
     const statement = generateCreditStatement(authors);
     const table = generateCreditTable(authors);
