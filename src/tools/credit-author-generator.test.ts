@@ -6,7 +6,15 @@ describe('CRediT Author Contribution Generator', () => {
     const mockOptions = {
       values: options,
       onProgress: undefined,
-      signal: { aborted: false, addEventListener: () => {}, removeEventListener: () => {} } as AbortSignal,
+      signal: { 
+        aborted: false, 
+        addEventListener: () => {}, 
+        removeEventListener: () => {},
+        onabort: null,
+        reason: undefined,
+        throwIfAborted: () => {},
+        dispatchEvent: () => true
+      } as AbortSignal,
     };
     return creditAuthorGeneratorTool.run(files, mockOptions);
   };
@@ -14,23 +22,23 @@ describe('CRediT Author Contribution Generator', () => {
   describe('Basic generation', () => {
     it('generates statement format with default authors', async () => {
       const result = await runTool({ creditAuthorCount: '3', creditOutputFormat: 'statement' });
-      expect(result.copyableItems[0]).toContain('CRediT Author Statement');
-      expect(result.copyableItems[0]).toContain('Author 1:');
-      expect(result.copyableItems[0]).toContain('Author 2:');
-      expect(result.copyableItems[0]).toContain('Author 3:');
+      expect(result.copyableItems![0]).toContain('CRediT Author Statement');
+      expect(result.copyableItems![0]).toContain('Author 1:');
+      expect(result.copyableItems![0]).toContain('Author 2:');
+      expect(result.copyableItems![0]).toContain('Author 3:');
     });
 
     it('generates table format (TSV)', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'table' });
-      expect(result.copyableItems[0]).toContain('CONTRIBUTION TABLE (TSV)');
-      expect(result.copyableItems[0]).toContain('Author\t');
-      expect(result.copyableItems[0]).toContain('Conceptualization\t');
+      expect(result.copyableItems![0]).toContain('CONTRIBUTION TABLE (TSV)');
+      expect(result.copyableItems![0]).toContain('Author\t');
+      expect(result.copyableItems![0]).toContain('Conceptualization\t');
     });
 
     it('generates JSON format', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'json' });
-      expect(result.copyableItems[0]).toContain('STRUCTURED JSON');
-      const jsonOutput = result.copyableItems[0].split('STRUCTURED JSON\n===============\n\n')[1];
+      expect(result.copyableItems![0]).toContain('STRUCTURED JSON');
+      const jsonOutput = result.copyableItems![0].split('STRUCTURED JSON\n===============\n\n')[1];
       const parsed = JSON.parse(jsonOutput);
       expect(Array.isArray(parsed)).toBe(true);
       expect(parsed.length).toBe(2);
@@ -39,10 +47,10 @@ describe('CRediT Author Contribution Generator', () => {
     it('generates all formats', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'all' });
       // copyableItems should have 3 items: statement, table, json
-      expect(result.copyableItems.length).toBe(3);
-      expect(result.copyableItems[0]).toContain('CRediT Author Statement');
-      expect(result.copyableItems[1]).toContain('CONTRIBUTION TABLE (TSV)');
-      expect(result.copyableItems[2]).toContain('STRUCTURED JSON');
+      expect(result.copyableItems!.length).toBe(3);
+      expect(result.copyableItems![0]).toContain('CRediT Author Statement');
+      expect(result.copyableItems![1]).toContain('CONTRIBUTION TABLE (TSV)');
+      expect(result.copyableItems![2]).toContain('STRUCTURED JSON');
     });
   });
 
@@ -57,8 +65,8 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'statement',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('Jane Doe: Conceptualization, Writing – Original Draft');
-      expect(result.copyableItems[0]).toContain('John Smith: Methodology, Software');
+      expect(result.copyableItems![0]).toContain('Jane Doe: Conceptualization, Writing – Original Draft');
+      expect(result.copyableItems![0]).toContain('John Smith: Methodology, Software');
     });
 
     it('ignores invalid roles in JSON', async () => {
@@ -70,8 +78,8 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'statement',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('Jane Doe: Conceptualization');
-      expect(result.copyableItems[0]).not.toContain('invalid-role');
+      expect(result.copyableItems![0]).toContain('Jane Doe: Conceptualization');
+      expect(result.copyableItems![0]).not.toContain('invalid-role');
     });
 
     it('rejects missing author names in JSON', async () => {
@@ -101,9 +109,9 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'statement',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('Jane Doe: Conceptualization');
-      expect(result.copyableItems[0]).toContain('Author 2:');
-      expect(result.copyableItems[0]).toContain('Author 3:');
+      expect(result.copyableItems![0]).toContain('Jane Doe: Conceptualization');
+      expect(result.copyableItems![0]).toContain('Author 2:');
+      expect(result.copyableItems![0]).toContain('Author 3:');
     });
 
     it('rejects non-array JSON', async () => {
@@ -135,17 +143,17 @@ describe('CRediT Author Contribution Generator', () => {
 
     it('handles missing author count (uses default)', async () => {
       const result = await runTool({ creditOutputFormat: 'statement' });
-      expect(result.copyableItems[0]).toContain('Author 1:');
-      expect(result.copyableItems[0]).toContain('Author 2:');
+      expect(result.copyableItems![0]).toContain('Author 1:');
+      expect(result.copyableItems![0]).toContain('Author 2:');
     });
 
     it('accepts valid author count at boundaries', async () => {
       const result1 = await runTool({ creditAuthorCount: '1', creditOutputFormat: 'statement' });
-      expect(result1.copyableItems[0]).toContain('Author 1:');
-      expect(result1.copyableItems[0]).not.toContain('Author 2:');
+      expect(result1.copyableItems![0]).toContain('Author 1:');
+      expect(result1.copyableItems![0]).not.toContain('Author 2:');
 
       const result20 = await runTool({ creditAuthorCount: '20', creditOutputFormat: 'statement' });
-      const authorCount = (result20.copyableItems[0].match(/Author \d+:/g) || []).length;
+      const authorCount = (result20.copyableItems![0].match(/Author \d+:/g) || []).length;
       expect(authorCount).toBe(20);
     });
   });
@@ -159,7 +167,7 @@ describe('CRediT Author Contribution Generator', () => {
         creditAuthorsJson: authorsJson
       });
       // Tab should be replaced with space
-      expect(result.copyableItems[0]).toContain('Jane Doe');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('escapes newlines in author names', async () => {
@@ -169,7 +177,7 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'table',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('Jane Doe');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('escapes carriage returns in author names', async () => {
@@ -179,7 +187,7 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'table',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('Jane Doe');
+      expect(result.copyableItems![0]).toContain('Jane Doe');
     });
 
     it('escapes double quotes in author names', async () => {
@@ -190,32 +198,32 @@ describe('CRediT Author Contribution Generator', () => {
         creditAuthorsJson: authorsJson
       });
       // Double quotes should be doubled
-      expect(result.copyableItems[0]).toContain('Jane ""J"" Doe');
+      expect(result.copyableItems![0]).toContain('Jane ""J"" Doe');
     });
   });
 
   describe('Copyable items match output format', () => {
     it('statement format only has statement in copyableItems', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'statement' });
-      expect(result.copyableItems.length).toBe(1);
-      expect(result.copyableItems[0]).toContain('CRediT Author Statement');
+      expect(result.copyableItems!.length).toBe(1);
+      expect(result.copyableItems![0]).toContain('CRediT Author Statement');
     });
 
     it('table format only has table in copyableItems', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'table' });
-      expect(result.copyableItems.length).toBe(1);
-      expect(result.copyableItems[0]).toContain('CONTRIBUTION TABLE (TSV)');
+      expect(result.copyableItems!.length).toBe(1);
+      expect(result.copyableItems![0]).toContain('CONTRIBUTION TABLE (TSV)');
     });
 
     it('json format only has json in copyableItems', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'json' });
-      expect(result.copyableItems.length).toBe(1);
-      expect(result.copyableItems[0]).toContain('STRUCTURED JSON');
+      expect(result.copyableItems!.length).toBe(1);
+      expect(result.copyableItems![0]).toContain('STRUCTURED JSON');
     });
 
     it('all format has all three in copyableItems', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'all' });
-      expect(result.copyableItems.length).toBe(3);
+      expect(result.copyableItems!.length).toBe(3);
     });
   });
 
@@ -246,7 +254,7 @@ describe('CRediT Author Contribution Generator', () => {
   describe('Edge cases', () => {
     it('handles empty input (no JSON, uses defaults)', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'statement' });
-      expect(result.copyableItems[0]).toBeDefined();
+      expect(result.copyableItems![0]).toBeDefined();
     });
 
     it('handles unicode author names', async () => {
@@ -256,7 +264,7 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'statement',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('张三');
+      expect(result.copyableItems![0]).toContain('张三');
     });
 
     it('handles RTL author names', async () => {
@@ -266,7 +274,7 @@ describe('CRediT Author Contribution Generator', () => {
         creditOutputFormat: 'statement',
         creditAuthorsJson: authorsJson
       });
-      expect(result.copyableItems[0]).toContain('محمد علي');
+      expect(result.copyableItems![0]).toContain('محمد علي');
     });
   });
 

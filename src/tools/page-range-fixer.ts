@@ -7,11 +7,7 @@ import {
 import type { Tool } from './types';
 
 const PAGE_RANGE_FIELDS = ['pages', 'page', 'pagerange'];
-const EXCLUDED_FIELDS = ['year', 'issn', 'volume', 'issue', 'doi', 'isbn'];
 
-function isExcludedField(fieldName: string): boolean {
-  return EXCLUDED_FIELDS.includes(fieldName.toLowerCase());
-}
 
 /**
  * Normalizes a single page range string with options.

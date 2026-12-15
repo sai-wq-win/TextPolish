@@ -54,3 +54,4 @@ describe('pdf-to-text cancellation and cleanup', () => {
     expect(reads).toBe(0);
   });
 });
+

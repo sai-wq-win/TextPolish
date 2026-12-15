@@ -240,3 +240,4 @@ describe('Career Studio suite', () => {
     await applicationTrackerTool.run([], { values: { action: 'clear', exportFormat: 'csv' } });
   });
 });
+

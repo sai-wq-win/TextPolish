@@ -51,3 +51,4 @@ describe('cancellation', () => {
     await expect(mergePdfsTool.run([f, f], { values: {}, signal: ctrl.signal })).rejects.toThrow(/Cancelled/);
   });
 });
+

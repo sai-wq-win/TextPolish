@@ -115,3 +115,4 @@ describe('pass-forge (Password Generator)', () => {
     expect(result.previewText).toContain('crypto.getRandomValues()');
   });
 });
+

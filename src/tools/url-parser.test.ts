@@ -72,3 +72,4 @@ describe('urlParserTool', () => {
     expect(plain.href).toBe('https://example.com/public?ok=1');
   });
 });
+

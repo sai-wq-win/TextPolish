@@ -203,3 +203,4 @@ describe('BibTeX cleaner new features', () => {
     expect(out).toContain('customfield = {custom value}');
   });
 });
+

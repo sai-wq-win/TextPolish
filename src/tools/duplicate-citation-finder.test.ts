@@ -6,7 +6,15 @@ describe('Duplicate Citation Finder', () => {
     const mockOptions = {
       values: options,
       onProgress: undefined,
-      signal: { aborted: false, addEventListener: () => {}, removeEventListener: () => {} } as AbortSignal,
+      signal: { 
+        aborted: false, 
+        addEventListener: () => {}, 
+        removeEventListener: () => {},
+        onabort: null,
+        reason: undefined,
+        throwIfAborted: () => {},
+        dispatchEvent: () => true
+      } as AbortSignal,
     };
     return duplicateCitationFinderTool.run(files, mockOptions);
   };
@@ -18,21 +26,21 @@ describe('Duplicate Citation Finder', () => {
       const input = makeEntry('doi = {10.1234/test}, title = {Paper A}') + '\n' +
         makeEntry('doi = {10.1234/test}, title = {Paper B}');
       const result = await runTool({ textInput: input, checkByDoi: true });
-      expect(result.copyableItems[0]).toContain('same DOI');
+      expect(result.copyableItems![0]).toContain('same DOI');
     });
 
     it('normalizes DOIs before comparison', async () => {
       const input = makeEntry('doi = {10.1234/TEST}, title = {Paper A}') + '\n' +
         makeEntry('doi = {10.1234/test}, title = {Paper B}');
       const result = await runTool({ textInput: input, checkByDoi: true });
-      expect(result.copyableItems[0]).toContain('same DOI');
+      expect(result.copyableItems![0]).toContain('same DOI');
     });
 
     it('does not match when DOI missing in one entry', async () => {
       const input = makeEntry('doi = {10.1234/test}, title = {Paper A}') + '\n' +
         makeEntry('title = {Paper B}');
       const result = await runTool({ textInput: input, checkByDoi: true });
-      expect(result.copyableItems[0]).not.toContain('same DOI');
+      expect(result.copyableItems![0]).not.toContain('same DOI');
     });
   });
 
@@ -41,63 +49,63 @@ describe('Duplicate Citation Finder', () => {
       const input = makeEntry('title = {A Study of Machine Learning}, author = {John Doe}, year = {2023}') + '\n' +
         makeEntry('title = {A Study of Machine Learning}, author = {John Doe}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
 
     it('normalizes titles before comparison', async () => {
       const input = makeEntry('title = {A Study of {Machine Learning}}, author = {John Doe}, year = {2023}') + '\n' +
         makeEntry('title = {A Study of Machine Learning}, author = {John Doe}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
 
     it('matches when year missing in both entries but author present', async () => {
       const input = makeEntry('title = {Same Title}, author = {Jane Smith}') + '\n' +
         makeEntry('title = {Same Title}, author = {Jane Smith}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
 
     it('does not match when both year and author missing in both entries (title alone insufficient)', async () => {
       const input = makeEntry('title = {Same Title}') + '\n' +
         makeEntry('title = {Same Title}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).not.toContain('same title, first author and year');
+      expect(result.copyableItems![0]).not.toContain('same title, first author and year');
     });
 
     it('matches when author missing in both entries but year present', async () => {
       const input = makeEntry('title = {Same Title}, year = {2023}') + '\n' +
         makeEntry('title = {Same Title}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
 
     it('does not match when year differs', async () => {
       const input = makeEntry('title = {Same Title}, author = {Jane Smith}, year = {2023}') + '\n' +
         makeEntry('title = {Same Title}, author = {Jane Smith}, year = {2024}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).not.toContain('same title, first author and year');
+      expect(result.copyableItems![0]).not.toContain('same title, first author and year');
     });
 
     it('does not match when first author differs', async () => {
       const input = makeEntry('title = {Same Title}, author = {John Doe}, year = {2023}') + '\n' +
         makeEntry('title = {Same Title}, author = {Jane Smith}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).not.toContain('same title, first author and year');
+      expect(result.copyableItems![0]).not.toContain('same title, first author and year');
     });
 
     it('extracts first author correctly from "Last, First" format', async () => {
       const input = makeEntry('title = {Title}, author = {Doe, John}, year = {2023}') + '\n' +
         makeEntry('title = {Title}, author = {Doe, John}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
 
     it('extracts first author correctly from "First Last" format', async () => {
       const input = makeEntry('title = {Title}, author = {John Doe}, year = {2023}') + '\n' +
         makeEntry('title = {Title}, author = {John Doe}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
   });
 
@@ -105,13 +113,13 @@ describe('Duplicate Citation Finder', () => {
     it('detects case-insensitive key conflicts', async () => {
       const input = '@article{Key2023, title = {Paper A}}\n@article{key2023, title = {Paper B}}';
       const result = await runTool({ textInput: input, checkKeyConflicts: true });
-      expect(result.copyableItems[0]).toContain('Case-insensitive key conflict');
+      expect(result.copyableItems![0]).toContain('Case-insensitive key conflict');
     });
 
     it('detects suspiciously similar keys', async () => {
       const input = '@article{smith2023, title = {Paper A}}\n@article{smith2023a, title = {Paper B}}';
       const result = await runTool({ textInput: input, checkKeyConflicts: true });
-      expect(result.copyableItems[0]).toContain('Potentially related keys');
+      expect(result.copyableItems![0]).toContain('Potentially related keys');
     });
   });
 
@@ -119,13 +127,13 @@ describe('Duplicate Citation Finder', () => {
     it('warns on reversed page ranges', async () => {
       const input = makeEntry('pages = {118-112}');
       const result = await runTool({ textInput: input, includePageRangeWarnings: true });
-      expect(result.copyableItems[0]).toContain('Reversed page range');
+      expect(result.copyableItems![0]).toContain('Reversed page range');
     });
 
     it('warns on ambiguous shorthand', async () => {
       const input = makeEntry('pages = {112-99}');
       const result = await runTool({ textInput: input, includePageRangeWarnings: true });
-      expect(result.copyableItems[0]).toContain('Ambiguous');
+      expect(result.copyableItems![0]).toContain('Ambiguous');
     });
   });
 
@@ -135,26 +143,26 @@ describe('Duplicate Citation Finder', () => {
 
     it('checkByDoi=false disables DOI matching', async () => {
       const result = await runTool({ textInput: fullInput, checkByDoi: false, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).not.toContain('same DOI');
+      expect(result.copyableItems![0]).not.toContain('same DOI');
     });
 
     it('checkByTitleAuthorYear=false disables title/author/year matching', async () => {
       const input = makeEntry('title = {Same}, author = {John Doe}, year = {2023}') + '\n' +
         makeEntry('title = {Same}, author = {John Doe}, year = {2023}');
       const result = await runTool({ textInput: input, checkByDoi: true, checkByTitleAuthorYear: false });
-      expect(result.copyableItems[0]).not.toContain('same title, first author and year');
+      expect(result.copyableItems![0]).not.toContain('same title, first author and year');
     });
 
     it('checkKeyConflicts=false disables key conflict detection', async () => {
       const input = '@article{Key2023, title = {A}}\n@article{key2023, title = {B}}';
       const result = await runTool({ textInput: input, checkKeyConflicts: false });
-      expect(result.copyableItems[0]).not.toContain('Case-insensitive key conflict');
+      expect(result.copyableItems![0]).not.toContain('Case-insensitive key conflict');
     });
 
     it('includePageRangeWarnings=false disables page range warnings', async () => {
       const input = makeEntry('pages = {118-112}');
       const result = await runTool({ textInput: input, includePageRangeWarnings: false });
-      expect(result.copyableItems[0]).not.toContain('Reversed page range');
+      expect(result.copyableItems![0]).not.toContain('Reversed page range');
     });
   });
 
@@ -163,20 +171,20 @@ describe('Duplicate Citation Finder', () => {
       const input = makeEntry('doi = {10.1234/test}, title = {Paper A}') + '\n' +
         makeEntry('doi = {10.1234/test}, title = {Paper B}');
       const result = await runTool({ textInput: input, checkByDoi: true });
-      expect(result.copyableItems[0]).toContain('DUPLICATE GROUPS');
-      expect(result.copyableItems[0]).toContain('same DOI');
+      expect(result.copyableItems![0]).toContain('DUPLICATE GROUPS');
+      expect(result.copyableItems![0]).toContain('same DOI');
     });
 
     it('includes key conflicts in report', async () => {
       const input = '@article{Key2023, title = {A}}\n@article{key2023, title = {B}}';
       const result = await runTool({ textInput: input, checkKeyConflicts: true });
-      expect(result.copyableItems[0]).toContain('KEY CONFLICTS');
+      expect(result.copyableItems![0]).toContain('KEY CONFLICTS');
     });
 
     it('includes page range warnings in report', async () => {
       const input = makeEntry('pages = {118-112}');
       const result = await runTool({ textInput: input, includePageRangeWarnings: true });
-      expect(result.copyableItems[0]).toContain('PAGE RANGE WARNINGS');
+      expect(result.copyableItems![0]).toContain('PAGE RANGE WARNINGS');
     });
   });
 
@@ -184,7 +192,7 @@ describe('Duplicate Citation Finder', () => {
     it('parses BibTeX format', async () => {
       const input = '@article{key1, doi = {10.1234/test}}';
       const result = await runTool({ textInput: input, checkByDoi: true });
-      expect(result.copyableItems[0]).toBeDefined();
+      expect(result.copyableItems![0]).toBeDefined();
     });
 
     it('handles multiple entries', async () => {
@@ -204,14 +212,14 @@ describe('Duplicate Citation Finder', () => {
     it('handles entries with missing fields gracefully', async () => {
       const input = '@article{key1, title = {Paper}}\n@article{key2}';
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toBeDefined();
+      expect(result.copyableItems![0]).toBeDefined();
     });
 
     it('handles unicode text', async () => {
       const input = makeEntry('title = {Étude}, author = {Jean Dupont}, year = {2023}') + '\n' +
         makeEntry('title = {Étude}, author = {Jean Dupont}, year = {2023}');
       const result = await runTool({ textInput: input, checkByTitleAuthorYear: true });
-      expect(result.copyableItems[0]).toContain('same title, first author and year');
+      expect(result.copyableItems![0]).toContain('same title, first author and year');
     });
   });
 

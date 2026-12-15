@@ -45,3 +45,4 @@ describe('uuid-gen (UUID Generator)', () => {
     expect(result.previewText).toContain('statistically');
   });
 });
+

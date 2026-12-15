@@ -123,3 +123,4 @@ describe('mdPreviewTool & markdown renderer', () => {
     expect(html).toContain('<h3>Heading with trailing text</h3>');
   });
 });
+

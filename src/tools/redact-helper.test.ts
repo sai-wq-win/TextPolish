@@ -121,3 +121,4 @@ describe('redactText regressions found in independent review', () => {
     expect(redactText('９８７６５４３２１０', all).samples[0]).toContain('10 digits');
   });
 });
+

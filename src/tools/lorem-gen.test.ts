@@ -40,3 +40,4 @@ describe('lorem-gen (Placeholder Text Generator)', () => {
     expect(result.previewText.startsWith('Lorem ipsum')).toBe(true);
   });
 });
+
