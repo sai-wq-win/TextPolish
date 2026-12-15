@@ -4,23 +4,49 @@ import type { Tool } from './types';
 
 interface AuthorAffiliation {
   name: string;
-  affiliations: string[];
+  affiliationIndices: number[]; // 0-based indices into affiliationList
   email?: string;
   orcid?: string;
   equalContribution?: boolean;
   corresponding?: boolean;
 }
 
-function parseAuthorLine(line: string): AuthorAffiliation | null {
+function validateOrcid(orcid: string): boolean {
+  // ORCID format: 0000-0000-0000-000X (X can be 0-9 or X)
+  const cleaned = orcid.replace(/-/g, '').toUpperCase();
+  if (!/^\d{15}[\dX]$/.test(cleaned)) return false;
+
+  // Calculate checksum per ISO 7064 MOD 11,2
+  let sum = 0;
+  for (let i = 0; i < 15; i++) {
+    sum = (sum + parseInt(cleaned[i], 10)) * 2;
+  }
+  const remainder = sum % 11;
+  const checkDigit = (12 - remainder) % 11;
+  const expectedChar = checkDigit === 10 ? 'X' : String(checkDigit);
+  return cleaned[15] === expectedChar;
+}
+
+function escapeLatex(text: string): string {
+  return text
+    .replace(/\\/g, '\\textbackslash{}')
+    .replace(/&/g, '\\&')
+    .replace(/%/g, '\\%')
+    .replace(/\$/g, '\\$')
+    .replace(/#/g, '\\#')
+    .replace(/_/g, '\\_')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}')
+    .replace(/~/g, '\\textasciitilde{}')
+    .replace(/\^/g, '\\textasciicircum{}');
+}
+
+function parseAuthorLine(line: string, affiliationList: string[]): AuthorAffiliation | null {
   const trimmed = line.trim();
   if (!trimmed) return null;
 
-  // Try to parse various formats:
-  // "Name^1,2" or "Name [1,2]" or "Name (affiliation)" or "Name; affiliation"
-  // Also support: "Name^1^*" for corresponding, "Name^1^†" for equal contribution
-
   let name = trimmed;
-  let affiliations: string[] = [];
+  const affiliationIndices: number[] = [];
   let email: string | undefined;
   let orcid: string | undefined;
   let equalContribution = false;
@@ -36,48 +62,90 @@ function parseAuthorLine(line: string): AuthorAffiliation | null {
   // Extract ORCID if present
   const orcidMatch = name.match(/ORCID[:\s]*(\d{4}-\d{4}-\d{4}-\d{3}[\dX])/i);
   if (orcidMatch) {
-    orcid = orcidMatch[1];
+    const candidate = orcidMatch[1].toUpperCase();
+    if (validateOrcid(candidate)) {
+      orcid = candidate;
+    }
     name = name.replace(/ORCID[:\s]*\d{4}-\d{4}-\d{4}-\d{3}[\dX]/i, '').trim();
   }
 
-  // Extract superscript numbers (^1, ^2, etc.) or [1,2] or (1,2)
-  const supMatch = name.match(/[\^\[\(]([\d,\s]+)[\^\]\)]/);
-  if (supMatch) {
-    affiliations = supMatch[1].split(',').map(s => s.trim()).filter(Boolean);
-    name = name.replace(/[\^\[\(][\d,\s]+[\^\]\)]/, '').trim();
+  // Extract trailing markers (†, ‡, *, ✉) BEFORE extracting numeric affiliations
+  const trailingMarkers: string[] = [];
+  while (true) {
+    const markerMatch = name.match(/([†‡*✉])$/);
+    if (!markerMatch) break;
+    trailingMarkers.push(markerMatch[1]);
+    name = name.slice(0, -1).trim();
+  }
+  for (const marker of trailingMarkers) {
+    if (marker === '†' || marker === '‡') equalContribution = true;
+    if (marker === '*' || marker === '✉') corresponding = true;
   }
 
-  // Check for equal contribution (†, *, ‡) and corresponding (✉, *)
-  if (name.endsWith('†') || name.endsWith('‡')) {
-    equalContribution = true;
-    name = name.slice(0, -1).trim();
-  }
-  if (name.endsWith('*') || name.endsWith('✉')) {
-    corresponding = true;
-    name = name.slice(0, -1).trim();
+  // Extract superscript numbers: ^1, ^1,2, ^1^2, [1], [1,2], (1), (1,2)
+  // Matches: ^ followed by digits/commas (optionally ending with ^), or [...] or (...) containing digits/commas
+  const supRegex = /(\^[\d,\s]+\^?|\[[\d,\s]+\]|\([\d,\s]+\))/g;
+  const supMatches = name.match(supRegex);
+  if (supMatches) {
+    for (const supMatch of supMatches) {
+      let nums: string[] = [];
+      if (supMatch.startsWith('^')) {
+        // Caret format: ^1,2 or ^1^ or ^1 (remove leading ^ and trailing ^ if present)
+        const inner = supMatch.slice(1).replace(/\^$/, '');
+        nums = inner.split(',').map(s => s.trim()).filter(Boolean);
+      } else if (supMatch.startsWith('[') || supMatch.startsWith('(')) {
+        // Bracket/paren format: [1,2] or (1,2)
+        const inner = supMatch.slice(1, -1);
+        nums = inner.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      for (const numStr of nums) {
+        const num = parseInt(numStr, 10);
+        if (!isNaN(num) && num > 0) {
+          // Convert to 0-based index
+          affiliationIndices.push(num - 1);
+        }
+      }
+    }
+    name = name.replace(supRegex, '').trim();
   }
 
   // If still no affiliations and line contains semicolon, split
-  if (affiliations.length === 0 && name.includes(';')) {
+  if (affiliationIndices.length === 0 && name.includes(';')) {
     const parts = name.split(';').map(s => s.trim()).filter(Boolean);
     name = parts[0];
-    if (parts.length > 1) affiliations = [parts.slice(1).join('; ')];
+    if (parts.length > 1) {
+      // The affiliation text after semicolon - add to affiliationList if new
+      const affText = parts.slice(1).join('; ');
+      let idx = affiliationList.indexOf(affText);
+      if (idx === -1) {
+        idx = affiliationList.length;
+        affiliationList.push(affText);
+      }
+      affiliationIndices.push(idx);
+    }
   }
 
-  return { name, affiliations, email, orcid, equalContribution, corresponding };
+  return { name, affiliationIndices, email, orcid, equalContribution, corresponding };
 }
 
-function formatAuthorsStandard(authors: AuthorAffiliation[], affiliationList: string[]): string {
+function getAffiliationSuperscript(author: AuthorAffiliation, affiliationList: string[]): string {
+  return author.affiliationIndices
+    .map(idx => idx >= 0 && idx < affiliationList.length ? String(idx + 1) : String(idx + 1))
+    .join(',');
+}
+
+function formatAuthorsStandard(authors: AuthorAffiliation[], affiliationList: string[], options: {
+  includeAffiliationNumbers: boolean;
+  markEqualContribution: boolean;
+  markCorresponding: boolean;
+}): string {
   const lines: string[] = [];
   for (const author of authors) {
     let line = author.name;
-    if (author.equalContribution) line += '†';
-    if (author.corresponding) line += '*';
-    if (author.affiliations.length > 0) {
-      const sup = author.affiliations.map(a => {
-        const idx = affiliationList.indexOf(a);
-        return idx >= 0 ? String(idx + 1) : a;
-      }).join(',');
+    if (author.equalContribution && options.markEqualContribution) line += '†';
+    if (author.corresponding && options.markCorresponding) line += '*';
+    if (author.affiliationIndices.length > 0) {
+      const sup = getAffiliationSuperscript(author, affiliationList);
       line += `^${sup}`;
     }
     lines.push(line);
@@ -85,11 +153,16 @@ function formatAuthorsStandard(authors: AuthorAffiliation[], affiliationList: st
   return lines.join(', ');
 }
 
-function formatAuthorsGrouped(authors: AuthorAffiliation[]): string {
+function formatAuthorsGrouped(authors: AuthorAffiliation[], affiliationList: string[], options: {
+  markEqualContribution: boolean;
+  markCorresponding: boolean;
+}): string {
   // Group by affiliation
   const groups = new Map<string, AuthorAffiliation[]>();
   for (const author of authors) {
-    const key = author.affiliations.length > 0 ? author.affiliations.join(',') : 'No affiliation';
+    const key = author.affiliationIndices.length > 0
+      ? author.affiliationIndices.map(i => affiliationList[i] || `Unknown(${i + 1})`).join(',')
+      : 'No affiliation';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(author);
   }
@@ -98,8 +171,8 @@ function formatAuthorsGrouped(authors: AuthorAffiliation[]): string {
   for (const [affKey, groupAuthors] of groups) {
     const authorNames = groupAuthors.map(a => {
       let name = a.name;
-      if (a.equalContribution) name += '†';
-      if (a.corresponding) name += '*';
+      if (a.equalContribution && options.markEqualContribution) name += '†';
+      if (a.corresponding && options.markCorresponding) name += '*';
       return name;
     }).join(', ');
     lines.push(`${authorNames}${affKey !== 'No affiliation' ? ` [${affKey}]` : ''}`);
@@ -109,6 +182,34 @@ function formatAuthorsGrouped(authors: AuthorAffiliation[]): string {
 
 function formatAffiliationList(affiliationList: string[], includeNumbers: boolean): string {
   return affiliationList.map((aff, i) => `${includeNumbers ? `${i + 1}. ` : ''}${aff}`).join('\n');
+}
+
+function formatLatexAuthors(authors: AuthorAffiliation[], affiliationList: string[], options: {
+  markEqualContribution: boolean;
+  markCorresponding: boolean;
+  includeEmails: boolean;
+  includeOrcids: boolean;
+}): string {
+  const authorCmds = authors.map(a => {
+    let name = escapeLatex(a.name);
+    let cmd = `\\author{${name}`;
+    if (a.equalContribution && options.markEqualContribution) cmd += '$^\\dagger$';
+    if (a.corresponding && options.markCorresponding) cmd += '$^\\ast$';
+    if (a.affiliationIndices.length > 0) {
+      const sup = getAffiliationSuperscript(a, affiliationList);
+      cmd += `$^{${sup}}$`;
+    }
+    cmd += '}';
+    // Add email and ORCID as comments if enabled
+    const comments: string[] = [];
+    if (options.includeEmails && a.email) comments.push(`% Email: ${a.email}`);
+    if (options.includeOrcids && a.orcid) comments.push(`% ORCID: ${a.orcid}`);
+    if (comments.length > 0) cmd += '\n' + comments.join('\n');
+    return cmd;
+  }).join('\n');
+  
+  const affCmds = affiliationList.map((aff, i) => `\\affil[${i + 1}]{${escapeLatex(aff)}}`).join('\n');
+  return authorCmds + '\n\n' + affCmds;
 }
 
 export const authorAffiliationFormatterTool: Tool = {
@@ -175,16 +276,22 @@ export const authorAffiliationFormatterTool: Tool = {
   ],
 
   async run(files, options) {
+    // Check for cancellation early
+    if (options.signal?.aborted) {
+      throw new Error('Operation cancelled');
+    }
+
     const outputStyle = String(options.values.outputStyle ?? 'standard');
-    const includeAffiliationNumbers = Boolean(options.values.includeAffiliationNumbers);
-    const includeEmails = Boolean(options.values.includeEmails);
-    const includeOrcids = Boolean(options.values.includeOrcids);
-    const markEqualContribution = Boolean(options.values.markEqualContribution);
-    const markCorresponding = Boolean(options.values.markCorresponding);
+    const includeAffiliationNumbers = options.values.includeAffiliationNumbers !== false;
+    const includeEmails = options.values.includeEmails !== false;
+    const includeOrcids = options.values.includeOrcids !== false;
+    const markEqualContribution = options.values.markEqualContribution !== false;
+    const markCorresponding = options.values.markCorresponding !== false;
     const textInput = String(options.values.textInput ?? '');
 
     const rawParts: string[] = [];
     for (const file of files) {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -205,14 +312,33 @@ export const authorAffiliationFormatterTool: Tool = {
       try {
         const parsed = JSON.parse(trimmed);
         if (Array.isArray(parsed)) {
-          authors = parsed.map((a: any) => ({
-            name: String(a.name ?? '').trim(),
-            affiliations: Array.isArray(a.affiliations) ? a.affiliations.map(String) : (a.affiliation ? [String(a.affiliation)] : []),
-            email: a.email ? String(a.email) : undefined,
-            orcid: a.orcid ? String(a.orcid) : undefined,
-            equalContribution: Boolean(a.equalContribution),
-            corresponding: Boolean(a.corresponding)
-          })).filter(a => a.name);
+          for (const a of parsed) {
+            if (options.signal?.aborted) throw new Error('Operation cancelled');
+            const name = String(a.name ?? '').trim();
+            if (!name) continue;
+            const affs: string[] = Array.isArray(a.affiliations) ? a.affiliations.map(String) : (a.affiliation ? [String(a.affiliation)] : []);
+            const affiliationIndices: number[] = [];
+            for (const aff of affs) {
+              let idx = affiliationList.indexOf(aff);
+              if (idx === -1) {
+                idx = affiliationList.length;
+                affiliationList.push(aff);
+              }
+              affiliationIndices.push(idx);
+            }
+            authors.push({
+              name,
+              affiliationIndices,
+              email: a.email ? String(a.email) : undefined,
+              orcid: a.orcid ? String(a.orcid).toUpperCase() : undefined,
+              equalContribution: Boolean(a.equalContribution),
+              corresponding: Boolean(a.corresponding)
+            });
+            // Validate ORCID
+            if (authors[authors.length - 1].orcid && !validateOrcid(authors[authors.length - 1].orcid!)) {
+              authors[authors.length - 1].orcid = undefined;
+            }
+          }
         }
       } catch {
         // Not valid JSON, fall through to line-by-line parsing
@@ -224,10 +350,13 @@ export const authorAffiliationFormatterTool: Tool = {
       const lines = combined.split('\n').map(l => l.trim()).filter(Boolean);
       const authorLines: string[] = [];
 
+      // First pass: collect affiliation definitions
       for (const line of lines) {
+        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        // Affiliation definition lines start with ^, [, or ( followed by a number
+        // Format: ^1 Department... or [1] Department... or (1) Department...
         if (line.match(/^[\^\[\(]\d/)) {
-          // Line starts with affiliation marker
-          const match = line.match(/^[\^\[\(](\d+)[\^\]\)]\s*(.+)/);
+          const match = line.match(/^[\^\[\(](\d+)(?:[\^\]\)])?\s*(.+)/);
           if (match) {
             const idx = parseInt(match[1], 10) - 1;
             const aff = match[2].trim();
@@ -239,25 +368,46 @@ export const authorAffiliationFormatterTool: Tool = {
         }
       }
 
+      // Second pass: parse author lines with resolved affiliations
       for (const line of authorLines) {
-        const parsed = parseAuthorLine(line);
+        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        const parsed = parseAuthorLine(line, affiliationList);
         if (parsed) authors.push(parsed);
       }
     }
 
-    // Collect unique affiliations from authors
+    // Preserve all affiliations that were referenced by authors, even if not defined
+    // Also keep explicitly defined affiliations
+    const referencedIndices = new Set<number>();
     for (const author of authors) {
-      for (const aff of author.affiliations) {
-        if (!affiliationList.includes(aff)) affiliationList.push(aff);
+      for (const idx of author.affiliationIndices) {
+        referencedIndices.add(idx);
       }
     }
+    // Ensure affiliationList has entries for all referenced indices
+    for (const idx of referencedIndices) {
+      if (idx >= affiliationList.length || !affiliationList[idx]?.trim()) {
+        while (affiliationList.length <= idx) affiliationList.push('');
+        if (!affiliationList[idx]?.trim()) {
+          affiliationList[idx] = `Affiliation ${idx + 1}`;
+        }
+      }
+    }
+    // Filter out truly empty affiliation entries (not referenced and not defined)
+    affiliationList = affiliationList.filter((aff, i) => aff.trim().length > 0 || referencedIndices.has(i));
 
     let output = '';
     let outputs: Array<{ name: string; blob: Blob }> = [];
 
+    const formatOptions = {
+      includeAffiliationNumbers,
+      markEqualContribution,
+      markCorresponding,
+    };
+
     switch (outputStyle) {
       case 'standard': {
-        const authorLine = formatAuthorsStandard(authors, affiliationList);
+        const authorLine = formatAuthorsStandard(authors, affiliationList, formatOptions);
         const affLines = formatAffiliationList(affiliationList, includeAffiliationNumbers);
         output = authorLine + '\n\n' + affLines;
         if (includeEmails) {
@@ -272,9 +422,17 @@ export const authorAffiliationFormatterTool: Tool = {
         break;
       }
       case 'grouped': {
-        const grouped = formatAuthorsGrouped(authors);
+        const grouped = formatAuthorsGrouped(authors, affiliationList, formatOptions);
         const affLines = formatAffiliationList(affiliationList, includeAffiliationNumbers);
         output = grouped + '\n\n' + affLines;
+        if (includeEmails) {
+          const emails = authors.filter(a => a.email).map(a => `${a.name}: ${a.email}`).join('\n');
+          if (emails) output += '\n\nEmails:\n' + emails;
+        }
+        if (includeOrcids) {
+          const orcids = authors.filter(a => a.orcid).map(a => `${a.name}: ${a.orcid}`).join('\n');
+          if (orcids) output += '\n\nORCIDs:\n' + orcids;
+        }
         outputs.push({ name: 'authors-grouped.txt', blob: new Blob([output], { type: 'text/plain;charset=utf-8' }) });
         break;
       }
@@ -283,57 +441,60 @@ export const authorAffiliationFormatterTool: Tool = {
           let line = `${i + 1}. ${a.name}`;
           if (a.equalContribution && markEqualContribution) line += '†';
           if (a.corresponding && markCorresponding) line += '*';
-          if (a.affiliations.length > 0) {
-            const sup = a.affiliations.map(aff => {
-              const idx = affiliationList.indexOf(aff);
-              return idx >= 0 ? String(idx + 1) : aff;
-            }).join(',');
+          if (a.affiliationIndices.length > 0) {
+            const sup = getAffiliationSuperscript(a, affiliationList);
             line += `^${sup}`;
           }
           return line;
         }).join('\n');
         const affLines = formatAffiliationList(affiliationList, includeAffiliationNumbers);
         output = lines + '\n\n' + affLines;
+        if (includeEmails) {
+          const emails = authors.filter(a => a.email).map(a => `${a.name}: ${a.email}`).join('\n');
+          if (emails) output += '\n\nEmails:\n' + emails;
+        }
+        if (includeOrcids) {
+          const orcids = authors.filter(a => a.orcid).map(a => `${a.name}: ${a.orcid}`).join('\n');
+          if (orcids) output += '\n\nORCIDs:\n' + orcids;
+        }
         outputs.push({ name: 'authors-numbered.txt', blob: new Blob([output], { type: 'text/plain;charset=utf-8' }) });
         break;
       }
       case 'latex': {
-        const authorCmds = authors.map(a => {
-          let cmd = `\\author{${a.name}`;
-          if (a.equalContribution && markEqualContribution) cmd += '$^\\dagger$';
-          if (a.corresponding && markCorresponding) cmd += '$^\\ast$';
-          if (a.affiliations.length > 0) {
-            const sup = a.affiliations.map(aff => {
-              const idx = affiliationList.indexOf(aff);
-              return idx >= 0 ? String(idx + 1) : aff;
-            }).join(',');
-            cmd += `$^${sup}$`;
-          }
-          cmd += '}';
-          return cmd;
-        }).join('\n');
-        const affCmds = affiliationList.map((aff, i) => `\\affil[${i + 1}]{${aff}}`).join('\n');
-        output = authorCmds + '\n\n' + affCmds;
+        const latexOutput = formatLatexAuthors(authors, affiliationList, {
+          markEqualContribution,
+          markCorresponding,
+          includeEmails,
+          includeOrcids,
+        });
+        output = latexOutput;
         outputs.push({ name: 'authors-latex.tex', blob: new Blob([output], { type: 'text/plain;charset=utf-8' }) });
         break;
       }
       case 'apa': {
         const lines = authors.map((a) => {
-          const nameParts = a.name.trim().split(/\s+/);
+          // Extract clean name without superscripts for APA formatting
+          const cleanName = a.name;
+          const nameParts = cleanName.trim().split(/\s+/);
           const surname = nameParts.pop() ?? '';
           const initials = nameParts.map(p => p.charAt(0).toUpperCase() + '.').join(' ');
           let line = `${surname}, ${initials}`;
-          if (a.affiliations.length > 0) {
-            const sup = a.affiliations.map(aff => {
-              const idx = affiliationList.indexOf(aff);
-              return idx >= 0 ? String(idx + 1) : aff;
-            }).join(',');
+          if (a.affiliationIndices.length > 0) {
+            const sup = getAffiliationSuperscript(a, affiliationList);
             line += `$^{${sup}}$`;
           }
           return line;
         }).join(', ') + '.';
         const affLines = formatAffiliationList(affiliationList, includeAffiliationNumbers);
         output = lines + '\n\n' + affLines;
+        if (includeEmails) {
+          const emails = authors.filter(a => a.email).map(a => `${a.name}: ${a.email}`).join('\n');
+          if (emails) output += '\n\nEmails:\n' + emails;
+        }
+        if (includeOrcids) {
+          const orcids = authors.filter(a => a.orcid).map(a => `${a.name}: ${a.orcid}`).join('\n');
+          if (orcids) output += '\n\nORCIDs:\n' + orcids;
+        }
         outputs.push({ name: 'authors-apa.txt', blob: new Blob([output], { type: 'text/plain;charset=utf-8' }) });
         break;
       }
@@ -341,7 +502,7 @@ export const authorAffiliationFormatterTool: Tool = {
         const json = JSON.stringify({
           authors: authors.map(a => ({
             name: a.name,
-            affiliations: a.affiliations,
+            affiliations: a.affiliationIndices.map(idx => affiliationList[idx] || `Unknown(${idx + 1})`),
             email: a.email,
             orcid: a.orcid,
             equalContribution: a.equalContribution,

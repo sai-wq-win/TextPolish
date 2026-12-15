@@ -2,10 +2,148 @@ import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import {
   formatBibEntry,
-  normalizePageRange,
   parseBibTeXFile,
 } from '../utils/bibtex-parser';
 import type { Tool } from './types';
+
+const PAGE_RANGE_FIELDS = ['pages', 'page', 'pagerange'];
+const EXCLUDED_FIELDS = ['year', 'issn', 'volume', 'issue', 'doi', 'isbn'];
+
+function isExcludedField(fieldName: string): boolean {
+  return EXCLUDED_FIELDS.includes(fieldName.toLowerCase());
+}
+
+/**
+ * Normalizes a single page range string with options.
+ * Returns { normalized: string; warnings: string[]; changed: boolean }.
+ */
+function normalizePageRangeWithOptions(
+  pages: string,
+  options: {
+    hyphenToEndash: boolean;
+    expandShorthand: boolean;
+    fixReversed: boolean;
+    handleMultiRanges: boolean;
+    preserveArticleNumbers: boolean;
+  }
+): { normalized: string; warnings: string[]; changed: boolean } {
+  const warnings: string[] = [];
+  let normalized = pages.trim();
+  let changed = false;
+
+  if (!normalized) return { normalized, warnings, changed };
+
+  // Handle multiple page ranges separated by commas
+  if (options.handleMultiRanges) {
+    const parts = normalized.split(',').map(p => p.trim());
+    const processedParts: string[] = [];
+
+    for (const part of parts) {
+      if (!part) continue;
+
+      const { normalized: processed, warnings: partWarnings, changed: partChanged } = 
+        processSingleRange(part, options);
+      
+      processedParts.push(processed);
+      warnings.push(...partWarnings);
+      if (partChanged) changed = true;
+    }
+
+    normalized = processedParts.join(', ');
+  } else {
+    const { normalized: processed, warnings: partWarnings, changed: partChanged } = 
+      processSingleRange(normalized, options);
+    normalized = processed;
+    warnings.push(...partWarnings);
+    if (partChanged) changed = true;
+  }
+
+  return { normalized, warnings, changed };
+}
+
+function getSeparator(hyphenToEndash: boolean): string {
+  if (hyphenToEndash) return '–'; // actual en-dash
+  return '-';
+}
+
+/**
+ * Processes a single page range part (no commas).
+ */
+function processSingleRange(
+  part: string,
+  options: {
+    hyphenToEndash: boolean;
+    expandShorthand: boolean;
+    fixReversed: boolean;
+    handleMultiRanges: boolean;
+    preserveArticleNumbers: boolean;
+  }
+): { normalized: string; warnings: string[]; changed: boolean } {
+  const warnings: string[] = [];
+  let normalized = part.trim();
+  let changed = false;
+
+  if (!normalized) return { normalized, warnings, changed };
+
+  const separator = getSeparator(options.hyphenToEndash);
+
+  // Check for article number / eLocator patterns (e.g., "12345", "e12345", "S123", "A123")
+  // These are typically longer numbers or alphanumeric identifiers, not page ranges
+  const articleNumberMatch = normalized.match(/^(?:e|E|S|A|L)?\d{5,}$/);
+  if (articleNumberMatch && options.preserveArticleNumbers) {
+    return { normalized, warnings, changed: false };
+  }
+
+  // Check for en-dash or hyphen as range separator
+  const rangeMatch = normalized.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+  if (rangeMatch) {
+    const start = parseInt(rangeMatch[1], 10);
+    const end = parseInt(rangeMatch[2], 10);
+    const startStr = String(start);
+    const endStr = String(end);
+    const isShorthand = endStr.length < startStr.length;
+
+    if (isShorthand && options.expandShorthand) {
+      // Likely shorthand like 112-8 (meaning 112-118) or 112-18 (meaning 112-118)
+      const expandedEnd = parseInt(startStr.slice(0, startStr.length - endStr.length) + endStr, 10);
+      
+      // Valid expansion: expandedEnd >= start and within reasonable range
+      const isValidExpansion = expandedEnd >= start && expandedEnd < start + Math.pow(10, endStr.length);
+      // Ambiguous if end number could be a full page number (e.g., 112-99 where 99 is a valid page)
+      const isAmbiguous = isValidExpansion && end < start && end >= 10;
+      
+      if (isValidExpansion) {
+        const newEnd = isAmbiguous ? expandedEnd : expandedEnd;
+        normalized = `${start}–${newEnd}`;
+        changed = true;
+        if (end < start && end >= 10) {
+          warnings.push(`Ambiguous shorthand range: ${normalized}, expanded to ${expandedEnd}`);
+        }
+      } else {
+        // Invalid expansion - keep original with normalized separator
+        normalized = `${start}–${end}`;
+        if (separator !== '-') changed = true;
+      }
+    } else if (start > end) {
+      if (options.fixReversed) {
+        warnings.push(`Reversed page range: ${start}–${end} (start > end)`);
+      }
+      // Keep original order but use en-dash
+      normalized = `${start}–${end}`;
+      changed = true;
+    } else {
+      // Normal range - just ensure en-dash
+      normalized = `${start}–${end}`;
+      if (separator !== '-') changed = true;
+    }
+  } else if (options.hyphenToEndash && /-/.test(normalized)) {
+    // Has hyphens but not a simple range - convert hyphens to en-dashes
+    normalized = normalized.replace(/-/g, '–');
+    changed = true;
+  }
+
+  return { normalized, warnings, changed };
+}
 
 export const pageRangeFixerTool: Tool = {
   id: 'page-range-fixer',
@@ -20,13 +158,13 @@ export const pageRangeFixerTool: Tool = {
     {
       type: 'checkbox',
       key: 'hyphenToEndash',
-      label: 'Convert hyphens to en-dashes (--)',
+      label: 'Convert hyphens to en-dashes (–)',
       defaultValue: true
     },
     {
       type: 'checkbox',
       key: 'expandShorthand',
-      label: 'Expand shorthand ranges (e.g., 112-8 → 112--118)',
+      label: 'Expand shorthand ranges (e.g., 112-8 → 112–118)',
       defaultValue: true
     },
     {
@@ -57,14 +195,20 @@ export const pageRangeFixerTool: Tool = {
   ],
 
   async run(files, options) {
+    if (options.signal?.aborted) {
+      throw new Error('Operation cancelled');
+    }
+
     const hyphenToEndash = Boolean(options.values.hyphenToEndash);
     const expandShorthand = Boolean(options.values.expandShorthand);
+    const fixReversed = Boolean(options.values.fixReversed);
     const handleMultiRanges = Boolean(options.values.handleMultiRanges);
     const preserveArticleNumbers = Boolean(options.values.preserveArticleNumbers);
     const textInput = String(options.values.textInput ?? '');
 
     const rawParts: string[] = [];
     for (const file of files) {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -87,60 +231,55 @@ export const pageRangeFixerTool: Tool = {
     let entriesWithPages = 0;
     let rangesFixed = 0;
 
+    const normalizerOptions = {
+      hyphenToEndash,
+      expandShorthand,
+      fixReversed,
+      handleMultiRanges,
+      preserveArticleNumbers,
+    };
+
     const modifiedEntries = entries.map(entry => {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      
       let modifiedEntry = entry;
+      const entryChanges: Array<{ field: string; original: string; fixed: string; warnings: string[] }> = [];
 
-      if (!modifiedEntry.fields.has('pages')) return modifiedEntry;
+      // Process page-range fields
+      for (const fieldName of PAGE_RANGE_FIELDS) {
+        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        if (!modifiedEntry.fields.has(fieldName)) continue;
 
-      entriesWithPages++;
-      const originalPages = modifiedEntry.fields.get('pages')!;
-      let workingPages = originalPages;
+        entriesWithPages++;
+        const originalValue = modifiedEntry.fields.get(fieldName)!;
+        const { normalized, warnings: fieldWarnings, changed } = 
+          normalizePageRangeWithOptions(originalValue, normalizerOptions);
 
-      if (hyphenToEndash || expandShorthand || handleMultiRanges || preserveArticleNumbers) {
-        const { normalized, warnings: pageWarnings } = normalizePageRange(originalPages);
-        workingPages = normalized;
-        for (const w of pageWarnings) {
-          warnings.push(`${modifiedEntry.key}: ${w}`);
+        if (changed) {
+          rangesFixed++;
+          entryChanges.push({ field: fieldName, original: originalValue, fixed: normalized, warnings: fieldWarnings });
+          modifiedEntry = { ...modifiedEntry, fields: new Map(modifiedEntry.fields) };
+          modifiedEntry.fields.set(fieldName, normalized);
         }
+        warnings.push(...fieldWarnings.map(w => `${entry.key}.${fieldName}: ${w}`));
       }
 
-      if (workingPages !== originalPages) {
-        rangesFixed++;
+      // Only process explicit page-range fields (pages, page, pagerange).
+      // Do NOT process other fields that happen to contain range-like patterns,
+      // as they may be ISSNs, years, or other numeric identifiers.
+
+      // Record changes for this entry
+      for (const ec of entryChanges) {
         changes.push({
-          key: modifiedEntry.key,
-          original: originalPages,
-          fixed: workingPages,
-          warnings: []
+          key: entry.key,
+          original: ec.original,
+          fixed: ec.fixed,
+          warnings: ec.warnings
         });
-        modifiedEntry = { ...modifiedEntry, fields: new Map(modifiedEntry.fields) };
-        modifiedEntry.fields.set('pages', workingPages);
       }
 
       return modifiedEntry;
     });
-
-    // Also check for page ranges in other fields (e.g., 'page' singular, 'pagerange')
-    for (const entry of modifiedEntries) {
-      for (const [fieldName, value] of entry.fields) {
-        if (fieldName === 'pages') continue; // already processed
-        if (/\d+\s*[–-]\s*\d+/.test(value)) {
-          const { normalized, warnings: pageWarnings } = normalizePageRange(value);
-          if (normalized !== value) {
-            rangesFixed++;
-            changes.push({
-              key: entry.key,
-              original: value,
-              fixed: normalized,
-              warnings: pageWarnings
-            });
-            entry.fields.set(fieldName, normalized);
-            for (const w of pageWarnings) {
-              warnings.push(`${entry.key}.${fieldName}: ${w}`);
-            }
-          }
-        }
-      }
-    }
 
     // Reconstruct the BibTeX output
     const header = [

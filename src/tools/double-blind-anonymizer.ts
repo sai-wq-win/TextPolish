@@ -6,30 +6,171 @@ interface AnonymizationRule {
   pattern: RegExp;
   replacement: string;
   description: string;
+  maxMatchLength?: number;
+  // Context filter function
+  contextFilter?: (match: string, index: number, fullText: string) => boolean;
 }
 
-const DEFAULT_RULES: AnonymizationRule[] = [
-  // Author names (simple heuristic - capitalized words that look like names)
-  { pattern: /\b([A-Z][a-z]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z]+)+)/g, replacement: '[AUTHOR]', description: 'Author names' },
-  // Email addresses
-  { pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, replacement: '[EMAIL]', description: 'Email addresses' },
-  // ORCID IDs
-  { pattern: /\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b/g, replacement: '[ORCID]', description: 'ORCID IDs' },
-  // URLs
-  { pattern: /\bhttps?:\/\/[^\s]+/g, replacement: '[URL]', description: 'URLs' },
-  // DOIs
-  { pattern: /\b10\.\d{4,9}\/[-._;()/:A-Z0-9]+\b/gi, replacement: '[DOI]', description: 'DOIs' },
-  // Grant numbers (common patterns)
-  { pattern: /\b(?:Grant|Award|Contract|Funding)[:\s#]*([A-Z0-9\-\/]+)/gi, replacement: '[GRANT]', description: 'Grant numbers' },
-  // Institutional affiliations (lines starting with university/institute/department)
-  { pattern: /^(?:University|Institute|Department|School|College|Laboratory|Lab|Center|Centre|Hospital|Clinic|Foundation|Academy|Corporation|Inc\.|LLC|Ltd\.|Co\.)[^\n]*/gmi, replacement: '[AFFILIATION]', description: 'Institutional affiliations' },
-  // Addresses (street, city, state, zip patterns)
-  { pattern: /\b\d+\s+[A-Za-z\s]+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Way|Circle|Cir)\b[^\n]*/gi, replacement: '[ADDRESS]', description: 'Street addresses' },
-  // Phone numbers
-  { pattern: /\b(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g, replacement: '[PHONE]', description: 'Phone numbers' },
-  // Acknowledgments section
-  { pattern: /(?:Acknowledgments?|Funding)[:\s\S]*?(?=\n\s*(?:References|Bibliography|$))/gi, replacement: '[ACKNOWLEDGMENTS REMOVED]', description: 'Acknowledgments section' },
+// Section headings that should anchor acknowledgments/funding removal
+const ACKNOWLEDGMENT_HEADINGS = [
+  'acknowledgments',
+  'acknowledgement',
+  'funding',
+  'funding information',
+  'financial support',
+  'grant support',
+  'support'
 ];
+
+// Technical terms that should not be masked
+const TECHNICAL_TERMS = new Set([
+  'nasa', 'esa', 'cern', 'who', 'fda', 'nih', 'nsf', 'eu', 'uk', 'usa', 'dna', 'rna',
+  'pcr', 'elisa', 'hplc', 'gc-ms', 'lc-ms', 'nmr', 'xrd', 'xps', 'sem', 'tem',
+  'afm', 'stm', 'ftir', 'uv-vis', 'nir', 'epr', 'mri', 'ct', 'pet', 'eeg', 'meg',
+  'anova', 'manova', 't-test', 'chi-square', 'regression', 'correlation', 'p-value',
+  'confidence', 'interval', 'standard', 'deviation', 'mean', 'median', 'mode',
+  'significant', 'ns', 'nd', 'na', 'etc', 'et al', 'ie', 'eg', 'fig', 'figure',
+  'table', 'eq', 'equation', 'ref', 'reference', 'sec', 'section', 'chap', 'chapter'
+]);
+
+// Common sentence starters that are not author names
+const SENTENCE_STARTERS = new Set([
+  'this', 'that', 'these', 'those', 'we', 'the', 'in', 'on', 'at', 'by', 'for',
+  'with', 'from', 'to', 'of', 'and', 'or', 'but', 'if', 'then', 'else', 'when',
+  'where', 'how', 'why', 'what', 'who', 'which', 'that', 'as', 'is', 'was', 'were',
+  'has', 'have', 'had', 'did', 'do', 'does', 'will', 'would', 'could', 'should',
+  'may', 'might', 'must', 'can', 'shall', 'our', 'their', 'its', 'his', 'her',
+  'this', 'these', 'those', 'such', 'each', 'every', 'all', 'some', 'any', 'no',
+  'we', 'they', 'it', 'he', 'she', 'you', 'i'
+]);
+
+const DEFAULT_RULES: AnonymizationRule[] = [
+  // Email addresses
+  { pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g, replacement: '[EMAIL]', description: 'Email addresses', maxMatchLength: 100 },
+  // ORCID IDs
+  { pattern: /\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b/g, replacement: '[ORCID]', description: 'ORCID IDs', maxMatchLength: 20 },
+  // URLs
+  { pattern: /\bhttps?:\/\/[^\s]{0,200}/g, replacement: '[URL]', description: 'URLs', maxMatchLength: 250 },
+  // DOIs
+  { pattern: /\b10\.\d{4,9}\/[-._;()/:A-Z0-9]{0,100}\b/gi, replacement: '[DOI]', description: 'DOIs', maxMatchLength: 150 },
+  // Grant numbers (common patterns)
+  { pattern: /\b(?:Grant|Award|Contract|Funding)[:\s#]*([A-Z0-9\-\/]{1,50})/gi, replacement: '[GRANT]', description: 'Grant numbers', maxMatchLength: 80 },
+  // Institutional affiliations (lines starting with university/institute/department) - only at line start
+  { pattern: /^(?:University|Institute|Department|School|College|Laboratory|Lab|Center|Centre|Hospital|Clinic|Foundation|Academy|Corporation|Inc\.|LLC|Ltd\.|Co\.)[^\n]{0,200}/gmi, replacement: '[AFFILIATION]', description: 'Institutional affiliations', maxMatchLength: 250 },
+  // Addresses (street, city, state, zip patterns) - run BEFORE author names to prevent "Main St" being masked as name
+  { pattern: /\b\d+\s+[A-Za-z\s]{1,50}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Place|Pl|Way|Circle|Cir)\b[^\n]{0,100}/gi, replacement: '[ADDRESS]', description: 'Street addresses', maxMatchLength: 200 },
+  // Phone numbers
+  { pattern: /\b(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/g, replacement: '[PHONE]', description: 'Phone numbers', maxMatchLength: 20 },
+  // LaTeX \author command
+  { pattern: /\\author\s*\{[^}]{0,500}\}/g, replacement: '[AUTHOR]', description: 'LaTeX author command', maxMatchLength: 500 },
+  // LaTeX \affil command
+  { pattern: /\\affil\s*\{[^}]{0,500}\}/g, replacement: '[AFFILIATION]', description: 'LaTeX affiliation command', maxMatchLength: 500 },
+  // LaTeX \thanks command
+  { pattern: /\\thanks\s*\{[^}]{0,500}\}/g, replacement: '[GRANT]', description: 'LaTeX thanks command', maxMatchLength: 500 },
+  // Author names in byline context (first ~2000 chars, short lines without sentence punctuation)
+  // Excludes lines that look like affiliations or addresses
+  { 
+    pattern: /\b([A-Z][a-z]+(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z]+)+)\b/g, 
+    replacement: '[AUTHOR]', 
+    description: 'Author names (byline)',
+    maxMatchLength: 100,
+    contextFilter: (match, index, fullText) => {
+      // Only apply in first 2000 characters
+      if (index > 2000) return false;
+      
+      // Check if in LaTeX author/affil context
+      const beforeText = fullText.slice(Math.max(0, index - 100), index);
+      if (/\\author|\\affil|\\thanks/i.test(beforeText)) return true;
+      
+      // Check if on a short line without sentence-ending punctuation (likely byline)
+      const lineStart = fullText.lastIndexOf('\n', index) + 1;
+      const lineEnd = fullText.indexOf('\n', index);
+      const line = fullText.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+      const trimmedLine = line.trim();
+      
+      // Byline heuristic: short line (< 200 chars), no sentence punctuation, 
+      // 2-6 capitalized words
+      if (trimmedLine.length < 200 && !/[.!?]/.test(trimmedLine)) {
+        const capitalizedWords = trimmedLine.match(/\b[A-Z][a-z]+\b/g) || [];
+        if (capitalizedWords.length >= 2 && capitalizedWords.length <= 6) {
+          // Exclude lines that look like affiliations
+          const affiliationKeywords = ['university', 'institute', 'department', 'school', 'college', 
+            'laboratory', 'lab', 'center', 'centre', 'hospital', 'clinic', 'foundation', 
+            'academy', 'corporation', 'inc', 'llc', 'ltd', 'co'];
+          const lowerLine = trimmedLine.toLowerCase();
+          if (affiliationKeywords.some(kw => lowerLine.includes(kw))) return false;
+          
+          // Exclude lines that look like addresses (start with number + street)
+          if (/^\d+\s+[A-Za-z]/.test(trimmedLine)) return false;
+          
+          // Also exclude if the matched text itself contains affiliation keywords
+          const lowerMatch = match.toLowerCase();
+          if (affiliationKeywords.some(kw => lowerMatch.includes(kw))) return false;
+          
+          return true;
+        }
+      }
+      
+      return false;
+    }
+  },
+];
+
+function shouldPreserveAsAuthorName(match: string): boolean {
+  const words = match.trim().split(/\s+/);
+  // Single word that's a section heading
+  if (words.length === 1) {
+    const lower = words[0].toLowerCase();
+    if (ACKNOWLEDGMENT_HEADINGS.includes(lower)) return true;
+    if (TECHNICAL_TERMS.has(lower)) return true;
+  }
+  // Check if first word is a sentence starter
+  if (words.length > 0 && SENTENCE_STARTERS.has(words[0].toLowerCase())) return true;
+  // Check if it's all caps (acronym)
+  if (match === match.toUpperCase() && match.length >= 2) return true;
+  // Check if it contains numbers (likely technical)
+  if (/\d/.test(match)) return true;
+  // Check for common academic title patterns
+  if (/^(Dr|Prof|Mr|Ms|Mrs)\./i.test(match)) return true;
+  // Check if last word is a street suffix (e.g., "Main St", "Broadway Ave")
+  const streetSuffixes = new Set(['street', 'st', 'avenue', 'ave', 'road', 'rd', 'boulevard', 'blvd', 'drive', 'dr', 'lane', 'ln', 'court', 'ct', 'place', 'pl', 'way', 'circle', 'cir']);
+  if (words.length > 0 && streetSuffixes.has(words[words.length - 1].toLowerCase())) return true;
+  // Check if it looks like an affiliation (contains university, institute, etc.)
+  const affiliationKeywords = ['university', 'institute', 'department', 'school', 'college', 
+    'laboratory', 'lab', 'center', 'centre', 'hospital', 'clinic', 'foundation', 
+    'academy', 'corporation', 'inc', 'llc', 'ltd', 'co'];
+  const lowerMatch = match.toLowerCase();
+  if (affiliationKeywords.some(kw => lowerMatch.includes(kw))) return true;
+  return false;
+}
+
+function removeAcknowledgmentSections(text: string): { text: string; count: number } {
+  let result = text;
+  let count = 0;
+  
+  // Find acknowledgment/funding sections by heading
+  for (const heading of ACKNOWLEDGMENT_HEADINGS) {
+    // Match heading followed by content until next major section or end
+    const headingRegex = new RegExp(
+      `(^|\\n)\\s*${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:\n]([\\s\\S]*?)(?=\\n\\s*(?:References|Bibliography|Abstract|Introduction|Methods|Results|Discussion|Conclusion|Appendix|Supplementary|$))`,
+      'gi'
+    );
+    const matches = [...result.matchAll(headingRegex)];
+    if (matches.length > 0) {
+      // Replace from heading to end of section
+      for (const match of matches) {
+        const start = match.index!;
+        const end = start + match[0].length;
+        const before = result.slice(0, start);
+        const after = result.slice(end);
+        result = before + '\n[ACKNOWLEDGMENTS REMOVED]\n' + after;
+        count++;
+      }
+    }
+  }
+  
+  return { text: result, count };
+}
 
 function applyAnonymization(text: string, rules: AnonymizationRule[], customPatterns: string[]): { text: string; counts: Record<string, number> } {
   let result = text;
@@ -37,21 +178,63 @@ function applyAnonymization(text: string, rules: AnonymizationRule[], customPatt
 
   // Apply default rules
   for (const rule of rules) {
-    const matches = result.match(rule.pattern);
-    if (matches) {
+    const matches: string[] = [];
+    let match;
+    // Use a safe exec loop with length limit
+    const safePattern = new RegExp(rule.pattern.source, rule.pattern.flags);
+    while ((match = safePattern.exec(result)) !== null) {
+      const matchedText = match[0];
+      // Apply length limit to prevent catastrophic matches
+      if (rule.maxMatchLength && matchedText.length > rule.maxMatchLength) {
+        continue;
+      }
+      // Apply context filter if provided
+      if (rule.contextFilter && !rule.contextFilter(matchedText, match.index, result)) {
+        continue;
+      }
+      // For author names, filter out false positives
+      if (rule.description === 'Author names (byline)') {
+        if (!shouldPreserveAsAuthorName(matchedText)) {
+          matches.push(matchedText);
+        }
+      } else {
+        matches.push(matchedText);
+      }
+      // Prevent infinite loop on zero-width matches
+      if (match.index === safePattern.lastIndex) {
+        safePattern.lastIndex++;
+      }
+    }
+    
+    if (matches.length > 0) {
       counts[rule.description] = (counts[rule.description] || 0) + matches.length;
-      result = result.replace(rule.pattern, rule.replacement);
+      // Replace matches (use a function to avoid re-processing replaced text)
+      for (const matchedText of matches) {
+        // Escape special regex chars in the matched text for literal replacement
+        const escaped = matchedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        result = result.replace(new RegExp(escaped), rule.replacement);
+      }
     }
   }
 
-  // Apply custom patterns
+  // Apply custom patterns with safety limits
   for (const pattern of customPatterns) {
     try {
+      // Reject patterns that could cause catastrophic backtracking
+      if (/(\(\?=.+\)\*)|(\(\?<=.+\)\+)|(\.\*\.\*)|(\+\+.+?\+)/.test(pattern)) {
+        counts[`Custom (rejected): ${pattern}`] = (counts[`Custom (rejected): ${pattern}`] || 0) + 1;
+        continue;
+      }
       const regex = new RegExp(pattern, 'gi');
       const matches = result.match(regex);
       if (matches) {
-        counts[`Custom: ${pattern}`] = (counts[`Custom: ${pattern}`] || 0) + matches.length;
-        result = result.replace(regex, '[REDACTED]');
+        // Limit number of matches per custom pattern
+        const limitedMatches = matches.slice(0, 100);
+        counts[`Custom: ${pattern}`] = (counts[`Custom: ${pattern}`] || 0) + limitedMatches.length;
+        for (const matchedText of limitedMatches) {
+          const escaped = matchedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          result = result.replace(new RegExp(escaped, 'gi'), '[REDACTED]');
+        }
       }
     } catch {
       // Invalid regex, skip
@@ -83,6 +266,9 @@ function generateReport(counts: Record<string, number>, originalLength: number, 
   lines.push('NOTE: This tool uses pattern matching only. Always manually review the anonymized document');
   lines.push('for remaining identifying information such as self-citations, unique methodology descriptions,');
   lines.push('dataset names, or other contextual clues that could reveal author identity.');
+  lines.push('');
+  lines.push('LIMITATION: Complete anonymization cannot be guaranteed. Contextual information,');
+  lines.push('writing style, self-citations, and unique methodological details may still reveal identity.');
 
   return lines.join('\n');
 }
@@ -100,7 +286,7 @@ export const doubleBlindAnonymizerTool: Tool = {
     {
       type: 'checkbox',
       key: 'maskNames',
-      label: 'Mask author-like names',
+      label: 'Mask author-like names in byline context',
       defaultValue: true
     },
     {
@@ -154,13 +340,13 @@ export const doubleBlindAnonymizerTool: Tool = {
     {
       type: 'checkbox',
       key: 'removeAcknowledgments',
-      label: 'Remove acknowledgments/funding section',
+      label: 'Remove acknowledgments/funding sections (by heading)',
       defaultValue: true
     },
     {
       type: 'textarea',
       key: 'customPatterns',
-      label: 'Custom regex patterns (one per line)',
+      label: 'Custom regex patterns (one per line, max 100 matches each)',
       defaultValue: '',
       placeholder: 'Pattern 1\nPattern 2'
     },
@@ -173,23 +359,28 @@ export const doubleBlindAnonymizerTool: Tool = {
     }
   ],
 
-  async run(files, options) {
-    const maskNames = Boolean(options.values.maskNames);
-    const maskEmails = Boolean(options.values.maskEmails);
-    const maskOrcids = Boolean(options.values.maskOrcids);
-    const maskUrls = Boolean(options.values.maskUrls);
-    const maskDois = Boolean(options.values.maskDois);
-    const maskGrants = Boolean(options.values.maskGrants);
-    const maskAffiliations = Boolean(options.values.maskAffiliations);
-    const maskAddresses = Boolean(options.values.maskAddresses);
-    const maskPhones = Boolean(options.values.maskPhones);
-    const removeAcknowledgments = Boolean(options.values.removeAcknowledgments);
-    const customPatternsText = String(options.values.customPatterns ?? '');
-    const textInput = String(options.values.textInput ?? '');
+  async run(files, opts) {
+    if (opts.signal?.aborted) {
+      throw new Error('Operation cancelled');
+    }
+
+    const maskNames = Boolean(opts.values.maskNames);
+    const maskEmails = Boolean(opts.values.maskEmails);
+    const maskOrcids = Boolean(opts.values.maskOrcids);
+    const maskUrls = Boolean(opts.values.maskUrls);
+    const maskDois = Boolean(opts.values.maskDois);
+    const maskGrants = Boolean(opts.values.maskGrants);
+    const maskAffiliations = Boolean(opts.values.maskAffiliations);
+    const maskAddresses = Boolean(opts.values.maskAddresses);
+    const maskPhones = Boolean(opts.values.maskPhones);
+    const removeAcknowledgments = Boolean(opts.values.removeAcknowledgments);
+    const customPatternsText = String(opts.values.customPatterns ?? '');
+    const textInput = String(opts.values.textInput ?? '');
 
     const rawParts: string[] = [];
     for (const file of files) {
-      rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
+      if (opts.signal?.aborted) throw new Error('Operation cancelled');
+      rawParts.push(await readTextFromFile(file, opts.onProgress, opts.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
       rawParts.push(textInput);
@@ -201,7 +392,7 @@ export const doubleBlindAnonymizerTool: Tool = {
     }
 
     const activeRules = DEFAULT_RULES.filter(r => {
-      if (r.description === 'Author names') return maskNames;
+      if (r.description === 'Author names (byline)') return maskNames;
       if (r.description === 'Email addresses') return maskEmails;
       if (r.description === 'ORCID IDs') return maskOrcids;
       if (r.description === 'URLs') return maskUrls;
@@ -210,13 +401,30 @@ export const doubleBlindAnonymizerTool: Tool = {
       if (r.description === 'Institutional affiliations') return maskAffiliations;
       if (r.description === 'Street addresses') return maskAddresses;
       if (r.description === 'Phone numbers') return maskPhones;
-      if (r.description === 'Acknowledgments section') return removeAcknowledgments;
+      if (r.description === 'LaTeX author command') return maskNames;
+      if (r.description === 'LaTeX affiliation command') return maskAffiliations;
+      if (r.description === 'LaTeX thanks command') return maskGrants;
       return false;
     });
 
     const customPatterns = customPatternsText.split('\n').map(p => p.trim()).filter(Boolean);
 
-    const { text: anonymized, counts } = applyAnonymization(combined, activeRules, customPatterns);
+    // First, remove acknowledgment sections if enabled
+    let processedText = combined;
+    let ackCount = 0;
+    if (removeAcknowledgments) {
+      const { text, count } = removeAcknowledgmentSections(processedText);
+      processedText = text;
+      ackCount = count;
+    }
+
+    // Then apply anonymization
+    const { text: anonymized, counts } = applyAnonymization(processedText, activeRules, customPatterns);
+    
+    if (ackCount > 0) {
+      counts['Acknowledgments section'] = ackCount;
+    }
+
     const report = generateReport(counts, combined.length, anonymized.length);
 
     const previewLines: string[] = [

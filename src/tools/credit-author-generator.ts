@@ -18,16 +18,12 @@ const CRediT_ROLES = [
   { id: 'funding', label: 'Funding Acquisition', desc: 'Acquisition of the financial support for the project leading to this publication' }
 ];
 
-function generateCreditTable(authors: Array<{ name: string; roles: string[] }>): string {
-  const header = ['Author', ...CRediT_ROLES.map(r => r.label)].join('\t');
-  const rows = authors.map(a => {
-    const cells = [a.name];
-    for (const role of CRediT_ROLES) {
-      cells.push(a.roles.includes(role.id) ? '✓' : '');
-    }
-    return cells.join('\t');
-  });
-  return [header, ...rows].join('\n');
+function escapeTsvCell(cell: string): string {
+  // Properly escape for TSV: replace tabs, newlines, carriage returns with spaces
+  // and escape double quotes by doubling them
+  return cell
+    .replace(/[\t\n\r]/g, ' ')
+    .replace(/"/g, '""');
 }
 
 function generateCreditStatement(authors: Array<{ name: string; roles: string[] }>): string {
@@ -36,13 +32,26 @@ function generateCreditStatement(authors: Array<{ name: string; roles: string[] 
   lines.push('========================');
   lines.push('');
   for (const author of authors) {
-    if (author.roles.length === 0) continue;
-    const roleLabels = author.roles.map(id => CRediT_ROLES.find(r => r.id === id)?.label ?? id).join(', ');
+    const roleLabels = author.roles.length > 0 
+      ? author.roles.map(id => CRediT_ROLES.find(r => r.id === id)?.label ?? id).join(', ')
+      : '(no roles assigned)';
     lines.push(`${author.name}: ${roleLabels}`);
   }
   lines.push('');
   lines.push('CRediT Taxonomy: https://credit.niso.org/');
   return lines.join('\n');
+}
+
+function generateCreditTable(authors: Array<{ name: string; roles: string[] }>): string {
+  const header = ['Author', ...CRediT_ROLES.map(r => r.label)].map(escapeTsvCell).join('\t');
+  const rows = authors.map(a => {
+    const cells = [escapeTsvCell(a.name)];
+    for (const role of CRediT_ROLES) {
+      cells.push(a.roles.includes(role.id) ? '✓' : '');
+    }
+    return cells.join('\t');
+  });
+  return 'CONTRIBUTION TABLE (TSV)\n=========================\n\n' + [header, ...rows].join('\n');
 }
 
 function generateCreditJson(authors: Array<{ name: string; roles: string[] }>): string {
@@ -53,18 +62,30 @@ function generateCreditJson(authors: Array<{ name: string; roles: string[] }>): 
       return { id, label: role?.label ?? id, description: role?.desc ?? '' };
     })
   }));
-  return JSON.stringify(output, null, 2);
+  return 'STRUCTURED JSON\n===============\n\n' + JSON.stringify(output, null, 2);
+}
+
+function parseAuthorCount(value: string): number {
+  const num = Number(value);
+  if (isNaN(num) || !isFinite(num)) {
+    throw new Error('Invalid author count: must be a finite number');
+  }
+  const intVal = Math.floor(num);
+  if (intVal < 1 || intVal > 20) {
+    throw new Error('Author count must be between 1 and 20');
+  }
+  return intVal;
 }
 
 export const creditAuthorGeneratorTool: Tool = {
   id: 'credit-author-generator',
   name: 'CRediT Author Contribution Generator',
-  accepts: ['.json', '.txt', '.md'],
+  accepts: ['.json'],
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
   allowRegenerate: true,
-  desc: 'Generate CRediT author contribution tables and statements for manuscripts',
+  desc: 'Generate CRediT author contribution tables and statements for manuscripts from JSON author data',
   icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   optionFields: [
     {
@@ -90,31 +111,43 @@ export const creditAuthorGeneratorTool: Tool = {
     {
       type: 'textarea',
       key: 'creditAuthorsJson',
-      label: 'Author data (JSON array, optional)',
+      label: 'Author data (JSON array, required)',
       defaultValue: '',
       placeholder: '[{"name": "Jane Doe", "roles": ["conceptualization", "writing-original"]}, {"name": "John Smith", "roles": ["methodology", "software"]}]'
     }
   ],
 
   async run(_files, options) {
-    const authorCount = Math.max(1, Math.min(20, Number(String(options.values.creditAuthorCount ?? '2'))));
+    if (options.signal?.aborted) {
+      throw new Error('Operation cancelled');
+    }
+
+    const authorCount = parseAuthorCount(String(options.values.creditAuthorCount ?? '2'));
     const outputFormat = String(options.values.creditOutputFormat ?? 'statement');
     const authorsJson = String(options.values.creditAuthorsJson ?? '');
 
     let authors: Array<{ name: string; roles: string[] }> = [];
 
     if (authorsJson.trim()) {
+      let parsed: unknown;
       try {
-        const parsed = JSON.parse(authorsJson);
-        if (Array.isArray(parsed)) {
-          authors = parsed.map((a: any) => ({
-            name: String(a.name ?? '').trim(),
-            roles: Array.isArray(a.roles) ? a.roles.map(String).filter((r: string) => CRediT_ROLES.some(cr => cr.id === r)) : []
-          })).filter(a => a.name);
-        }
-      } catch {
-        // Ignore parse errors, will use default empty authors
+        parsed = JSON.parse(authorsJson);
+      } catch (e) {
+        throw new Error('Invalid JSON in author data: ' + (e instanceof Error ? e.message : 'Parse error'));
       }
+      if (!Array.isArray(parsed)) {
+        throw new Error('Author data must be a JSON array');
+      }
+      authors = parsed.map((a: any, index: number) => {
+        const name = String(a.name ?? '').trim();
+        if (!name) {
+          throw new Error(`Author at index ${index} must have a non-empty name`);
+        }
+        const roles = Array.isArray(a.roles) 
+          ? a.roles.map(String).filter((r: string) => CRediT_ROLES.some(cr => cr.id === r))
+          : [];
+        return { name, roles };
+      });
     }
 
     // If no valid authors from JSON, create placeholder authors
@@ -127,7 +160,12 @@ export const creditAuthorGeneratorTool: Tool = {
 
     // Ensure we have at least authorCount authors
     while (authors.length < authorCount) {
-      authors.push({ name: `Author ${authors.length + 1}`, roles: [] });
+      authors.push({ name: `Author ${authors.length + 1}`, roles: [] as string[] });
+    }
+
+    // Trim to authorCount if more were provided in JSON
+    if (authors.length > authorCount) {
+      authors = authors.slice(0, authorCount);
     }
 
     const statement = generateCreditStatement(authors);
@@ -136,18 +174,25 @@ export const creditAuthorGeneratorTool: Tool = {
 
     let outputText = '';
     let outputs: Array<{ name: string; blob: Blob }> = [];
+    let copyableItems: string[] = [];
 
     if (outputFormat === 'statement' || outputFormat === 'all') {
       outputText += statement + '\n\n';
       outputs.push({ name: 'credit-statement.txt', blob: new Blob([statement], { type: 'text/plain;charset=utf-8' }) });
+      if (outputFormat === 'statement') copyableItems.push(statement);
     }
     if (outputFormat === 'table' || outputFormat === 'all') {
-      outputText += 'CONTRIBUTION TABLE (TSV)\n=========================\n\n' + table + '\n\n';
+      outputText += (outputText ? '\n\n' : '') + table + '\n\n';
       outputs.push({ name: 'credit-table.tsv', blob: new Blob([table], { type: 'text/tab-separated-values;charset=utf-8' }) });
+      if (outputFormat === 'table') copyableItems.push(table);
     }
     if (outputFormat === 'json' || outputFormat === 'all') {
-      outputText += 'STRUCTURED JSON\n===============\n\n' + json + '\n\n';
+      outputText += (outputText ? '\n\n' : '') + json + '\n\n';
       outputs.push({ name: 'credit-contributions.json', blob: new Blob([json], { type: 'application/json;charset=utf-8' }) });
+      if (outputFormat === 'json') copyableItems.push(json);
+    }
+    if (outputFormat === 'all') {
+      copyableItems.push(statement, table, json);
     }
 
     const previewLines: string[] = [
@@ -161,7 +206,7 @@ export const creditAuthorGeneratorTool: Tool = {
     return {
       summary: t('sum.creditGenerated', { authors: authors.length, format: outputFormat }),
       previewText: previewLines.join('\n'),
-      copyableItems: [statement, table, json],
+      copyableItems,
       outputs
     };
   }

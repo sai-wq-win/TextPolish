@@ -1,12 +1,276 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import {
-  applySentenceCaseWithProtection,
-  findProtectedSegments,
   formatBibEntry,
   parseBibTeXFile,
 } from '../utils/bibtex-parser';
 import type { Tool } from './types';
+
+function isEscapedAt(input: string, index: number): boolean {
+  let backslashes = 0;
+  for (let p = index - 1; p >= 0 && input[p] === '\\'; p--) backslashes += 1;
+  return backslashes % 2 === 1;
+}
+
+/**
+ * Finds brace-protected segments, respecting escaped braces.
+ * When protectBraces=false, returns empty array.
+ */
+function findBraceSegments(title: string, protectBraces: boolean): Array<{ start: number; end: number; text: string }> {
+  if (!protectBraces) return [];
+  
+  const segments: Array<{ start: number; end: number; text: string }> = [];
+  let depth = 0;
+  let segmentStart = -1;
+
+  for (let i = 0; i < title.length; i++) {
+    const ch = title[i];
+    const escaped = isEscapedAt(title, i);
+
+    if (!escaped && ch === '{') {
+      if (depth === 0) {
+        segmentStart = i;
+      }
+      depth++;
+    } else if (!escaped && ch === '}') {
+      if (depth > 0) {
+        depth--;
+        if (depth === 0 && segmentStart >= 0) {
+          segments.push({
+            start: segmentStart,
+            end: i + 1,
+            text: title.slice(segmentStart, i + 1)
+          });
+          segmentStart = -1;
+        }
+      }
+    }
+  }
+  return segments;
+}
+
+function findLatexCommandSegments(title: string): Array<{ start: number; end: number; text: string }> {
+  const segments: Array<{ start: number; end: number; text: string }> = [];
+  // Case-insensitive match for LaTeX commands
+  const latexCommandRegex = /\\(?:emph|textbf|textit|textsc|textrm|texttt|textsf|url|href|doi|cite|ref|label|footnote|footnotemark|footnotetext|parencite|textcite|autocite|Cite|TextCite|EMPH|TEXTBF|TEXTIT|TEXTSC|TEXTRM|TEXTTT|TEXTSF|URL|HREF|DOI|CITE|REF|LABEL|FOOTNOTE|FOOTNOTEMARK|FOOTNOTETEXT|PARENCITE|TEXTCITE|AUTOCITE)\s*\{/gi;
+
+  let match;
+  while ((match = latexCommandRegex.exec(title)) !== null) {
+    const start = match.index;
+    let depth = 0;
+    let end = -1;
+    for (let i = match.index + match[0].length - 1; i < title.length; i++) {
+      const ch = title[i];
+      const escaped = isEscapedAt(title, i);
+      if (!escaped) {
+        if (ch === '{') depth++;
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            end = i + 1;
+            break;
+          }
+        }
+      }
+    }
+    if (end > start) {
+      segments.push({ start, end, text: title.slice(start, end) });
+    }
+  }
+  return segments;
+}
+
+function mergeSegments(
+  title: string,
+  segments: Array<{ start: number; end: number; text: string }>
+): Array<{ start: number; end: number; text: string }> {
+  const sorted = [...segments].sort((a, b) => a.start - b.start);
+  const merged: Array<{ start: number; end: number; text: string }> = [];
+  for (const seg of sorted) {
+    if (merged.length === 0 || seg.start >= merged[merged.length - 1].end) {
+      merged.push(seg);
+    } else {
+      const last = merged[merged.length - 1];
+      last.end = Math.max(last.end, seg.end);
+      last.text = title.slice(last.start, last.end);
+    }
+  }
+  return merged;
+}
+
+/**
+ * Applies sentence case to a title while respecting protection options.
+ */
+function applySentenceCaseWithOptions(
+  title: string,
+  protectBraces: boolean,
+  protectLatexCommands: boolean
+): string {
+  const braceProtected = findBraceSegments(title, protectBraces);
+  const latexProtected = protectLatexCommands ? findLatexCommandSegments(title) : [];
+  const merged = mergeSegments(title, [...braceProtected, ...latexProtected]);
+
+  if (merged.length === 0) {
+    return title.charAt(0).toUpperCase() + title.slice(1).toLowerCase();
+  }
+
+  let result = '';
+  let lastEnd = 0;
+
+  for (const seg of merged) {
+    const before = title.slice(lastEnd, seg.start);
+    if (before) {
+      if (lastEnd === 0) {
+        result += before.charAt(0).toUpperCase() + before.slice(1).toLowerCase();
+      } else {
+        result += before.toLowerCase();
+      }
+    }
+    result += seg.text;
+    lastEnd = seg.end;
+  }
+
+  const after = title.slice(lastEnd);
+  if (after) {
+    result += after.toLowerCase();
+  }
+
+  return result;
+}
+
+/**
+ * Applies title case to a title while respecting protection options.
+ */
+function applyTitleCaseWithOptions(
+  title: string,
+  protectBraces: boolean,
+  protectLatexCommands: boolean
+): string {
+  const minorWords = new Set([
+    'a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'yet', 'so',
+    'in', 'on', 'at', 'to', 'by', 'of', 'up', 'as', 'via', 'per', 'with', 'from'
+  ]);
+
+  const braceProtected = findBraceSegments(title, protectBraces);
+  const latexProtected = protectLatexCommands ? findLatexCommandSegments(title) : [];
+  const merged = mergeSegments(title, [...braceProtected, ...latexProtected]);
+
+  // Build segments array: protected and unprotected
+  const segments: Array<{ text: string; protected: boolean }> = [];
+  let lastEnd = 0;
+
+  for (const seg of merged) {
+    if (seg.start > lastEnd) {
+      const before = title.slice(lastEnd, seg.start);
+      // Split by whitespace but keep delimiters
+      const parts = before.split(/(\s+)/);
+      for (const part of parts) {
+        if (part) segments.push({ text: part, protected: false });
+      }
+    }
+    segments.push({ text: seg.text, protected: true });
+    lastEnd = seg.end;
+  }
+
+  if (lastEnd < title.length) {
+    const after = title.slice(lastEnd);
+    const parts = after.split(/(\s+)/);
+    for (const part of parts) {
+      if (part) segments.push({ text: part, protected: false });
+    }
+  }
+
+  let firstWord = true;
+  const processed = segments.map(seg => {
+    if (seg.protected) return seg.text;
+    if (!/\p{L}/u.test(seg.text)) return seg.text;
+    const lower = seg.text.toLocaleLowerCase();
+    if (!firstWord && minorWords.has(lower)) return lower;
+    firstWord = false;
+    return seg.text.charAt(0).toLocaleUpperCase() + seg.text.slice(1).toLocaleLowerCase();
+  }).join('');
+
+  return processed;
+}
+
+/**
+ * Applies lowercase/uppercase while respecting protection options.
+ */
+function applyCaseWithProtection(
+  title: string,
+  toUpper: boolean,
+  protectBraces: boolean,
+  protectLatexCommands: boolean
+): string {
+  const braceProtected = findBraceSegments(title, protectBraces);
+  const latexProtected = protectLatexCommands ? findLatexCommandSegments(title) : [];
+  const merged = mergeSegments(title, [...braceProtected, ...latexProtected]);
+
+  let result = '';
+  let lastEnd = 0;
+
+  for (const seg of merged) {
+    const before = title.slice(lastEnd, seg.start);
+    if (before) {
+      result += toUpper ? before.toLocaleUpperCase() : before.toLocaleLowerCase();
+    }
+    result += seg.text;
+    lastEnd = seg.end;
+  }
+
+  const after = title.slice(lastEnd);
+  if (after) {
+    result += toUpper ? after.toLocaleUpperCase() : after.toLocaleLowerCase();
+  }
+
+  return result;
+}
+
+/**
+ * Checks brace balance. If fix=true and unbalanced, returns fixed version.
+ * Returns { hasUnbalanced: boolean; fixed?: string; braceDepth: number }.
+ */
+function checkAndFixBraces(
+  value: string,
+  fix: boolean
+): { hasUnbalanced: boolean; fixed?: string; braceDepth: number } {
+  let braceDepth = 0;
+  let hasUnbalanced = false;
+
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i];
+    const escaped = isEscapedAt(value, i);
+    if (!escaped) {
+      if (ch === '{') braceDepth++;
+      else if (ch === '}') {
+        braceDepth--;
+        if (braceDepth < 0) hasUnbalanced = true;
+      }
+    }
+  }
+  if (braceDepth !== 0) hasUnbalanced = true;
+
+  if (hasUnbalanced && fix) {
+    let fixed = '';
+    braceDepth = 0;
+    for (let i = 0; i < value.length; i++) {
+      const ch = value[i];
+      const escaped = isEscapedAt(value, i);
+      if (!escaped && ch === '}' && braceDepth === 0) {
+        continue;
+      }
+      fixed += ch;
+      if (!escaped) {
+        if (ch === '{') braceDepth++;
+        else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+      }
+    }
+    fixed += '}'.repeat(braceDepth);
+    return { hasUnbalanced: true, fixed, braceDepth: 0 };
+  }
+
+  return { hasUnbalanced, braceDepth };
+}
 
 export const titleCaseBraceFixerTool: Tool = {
   id: 'title-case-brace-fixer',
@@ -65,6 +329,10 @@ export const titleCaseBraceFixerTool: Tool = {
   ],
 
   async run(files, options) {
+    if (options.signal?.aborted) {
+      throw new Error('Operation cancelled');
+    }
+
     const protectBraces = Boolean(options.values.protectBraces);
     const protectLatexCommands = Boolean(options.values.protectLatexCommands);
     const caseMode = String(options.values.caseMode ?? 'sentence');
@@ -74,6 +342,7 @@ export const titleCaseBraceFixerTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -97,53 +366,25 @@ export const titleCaseBraceFixerTool: Tool = {
     let titlesChanged = 0;
 
     const modifiedEntries = entries.map(entry => {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      
       let modifiedEntry = entry;
       const fieldsToCheck = ['title', 'booktitle', 'journal'];
 
       for (const fieldName of fieldsToCheck) {
+        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        
         if (!modifiedEntry.fields.has(fieldName)) continue;
 
         const originalValue = modifiedEntry.fields.get(fieldName)!;
         let newValue = originalValue;
 
         // Check brace balance
-        let braceDepth = 0;
-        let hasUnbalanced = false;
-        for (let i = 0; i < newValue.length; i++) {
-          const ch = newValue[i];
-          const escaped = i > 0 && newValue[i - 1] === '\\';
-          if (!escaped) {
-            if (ch === '{') braceDepth++;
-            else if (ch === '}') {
-              braceDepth--;
-              if (braceDepth < 0) hasUnbalanced = true;
-            }
-          }
-        }
-        if (braceDepth !== 0) hasUnbalanced = true;
+        const { hasUnbalanced, fixed: braceFixed, braceDepth } = checkAndFixBraces(newValue, fixUnbalancedBraces);
 
-        if (hasUnbalanced && fixUnbalancedBraces) {
-          // Simple fix: remove unmatched closing braces, add missing closing braces
-          let fixed = '';
-          braceDepth = 0;
-          for (let i = 0; i < newValue.length; i++) {
-            const ch = newValue[i];
-            const escaped = i > 0 && newValue[i - 1] === '\\';
-            if (!escaped && ch === '}' && braceDepth === 0) {
-              // Skip unmatched closing brace
-              continue;
-            }
-            fixed += ch;
-            if (!escaped) {
-              if (ch === '{') braceDepth++;
-              else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
-            }
-          }
-          fixed += '}'.repeat(braceDepth);
-          if (fixed !== originalValue) {
-            changes.push({ key: modifiedEntry.key, field: fieldName, original: originalValue, fixed });
-            newValue = fixed;
-          }
+        if (hasUnbalanced && fixUnbalancedBraces && braceFixed) {
+          changes.push({ key: modifiedEntry.key, field: fieldName, original: originalValue, fixed: braceFixed });
+          newValue = braceFixed;
         } else if (hasUnbalanced) {
           braceWarnings.push(`${modifiedEntry.key}.${fieldName}: Unbalanced braces (${braceDepth > 0 ? 'missing ' + braceDepth + ' closing' : 'extra closing'})`);
         }
@@ -154,69 +395,13 @@ export const titleCaseBraceFixerTool: Tool = {
           let processed = newValue;
 
           if (caseMode === 'sentence') {
-            processed = applySentenceCaseWithProtection(newValue);
+            processed = applySentenceCaseWithOptions(newValue, protectBraces, protectLatexCommands);
           } else if (caseMode === 'title') {
-            // Simple Title Case implementation
-            const words = processed.split(/(\s+)/);
-            const minorWords = new Set(['a', 'an', 'the', 'and', 'but', 'or', 'nor', 'for', 'yet', 'so', 'in', 'on', 'at', 'to', 'by', 'of', 'up', 'as', 'via', 'per', 'with', 'from']);
-            let firstWord = true;
-            processed = words.map((tok, idx) => {
-              if (!/\p{L}/u.test(tok)) return tok;
-              // Check if it's a protected segment
-              if (protectBraces && tok.startsWith('{') && tok.endsWith('}')) return tok;
-              if (protectLatexCommands && tok.startsWith('\\')) return tok;
-              const lower = tok.toLocaleLowerCase();
-              if (!firstWord && idx > 0 && minorWords.has(lower)) return lower;
-              firstWord = false;
-              return tok.charAt(0).toLocaleUpperCase() + tok.slice(1).toLocaleLowerCase();
-            }).join('');
+            processed = applyTitleCaseWithOptions(newValue, protectBraces, protectLatexCommands);
           } else if (caseMode === 'lower') {
-            // Lowercase but preserve protected segments
-            const segments = protectBraces ? findProtectedSegments(newValue) : [];
-            const latexSegments = protectLatexCommands ? findLatexCommandSegments(newValue) : [];
-            const allProtected = [...segments, ...latexSegments].sort((a, b) => a.start - b.start);
-            const merged: typeof allProtected = [];
-            for (const seg of allProtected) {
-              if (merged.length === 0 || seg.start >= merged[merged.length - 1].end) {
-                merged.push(seg);
-              } else {
-                merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, seg.end);
-              }
-            }
-
-            let result = '';
-            let lastEnd = 0;
-            for (const seg of merged) {
-              const before = newValue.slice(lastEnd, seg.start);
-              result += before.toLocaleLowerCase();
-              result += seg.text;
-              lastEnd = seg.end;
-            }
-            result += newValue.slice(lastEnd).toLocaleLowerCase();
-            processed = result;
+            processed = applyCaseWithProtection(newValue, false, protectBraces, protectLatexCommands);
           } else if (caseMode === 'upper') {
-            const segments = protectBraces ? findProtectedSegments(newValue) : [];
-            const latexSegments = protectLatexCommands ? findLatexCommandSegments(newValue) : [];
-            const allProtected = [...segments, ...latexSegments].sort((a, b) => a.start - b.start);
-            const merged: typeof allProtected = [];
-            for (const seg of allProtected) {
-              if (merged.length === 0 || seg.start >= merged[merged.length - 1].end) {
-                merged.push(seg);
-              } else {
-                merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, seg.end);
-              }
-            }
-
-            let result = '';
-            let lastEnd = 0;
-            for (const seg of merged) {
-              const before = newValue.slice(lastEnd, seg.start);
-              result += before.toLocaleUpperCase();
-              result += seg.text;
-              lastEnd = seg.end;
-            }
-            result += newValue.slice(lastEnd).toLocaleUpperCase();
-            processed = result;
+            processed = applyCaseWithProtection(newValue, true, protectBraces, protectLatexCommands);
           }
 
           if (processed !== newValue) {
@@ -324,30 +509,3 @@ export const titleCaseBraceFixerTool: Tool = {
     };
   }
 };
-
-function findLatexCommandSegments(title: string): Array<{ start: number; end: number; text: string }> {
-  const segments: Array<{ start: number; end: number; text: string }> = [];
-  const latexCommandRegex = /\\(?:emph|textbf|textit|textsc|textrm|texttt|textsf|url|href|doi|cite|ref|label|footnote|footnotemark|footnotetext|parencite|textcite|autocite|Cite|TextCite)\s*\{/g;
-
-  let match;
-  while ((match = latexCommandRegex.exec(title)) !== null) {
-    const start = match.index;
-    let depth = 0;
-    let end = -1;
-    for (let i = match.index + match[0].length - 1; i < title.length; i++) {
-      const ch = title[i];
-      if (ch === '{') depth++;
-      else if (ch === '}') {
-        depth--;
-        if (depth === 0) {
-          end = i + 1;
-          break;
-        }
-      }
-    }
-    if (end > start) {
-      segments.push({ start, end, text: title.slice(start, end) });
-    }
-  }
-  return segments;
-}

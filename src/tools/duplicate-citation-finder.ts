@@ -3,12 +3,48 @@ import { readTextFromFile } from '../utils/format';
 import {
   detectKeyConflicts,
   normaliseBibTitle,
-  normalizePageRange,
   parseBibTeXFile,
   type BibEntry
 } from '../utils/bibtex-parser';
 import { normalizeDoi } from '../utils/format';
 import type { Tool } from './types';
+
+function checkPageRangeWarnings(pages: string): string[] {
+  const warnings: string[] = [];
+  const parts = pages.split(',').map(p => p.trim());
+  
+  for (const part of parts) {
+    if (!part) continue;
+    
+    // Check for article number / eLocator patterns
+    const articleNumberMatch = part.match(/^(?:e|E|S|A|L)?\d{5,}$/);
+    if (articleNumberMatch) continue;
+
+    // Check for en-dash or hyphen as range separator
+    const rangeMatch = part.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+    if (rangeMatch) {
+      const start = parseInt(rangeMatch[1], 10);
+      const end = parseInt(rangeMatch[2], 10);
+      const startStr = String(start);
+      const endStr = String(end);
+      const isShorthand = endStr.length < startStr.length;
+
+      if (isShorthand) {
+        const expandedEnd = parseInt(startStr.slice(0, startStr.length - endStr.length) + endStr, 10);
+        const isValidExpansion = expandedEnd >= start && expandedEnd < start + Math.pow(10, endStr.length);
+        const isAmbiguous = isValidExpansion && end < start && end >= 10;
+        
+        if (isAmbiguous) {
+          warnings.push(`Ambiguous shorthand range: ${part}, expanded to ${expandedEnd}`);
+        }
+      } else if (start > end) {
+        warnings.push(`Reversed page range: ${part} (start > end)`);
+      }
+    }
+  }
+  
+  return warnings;
+}
 
 function firstAuthorSurname(raw: string | undefined): string {
   const first = (raw ?? '').split(/\s+and\s+/i)[0]?.trim() ?? '';
@@ -20,11 +56,11 @@ function firstAuthorSurname(raw: string | undefined): string {
 export const duplicateCitationFinderTool: Tool = {
   id: 'duplicate-citation-finder',
   name: 'Duplicate Citation Finder',
-  accepts: ['.bib', '.txt', '.md'],
+  accepts: ['.bib'],
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
-  desc: 'Find duplicate citation entries and conflicting keys in BibTeX or reference lists',
+  desc: 'Find duplicate citation entries and conflicting keys in BibTeX files',
   icon: '<path d="M18 12a6 6 0 0 1-6 6 6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6Z"/><path d="M12 6v6l4 2"/>',
   optionFields: [
     {
@@ -54,13 +90,17 @@ export const duplicateCitationFinderTool: Tool = {
     {
       type: 'textarea',
       key: 'textInput',
-      label: 'Paste BibTeX or references (optional if file selected)',
+      label: 'Paste BibTeX (optional if file selected)',
       defaultValue: '',
       placeholder: '@article{key1, ...}\n@article{key2, ...}'
     }
   ],
 
   async run(files, options) {
+    if (options.signal?.aborted) {
+      throw new Error('Operation cancelled');
+    }
+
     const checkByDoi = Boolean(options.values.checkByDoi);
     const checkByTitleAuthorYear = Boolean(options.values.checkByTitleAuthorYear);
     const checkKeyConflicts = Boolean(options.values.checkKeyConflicts);
@@ -69,6 +109,7 @@ export const duplicateCitationFinderTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -90,7 +131,10 @@ export const duplicateCitationFinderTool: Tool = {
     const uniqueEntries: BibEntry[] = [];
 
     for (const entry of parsed) {
+      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      
       let matchedGroup: typeof duplicateGroups[0] | null = null;
+      let matchReason: string | null = null;
       for (const group of duplicateGroups) {
         let reason: string | null = null;
         if (checkByDoi) {
@@ -104,10 +148,18 @@ export const duplicateCitationFinderTool: Tool = {
           if (titleA && titleA === titleB) {
             const yearA = group.primary.fields.get('year');
             const yearB = entry.fields.get('year');
-            if (!yearA || !yearB || yearA === yearB) {
-              const authorA = firstAuthorSurname(group.primary.fields.get('author'));
-              const authorB = firstAuthorSurname(entry.fields.get('author'));
-              if (!authorA || !authorB || authorA === authorB) {
+            const authorA = firstAuthorSurname(group.primary.fields.get('author'));
+            const authorB = firstAuthorSurname(entry.fields.get('author'));
+            
+            // Require at least year OR author to be present and matching
+            // Missing values in BOTH entries cannot independently establish a duplicate
+            const yearMatches = (!yearA && !yearB) ? false : (yearA && yearB && yearA === yearB);
+            const authorMatches = (!authorA && !authorB) ? false : (authorA && authorB && authorA === authorB);
+            
+            // If both year and author are missing in both entries, don't match on title alone
+            if ((yearA || yearB || authorA || authorB) && (yearMatches || authorMatches)) {
+              // At least one of year or author is present and matches
+              if ((!yearA || !yearB || yearMatches) && (!authorA || !authorB || authorMatches)) {
                 reason = 'same title, first author and year';
               }
             }
@@ -115,12 +167,13 @@ export const duplicateCitationFinderTool: Tool = {
         }
         if (reason) {
           matchedGroup = group;
+          matchReason = reason;
           break;
         }
       }
 
-      if (matchedGroup) {
-        matchedGroup.duplicates.push({ entry, reason: matchedGroup.duplicates[0] ? 'same as above' : 'matched primary' });
+      if (matchedGroup && matchReason) {
+        matchedGroup.duplicates.push({ entry, reason: matchReason });
       } else {
         duplicateGroups.push({ primary: entry, duplicates: [] });
         uniqueEntries.push(entry);
@@ -136,7 +189,7 @@ export const duplicateCitationFinderTool: Tool = {
     if (includePageRangeWarnings) {
       for (const entry of parsed) {
         if (entry.fields.has('pages')) {
-          const { warnings } = normalizePageRange(entry.fields.get('pages')!);
+          const warnings = checkPageRangeWarnings(entry.fields.get('pages')!);
           for (const w of warnings) {
             pageRangeWarnings.push(`${entry.key}: ${w}`);
           }
