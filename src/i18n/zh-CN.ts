@@ -1297,5 +1297,23 @@ export const zhCN: TranslationDict = {
   'prev.jwtSharedEnvWarn': '警告：请勿在公共或共享环境中粘贴生产凭据或敏感令牌。',
   'sum.jwtDecoded': '已解码 JWT（alg: {alg}）— 未验证签名',
   'sw.updateReady': '新版本已就绪，空闲时刷新页面即可切换。',
-  'sw.preloadBlocked': '已有较新构建可用，已保留您当前的工作内容，完成后请刷新页面。'
+  'sw.preloadBlocked': '已有较新构建可用，已保留您当前的工作内容，完成后请刷新页面。',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': '未提供作者数据。请粘贴作者列表或选择文件。',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': '未提供稿件文本。请粘贴文本或选择文件。',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': '作者数量无效：必须为有限数字。',
+  'err.creditAuthorCountRange': '作者数量必须在 1 到 20 之间。',
+  'err.creditInvalidJson': '作者数据中的 JSON 无效：{detail}。',
+  'err.creditNotArray': '作者数据必须为 JSON 数组。',
+  'err.creditEmptyName': '作者条目必须包含非空名称。',
+  'err.creditInvalidFileJson': '上传文件中的 JSON 无效：{detail}。',
+  'err.creditFileNotArray': '文件中的作者数据必须为 JSON 数组。',
+
+  // 通用取消错误
+  'err.cancelled': '操作已取消。'
 };

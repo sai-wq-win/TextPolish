@@ -219,7 +219,7 @@ export const authorAffiliationFormatterTool: Tool = {
 
     const combined = rawParts.join('\n');
     if (!combined.trim()) {
-      throw new Error('No author data provided. Paste author list or select a file.');
+      throw new Error(t('err.affNoAuthorData'));
     }
 
     let authors: AuthorAffiliation[] = [];

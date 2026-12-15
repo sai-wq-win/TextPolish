@@ -1302,5 +1302,23 @@ export const ja: TranslationDict = {
   'prev.jwtSharedEnvWarn': '警告: 共有端末や公開環境で本番用認証情報や機密トークンを貼り付けないでください。',
   'sum.jwtDecoded': 'JWT をデコードしました（alg: {alg}）— 署名未検証',
   'sw.updateReady': '新しいバージョンが利用可能です。作業が落ち着いたら再読み込みしてください。',
-  'sw.preloadBlocked': '新しいビルドが利用可能ですが、現在の作業は保持されています。終了後に再読み込みしてください。'
+  'sw.preloadBlocked': '新しいビルドが利用可能ですが、現在の作業は保持されています。終了後に再読み込みしてください。',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': '著者データが提供されていません。著者リストを貼り付けるか、ファイルを選択してください。',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': '原稿テキストが提供されていません。テキストを貼り付けるか、ファイルを選択してください。',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': '著者数が無効です: 有限の数値を指定してください。',
+  'err.creditAuthorCountRange': '著者数は 1 から 20 の間で指定してください。',
+  'err.creditInvalidJson': '著者データの JSON が無効です: {detail}。',
+  'err.creditNotArray': '著者データは JSON 配列でなければなりません。',
+  'err.creditEmptyName': '著者エントリには空でない名前が必要です。',
+  'err.creditInvalidFileJson': 'アップロードされたファイルの JSON が無効です: {detail}。',
+  'err.creditFileNotArray': 'ファイル内の著者データは JSON 配列でなければなりません。',
+
+  // Generic cancellation error
+  'err.cancelled': '操作がキャンセルされました。'
 };

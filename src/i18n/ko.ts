@@ -1302,5 +1302,23 @@ export const ko: TranslationDict = {
   'prev.jwtSharedEnvWarn': '경고: 공용 또는 공유 환경에 운영 자격 증명이나 민감한 토큰을 붙여넣지 마세요.',
   'sum.jwtDecoded': 'JWT 디코딩됨 (alg: {alg}) — 서명 미검증',
   'sw.updateReady': '새 버전이 준비되었습니다. 유휴 상태일 때 새로고침하여 전환하세요.',
-  'sw.preloadBlocked': '새 빌드가 있지만 현재 작업이 보존되었습니다. 완료 후 새로고침하세요.'
+  'sw.preloadBlocked': '새 빌드가 있지만 현재 작업이 보존되었습니다. 완료 후 새로고침하세요.',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': '저자 데이터가 제공되지 않았습니다. 저자 목록을 붙여넣거나 파일을 선택하세요.',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': '원고 텍스트가 제공되지 않았습니다. 텍스트를 붙여넣거나 파일을 선택하세요.',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': '잘못된 저자 수: 유한 숫자여야 합니다.',
+  'err.creditAuthorCountRange': '저자 수는 1에서 20 사이여야 합니다.',
+  'err.creditInvalidJson': '저자 데이터의 JSON이 잘못되었습니다: {detail}.',
+  'err.creditNotArray': '저자 데이터는 JSON 배열이어야 합니다.',
+  'err.creditEmptyName': '저자 항목에는 빈 이름이 아닌 이름이 있어야 합니다.',
+  'err.creditInvalidFileJson': '업로드된 파일의 JSON이 잘못되었습니다: {detail}.',
+  'err.creditFileNotArray': '파일의 저자 데이터는 JSON 배열이어야 합니다.',
+
+  // Generic cancellation error
+  'err.cancelled': '작업이 취소되었습니다.'
 };

@@ -1297,5 +1297,23 @@ export const ar: TranslationDict = {
   'prev.jwtSharedEnvWarn': 'تحذير: لا تلصق بيانات اعتماد إنتاجية أو رموزاً حساسة في بيئات عامة أو مشتركة.',
   'sum.jwtDecoded': 'تم فك رمز JWT (alg: {alg}) — لم يُتحقق من التوقيع',
   'sw.updateReady': 'يتوفر إصدار جديد. أعد التحميل عند الانتهاء للتبديل.',
-  'sw.preloadBlocked': 'يتوفر بناء أحدث، وتم الحفاظ على عملك الحالي. أعد التحميل عند الانتهاء.'
+  'sw.preloadBlocked': 'يتوفر بناء أحدث، وتم الحفاظ على عملك الحالي. أعد التحميل عند الانتهاء.',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': 'لم يتم توفير بيانات المؤلف. الصق قائمة المؤلفين أو اختر ملفاً.',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': 'لم يتم توفير نص المخطوطة. الصق النص أو اختر ملفاً.',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': 'عدد المؤلفين غير صالح: يجب أن يكون رقمًا محدودًا.',
+  'err.creditAuthorCountRange': 'يجب أن يكون عدد المؤلفين بين 1 و 20.',
+  'err.creditInvalidJson': 'JSON في بيانات المؤلف غير صالح: {detail}.',
+  'err.creditNotArray': 'يجب أن تكون بيانات المؤلف مصفوفة JSON.',
+  'err.creditEmptyName': 'يجب أن يحتوي إدخال المؤلف على اسم غير فارغ.',
+  'err.creditInvalidFileJson': 'JSON في الملف المرفوع غير صالح: {detail}.',
+  'err.creditFileNotArray': 'يجب أن تكون بيانات المؤلف في الملف مصفوفة JSON.',
+
+  // خطأ إلغاء عام
+  'err.cancelled': 'تم إلغاء العملية.'
 };

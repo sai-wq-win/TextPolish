@@ -33,9 +33,6 @@ function escapeTsvCell(cell: string): string {
 
 function generateCreditStatement(authors: Array<{ name: string; roles: string[] }>): string {
   const lines: string[] = [];
-  lines.push('CRediT Author Statement');
-  lines.push('========================');
-  lines.push('');
   for (const author of authors) {
     const roleLabels = author.roles.length > 0 
       ? author.roles.map(id => CRediT_ROLES.find(r => r.id === id)?.label ?? id).join(', ')
@@ -73,11 +70,11 @@ function generateCreditJson(authors: Array<{ name: string; roles: string[] }>): 
 function parseAuthorCount(value: string): number {
   const num = Number(value);
   if (isNaN(num) || !isFinite(num)) {
-    throw new Error('Invalid author count: must be a finite number');
+    throw new Error(t('err.creditInvalidAuthorCount'));
   }
   const intVal = Math.floor(num);
   if (intVal < 1 || intVal > 20) {
-    throw new Error('Author count must be between 1 and 20');
+    throw new Error(t('err.creditAuthorCountRange'));
   }
   return intVal;
 }
@@ -85,7 +82,7 @@ function parseAuthorCount(value: string): number {
 export const creditAuthorGeneratorTool: Tool = {
   id: 'credit-author-generator',
   name: 'CRediT Author Contribution Generator',
-  accepts: [], // No file uploads - JSON author data is provided via textarea
+  accepts: ['.json'],
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
@@ -124,7 +121,7 @@ export const creditAuthorGeneratorTool: Tool = {
 
   async run(_files, options) {
     if (options.signal?.aborted) {
-      throw new Error('Operation cancelled');
+      throw new Error(t('err.cancelled'));
     }
 
     const authorCount = parseAuthorCount(String(options.values.creditAuthorCount ?? '2'));
@@ -139,15 +136,15 @@ export const creditAuthorGeneratorTool: Tool = {
       try {
         parsed = JSON.parse(authorsJson);
       } catch (e) {
-        throw new Error('Invalid JSON in author data: ' + (e instanceof Error ? e.message : 'Parse error'));
+        throw new Error(t('err.creditInvalidJson', { detail: e instanceof Error ? e.message : 'Parse error' }));
       }
       if (!Array.isArray(parsed)) {
-        throw new Error('Author data must be a JSON array');
+        throw new Error(t('err.creditNotArray'));
       }
       for (const a of parsed) {
         const name = String(a.name ?? '').trim();
         if (!name) {
-          throw new Error('Author entry must have a non-empty name');
+          throw new Error(t('err.creditEmptyName'));
         }
         const roles = Array.isArray(a.roles) 
           ? a.roles.map(String).filter((r: string) => CRediT_ROLES.some(cr => cr.id === r))

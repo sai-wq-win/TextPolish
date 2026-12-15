@@ -397,7 +397,7 @@ export const doubleBlindAnonymizerTool: Tool = {
 
     const combined = rawParts.join('\n\n');
     if (!combined.trim()) {
-      throw new Error('No manuscript text provided. Paste text or select a file.');
+      throw new Error(t('err.anonNoText'));
     }
 
     const activeRules = DEFAULT_RULES.filter(r => {

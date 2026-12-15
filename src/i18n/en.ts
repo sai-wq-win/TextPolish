@@ -1326,7 +1326,25 @@ export const en = {
   'prev.jwtSharedEnvWarn': 'Warning: Do not paste production credentials or sensitive tokens in shared or public environments.',
   'sum.jwtDecoded': 'Decoded JWT (alg: {alg}) — signature NOT verified',
   'sw.updateReady': 'A new version of TextPolish is ready. Reload when idle to switch.',
-  'sw.preloadBlocked': 'A newer build is available, but your current work is preserved. Reload when finished.'
+  'sw.preloadBlocked': 'A newer build is available, but your current work is preserved. Reload when finished.',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': 'No author data provided. Paste author list or select a file.',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': 'No manuscript text provided. Paste text or select a file.',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': 'Invalid author count: must be a finite number.',
+  'err.creditAuthorCountRange': 'Author count must be between 1 and 20.',
+  'err.creditInvalidJson': 'Invalid JSON in author data: {detail}.',
+  'err.creditNotArray': 'Author data must be a JSON array.',
+  'err.creditEmptyName': 'Author entry must have a non-empty name.',
+  'err.creditInvalidFileJson': 'Invalid JSON in uploaded file: {detail}.',
+  'err.creditFileNotArray': 'Author data in file must be a JSON array.',
+
+  // Generic cancellation error
+  'err.cancelled': 'Operation cancelled.'
 } as const;
 
 export type MessageKey = keyof typeof en;

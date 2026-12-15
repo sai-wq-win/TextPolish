@@ -1299,5 +1299,23 @@ export const es: TranslationDict = {
   'prev.jwtSharedEnvWarn': 'Advertencia: no pegues credenciales de producción en entornos compartidos o públicos.',
   'sum.jwtDecoded': 'JWT decodificado (alg: {alg}) — firma NO verificada',
   'sw.updateReady': 'Hay una nueva versión lista. Recarga cuando estés inactivo para cambiar.',
-  'sw.preloadBlocked': 'Hay una compilación más reciente disponible, pero tu trabajo actual se conserva. Recarga al terminar.'
+  'sw.preloadBlocked': 'Hay una compilación más reciente disponible, pero tu trabajo actual se conserva. Recarga al terminar.',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': 'No se proporcionaron datos de autor. Pegue la lista de autores o seleccione un archivo.',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': 'No se proporcionó texto del manuscrito. Pegue el texto o seleccione un archivo.',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': 'Número de autores inválido: debe ser un número finito.',
+  'err.creditAuthorCountRange': 'El número de autores debe estar entre 1 y 20.',
+  'err.creditInvalidJson': 'JSON inválido en los datos de autor: {detail}.',
+  'err.creditNotArray': 'Los datos de autor deben ser un array JSON.',
+  'err.creditEmptyName': 'La entrada de autor debe tener un nombre no vacío.',
+  'err.creditInvalidFileJson': 'JSON inválido en el archivo subido: {detail}.',
+  'err.creditFileNotArray': 'Los datos de autor en el archivo deben ser un array JSON.',
+
+  // Generic cancellation error
+  'err.cancelled': 'Operación cancelada.'
 };

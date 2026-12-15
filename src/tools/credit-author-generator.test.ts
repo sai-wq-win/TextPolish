@@ -22,10 +22,10 @@ describe('CRediT Author Contribution Generator', () => {
   describe('Basic generation', () => {
     it('generates statement format with default authors', async () => {
       const result = await runTool({ creditAuthorCount: '3', creditOutputFormat: 'statement' });
-      expect(result.copyableItems![0]).toContain('CRediT Author Statement');
       expect(result.copyableItems![0]).toContain('Author 1:');
       expect(result.copyableItems![0]).toContain('Author 2:');
       expect(result.copyableItems![0]).toContain('Author 3:');
+      expect(result.copyableItems![0]).not.toContain('CRediT Author Statement'); // No heading
     });
 
     it('generates table format (TSV) without decorative header', async () => {
@@ -54,7 +54,7 @@ describe('CRediT Author Contribution Generator', () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'all' });
       // copyableItems should have 3 items: statement, table, json
       expect(result.copyableItems!.length).toBe(3);
-      expect(result.copyableItems![0]).toContain('CRediT Author Statement');
+      expect(result.copyableItems![0]).toContain('Author 1:');
       expect(result.copyableItems![1]).toContain('Author\t');
       const parsed = JSON.parse(result.copyableItems![2]);
       expect(Array.isArray(parsed)).toBe(true);
@@ -284,6 +284,63 @@ describe('CRediT Author Contribution Generator', () => {
     });
   });
 
+  describe('TSV output validation', () => {
+    it('produces valid TSV that can be parsed', async () => {
+      const authorsJson = JSON.stringify([
+        { name: 'Jane Doe', roles: ['conceptualization'] },
+        { name: 'John Smith', roles: ['methodology'] }
+      ]);
+      const result = await runTool({ 
+        creditAuthorCount: '2', 
+        creditOutputFormat: 'table',
+        creditAuthorsJson: authorsJson
+      });
+      const output = result.copyableItems![0];
+      // Should be valid TSV - verify structure
+      const lines = output.split('\n');
+      expect(lines[0]).toBe('Author\tConceptualization\tMethodology\tSoftware\tValidation\tFormal Analysis\tInvestigation\tResources\tData Curation\tWriting – Original Draft\tWriting – Review & Editing\tVisualization\tSupervision\tProject Administration\tFunding Acquisition');
+      // Check first data row has Jane Doe and a checkmark in Conceptualization column
+      expect(lines[1]).toContain('Jane Doe');
+      expect(lines[1]).toContain('✓');
+      // Check second data row has John Smith and a checkmark in Methodology column
+      expect(lines[2]).toContain('John Smith');
+      expect(lines[2]).toContain('✓');
+    });
+  });
+
+  describe('Blob output validation', () => {
+    it('produces valid JSON blob that can be parsed', async () => {
+      const authorsJson = JSON.stringify([
+        { name: 'Jane Doe', roles: ['conceptualization'] }
+      ]);
+      const result = await runTool({ 
+        creditAuthorCount: '1', 
+        creditOutputFormat: 'json',
+        creditAuthorsJson: authorsJson
+      });
+      const jsonOutput = result.outputs.find(o => o.name === 'credit-contributions.json')!;
+      const text = await jsonOutput.blob.text();
+      const parsed = JSON.parse(text);
+      expect(Array.isArray(parsed)).toBe(true);
+      expect(parsed[0].name).toBe('Jane Doe');
+    });
+
+    it('produces valid TSV blob', async () => {
+      const authorsJson = JSON.stringify([
+        { name: 'Jane Doe', roles: ['conceptualization'] }
+      ]);
+      const result = await runTool({ 
+        creditAuthorCount: '1', 
+        creditOutputFormat: 'table',
+        creditAuthorsJson: authorsJson
+      });
+      const tsvOutput = result.outputs.find(o => o.name === 'credit-table.tsv')!;
+      const text = await tsvOutput.blob.text();
+      expect(text).toContain('Author\tConceptualization');
+      expect(text).toContain('Jane Doe\t✓');
+    });
+  });
+
   describe('Outputs', () => {
     it('produces correct output files for statement format', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'statement' });
@@ -293,20 +350,11 @@ describe('CRediT Author Contribution Generator', () => {
     it('produces correct output files for table format', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'table' });
       expect(result.outputs.some(o => o.name === 'credit-table.tsv')).toBe(true);
-      // Verify the blob content is valid TSV
-      const tableOutput = result.outputs.find(o => o.name === 'credit-table.tsv')!;
-      const text = await tableOutput.blob.text();
-      expect(text).toContain('Author\tConceptualization\tMethodology');
     });
 
     it('produces correct output files for json format', async () => {
       const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'json' });
       expect(result.outputs.some(o => o.name === 'credit-contributions.json')).toBe(true);
-      // Verify the blob content is valid JSON
-      const jsonOutput = result.outputs.find(o => o.name === 'credit-contributions.json')!;
-      const text = await jsonOutput.blob.text();
-      const parsed = JSON.parse(text);
-      expect(Array.isArray(parsed)).toBe(true);
     });
 
     it('produces all output files for all format', async () => {
@@ -314,6 +362,31 @@ describe('CRediT Author Contribution Generator', () => {
       expect(result.outputs.some(o => o.name === 'credit-statement.txt')).toBe(true);
       expect(result.outputs.some(o => o.name === 'credit-table.tsv')).toBe(true);
       expect(result.outputs.some(o => o.name === 'credit-contributions.json')).toBe(true);
+    });
+  });
+
+  describe('Copyable items match output format', () => {
+    it('statement format only has statement in copyableItems', async () => {
+      const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'statement' });
+      expect(result.copyableItems!.length).toBe(1);
+      expect(result.copyableItems![0]).toContain('Author 1:');
+    });
+
+    it('table format only has table in copyableItems', async () => {
+      const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'table' });
+      expect(result.copyableItems!.length).toBe(1);
+      expect(result.copyableItems![0]).toContain('Author\t');
+    });
+
+    it('json format only has json in copyableItems', async () => {
+      const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'json' });
+      expect(result.copyableItems!.length).toBe(1);
+      expect(JSON.parse(result.copyableItems![0]).length).toBe(2);
+    });
+
+    it('all format has all three in copyableItems', async () => {
+      const result = await runTool({ creditAuthorCount: '2', creditOutputFormat: 'all' });
+      expect(result.copyableItems!.length).toBe(3);
     });
   });
 
