@@ -486,6 +486,18 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     limitations: 'Produces a self-contained print-ready HTML file with @page CSS; final pagination depends on your browser print dialog.'
   },
   {
+    toolId: 'pdf-watermark',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Adds translucent diagonal text watermark to PDF pages. Does not modify existing page content.'
+  },
+  {
     toolId: 'json-format',
     supportedInputs: ['.json', '.txt'],
     mode: 'before-after',

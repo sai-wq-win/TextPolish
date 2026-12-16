@@ -46,14 +46,15 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.documentsPdfs.desc',
     label: 'Documents & PDFs',
     shortLabel: 'Documents & PDFs',
-    description: 'Merge, split, extract, rotate, reorder, and extract embedded PDF text.',
+    description: 'Merge, split, extract, rotate, reorder, extract embedded PDF text, and add watermarks.',
     toolIds: [
       'merge-pdfs',
       'extract-pages',
       'split-pdf',
       'rotate-delete-pages',
       'reorder-pages',
-      'pdf-to-text'
+      'pdf-to-text',
+      'pdf-watermark'
     ]
   },
   {
@@ -157,6 +158,7 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'line-tools': ['TXT', 'MD', 'CSV', 'TSV', 'DOCX'],
   'md-preview': ['MD', 'TXT'],
   'md-print': ['MD', 'TXT'],
+  'pdf-watermark': ['PDF'],
   'json-format': ['JSON', 'TXT'],
   'csv-json': ['CSV', 'TSV', 'JSON', 'TXT'],
   'base64-tool': ['TXT', 'B64', 'MD', 'JSON', 'CSV'],

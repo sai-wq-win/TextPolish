@@ -1020,6 +1020,31 @@ export const TOOL_METADATA: ToolMeta[] = [
     relatedIds: ['md-preview', 'academic-formatter', 'template-studio']
   },
   {
+    id: 'pdf-watermark',
+    slug: 'pdf-watermark',
+    name: 'Watermark PDF',
+    audience: 'professionals',
+    audiences: ['professionals', 'researchers', 'writers', 'business'],
+    shortDesc: 'Stamp translucent diagonal text across pages.',
+    metaDescription: 'Add a customizable translucent diagonal watermark (DRAFT, CONFIDENTIAL, etc.) to PDF pages locally in your browser.',
+    explanation: [
+      'Watermark PDF applies a text watermark at a configurable angle, opacity, font size, and color to selected pages of a PDF.',
+      'All processing happens locally—your document never leaves your browser. The watermark is drawn on top of existing page content without re-encoding images or fonts.',
+      'You can target all pages or specify a page range (e.g., 1-3, 5).'
+    ],
+    steps: [
+      'Add a PDF file to the workspace.',
+      'Open Watermark PDF and enter the watermark text (e.g., DRAFT, CONFIDENTIAL).',
+      'Adjust opacity, font size, rotation, color, and page range as needed.',
+      'Click Export to download the watermarked PDF.'
+    ],
+    faqs: [
+      { q: 'Does the watermark affect the original PDF content?', a: 'No. The watermark is layered on top of each page. Text, images, and vector content remain unchanged.' },
+      { q: 'Can I watermark only specific pages?', a: 'Yes. Disable "Apply to all pages" and enter a page range like 1-3, 5.' }
+    ],
+    relatedIds: ['remove-pdf-metadata', 'merge-pdfs', 'extract-pages']
+  },
+  {
     id: 'json-format',
     slug: 'json-format',
     name: 'JSON Formatter & Validator',

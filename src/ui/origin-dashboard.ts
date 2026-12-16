@@ -59,7 +59,7 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('pdf-to-text', 'documents', 'pdf>txt', ['pdf', 'text', 'extract']),
   REAL('submission-pack', 'documents', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
   // Documents — WIP demo entries
-  WIP('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
+  REAL('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
   REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
   // Images — all demo entries are WIP (no real image tools in the existing catalogue)
   WIP('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),

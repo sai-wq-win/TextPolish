@@ -16,6 +16,7 @@ import { coverLetterStudioTool } from './cover-letter-studio';
 import { creditAuthorGeneratorTool } from './credit-author-generator';
 import { csvJsonTool } from './csv-json';
 import { doubleBlindAnonymizerTool } from './double-blind-anonymizer';
+import { pdfWatermarkTool } from './pdf-watermark';
 import { duplicateCitationFinderTool } from './duplicate-citation-finder';
 import { extractPagesTool } from './extract-pages';
 import { hashGenTool } from './hash-gen';
@@ -92,6 +93,7 @@ const toolDefinitions: Tool[] = [
   creditAuthorGeneratorTool,
   authorAffiliationFormatterTool,
   doubleBlindAnonymizerTool,
+  pdfWatermarkTool,
   passForgeTool,
   hashGenTool,
   uuidGenTool,
