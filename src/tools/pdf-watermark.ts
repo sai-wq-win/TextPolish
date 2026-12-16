@@ -3,6 +3,31 @@ import { uint8ToBlob } from '../utils/format';
 import { loadPdfLib, loadPdfSafely, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
+/** Check if a string contains only WinAnsi-encodable characters (ASCII + Latin-1 supplement) */
+function isWinAnsiEncodable(str: string): boolean {
+  for (let i = 0; i < str.length; i++) {
+    const code = str.codePointAt(i);
+    if (code === undefined || code > 0x00FF) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Validate a numeric value is finite and within bounds */
+function validateFiniteNumber(value: unknown, fieldName: 'Opacity' | 'FontSize' | 'Rotation', min: number, max: number): number {
+  const num = Number(value);
+  if (!Number.isFinite(num)) {
+    const key = `err.watermark${fieldName}NonFinite` as const;
+    throw new Error(t(key));
+  }
+  if (num < min || num > max) {
+    const key = `err.watermark${fieldName}Range` as const;
+    throw new Error(t(key));
+  }
+  return num;
+}
+
 export const pdfWatermarkTool: Tool = {
   id: 'pdf-watermark',
   name: 'Watermark PDF',
@@ -85,19 +110,20 @@ export const pdfWatermarkTool: Tool = {
       throw new Error(t('err.watermarkNoText'));
     }
 
-    const opacity = Number(options.values.opacity ?? 0.15);
-    const fontSize = Number(options.values.fontSize ?? 72);
-    const rotation = Number(options.values.rotation ?? -45);
-    const allPages = Boolean(options.values.allPages);
+    // Validate watermark text is WinAnsi encodable (HelveticaBold limitation)
+    if (!isWinAnsiEncodable(watermarkText)) {
+      throw new Error(t('err.watermarkUnsupportedChars'));
+    }
+
+    // Validate numeric options with finite checks
+    const opacity = validateFiniteNumber(options.values.opacity ?? 0.15, 'Opacity', 0, 1);
+    const fontSize = validateFiniteNumber(options.values.fontSize ?? 72, 'FontSize', 1, 500);
+    const rotation = validateFiniteNumber(options.values.rotation ?? -45, 'Rotation', -360, 360);
+
+    // Default allPages to true when undefined; explicit false = use pageRange
+    const allPages = options.values.allPages !== false;
     const pageRange = String(options.values.pageRange ?? '').trim();
     const fontColor = String(options.values.fontColor ?? 'gray');
-
-    if (opacity < 0 || opacity > 1) {
-      throw new Error(t('err.watermarkOpacityRange'));
-    }
-    if (fontSize < 1 || fontSize > 500) {
-      throw new Error(t('err.watermarkFontSizeRange'));
-    }
 
     const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib(options.onProgress, options.signal);
 
@@ -109,19 +135,20 @@ export const pdfWatermarkTool: Tool = {
       throw new Error(t('err.pdfZeroPages', { name: file.name }));
     }
 
-    // Determine which pages to watermark
-    let pageIndices: number[] = [];
+    // Determine which pages to watermark (0-based indices)
+    let watermarkPageIndices: number[] = [];
     if (allPages || !pageRange) {
-      pageIndices = src.getPageIndices();
+      watermarkPageIndices = src.getPageIndices();
     } else {
       const { parsePageRange } = await import('../utils/pdf-utils');
-      pageIndices = parsePageRange(pageRange, pageCount, { fieldKey: 'pageRange' });
+      watermarkPageIndices = parsePageRange(pageRange, pageCount, { fieldKey: 'pageRange' });
     }
+    const watermarkPageSet = new Set(watermarkPageIndices);
 
     const watermarked = await PDFDocument.create();
     const font = await watermarked.embedFont(StandardFonts.HelveticaBold);
 
-    // Parse color - rgb() returns pdf-lib's RGB type which is compatible with drawText
+    // Parse color
     let color: ReturnType<typeof rgb>;
     switch (fontColor) {
       case 'red':
@@ -139,29 +166,41 @@ export const pdfWatermarkTool: Tool = {
         break;
     }
 
-    // Process pages in batches to avoid blocking
-    const copiedPages = await watermarked.copyPages(src, pageIndices);
+    // Copy ALL pages from source, preserving order
+    const allPageIndices = src.getPageIndices();
+    const copiedPages = await watermarked.copyPages(src, allPageIndices);
+
     for (let i = 0; i < copiedPages.length; i++) {
       throwIfAborted(options.signal);
       const page = copiedPages[i];
-      const { width, height } = page.getSize();
 
-      // Calculate position for diagonal watermark (center of page)
-      const textWidth = font.widthOfTextAtSize(watermarkText, fontSize);
-      const textHeight = font.heightAtSize(fontSize);
-      const x = width / 2 - textWidth / 2;
-      const y = height / 2 - textHeight / 2;
+      // Draw watermark only on selected pages
+      if (watermarkPageSet.has(i)) {
+        const { width, height } = page.getSize();
 
-      // Draw watermark text centered with rotation
-      page.drawText(watermarkText, {
-        x,
-        y,
-        size: fontSize,
-        font,
-        color,
-        opacity,
-        rotate: degrees(rotation),
-      });
+        // Account for existing page rotation
+        const rotationAngle = page.getRotation().angle; // 0, 90, 180, 270
+        const effectiveWidth = rotationAngle === 90 || rotationAngle === 270 ? height : width;
+        const effectiveHeight = rotationAngle === 90 || rotationAngle === 270 ? width : height;
+
+        // Calculate centered position for watermark
+        const textWidth = font.widthOfTextAtSize(watermarkText, fontSize);
+        const textHeight = font.heightAtSize(fontSize);
+        const x = effectiveWidth / 2 - textWidth / 2;
+        const y = effectiveHeight / 2 - textHeight / 2;
+
+        // Draw watermark text centered with rotation
+        // The rotation is relative to the page's current orientation
+        page.drawText(watermarkText, {
+          x,
+          y,
+          size: fontSize,
+          font,
+          color,
+          opacity,
+          rotate: degrees(rotation),
+        });
+      }
 
       watermarked.addPage(page);
 
@@ -175,14 +214,15 @@ export const pdfWatermarkTool: Tool = {
     const pdfBytes = await watermarked.save();
     throwIfAborted(options.signal);
 
-    const watermarkedPageCount = pageIndices.length;
+    const watermarkedPageCount = watermarkPageIndices.length;
     return {
       summary: t('sum.watermarkDone', { pages: watermarkedPageCount, text: watermarkText }),
       previewText: [
-        t('prev.watermarkReady', { pages: watermarkedPageCount }),
+        t('prev.watermarkReady', { pages: pageCount }), // Show total page count
         t('prev.watermarkText', { text: watermarkText }),
         t('prev.watermarkOpacity', { opacity: Math.round(opacity * 100) }),
         t('prev.watermarkRotation', { rotation }),
+        t('prev.watermarkPagesWatermarked', { count: watermarkedPageCount }),
       ].join('\n'),
       outputs: [
         {
