@@ -429,4 +429,28 @@ describe('CRediT Author Contribution Generator', () => {
       await expect(creditAuthorGeneratorTool.run([], mockOptions)).rejects.toThrow();
     });
   });
+
+  describe('Launch without file', () => {
+    it('generates output using default author count when no file or JSON provided', async () => {
+      const result = await runTool({ creditAuthorCount: '3', creditOutputFormat: 'statement' });
+      expect(result.copyableItems![0]).toContain('Author 1:');
+      expect(result.copyableItems![0]).toContain('Author 2:');
+      expect(result.copyableItems![0]).toContain('Author 3:');
+      expect(result.outputs).toHaveLength(1);
+    });
+
+    it('generates output using pasted JSON when no file provided', async () => {
+      const authorsJson = JSON.stringify([
+        { name: 'Jane Doe', roles: ['conceptualization'] },
+        { name: 'John Smith', roles: ['methodology'] }
+      ]);
+      const result = await runTool({ 
+        creditAuthorCount: '2', 
+        creditOutputFormat: 'statement',
+        creditAuthorsJson: authorsJson
+      });
+      expect(result.copyableItems![0]).toContain('Jane Doe: Conceptualization');
+      expect(result.copyableItems![0]).toContain('John Smith: Methodology');
+    });
+  });
 });

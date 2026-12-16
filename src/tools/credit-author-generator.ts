@@ -84,6 +84,7 @@ export const creditAuthorGeneratorTool: Tool = {
   name: 'CRediT Author Contribution Generator',
   accepts: [],
   needs: 0,
+  allowEmptyFiles: true,
   allowClear: true,
   allowRegenerate: true,
   desc: 'Generate CRediT author contribution tables and statements for manuscripts from JSON author data',
