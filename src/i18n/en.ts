@@ -768,7 +768,7 @@ export const en = {
   'opt.maskAddresses.label': 'Mask street addresses',
   'opt.maskPhones.label': 'Mask phone numbers',
   'opt.removeAcknowledgments.label': 'Remove acknowledgments/funding section',
-  'opt.customPatterns.label': 'Custom regex patterns (one per line)',
+  'opt.customPatterns.label': 'Custom regex patterns (one per line; nested quantifiers rejected)',
 
   // Accessibility & static labels
   'nav.homeAria': 'Origin home',
@@ -1340,8 +1340,6 @@ export const en = {
   'err.creditInvalidJson': 'Invalid JSON in author data: {detail}.',
   'err.creditNotArray': 'Author data must be a JSON array.',
   'err.creditEmptyName': 'Author entry must have a non-empty name.',
-  'err.creditInvalidFileJson': 'Invalid JSON in uploaded file: {detail}.',
-  'err.creditFileNotArray': 'Author data in file must be a JSON array.',
 
   // Generic cancellation error
   'err.cancelled': 'Operation cancelled.'

@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
+import { hasBacktrackingRisk } from '../utils/regex-exec';
 import type { Tool } from './types';
 
 interface AnonymizationRule {
@@ -229,24 +230,47 @@ function applyAnonymization(text: string, rules: AnonymizationRule[], customPatt
   // Apply custom patterns with safety limits
   for (const pattern of customPatterns) {
     try {
-      // Reject patterns that could cause catastrophic backtracking
-      if (/(\(\?=.+\)\*)|(\(\?<=.+\)\+)|(\.\*\.\*)|(\+\+.+?\+)/.test(pattern)) {
-        counts[`Custom (rejected): ${pattern}`] = (counts[`Custom (rejected): ${pattern}`] || 0) + 1;
+      // Reject patterns with catastrophic backtracking risk (nested quantifiers, etc.)
+      if (hasBacktrackingRisk(pattern)) {
+        counts[`Custom (rejected — backtracking risk): ${pattern}`] = (counts[`Custom (rejected — backtracking risk): ${pattern}`] || 0) + 1;
+        continue;
+      }
+      // Additional safety: reject patterns with alternation + quantifier that can cause
+      // exponential backtracking (e.g., (a|aa)+, (a|a?)+)
+      if (/\((?:[^()\\]|\\.)*\|(?:[^()\\]|\\.)*\)[+*?]/.test(pattern)) {
+        counts[`Custom (rejected — backtracking risk): ${pattern}`] = (counts[`Custom (rejected — backtracking risk): ${pattern}`] || 0) + 1;
+        continue;
+      }
+      // Additional safety: reject patterns with unbounded repetitions on groups
+      // that could cause exponential backtracking on certain inputs
+      if (/(\((?:[^()\\]|\\.)*\)[+*?]{2,})|(\[[^\]]*\]\+?\*)/.test(pattern)) {
+        counts[`Custom (rejected — unsafe quantifier): ${pattern}`] = (counts[`Custom (rejected — unsafe quantifier): ${pattern}`] || 0) + 1;
         continue;
       }
       const regex = new RegExp(pattern, 'gi');
-      const matches = result.match(regex);
-      if (matches) {
-        // Limit number of matches per custom pattern
-        const limitedMatches = matches.slice(0, 100);
-        counts[`Custom: ${pattern}`] = (counts[`Custom: ${pattern}`] || 0) + limitedMatches.length;
-        for (const matchedText of limitedMatches) {
-          const escaped = matchedText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          result = result.replace(new RegExp(escaped, 'gi'), '[REDACTED]');
+      const matches: Array<{ text: string; index: number }> = [];
+      let match: RegExpExecArray | null;
+      // Collect matches with indices (up to 100)
+      regex.lastIndex = 0;
+      while ((match = regex.exec(result)) !== null && matches.length < 100) {
+        matches.push({ text: match[0], index: match.index });
+        if (match[0].length === 0) {
+          regex.lastIndex++;
+        }
+      }
+      if (matches.length > 0) {
+        counts[`Custom: ${pattern}`] = (counts[`Custom: ${pattern}`] || 0) + matches.length;
+        // Replace from end to start to preserve indices
+        for (let i = matches.length - 1; i >= 0; i--) {
+          const m = matches[i];
+          const before = result.slice(0, m.index);
+          const after = result.slice(m.index + m.text.length);
+          result = before + '[REDACTED]' + after;
         }
       }
     } catch {
       // Invalid regex, skip
+      counts[`Custom (invalid): ${pattern}`] = (counts[`Custom (invalid): ${pattern}`] || 0) + 1;
     }
   }
 
@@ -355,9 +379,9 @@ export const doubleBlindAnonymizerTool: Tool = {
     {
       type: 'textarea',
       key: 'customPatterns',
-      label: 'Custom regex patterns (one per line, max 100 matches each)',
+      label: 'Custom regex patterns (one per line, max 100 matches each; nested quantifiers rejected)',
       defaultValue: '',
-      placeholder: 'Pattern 1\nPattern 2'
+      placeholder: 'PROJ-\\d+\nCONF-\\d{4}'
     },
     {
       type: 'textarea',

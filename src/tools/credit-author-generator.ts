@@ -82,9 +82,8 @@ function parseAuthorCount(value: string): number {
 export const creditAuthorGeneratorTool: Tool = {
   id: 'credit-author-generator',
   name: 'CRediT Author Contribution Generator',
-  accepts: ['.json'],
+  accepts: [],
   needs: 0,
-  allowEmptyFiles: true,
   allowClear: true,
   allowRegenerate: true,
   desc: 'Generate CRediT author contribution tables and statements for manuscripts from JSON author data',

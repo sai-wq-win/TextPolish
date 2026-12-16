@@ -750,7 +750,7 @@ export const zhCN: TranslationDict = {
   'opt.maskAddresses.label': '遮蔽地址',
   'opt.maskPhones.label': '遮蔽电话号码',
   'opt.removeAcknowledgments.label': '移除致谢/资助部分',
-  'opt.customPatterns.label': '自定义正则模式（每行一个）',
+  'opt.customPatterns.label': '自定义正则模式（每行一个；嵌套量词被拒绝）',
 
   'nav.homeAria': 'Origin 首页',
   'nav.breadcrumbAria': '面包屑导航',
@@ -1311,8 +1311,6 @@ export const zhCN: TranslationDict = {
   'err.creditInvalidJson': '作者数据中的 JSON 无效：{detail}。',
   'err.creditNotArray': '作者数据必须为 JSON 数组。',
   'err.creditEmptyName': '作者条目必须包含非空名称。',
-  'err.creditInvalidFileJson': '上传文件中的 JSON 无效：{detail}。',
-  'err.creditFileNotArray': '文件中的作者数据必须为 JSON 数组。',
 
   // 通用取消错误
   'err.cancelled': '操作已取消。'

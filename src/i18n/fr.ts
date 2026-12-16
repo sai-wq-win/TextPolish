@@ -752,7 +752,7 @@ export const fr: TranslationDict = {
   'opt.maskAddresses.label': 'Masquer les adresses postales',
   'opt.maskPhones.label': 'Masquer les numéros de téléphone',
   'opt.removeAcknowledgments.label': 'Supprimer la section remerciements/financement',
-  'opt.customPatterns.label': 'Motifs regex personnalisés (un par ligne)',
+  'opt.customPatterns.label': 'Motifs regex personnalisés (un par ligne ; quantificateurs imbriqués refusés)',
 
   'nav.homeAria': 'Accueil Origin',
   'nav.breadcrumbAria': "Fil d'Ariane",
@@ -1310,11 +1310,9 @@ export const fr: TranslationDict = {
   // CRediT Author Contribution Generator errors
   'err.creditInvalidAuthorCount': 'Nombre d’auteurs invalide : doit être un nombre fini.',
   'err.creditAuthorCountRange': 'Le nombre d’auteurs doit être entre 1 et 20.',
-  'err.creditInvalidJson': 'JSON invalide dans les données d’auteur : {detail}.',
-  'err.creditNotArray': 'Les données d’auteur doivent être un tableau JSON.',
-  'err.creditEmptyName': 'L’entrée d’auteur doit avoir un nom non vide.',
-  'err.creditInvalidFileJson': 'JSON invalide dans le fichier uploadé : {detail}.',
-  'err.creditFileNotArray': 'Les données d’auteur dans le fichier doivent être un tableau JSON.',
+  'err.creditInvalidJson': 'JSON invalide dans les données d\'auteur : {detail}.',
+  'err.creditNotArray': 'Les données d\'auteur doivent être un tableau JSON.',
+  'err.creditEmptyName': 'L\'entrée d\'auteur doit avoir un nom non vide.',
 
   // Generic cancellation error
   'err.cancelled': 'Opération annulée.'

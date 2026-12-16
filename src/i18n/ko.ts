@@ -752,7 +752,7 @@ export const ko: TranslationDict = {
   'opt.maskAddresses.label': '주소 마스킹',
   'opt.maskPhones.label': '전화번호 마스킹',
   'opt.removeAcknowledgments.label': '감사의 글/지원 섹션 제거',
-  'opt.customPatterns.label': '사용자 정의 정규식 패턴(줄별 1개)',
+  'opt.customPatterns.label': '사용자 정의 정규식 패턴(줄별 1개; 중첩 양자 거부)',
 
   'nav.homeAria': 'Origin 홈',
   'nav.breadcrumbAria': '이동 경로',
@@ -1314,10 +1314,8 @@ export const ko: TranslationDict = {
   'err.creditInvalidAuthorCount': '잘못된 저자 수: 유한 숫자여야 합니다.',
   'err.creditAuthorCountRange': '저자 수는 1에서 20 사이여야 합니다.',
   'err.creditInvalidJson': '저자 데이터의 JSON이 잘못되었습니다: {detail}.',
-  'err.creditNotArray': '저자 데이터는 JSON 배열이어야 합니다.',
+  'err.creditNotArray': '저자数据是 JSON 배열이어야 합니다.',
   'err.creditEmptyName': '저자 항목에는 빈 이름이 아닌 이름이 있어야 합니다.',
-  'err.creditInvalidFileJson': '업로드된 파일의 JSON이 잘못되었습니다: {detail}.',
-  'err.creditFileNotArray': '파일의 저자 데이터는 JSON 배열이어야 합니다.',
 
   // Generic cancellation error
   'err.cancelled': '작업이 취소되었습니다.'

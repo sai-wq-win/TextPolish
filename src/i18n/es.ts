@@ -752,7 +752,7 @@ export const es: TranslationDict = {
   'opt.maskAddresses.label': 'Enmascarar direcciones postales',
   'opt.maskPhones.label': 'Enmascarar números de teléfono',
   'opt.removeAcknowledgments.label': 'Eliminar sección de agradecimientos/financiación',
-  'opt.customPatterns.label': 'Patrones regex personalizados (uno por línea)',
+  'opt.customPatterns.label': 'Patrones regex personalizados (uno por línea; cuantificadores anidados rechazados)',
 
   'nav.homeAria': 'Inicio de Origin',
   'nav.breadcrumbAria': 'Ruta de navegación',
@@ -1313,8 +1313,6 @@ export const es: TranslationDict = {
   'err.creditInvalidJson': 'JSON inválido en los datos de autor: {detail}.',
   'err.creditNotArray': 'Los datos de autor deben ser un array JSON.',
   'err.creditEmptyName': 'La entrada de autor debe tener un nombre no vacío.',
-  'err.creditInvalidFileJson': 'JSON inválido en el archivo subido: {detail}.',
-  'err.creditFileNotArray': 'Los datos de autor en el archivo deben ser un array JSON.',
 
   // Generic cancellation error
   'err.cancelled': 'Operación cancelada.'

@@ -224,6 +224,112 @@ describe('Double-Blind Manuscript Anonymizer', () => {
       // Should not crash, should skip dangerous pattern
       expect(result.copyableItems![0]).toBe('Test text');
     });
+
+    it('rejects nested quantifier pattern (a+)+$', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '(a+)+$'  // Nested quantifier with anchor
+      });
+      // Should reject due to backtracking risk
+      expect(result.copyableItems![0]).toBe('Test text');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('rejects nested quantifier pattern ([a-zA-Z]+)*@', async () => {
+      const input = 'email@example.com';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '([a-zA-Z]+)*@',  // Nested quantifier on character class
+        maskEmails: false  // Disable default email masking to test custom pattern rejection
+      });
+      // Should reject due to backtracking risk
+      expect(result.copyableItems![0]).toBe('email@example.com');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('rejects nested quantifier pattern (a*)*', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '(a*)*'  // Nested star quantifier
+      });
+      expect(result.copyableItems![0]).toBe('Test text');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('rejects nested quantifier pattern (a|aa)+', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '(a|aa)+'  // Alternation with nested quantifier
+      });
+      expect(result.copyableItems![0]).toBe('Test text');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('rejects nested quantifier pattern ([a-z]+)+', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '([a-z]+)+'  // Character class with nested quantifier
+      });
+      expect(result.copyableItems![0]).toBe('Test text');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('rejects nested quantifier pattern (.*)*', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '(.*)*'  // Dot-star nested
+      });
+      expect(result.copyableItems![0]).toBe('Test text');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('rejects pattern with unbounded repetition on group (a+){2,}', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '(a+){2,}'  // Unbounded repetition on group (also caught as backtracking risk)
+      });
+      expect(result.copyableItems![0]).toBe('Test text');
+      expect(result.copyableItems![1]).toContain('rejected — backtracking risk');
+    });
+
+    it('accepts safe patterns without nested quantifiers', async () => {
+      const input = 'Project ID: PROJ-12345 and REF-67890';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: 'PROJ-\\d+\nREF-\\d+'  // Safe patterns
+      });
+      // Should apply both patterns
+      expect(result.copyableItems![0]).toContain('[REDACTED]');
+      // Both patterns should have matched
+      expect(result.copyableItems![1]).toContain('Custom: PROJ-\\d+');
+      expect(result.copyableItems![1]).toContain('Custom: REF-\\d+');
+    });
+
+    it('limits matches per custom pattern to 100', async () => {
+      const input = 'ID-1 '.repeat(150); // 150 matches
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: 'ID-\\d+' 
+      });
+      // Should only redact first 100 matches
+      const redactedCount = (result.copyableItems![0].match(/\[REDACTED\]/g) || []).length;
+      expect(redactedCount).toBe(100);
+    });
+
+    it('reports invalid regex patterns in counts', async () => {
+      const input = 'Test text';
+      const result = await runTool({ 
+        textInput: input, 
+        customPatterns: '[invalid'  // Invalid regex
+      });
+      expect(result.copyableItems![1]).toContain('Custom (invalid): [invalid');
+    });
   });
 
   describe('Checkbox controls', () => {

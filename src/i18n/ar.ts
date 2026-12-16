@@ -750,7 +750,7 @@ export const ar: TranslationDict = {
   'opt.maskAddresses.label': 'إخفاء العناوين البريدية',
   'opt.maskPhones.label': 'إخفاء أرقام الهواتف',
   'opt.removeAcknowledgments.label': 'إزالة قسم الشكر/التمويل',
-  'opt.customPatterns.label': 'أنماط تعبيرات منتظمة مخصصة (واحد لكل سطر)',
+  'opt.customPatterns.label': 'أنماط تعبيرات منتظمة مخصصة (واحد لكل سطر؛ كميات مدمجة مرفوضة)',
 
   'nav.homeAria': 'الصفحة الرئيسية لـ Origin',
   'nav.breadcrumbAria': 'مسار التنقل',
@@ -1311,8 +1311,6 @@ export const ar: TranslationDict = {
   'err.creditInvalidJson': 'JSON في بيانات المؤلف غير صالح: {detail}.',
   'err.creditNotArray': 'يجب أن تكون بيانات المؤلف مصفوفة JSON.',
   'err.creditEmptyName': 'يجب أن يحتوي إدخال المؤلف على اسم غير فارغ.',
-  'err.creditInvalidFileJson': 'JSON في الملف المرفوع غير صالح: {detail}.',
-  'err.creditFileNotArray': 'يجب أن تكون بيانات المؤلف في الملف مصفوفة JSON.',
 
   // خطأ إلغاء عام
   'err.cancelled': 'تم إلغاء العملية.'

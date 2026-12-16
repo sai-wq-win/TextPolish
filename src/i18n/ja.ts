@@ -752,7 +752,7 @@ export const ja: TranslationDict = {
   'opt.maskAddresses.label': '住所をマスク',
   'opt.maskPhones.label': '電話番号をマスク',
   'opt.removeAcknowledgments.label': '謝辞/資金提供セクションを削除',
-  'opt.customPatterns.label': 'カスタム正規表現パターン (1 行 1 パターン)',
+  'opt.customPatterns.label': 'カスタム正規表現パターン (1 行 1 パターン; ネストした量指定子は拒否)',
 
   'nav.homeAria': 'Origin ホーム',
   'nav.breadcrumbAria': 'パンくずリスト',
@@ -1316,8 +1316,6 @@ export const ja: TranslationDict = {
   'err.creditInvalidJson': '著者データの JSON が無効です: {detail}。',
   'err.creditNotArray': '著者データは JSON 配列でなければなりません。',
   'err.creditEmptyName': '著者エントリには空でない名前が必要です。',
-  'err.creditInvalidFileJson': 'アップロードされたファイルの JSON が無効です: {detail}。',
-  'err.creditFileNotArray': 'ファイル内の著者データは JSON 配列でなければなりません。',
 
   // Generic cancellation error
   'err.cancelled': '操作がキャンセルされました。'
