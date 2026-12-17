@@ -178,46 +178,48 @@ export const pdfWatermarkTool: Tool = {
       if (watermarkPageSet.has(i)) {
         const { width, height } = page.getSize();
 
-        // Account for existing page rotation to center on visible page
-        const rotationAngle = page.getRotation().angle; // 0, 90, 180, 270
+        // Get the page's existing rotation (0, 90, 180, 270) - clockwise degrees
+        const rotationAngle = page.getRotation().angle;
 
-        // Calculate page coordinates for the visible page center
-        // pdf-lib drawing coordinates are in page's coordinate system (unrotated)
-        // Visible center depends on page's /Rotate
-        let centerX: number;
-        let centerY: number;
-        switch (rotationAngle) {
-          case 90:
-            // Visible center (height/2, width/2) maps to page coords (height/2, height - width/2)
-            centerX = height / 2;
-            centerY = height - width / 2;
-            break;
-          case 180:
-            // Visible center maps to (width/2, height/2) - same as 0°
-            centerX = width / 2;
-            centerY = height / 2;
-            break;
-          case 270:
-            // Visible center (height/2, width/2) maps to page coords (width - height/2, width/2)
-            centerX = width - height / 2;
-            centerY = width / 2;
-            break;
-          case 0:
-          default:
-            centerX = width / 2;
-            centerY = height / 2;
-            break;
-        }
+        // The visual center of the page in the unrotated coordinate system
+        // is always the MediaBox center (width/2, height/2) regardless of /Rotate
+        const centerX = width / 2;
+        const centerY = height / 2;
 
-        // Calculate watermark rotation relative to page's coordinate system
-        // User specifies rotation relative to visible page; adjust for page's /Rotate
-        const watermarkRotation = rotation - rotationAngle;
+        // Total rotation in the page's coordinate system (counter-clockwise radians):
+        // User's desired rotation (counter-clockwise, relative to visible page)
+        // plus the page's clockwise rotation (converted to counter-clockwise).
+        // Page /Rotate is clockwise; drawText uses counter-clockwise.
+        // Viewer sees: drawAngle - pageRotationClockwise = desiredRotation
+        // So: drawAngle = desiredRotation + pageRotationClockwise
+        const totalRotationDeg = rotation + rotationAngle;
+        const theta = (totalRotationDeg * Math.PI) / 180;
 
-        // Calculate centered position for watermark
+        // Calculate text dimensions
         const textWidth = font.widthOfTextAtSize(watermarkText, fontSize);
         const textHeight = font.heightAtSize(fontSize);
-        const x = centerX - textWidth / 2;
-        const y = centerY - textHeight / 2;
+
+        // Text's visual center relative to baseline-left origin (x, y):
+        // dx = textWidth / 2
+        // dy = (ascent - descent) / 2
+        // For standard PDF fonts (Helvetica), ascent ≈ 0.718 * height, descent ≈ 0.282 * height
+        // So dy = (ascent - descent) / 2 ≈ 0.218 * textHeight
+        // Standard PDF fonts (Helvetica, Times, Courier) don't expose ascent/descent methods
+        // For Helvetica: ascent ≈ 0.718, descent ≈ 0.282 (relative to height=1)
+        // dy = (ascent - descent) / 2 ≈ 0.218 * textHeight
+        const textCenterY = textHeight * 0.218;
+
+        // Calculate the origin (x, y) such that after rotation by theta around (x, y),
+        // the text's visual center ends up at (centerX, centerY).
+        // Before rotation, text center is at (x + textCenterX, y + textCenterY).
+        // After rotation by theta around (x, y):
+        //   centerX = x + textCenterX * cos(theta) - textCenterY * sin(theta)
+        //   centerY = y + textCenterX * sin(theta) + textCenterY * cos(theta)
+        // Solving for x, y:
+        const cosTheta = Math.cos(theta);
+        const sinTheta = Math.sin(theta);
+        const x = centerX - (textWidth / 2) * cosTheta + textCenterY * sinTheta;
+        const y = centerY - (textWidth / 2) * sinTheta - textCenterY * cosTheta;
 
         // Draw watermark text centered with rotation
         page.drawText(watermarkText, {
@@ -227,7 +229,7 @@ export const pdfWatermarkTool: Tool = {
           font,
           color,
           opacity,
-          rotate: degrees(watermarkRotation),
+          rotate: degrees(totalRotationDeg),
         });
       }
 
