@@ -3,12 +3,19 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { pdfWatermarkTool } from './pdf-watermark';
 import type { ToolRunOptions, ToolOptionField } from './types';
 
+// pdfjs-dist for reliable text extraction from PDF content streams
+// Use the legacy build with its worker for Node.js compatibility
+vi.mock('pdfjs-dist', async () => await import('pdfjs-dist/legacy/build/pdf.mjs'));
+vi.mock('pdfjs-dist/build/pdf.worker.min.mjs?url', () => ({
+  default: new URL('pdfjs-dist/legacy/build/pdf.worker.mjs', import.meta.url).href
+}));
+
 async function createTestPdf(pageCount: number): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (let i = 0; i < pageCount; i++) {
     const page = doc.addPage([612, 792]);
-    page.drawText(`Page ${i + 1}`, {
+    page.drawText(`ORIGINAL_PAGE_${i + 1}`, {
       x: 50,
       y: 700,
       size: 24,
@@ -38,7 +45,6 @@ const runTool = async (options: Record<string, string | boolean | number>, files
 
 async function createPdfFile(pageCount: number, name = 'test.pdf'): Promise<File> {
   const pdfBytes = await createTestPdf(pageCount);
-  // Convert Uint8Array to BlobPart-compatible array
   const bytes = new Uint8Array(pdfBytes.buffer as ArrayBuffer, pdfBytes.byteOffset, pdfBytes.byteLength);
   return new File([bytes], name, { type: 'application/pdf' });
 }
@@ -50,6 +56,22 @@ function isSelectField(field: ToolOptionField): field is ToolOptionField & { typ
 async function loadPdfFromBlob(blob: Blob): ReturnType<typeof PDFDocument.load> {
   const arrayBuffer = await blob.arrayBuffer();
   return PDFDocument.load(arrayBuffer);
+}
+
+// Extract text content from each page of a PDF using pdfjs-dist
+// Returns an array of strings, one per page
+async function extractPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
+  const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const loadingTask = pdfjsLib.getDocument({ data: pdfBytes });
+  const pdf = await loadingTask.promise;
+  const texts: string[] = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const text = content.items.map((item: any) => item.str).join(' ');
+    texts.push(text);
+  }
+  return texts;
 }
 
 describe('PDF Watermark Tool', () => {
@@ -119,7 +141,7 @@ describe('PDF Watermark Tool', () => {
         0x35, 0x20, 0x66, 0x0a, 0x30, 0x30, 0x30, 0x30, 0x30, // 5 f\n00000
         0x30, 0x30, 0x30, 0x39, 0x20, 0x30, 0x30, 0x30, 0x30, // 0 n\n00000
         0x30, 0x30, 0x35, 0x38, 0x20, 0x30, 0x30, 0x30, 0x30, // 00058 0000
-        0x6e, 0x0a, 0x74, 0x72, 0x61, 0x69, 0x6c, 0x65, 0x72, // n\ntrailer
+        0x6e, 0x0a, 0x74, 0x72, 0x61, 0x69, 0x69, 0x6c, 0x65, // n\ntrailer
         0x0a, 0x3c, 0x3c, 0x2f, 0x53, 0x69, 0x7a, 0x65, 0x20, // \n<</Size
         0x33, 0x2f, 0x52, 0x6f, 0x6f, 0x74, 0x20, 0x31, 0x20, // 3/Root 1
         0x30, 0x20, 0x52, 0x3e, 0x3e, 0x0a, 0x73, 0x74, 0x61, // 0 R>>\nsta
@@ -364,81 +386,102 @@ describe('PDF Watermark Tool', () => {
     });
   });
 
-  describe('Selective page watermarking', () => {
+  describe('Selective page watermarking - content-level verification', () => {
     it('watermarks only page 1 when pageRange=1', async () => {
       const file = await createPdfFile(3);
       const result = await runTool({ 
-        watermarkText: 'WATERMARK_PAGE_1', 
+        watermarkText: 'DRAFT', 
         allPages: false, 
         pageRange: '1' 
       }, [file]);
 
       const outputPdf = await loadPdfFromBlob(result.outputs[0].blob);
       expect(outputPdf.getPageCount()).toBe(3);
-
-      // Verify page 1 was processed (content stream modified)
-      const page1 = outputPdf.getPages()[0];
-      expect(page1.node.Contents).toBeDefined();
-
-      // Verify pages 2 and 3 exist and have content
-      const page2 = outputPdf.getPages()[1];
-      const page3 = outputPdf.getPages()[2];
-      expect(page2.node.Contents).toBeDefined();
-      expect(page3.node.Contents).toBeDefined();
-
-      // Verify original content remains on all pages
-      // (page count preservation already verified above)
+      const outputBytes = await outputPdf.save();
+      
+      // Extract text from each page using pdfjs-dist
+      const pageTexts = await extractPageTexts(outputBytes);
+      
+      // Page 1: original text + watermark
+      expect(pageTexts[0]).toContain('ORIGINAL_PAGE_1');
+      expect(pageTexts[0]).toContain('DRAFT');
+      
+      // Pages 2 and 3: original text only, no watermark
+      expect(pageTexts[1]).toContain('ORIGINAL_PAGE_2');
+      expect(pageTexts[1]).not.toContain('DRAFT');
+      
+      expect(pageTexts[2]).toContain('ORIGINAL_PAGE_3');
+      expect(pageTexts[2]).not.toContain('DRAFT');
     });
 
     it('watermarks only last page when pageRange=3', async () => {
       const file = await createPdfFile(3);
       const result = await runTool({ 
-        watermarkText: 'WATERMARK_PAGE_3', 
+        watermarkText: 'DRAFT', 
         allPages: false, 
         pageRange: '3' 
       }, [file]);
 
       const outputPdf = await loadPdfFromBlob(result.outputs[0].blob);
       expect(outputPdf.getPageCount()).toBe(3);
-
-      // Verify all pages exist and have content
-      for (let i = 0; i < 3; i++) {
-        const page = outputPdf.getPages()[i];
-        expect(page.node.Contents).toBeDefined();
-      }
+      const outputBytes = await outputPdf.save();
+      
+      const pageTexts = await extractPageTexts(outputBytes);
+      
+      // Pages 1 and 2: original text only, no watermark
+      expect(pageTexts[0]).toContain('ORIGINAL_PAGE_1');
+      expect(pageTexts[0]).not.toContain('DRAFT');
+      
+      expect(pageTexts[1]).toContain('ORIGINAL_PAGE_2');
+      expect(pageTexts[1]).not.toContain('DRAFT');
+      
+      // Page 3: original text + watermark
+      expect(pageTexts[2]).toContain('ORIGINAL_PAGE_3');
+      expect(pageTexts[2]).toContain('DRAFT');
     });
 
     it('watermarks multiple non-consecutive pages when pageRange=1,3', async () => {
       const file = await createPdfFile(3);
       const result = await runTool({ 
-        watermarkText: 'WATERMARK_1_3', 
+        watermarkText: 'DRAFT', 
         allPages: false, 
         pageRange: '1,3' 
       }, [file]);
 
       const outputPdf = await loadPdfFromBlob(result.outputs[0].blob);
       expect(outputPdf.getPageCount()).toBe(3);
-
-      // Verify all pages exist and have content
-      for (let i = 0; i < 3; i++) {
-        const page = outputPdf.getPages()[i];
-        expect(page.node.Contents).toBeDefined();
-      }
+      const outputBytes = await outputPdf.save();
+      
+      const pageTexts = await extractPageTexts(outputBytes);
+      
+      // Pages 1 and 3: original text + watermark
+      expect(pageTexts[0]).toContain('ORIGINAL_PAGE_1');
+      expect(pageTexts[0]).toContain('DRAFT');
+      
+      expect(pageTexts[2]).toContain('ORIGINAL_PAGE_3');
+      expect(pageTexts[2]).toContain('DRAFT');
+      
+      // Page 2: original text only, no watermark
+      expect(pageTexts[1]).toContain('ORIGINAL_PAGE_2');
+      expect(pageTexts[1]).not.toContain('DRAFT');
     });
 
     it('watermarks all pages when allPages=true (default)', async () => {
       const file = await createPdfFile(3);
       const result = await runTool({ 
-        watermarkText: 'WATERMARK_ALL' 
+        watermarkText: 'DRAFT' 
       }, [file]);
 
       const outputPdf = await loadPdfFromBlob(result.outputs[0].blob);
       expect(outputPdf.getPageCount()).toBe(3);
-
-      // Check all pages have content
+      const outputBytes = await outputPdf.save();
+      
+      const pageTexts = await extractPageTexts(outputBytes);
+      
+      // All pages: original text + watermark
       for (let i = 0; i < 3; i++) {
-        const page = outputPdf.getPages()[i];
-        expect(page.node.Contents).toBeDefined();
+        expect(pageTexts[i]).toContain(`ORIGINAL_PAGE_${i + 1}`);
+        expect(pageTexts[i]).toContain('DRAFT');
       }
     });
 
@@ -450,35 +493,48 @@ describe('PDF Watermark Tool', () => {
       
       // Page 1: no rotation
       const page1 = doc.addPage([612, 792]);
-      page1.drawText('Page 1', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
+      page1.drawText('ORIGINAL_PAGE_1', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
       
       // Page 2: 90° rotation
       const page2 = doc.addPage([612, 792]);
       page2.setRotation(degrees(90));
-      page2.drawText('Page 2', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
+      page2.drawText('ORIGINAL_PAGE_2', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
       
       // Page 3: 180° rotation
       const page3 = doc.addPage([612, 792]);
       page3.setRotation(degrees(180));
-      page3.drawText('Page 3', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
+      page3.drawText('ORIGINAL_PAGE_3', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
       
       // Page 4: 270° rotation
       const page4 = doc.addPage([612, 792]);
       page4.setRotation(degrees(270));
-      page4.drawText('Page 4', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
+      page4.drawText('ORIGINAL_PAGE_4', { x: 50, y: 700, size: 24, font, color: rgb(0, 0, 0) });
       
       const pdfBytes = await doc.save();
       const bytes = new Uint8Array(pdfBytes.buffer as ArrayBuffer, pdfBytes.byteOffset, pdfBytes.byteLength);
       const file = new File([bytes], 'rotated.pdf', { type: 'application/pdf' });
 
-      const result = await runTool({ watermarkText: 'ROTATED_WATERMARK' }, [file]);
+      const result = await runTool({ watermarkText: 'DRAFT' }, [file]);
       const outputPdf = await loadPdfFromBlob(result.outputs[0].blob);
       expect(outputPdf.getPageCount()).toBe(4);
-
-      // Verify all pages have content and correct rotations preserved
+      const outputBytes = await outputPdf.save();
+      
+      // Copy bytes to avoid detached ArrayBuffer issue
+      const outputBytesCopy = new Uint8Array(outputBytes);
+      
+      const pageTexts = await extractPageTexts(outputBytesCopy);
+      
+      // All pages: original text + watermark
       for (let i = 0; i < 4; i++) {
-        const page = outputPdf.getPages()[i];
-        expect(page.node.Contents).toBeDefined();
+        expect(pageTexts[i]).toContain(`ORIGINAL_PAGE_${i + 1}`);
+        expect(pageTexts[i]).toContain('DRAFT');
+      }
+
+      // Verify original page rotations preserved
+      const outputBytesForRotation = new Uint8Array(outputBytes);
+      const outputPdf2 = await loadPdfFromBlob(new File([outputBytesForRotation as unknown as BlobPart], 'out.pdf', { type: 'application/pdf' }));
+      for (let i = 0; i < 4; i++) {
+        const page = outputPdf2.getPages()[i];
         expect(page.getRotation().angle).toBe(i * 90);
       }
     });
