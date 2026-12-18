@@ -37,8 +37,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.researchCitations.desc',
     label: 'Research & Citations',
     shortLabel: 'Research & Citations',
-    description: 'BibTeX cleanup, reference formatting in five styles, list sorting, and format conversion.',
-    toolIds: ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter']
+    description: 'BibTeX cleanup, reference formatting in five styles, list sorting, format conversion, duplicate detection, and title/page-range fixing.',
+    toolIds: ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter', 'duplicate-citation-finder', 'title-case-brace-fixer', 'page-range-fixer']
   },
   {
     id: 'documents-pdfs',
@@ -46,14 +46,15 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.documentsPdfs.desc',
     label: 'Documents & PDFs',
     shortLabel: 'Documents & PDFs',
-    description: 'Merge, split, extract, rotate, reorder, and extract embedded PDF text.',
+    description: 'Merge, split, extract, rotate, reorder, extract embedded PDF text, and add watermarks.',
     toolIds: [
       'merge-pdfs',
       'extract-pages',
       'split-pdf',
       'rotate-delete-pages',
       'reorder-pages',
-      'pdf-to-text'
+      'pdf-to-text',
+      'pdf-watermark'
     ]
   },
   {
@@ -72,7 +73,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Utilities',
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling, local pattern redaction, password generation, hashing, and UUID v4.',
-    toolIds: ['images-to-pdf', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
+    toolIds: ['images-to-pdf', 'photo-studio', 'img-resize', 'img-compress', 'img-convert', 'img-crop', 'img-palette', 'svg-raster', 'color-studio', 'gradient-lab', 'qr-studio', 'shadow-lab', 'type-scale', 'unit-calc', 'code-minify', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
   },
   {
     id: 'career-applications',
@@ -107,8 +108,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     descKey: 'cat.latexManuscript.desc',
     label: 'LaTeX & Manuscript',
     shortLabel: 'LaTeX & Manuscript',
-    description: 'LaTeX table generation, text escaping, and acronym auditing for manuscripts.',
-    toolIds: ['latex-table-generator', 'latex-escaper', 'acronym-auditor']
+    description: 'LaTeX table generation, text escaping, acronym auditing, CRediT author contributions, author affiliations, and double-blind anonymization.',
+    toolIds: ['latex-table-generator', 'latex-escaper', 'acronym-auditor', 'credit-author-generator', 'author-affiliation-formatter', 'double-blind-anonymizer']
   }
 ];
 
@@ -131,6 +132,9 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'bibliography-converter': ['BIB', 'RIS', 'JSON'],
   'citation-formatter': ['BIB', 'TXT', 'MD', 'Paste'],
   'reference-sorter': ['TXT', 'MD', 'DOCX', 'BIB'],
+  'duplicate-citation-finder': ['BIB', 'TXT', 'MD'],
+  'title-case-brace-fixer': ['BIB', 'TXT', 'MD'],
+  'page-range-fixer': ['BIB', 'TXT', 'MD'],
   'submission-pack': ['PDF', 'TXT', 'MD', 'DOCX'],
   'ats-analyzer': ['PDF', 'DOCX', 'MD', 'TXT'],
   'resume-studio': ['PDF', 'DOCX', 'MD'],
@@ -143,6 +147,9 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'latex-table-generator': ['CSV', 'TSV', 'MD', 'TXT'],
   'latex-escaper': ['TXT', 'MD', 'TEX'],
   'acronym-auditor': ['TXT', 'MD', 'DOCX'],
+  'credit-author-generator': ['Local', 'JSON', 'TXT'],
+  'author-affiliation-formatter': ['TXT', 'MD', 'JSON'],
+  'double-blind-anonymizer': ['TXT', 'MD', 'TEX'],
   'pass-forge': ['Local'],
   'hash-gen': ['Text', 'File'],
   'uuid-gen': ['Local'],
@@ -151,6 +158,7 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'line-tools': ['TXT', 'MD', 'CSV', 'TSV', 'DOCX'],
   'md-preview': ['MD', 'TXT'],
   'md-print': ['MD', 'TXT'],
+  'pdf-watermark': ['PDF'],
   'json-format': ['JSON', 'TXT'],
   'csv-json': ['CSV', 'TSV', 'JSON', 'TXT'],
   'base64-tool': ['TXT', 'B64', 'MD', 'JSON', 'CSV'],
@@ -158,7 +166,21 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'yaml-json': ['YAML', 'YML', 'JSON', 'TXT'],
   'url-parser': ['URL', 'TXT'],
   'regex-lab': ['TXT', 'MD'],
-  'jwt-decode': ['JWT', 'TXT']
+  'jwt-decode': ['JWT', 'TXT'],
+  'photo-studio': ['PNG', 'JPG', 'WEBP'],
+  'img-resize': ['PNG', 'JPG', 'WEBP'],
+  'img-compress': ['PNG', 'JPG', 'WEBP'],
+  'img-convert': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP'],
+  'img-crop': ['PNG', 'JPG', 'WEBP'],
+  'img-palette': ['PNG', 'JPG', 'WEBP'],
+  'svg-raster': ['SVG'],
+  'color-studio': ['Local'],
+  'gradient-lab': ['Local'],
+  'qr-studio': ['Local', 'TXT'],
+  'shadow-lab': ['Local'],
+  'type-scale': ['Local'],
+  'unit-calc': ['Local'],
+  'code-minify': ['CSS', 'HTML', 'TXT']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

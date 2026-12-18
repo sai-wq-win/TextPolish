@@ -40,3 +40,4 @@ describe('base64Tool', () => {
     expect(await res.outputs[0].blob.text()).toBe('aGk=');
   });
 });
+

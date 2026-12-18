@@ -577,6 +577,18 @@ export const zhCN: TranslationDict = {
   'tool.latex-escaper.desc': '文本与 LaTeX 安全文本互转。',
   'tool.acronym-auditor.name': '缩略语审计',
   'tool.acronym-auditor.desc': '检查手稿中未定义、未使用或不一致的缩略语。',
+  'tool.duplicate-citation-finder.name': '重复引用查找器',
+  'tool.duplicate-citation-finder.desc': '在 BibTeX 或参考文献列表中查找重复的引用条目和冲突的键。',
+  'tool.title-case-brace-fixer.name': '标题大小写与大括号修正',
+  'tool.title-case-brace-fixer.desc': '修正 BibTeX 标题的大小写并保护大括号包裹的术语。',
+  'tool.page-range-fixer.name': '页码范围与破折号修正',
+  'tool.page-range-fixer.desc': '规范化页码范围、将连字符转为破折号、展开简写并修正倒序范围。',
+  'tool.credit-author-generator.name': 'CRediT 作者贡献生成器',
+  'tool.credit-author-generator.desc': '为手稿生成 CRediT 作者贡献表和声明。',
+  'tool.author-affiliation-formatter.name': '作者与单位格式化',
+  'tool.author-affiliation-formatter.desc': '为手稿格式化带有单位、邮箱、ORCID 和贡献标记的作者列表。',
+  'tool.double-blind-anonymizer.name': '双盲手稿匿名化',
+  'tool.double-blind-anonymizer.desc': '通过遮蔽作者姓名、单位、邮箱等识别信息，为双盲同行评审匿名化手稿。',
 
   'opt.wordLimit.label': '字数上限检查（可选）',
   'opt.wordLimit.placeholder': '例如 1500',
@@ -679,6 +691,67 @@ export const zhCN: TranslationDict = {
   'opt.checkPlurals.label': '标记不一致的复数形式',
   'opt.checkCaseConsistency.label': '标记定义中大小写不一致',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': '按 DOI 匹配（精确）',
+  'opt.checkByTitleAuthorYear.label': '按规范化标题、首位作者和年份匹配',
+  'opt.checkKeyConflicts.label': '报告大小写不敏感的键冲突和可疑相似键',
+  'opt.includePageRangeWarnings.label': '报告倒序或歧义页码范围',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': '保护大括号包裹术语（如 {NASA}、{XPS}、{SnO2}）',
+  'opt.protectLatexCommands.label': '保护 LaTeX 命令（\\emph{}、\\textbf{}、\\url{} 等）',
+  'opt.caseMode.label': '标题大小写模式',
+  'opt.caseMode.sentence': '句首大写（首词大写，其余小写）',
+  'opt.caseMode.title': '标题大小写（主要单词大写）',
+  'opt.caseMode.lower': '全小写（全部小写，受保护术语保持）',
+  'opt.caseMode.upper': '全大写（全部大写，受保护术语保持）',
+  'opt.caseMode.none': '不改变大小写（仅验证大括号平衡）',
+  'opt.fixUnbalancedBraces.label': '尝试修正不平衡的大括号',
+  'opt.reportChanges.label': '详细报告所有标题大小写变更',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': '将连字符转为破折号 (--)',
+  'opt.expandShorthand.label': '展开简写范围（如 112-8 → 112--118）',
+  'opt.fixReversed.label': '标记倒序范围（起始 > 结束）但保持原序',
+  'opt.handleMultiRanges.label': '处理逗号分隔的多个范围',
+  'opt.preserveArticleNumbers.label': '保留文章编号/eLocator（如 e12345、12345）',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': '作者数量',
+  'opt.creditOutputFormat.label': '输出格式',
+  'opt.creditOutputFormat.statement': 'CRediT 声明（文本）',
+  'opt.creditOutputFormat.table': '贡献表格 (TSV)',
+  'opt.creditOutputFormat.json': '结构化 JSON',
+  'opt.creditOutputFormat.all': '所有格式',
+  'opt.creditAuthorsJson.label': '作者数据（JSON 数组，可选）',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': '输出样式',
+  'opt.outputStyle.standard': '标准 (Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': '按单位分组',
+  'opt.outputStyle.numbered': '编号列表 (1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'LaTeX \\author/\\affil 格式',
+  'opt.outputStyle.apa': 'APA 样式 (Name, I.^1, Name, I.^2)',
+  'opt.outputStyle.json': '结构化 JSON',
+  'opt.includeAffiliationNumbers.label': '为单位编号',
+  'opt.includeEmails.label': '包含电子邮箱',
+  'opt.includeOrcids.label': '包含 ORCID',
+  'opt.markEqualContribution.label': '标记同等贡献 (†)',
+  'opt.markCorresponding.label': '标记通讯作者 (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': '遮蔽类作者姓名',
+  'opt.maskEmails.label': '遮蔽电子邮箱',
+  'opt.maskOrcids.label': '遮蔽 ORCID',
+  'opt.maskUrls.label': '遮蔽 URL',
+  'opt.maskDois.label': '遮蔽 DOI',
+  'opt.maskGrants.label': '遮蔽基金/资助编号',
+  'opt.maskAffiliations.label': '遮蔽单位机构',
+  'opt.maskAddresses.label': '遮蔽地址',
+  'opt.maskPhones.label': '遮蔽电话号码',
+  'opt.removeAcknowledgments.label': '移除致谢/资助部分',
+  'opt.customPatterns.label': '自定义正则模式（每行一个；嵌套量词被拒绝）',
+
   'nav.homeAria': 'Origin 首页',
   'nav.breadcrumbAria': '面包屑导航',
   'onboarding.ariaLabel': '快速入门指南',
@@ -758,6 +831,12 @@ export const zhCN: TranslationDict = {
   'sum.citationFormatted': '已按 {style} 格式排版 {count} 条参考文献。',
   'sum.referenceSorter': '已排序 {kept} 条文献（标记 {near} 对近似重复）。',
   'sum.submissionPack': '已将 {count} 项输出打包为 submission-pack.zip。',
+  'sum.dupFinder': '找到 {unique} 个唯一条目，{duplicates} 个重复，{conflicts} 个键冲突。',
+  'sum.tcbFixed': '处理 {processed} 个标题，修改 {changed} 个，大括号警告 {warnings} 个。',
+  'sum.prfFixed': '在 {entries} 个条目中修正 {fixed} 个页码范围（{warnings} 个警告）。',
+  'sum.creditGenerated': '为 {authors} 位作者生成 CRediT 贡献（{format}）。',
+  'sum.affFormatted': '已格式化 {authors} 位作者和 {affiliations} 个单位（{style}）。',
+  'sum.anonDone': '使用 {patterns} 个模式完成匿名化（共遮蔽 {total} 处）。',
 
   'about.title': '关于 Origin',
   'about.p1': '许多在线 PDF 和文本工具会要求您将未发表的论文、课程作业或书稿上传到未知远程服务器。',
@@ -970,6 +1049,53 @@ export const zhCN: TranslationDict = {
   'acronym.action.standardize': '请统一所有定义的大小写。',
   'acronym.action.checkPlural': '请检查复数形式用法，确保与单数形式一致。',
 
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== 重复引用查找器 ===',
+  'prev.dupEntries': '解析条目数：{count}',
+  'prev.dupUnique': '唯一条目数：{count}',
+  'prev.dupGroups': '重复组数：{count}',
+  'prev.dupTotal': '重复总数：{count}',
+  'prev.dupKeyConflicts': '键冲突：',
+  'prev.dupPageRanges': '页码范围警告：',
+  'prev.dupPreviewHeader': '=== 报告预览 ===',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== 标题大小写与大括号修正 ===',
+  'prev.tcbProcessed': '处理标题数：{count}',
+  'prev.tcbChanged': '修改标题数：{count}',
+  'prev.tcbWarnings': '大括号警告：{count}',
+  'prev.tcbChangesHeader': '变更详情：',
+  'prev.tcbBraceWarnings': '大括号警告：',
+  'prev.tcbPreviewHeader': '=== 修正预览 ===',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== 页码范围与破折号修正 ===',
+  'prev.prfEntries': '条目数：{count}',
+  'prev.prfWithPages': '含页码字段：{count}',
+  'prev.prfFixed': '修正范围数：{count}',
+  'prev.prfWarnings': '警告数：{count}',
+  'prev.prfChangesHeader': '变更详情：',
+  'prev.prfWarningsList': '警告：',
+  'prev.prfPreviewHeader': '=== 修正预览 ===',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== CRediT 作者贡献生成器 ===',
+  'prev.creditAuthors': '作者数：{count}',
+  'prev.creditRoles': 'CRediT 角色数：{count}',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== 作者与单位格式化 ===',
+  'prev.affAuthors': '作者数：{count}',
+  'prev.affAffiliations': '单位数：{count}',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== 双盲手稿匿名化 ===',
+  'prev.anonOriginal': '原始长度：{count} 字符',
+  'prev.anonAnonymized': '匿名化后长度：{count} 字符',
+  'prev.anonPatterns': '活动模式数：{count}',
+  'prev.anonTotal': '遮蔽总数：{count}',
+  'prev.anonPreviewHeader': '=== 匿名化预览 ===',
+
   'prev.citHeader': '=== {style}（{count} 条参考文献） ===',
   'prev.refTotal': '文献总数：      {count}',
   'prev.refExact': '移除完全重复：  {count}',
@@ -1079,6 +1205,22 @@ export const zhCN: TranslationDict = {
   'tool.md-preview.desc': '离线安全渲染 Markdown 并输出净化后的 HTML',
   'tool.md-print.name': 'Markdown 打印排版',
   'tool.md-print.desc': '将 Markdown 转换为自带打印样式的独立离线 HTML 文档',
+  'tool.pdf-watermark.name': 'PDF 水印',
+  'tool.pdf-watermark.desc': '在页面上盖半透明斜向文字。',
+  'err.watermarkOpacityRange': '不透明度必须在 0 到 1 之间。',
+  'err.watermarkFontSizeRange': '字体大小必须在 1 到 500 pt 之间。',
+  'err.watermarkRotationRange': '旋转角度必须在 -360 到 360 度之间。',
+  'err.watermarkNoText': '水印文字不能为空。',
+  'err.watermarkOpacityNonFinite': '不透明度必须为有限数字。',
+  'err.watermarkFontSizeNonFinite': '字体大小必须为有限数字。',
+  'err.watermarkRotationNonFinite': '旋转角度必须为有限数字。',
+  'err.watermarkUnsupportedChars': '水印文字包含不支持的字符。仅支持 ASCII 和 Latin-1 字符（Helvetica 字体限制）。',
+  'sum.watermarkDone': '已为 {pages} 页加上水印“{text}”',
+  'prev.watermarkReady': '带水印的 PDF 已就绪（{pages} 页）',
+  'prev.watermarkText': '文字：{text}',
+  'prev.watermarkOpacity': '不透明度：{opacity}%',
+  'prev.watermarkRotation': '旋转：{rotation}°',
+  'prev.watermarkPagesWatermarked': '已加水印页数：{count}',
   'err.caseConvertNoInput': '请粘贴文本或选择 .txt、.md 或 .docx 文件。',
   'prev.caseConvertHeader': '大小写转换 ({mode})',
   'prev.caseConvertNote': '标题格式遵循常见英文虚词规则与 Unicode 分词边界。',
@@ -1171,5 +1313,50 @@ export const zhCN: TranslationDict = {
   'prev.jwtSharedEnvWarn': '警告：请勿在公共或共享环境中粘贴生产凭据或敏感令牌。',
   'sum.jwtDecoded': '已解码 JWT（alg: {alg}）— 未验证签名',
   'sw.updateReady': '新版本已就绪，空闲时刷新页面即可切换。',
-  'sw.preloadBlocked': '已有较新构建可用，已保留您当前的工作内容，完成后请刷新页面。'
+  'sw.preloadBlocked': '已有较新构建可用，已保留您当前的工作内容，完成后请刷新页面。',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': '未提供作者数据。请粘贴作者列表或选择文件。',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': '未提供稿件文本。请粘贴文本或选择文件。',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': '作者数量无效：必须为有限数字。',
+  'err.creditAuthorCountRange': '作者数量必须在 1 到 20 之间。',
+  'err.creditInvalidJson': '作者数据中的 JSON 无效：{detail}。',
+  'err.creditNotArray': '作者数据必须为 JSON 数组。',
+  'err.creditEmptyName': '作者条目必须包含非空名称。',
+
+  'tool.photo-studio.name': '调整照片',
+  'tool.photo-studio.desc': '调整曝光、对比度、饱和度和方向。',
+  'tool.img-resize.name': '调整图像尺寸',
+  'tool.img-resize.desc': '锁定比例，将图像缩放到精确像素尺寸。',
+  'tool.img-compress.name': '压缩图像',
+  'tool.img-compress.desc': '将图像压缩为 WebP 并查看节省的大小。',
+  'tool.img-convert.name': '转换图像',
+  'tool.img-convert.desc': '在 PNG、JPEG 和 WebP 之间转换。',
+  'tool.img-crop.name': '按比例裁剪',
+  'tool.img-crop.desc': '居中裁剪为 1:1、16:9、4:3 或 9:16。',
+  'tool.img-palette.name': '图像调色板',
+  'tool.img-palette.desc': '从任意照片中提取主色调。',
+  'tool.svg-raster.name': 'SVG 转 PNG',
+  'tool.svg-raster.desc': '从原始 SVG 导出清晰的 1x–4x PNG。',
+  'tool.color-studio.name': '对比度检查',
+  'tool.color-studio.desc': '验证 WCAG AA 和 AAA 颜色可读性。',
+  'tool.gradient-lab.name': '渐变构建器',
+  'tool.gradient-lab.desc': '组合平滑的线性 CSS 渐变。',
+  'tool.qr-studio.name': '二维码',
+  'tool.qr-studio.desc': '以任意颜色生成可扫描的 SVG 二维码。',
+  'tool.shadow-lab.name': '阴影构建器',
+  'tool.shadow-lab.desc': '用实时预览构建 CSS 盒阴影。',
+  'tool.type-scale.name': '字体比例',
+  'tool.type-scale.desc': '生成模块化排字层级。',
+  'tool.unit-calc.name': '单位换算',
+  'tool.unit-calc.desc': '即时转换 px、rem、pt 和 mm。',
+  'tool.code-minify.name': 'CSS / HTML 压缩',
+  'tool.code-minify.desc': '压缩标记和样式表并显示字节统计。',
+
+  // 通用取消错误
+  'err.cancelled': '操作已取消。'
 };

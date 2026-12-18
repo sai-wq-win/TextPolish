@@ -89,3 +89,4 @@ describe('PDF.js cancellation lifecycle', () => {
     expect(destroy).toHaveBeenCalledTimes(1);
   });
 });
+

@@ -1020,6 +1020,31 @@ export const TOOL_METADATA: ToolMeta[] = [
     relatedIds: ['md-preview', 'academic-formatter', 'template-studio']
   },
   {
+    id: 'pdf-watermark',
+    slug: 'pdf-watermark',
+    name: 'Watermark PDF',
+    audience: 'professionals',
+    audiences: ['professionals', 'researchers', 'writers', 'business'],
+    shortDesc: 'Stamp translucent diagonal text across pages.',
+    metaDescription: 'Add a customizable translucent diagonal watermark (DRAFT, CONFIDENTIAL, etc.) to PDF pages locally in your browser.',
+    explanation: [
+      'Watermark PDF applies a text watermark at a configurable angle, opacity, font size, and color to selected pages of a PDF.',
+      'All processing happens locally—your document never leaves your browser. The watermark is drawn on top of existing page content without re-encoding images or fonts.',
+      'You can target all pages or specify a page range (e.g., 1-3, 5).'
+    ],
+    steps: [
+      'Add a PDF file to the workspace.',
+      'Open Watermark PDF and enter the watermark text (e.g., DRAFT, CONFIDENTIAL).',
+      'Adjust opacity, font size, rotation, color, and page range as needed.',
+      'Click Export to download the watermarked PDF.'
+    ],
+    faqs: [
+      { q: 'Does the watermark affect the original PDF content?', a: 'No. The watermark is layered on top of each page. Text, images, and vector content remain unchanged.' },
+      { q: 'Can I watermark only specific pages?', a: 'Yes. Disable "Apply to all pages" and enter a page range like 1-3, 5.' }
+    ],
+    relatedIds: ['remove-pdf-metadata', 'merge-pdfs', 'extract-pages']
+  },
+  {
     id: 'json-format',
     slug: 'json-format',
     name: 'JSON Formatter & Validator',
@@ -1202,6 +1227,467 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does decoding a JWT prove it is valid or authentic?', a: 'No. Decoding only reads Base64URL-encoded JSON; it does not verify cryptographic signatures or trust.' }
     ],
     relatedIds: ['base64-tool', 'hash-gen', 'json-format']
+  },
+  {
+    id: 'duplicate-citation-finder',
+    slug: 'duplicate-citation-finder',
+    name: 'Duplicate Citation Finder',
+    audience: 'researchers',
+    audiences: ['researchers', 'students'],
+    shortDesc: 'Find duplicate citation entries and conflicting keys in BibTeX or reference lists',
+    metaDescription: 'Detect duplicate BibTeX entries by DOI or normalized title/author/year, report conflicting citation keys, and flag page range issues locally.',
+    explanation: [
+      'Duplicate Citation Finder parses your .bib files or pasted references and identifies entries that share the same DOI or have the same normalized title, first author, and year.',
+      'It also reports case-insensitive key conflicts and suspiciously similar keys (e.g., smith2024 vs smith2024a) that may indicate duplicate entries with typos.',
+      'Page range warnings flag reversed ranges (start > end) and ambiguous shorthand notation.',
+      'All analysis happens locally in your browser with no network requests.'
+    ],
+    steps: [
+      'Select one or more .bib files, or paste BibTeX entries directly.',
+      'Choose which detection methods to enable (DOI, title/author/year, key conflicts, page ranges).',
+      'Review the duplicate groups, key conflicts, and page range warnings.',
+      'Export the detailed report as a text file.'
+    ],
+    faqs: [
+      { q: 'How are duplicates detected?', a: 'Entries with the same DOI or the same normalized title, first author, and year are treated as duplicates.' },
+      { q: 'Does it modify my .bib file?', a: 'No. It only analyzes and reports findings. Your original file is never altered.' },
+      { q: 'Can it detect near-duplicates with different DOIs?', a: 'Yes, by matching normalized titles with the same first author and year.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'citation-formatter', 'reference-sorter']
+  },
+  {
+    id: 'title-case-brace-fixer',
+    slug: 'title-case-brace-fixer',
+    name: 'Title Case & Brace Fixer',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Fix title casing and protect brace-wrapped terms in BibTeX titles',
+    metaDescription: 'Apply sentence case or Title Case to BibTeX titles while preserving brace-wrapped terms (e.g., {NASA}) and LaTeX commands locally.',
+    explanation: [
+      'Title Case & Brace Fixer processes BibTeX title fields (title, booktitle, journal) to apply consistent casing.',
+      'It offers multiple modes: Sentence case (first word capitalized), Title Case (major words capitalized), lowercase, UPPERCASE, or no change (validation only).',
+      'Brace-wrapped terms like {NASA}, {XPS}, {SnO2} and LaTeX commands like \\emph{}, \\textbf{}, \\url{} are preserved unchanged.',
+      'Optionally fixes unbalanced braces and reports all changes in detail.',
+      'All processing happens locally in your browser.'
+    ],
+    steps: [
+      'Select a .bib file or paste BibTeX entries.',
+      'Choose the casing mode and protection options.',
+      'Review the reported changes and brace warnings.',
+      'Export the fixed .bib file and detailed report.'
+    ],
+    faqs: [
+      { q: 'Does it handle LaTeX commands correctly?', a: 'Yes, common LaTeX commands like \\emph{}, \\textbf{}, \\url{} are detected and preserved.' },
+      { q: 'Can it fix unbalanced braces?', a: 'Optionally, yes. It can attempt to balance mismatched braces in titles.' },
+      { q: 'Does it support Title Case for non-English titles?', a: 'Title Case follows English-style minor-word rules and Unicode word boundaries.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'latex-escaper', 'citation-formatter']
+  },
+  {
+    id: 'page-range-fixer',
+    slug: 'page-range-fixer',
+    name: 'Page Range & En-Dash Fixer',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Normalize page ranges, convert hyphens to en-dashes, expand shorthand, and fix reversed ranges',
+    metaDescription: 'Normalize BibTeX page ranges locally: convert hyphens to en-dashes (--), expand shorthand (112-8 → 112--118), flag reversed ranges.',
+    explanation: [
+      'Page Range & En-Dash Fixer processes the pages field in BibTeX entries to standardize page range formatting.',
+      'It converts hyphens to en-dashes (--), expands shorthand ranges (e.g., 112-8 becomes 112--118), and handles multiple ranges separated by commas.',
+      'Article numbers and eLocators (e.g., e12345, 12345) are preserved automatically.',
+      'Reversed ranges (start > end) are flagged with warnings but kept in original order.',
+      'All processing happens locally in your browser.'
+    ],
+    steps: [
+      'Select a .bib file or paste BibTeX entries.',
+      'Enable the normalization options you want (hyphens to en-dashes, shorthand expansion, etc.).',
+      'Review the fixed ranges and any warnings.',
+      'Export the corrected .bib file and report.'
+    ],
+    faqs: [
+      { q: 'Does it modify article numbers like e12345?', a: 'No. Article numbers and eLocators are detected and preserved unchanged.' },
+      { q: 'Can it fix ranges in other fields besides pages?', a: 'Yes, it also checks other fields for page range patterns.' },
+      { q: 'How are reversed ranges handled?', a: 'They are flagged with a warning but kept in their original order.' }
+    ],
+    relatedIds: ['bibtex-cleaner', 'title-case-brace-fixer', 'citation-formatter']
+  },
+  {
+    id: 'credit-author-generator',
+    slug: 'credit-author-generator',
+    name: 'CRediT Author Contribution Generator',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Generate CRediT author contribution tables and statements for manuscripts',
+    metaDescription: 'Create CRediT (Contributor Roles Taxonomy) author contribution statements and tables locally with 14 standard roles.',
+    explanation: [
+      'CRediT Author Contribution Generator helps you create standardized author contribution statements using the NISO CRediT taxonomy.',
+      'It supports all 14 CRediT roles: Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Resources, Data Curation, Writing – Original Draft, Writing – Review & Editing, Visualization, Supervision, Project Administration, and Funding Acquisition.',
+      'You can specify author names and their roles, or start with placeholder authors.',
+      'Output formats include a human-readable statement, a TSV table for spreadsheets, structured JSON, or all formats combined.',
+      'All generation happens locally in your browser.'
+    ],
+    steps: [
+      'Set the number of authors.',
+      'Choose the output format (Statement, Table, JSON, or All).',
+      'Optionally paste author data as JSON with names and roles.',
+      'Generate and export the CRediT contributions.'
+    ],
+    faqs: [
+      { q: 'What are the 14 CRediT roles?', a: 'Conceptualization, Methodology, Software, Validation, Formal Analysis, Investigation, Resources, Data Curation, Writing – Original Draft, Writing – Review & Editing, Visualization, Supervision, Project Administration, Funding Acquisition.' },
+      { q: 'Can I import author data from a file?', a: 'Yes, you can paste JSON array data with author names and role arrays.' },
+      { q: 'Is the output compatible with journal submission systems?', a: 'The TSV and JSON outputs are structured for easy integration; the statement format follows standard CRediT conventions.' }
+    ],
+    relatedIds: ['author-affiliation-formatter', 'template-studio', 'academic-formatter']
+  },
+  {
+    id: 'author-affiliation-formatter',
+    slug: 'author-affiliation-formatter',
+    name: 'Author & Affiliation Formatter',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers', 'professionals'],
+    shortDesc: 'Format author lists with affiliations, emails, ORCIDs, and contribution markers for manuscripts',
+    metaDescription: 'Format author lists for manuscripts with multiple output styles (Standard, Grouped, Numbered, LaTeX, APA, JSON) including affiliations, emails, ORCIDs, and contribution markers.',
+    explanation: [
+      'Author & Affiliation Formatter helps you prepare properly formatted author lists for manuscript submissions.',
+      'It supports parsing author lines with superscript affiliations, emails, ORCIDs, and contribution markers († for equal contribution, * for corresponding author).',
+      'Output styles include: Standard (Name^1, Name^2...), Grouped by affiliation, Numbered list, LaTeX \\author/\\affil format, APA style, and structured JSON.',
+      'Affiliations are automatically numbered and listed at the end.',
+      'All formatting happens locally in your browser.'
+    ],
+    steps: [
+      'Paste author list (one per line) with affiliation markers like Name^1 or Name[1,2].',
+      'Add affiliation lines starting with ^1, ^2, etc.',
+      'Choose output style and options (emails, ORCIDs, contribution markers).',
+      'Export the formatted author list.'
+    ],
+    faqs: [
+      { q: 'What input formats are supported?', a: 'Plain text (one author per line with ^1, [1,2] markers), or JSON array with structured author data.' },
+      { q: 'Can it handle corresponding author and equal contribution markers?', a: 'Yes, use * or ✉ for corresponding author, † or ‡ for equal contribution.' },
+      { q: 'Does it generate LaTeX-compatible output?', a: 'Yes, the LaTeX output style produces \\author{} and \\affil[] commands ready for LaTeX documents.' }
+    ],
+    relatedIds: ['credit-author-generator', 'academic-formatter', 'template-studio']
+  },
+  {
+    id: 'double-blind-anonymizer',
+    slug: 'double-blind-anonymizer',
+    name: 'Double-Blind Manuscript Anonymizer',
+    audience: 'researchers',
+    audiences: ['researchers', 'students', 'writers'],
+    shortDesc: 'Anonymize manuscripts for double-blind peer review by masking author names, affiliations, emails, and other identifying information',
+    metaDescription: 'Automatically mask author names, affiliations, emails, ORCIDs, URLs, DOIs, grant numbers, addresses, and phone numbers in manuscripts for double-blind peer review.',
+    explanation: [
+      'Double-Blind Manuscript Anonymizer helps prepare manuscripts for double-blind peer review by automatically masking identifying information.',
+      'It uses pattern matching to detect and mask: author-like names, email addresses, ORCID IDs, URLs, DOIs, grant/funding numbers, institutional affiliations, street addresses, and phone numbers.',
+      'Optionally removes the Acknowledgments/Funding section entirely.',
+      'Supports custom regex patterns for project-specific identifiers.',
+      'Always manually review the anonymized output—pattern matching cannot detect contextual clues like self-citations or unique methodology descriptions.',
+      'All processing happens locally in your browser; no content leaves your device.'
+    ],
+    steps: [
+      'Paste manuscript text or select .txt/.md/.tex files.',
+      'Enable the masking categories you need (names, emails, affiliations, etc.).',
+      'Optionally add custom regex patterns for project-specific identifiers.',
+      'Review the anonymized preview and export the masked manuscript and report.'
+    ],
+    faqs: [
+      { q: 'Does this guarantee complete anonymity?', a: 'No. Pattern matching only detects structured identifiers. Contextual clues like self-citations, unique datasets, or distinctive methodology may still reveal authorship. Always manually review.' },
+      { q: 'Can I add custom patterns?', a: 'Yes, add custom regex patterns (one per line) to mask project-specific identifiers.' },
+      { q: 'Does it process PDF files?', a: 'No. It processes plain text, Markdown, and LaTeX source files. For PDFs, extract text first using PDF to text tool.' }
+    ],
+    relatedIds: ['redact-helper', 'remove-pdf-metadata', 'academic-formatter']
+  },
+  {
+    id: 'photo-studio',
+    slug: 'photo-studio',
+    name: 'Adjust Photo',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Adjust exposure, contrast, saturation, and orientation locally in your browser',
+    metaDescription: 'Adjust photo brightness, contrast, saturation, rotation, and flip locally in your browser with zero uploads.',
+    explanation: [
+      'Adjust Photo lets you fine-tune brightness, contrast, and saturation, rotate in 90-degree increments, or flip horizontally/vertically.',
+      'All pixel processing runs locally using HTML5 Canvas—your photos never leave your device.'
+    ],
+    steps: [
+      'Select a PNG, JPEG, or WebP image.',
+      'Set brightness, contrast, saturation, rotation, flip, and target format.',
+      'Preview and download the adjusted image.'
+    ],
+    faqs: [
+      { q: 'Are my photos uploaded?', a: 'No. All image decoding, pixel adjustments, and encoding happen locally in your browser.' }
+    ],
+    relatedIds: ['img-resize', 'img-crop', 'img-convert']
+  },
+  {
+    id: 'img-resize',
+    slug: 'img-resize',
+    name: 'Resize Image',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Scale images to exact pixel dimensions with optional aspect-ratio lock',
+    metaDescription: 'Resize PNG, JPEG, and WebP images to exact pixel dimensions with aspect-ratio lock locally in your browser.',
+    explanation: [
+      'Resize Image scales PNG, JPEG, and WebP files to exact pixel dimensions with optional aspect-ratio preservation.',
+      'Header dimensions are checked before decoding to guard against oversized files.'
+    ],
+    steps: [
+      'Select a PNG, JPEG, or WebP image.',
+      'Enter target width and/or height and choose whether to lock the aspect ratio.',
+      'Download the resized image.'
+    ],
+    faqs: [
+      { q: 'How does aspect ratio lock work?', a: 'When enabled, specifying width automatically computes the proportional height (and vice versa).' }
+    ],
+    relatedIds: ['img-compress', 'img-crop', 'photo-studio']
+  },
+  {
+    id: 'img-compress',
+    slug: 'img-compress',
+    name: 'Compress Image',
+    audience: 'business',
+    audiences: ['business', 'professionals', 'writers'],
+    shortDesc: 'Shrink images to WebP or JPEG and see the exact bytes saved',
+    metaDescription: 'Compress PNG, JPEG, and WebP images to smaller WebP or JPEG files locally in your browser.',
+    explanation: [
+      'Compress Image re-encodes raster images into WebP or JPEG at your chosen quality level and optionally constrains maximum width.',
+      'Displays exact original size, compressed size, and percentage saved.'
+    ],
+    steps: [
+      'Select a PNG, JPEG, or WebP image.',
+      'Choose WebP or JPEG, quality (10–100), and optional max width.',
+      'Review size savings and download.'
+    ],
+    faqs: [
+      { q: 'Which format gives smaller files?', a: 'WebP typically produces smaller files than JPEG at equivalent visual quality.' }
+    ],
+    relatedIds: ['img-resize', 'img-convert', 'images-to-pdf']
+  },
+  {
+    id: 'img-convert',
+    slug: 'img-convert',
+    name: 'Convert Image',
+    audience: 'professionals',
+    audiences: ['professionals', 'writers', 'business'],
+    shortDesc: 'Convert cleanly between PNG, JPEG, and WebP formats',
+    metaDescription: 'Convert PNG, JPEG, WebP, GIF, and BMP images to PNG, JPEG, or WebP locally in your browser.',
+    explanation: [
+      'Convert Image decodes PNG, JPEG, WebP, GIF, or BMP files and exports them as PNG, JPEG, or WebP.',
+      'When converting transparent images to JPEG, a configurable background fill color is applied.'
+    ],
+    steps: [
+      'Select an image file.',
+      'Choose the target format (PNG, JPEG, or WebP) and quality.',
+      'Download the converted image.'
+    ],
+    faqs: [
+      { q: 'What happens to transparency when converting to JPEG?', a: 'JPEG does not support alpha transparency, so transparent pixels are composited onto the chosen background color.' }
+    ],
+    relatedIds: ['img-compress', 'svg-raster', 'images-to-pdf']
+  },
+  {
+    id: 'img-crop',
+    slug: 'img-crop',
+    name: 'Crop to Ratio',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Crop images cleanly to 1:1, 16:9, 4:3, 9:16, 3:2, or 4:5 aspect ratios',
+    metaDescription: 'Crop PNG, JPEG, and WebP images to exact aspect ratios (1:1, 16:9, 4:3, 9:16, 3:2, 4:5) locally in your browser.',
+    explanation: [
+      'Crop to Ratio trims images to standard aspect ratios with selectable anchor alignment (center, top, bottom, left, right).'
+    ],
+    steps: [
+      'Select an image file.',
+      'Pick an aspect ratio and crop anchor.',
+      'Preview and download the cropped image.'
+    ],
+    faqs: [
+      { q: 'Does cropping upscale the image?', a: 'No. It extracts the largest matching rectangle within the original pixel dimensions.' }
+    ],
+    relatedIds: ['img-resize', 'photo-studio', 'img-convert']
+  },
+  {
+    id: 'img-palette',
+    slug: 'img-palette',
+    name: 'Image Palette',
+    audience: 'analysts',
+    audiences: ['analysts', 'writers', 'business'],
+    shortDesc: 'Extract dominant color swatches (HEX, RGB, HSL) from any image',
+    metaDescription: 'Extract dominant color swatches from any PNG, JPEG, or WebP image as CSS variables, JSON, or plain text.',
+    explanation: [
+      'Image Palette samples pixels locally on a canvas, clusters dominant colors, and exports HEX, RGB, and HSL swatches.',
+      'Copy individual hex codes directly or export as CSS custom properties or JSON.'
+    ],
+    steps: [
+      'Select an image file.',
+      'Choose how many swatches (3–12) and export format (CSS, JSON, or text).',
+      'Copy individual hex values or download the palette.'
+    ],
+    faqs: [
+      { q: 'Are transparent pixels included?', a: 'Pixels with very low alpha are ignored so transparent backgrounds do not skew the palette.' }
+    ],
+    relatedIds: ['img-convert', 'photo-studio']
+  },
+  {
+    id: 'svg-raster',
+    slug: 'svg-raster',
+    name: 'SVG to PNG',
+    audience: 'professionals',
+    audiences: ['professionals', 'writers', 'business'],
+    shortDesc: 'Export crisp 1x–4x PNGs from sanitized SVG files',
+    metaDescription: 'Convert SVG vector graphics to crisp 1x–4x PNG images locally in your browser with script sanitization.',
+    explanation: [
+      'SVG to PNG sanitizes SVG markup (stripping scripts, event handlers, foreignObject, and external links) and renders it to a high-resolution PNG at 1×–4× scale.'
+    ],
+    steps: [
+      'Select an .svg file.',
+      'Choose scale factor (1×–4×) and background (transparent, white, or black).',
+      'Download the rendered PNG.'
+    ],
+    faqs: [
+      { q: 'Is SVG input sanitized?', a: 'Yes. Scripts, inline event handlers, foreignObject elements, and external URLs are stripped before rendering.' }
+    ],
+    relatedIds: ['img-convert', 'img-resize', 'images-to-pdf']
+  },
+  {
+    id: 'color-studio',
+    slug: 'color-studio',
+    name: 'Contrast Checker',
+    audience: 'professionals',
+    audiences: ['professionals', 'writers', 'business'],
+    shortDesc: 'Verify WCAG AA and AAA color legibility with live specimen preview',
+    metaDescription: 'Check WCAG 2.1 AA and AAA foreground/background color contrast ratios locally in your browser.',
+    explanation: [
+      'Contrast Checker computes exact WCAG 2.1 relative luminance and contrast ratio for any foreground and background color pair.'
+    ],
+    steps: [
+      'Enter foreground and background hex or rgb() colors.',
+      'Inspect AA Normal, AA Large, AAA Normal, and AAA Large pass/fail badges and export JSON.'
+    ],
+    faqs: [
+      { q: 'What contrast ratio passes WCAG AA for normal text?', a: '4.5:1 or higher for normal text, and 3.0:1 or higher for large text.' }
+    ],
+    relatedIds: ['gradient-lab', 'img-palette', 'shadow-lab']
+  },
+  {
+    id: 'gradient-lab',
+    slug: 'gradient-lab',
+    name: 'Gradient Builder',
+    audience: 'professionals',
+    audiences: ['professionals', 'business', 'writers'],
+    shortDesc: 'Compose smooth linear and radial CSS gradients with live preview',
+    metaDescription: 'Build linear and radial CSS gradients with 2 or 3 color stops and export clean CSS locally.',
+    explanation: [
+      'Gradient Builder generates clean linear-gradient() and radial-gradient() CSS rules with a live surface preview.'
+    ],
+    steps: [
+      'Choose linear or radial mode, angle, and 2–3 color stops.',
+      'Copy the CSS rule or download gradient.css.'
+    ],
+    faqs: [
+      { q: 'Can I add a third midpoint color?', a: 'Yes, enter an optional middle color stop.' }
+    ],
+    relatedIds: ['shadow-lab', 'color-studio']
+  },
+  {
+    id: 'qr-studio',
+    slug: 'qr-studio',
+    name: 'QR Code',
+    audience: 'business',
+    audiences: ['business', 'professionals', 'writers'],
+    shortDesc: 'Generate scannable SVG QR codes locally with custom colors and error correction',
+    metaDescription: 'Generate scannable ISO/IEC 18004 SVG QR codes offline in your browser with zero external requests.',
+    explanation: [
+      'QR Code encodes URLs or text into a standards-compliant SVG QR matrix entirely offline using Reed-Solomon error correction.'
+    ],
+    steps: [
+      'Enter a URL or text (or drop a .txt file).',
+      'Pick error correction level (L/M/Q/H) and foreground/background colors.',
+      'Download qr-code.svg or copy the SVG markup.'
+    ],
+    faqs: [
+      { q: 'Is any network request made to generate the QR code?', a: 'No. The QR matrix and SVG are computed 100% locally in your browser.' }
+    ],
+    relatedIds: ['svg-raster', 'color-studio']
+  },
+  {
+    id: 'shadow-lab',
+    slug: 'shadow-lab',
+    name: 'Shadow Builder',
+    audience: 'professionals',
+    audiences: ['professionals', 'business'],
+    shortDesc: 'Build CSS box-shadow declarations with a live card preview',
+    metaDescription: 'Design CSS box-shadow elevation styles with offset, blur, spread, color, opacity, and inset controls.',
+    explanation: [
+      'Shadow Builder lets you configure X/Y offsets, blur, spread, color, opacity, and inset mode with a live preview card.'
+    ],
+    steps: [
+      'Adjust shadow offsets, blur, spread, color, and opacity.',
+      'Copy the CSS box-shadow declaration or download shadow.css.'
+    ],
+    faqs: [
+      { q: 'Does it support inset shadows?', a: 'Yes, toggle the Inset shadow checkbox.' }
+    ],
+    relatedIds: ['gradient-lab', 'type-scale']
+  },
+  {
+    id: 'type-scale',
+    slug: 'type-scale',
+    name: 'Type Scale',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Generate modular typographic hierarchies in CSS, JSON, or text',
+    metaDescription: 'Generate modular typographic scales (Major Third, Perfect Fourth, Golden Ratio) as CSS variables or JSON.',
+    explanation: [
+      'Type Scale computes harmonic font-size steps in px and rem from a base size and modular ratio.'
+    ],
+    steps: [
+      'Set the base font size and select a modular ratio.',
+      'Preview the live specimen and export CSS custom properties, JSON, or plain text.'
+    ],
+    faqs: [
+      { q: 'What root size is rem calculated against?', a: '16px standard browser root font size.' }
+    ],
+    relatedIds: ['unit-calc', 'shadow-lab']
+  },
+  {
+    id: 'unit-calc',
+    slug: 'unit-calc',
+    name: 'Unit Converter',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'writers'],
+    shortDesc: 'Convert px, rem, em, pt, mm, cm, and in simultaneously',
+    metaDescription: 'Convert CSS and print length units (px, rem, em, pt, mm, cm, in) instantly in your browser.',
+    explanation: [
+      'Unit Converter translates any CSS or print length into all 7 supported units using configurable root font size.'
+    ],
+    steps: [
+      'Enter a numeric value, source unit, and root font size.',
+      'Copy any converted unit value or export JSON.'
+    ],
+    faqs: [
+      { q: 'What DPI is used for pt/mm/cm/in?', a: 'Standard CSS 96 DPI (1in = 96px = 72pt = 25.4mm).' }
+    ],
+    relatedIds: ['type-scale', 'code-minify']
+  },
+  {
+    id: 'code-minify',
+    slug: 'code-minify',
+    name: 'CSS / HTML Minifier',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'business'],
+    shortDesc: 'Compress CSS stylesheets and HTML markup with byte-savings statistics',
+    metaDescription: 'Minify CSS and HTML locally in your browser while preserving strings and preformatted blocks.',
+    explanation: [
+      'CSS / HTML Minifier strips comments and redundant whitespace while preserving quoted strings and <pre>/<code>/<script>/<style> blocks.'
+    ],
+    steps: [
+      'Paste CSS or HTML code or select a .css / .html file.',
+      'Inspect the minified output and byte savings, then copy or download.'
+    ],
+    faqs: [
+      { q: 'Can I keep license comments?', a: 'Yes, enable Preserve license comments (/*! ... */).' }
+    ],
+    relatedIds: ['json-format', 'yaml-json']
   }
 ];
 

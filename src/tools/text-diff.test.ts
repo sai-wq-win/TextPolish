@@ -56,3 +56,4 @@ describe('text diff', () => {
     expect(longRes.previewHtml).toContain('<del>oldword</del><ins>newword</ins>');
   });
 });
+

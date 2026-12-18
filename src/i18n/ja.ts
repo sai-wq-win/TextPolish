@@ -579,6 +579,18 @@ export const ja: TranslationDict = {
   'tool.latex-escaper.desc': 'テキストを LaTeX 用にエスケープまたはアンエスケープ。',
   'tool.acronym-auditor.name': '略語監査',
   'tool.acronym-auditor.desc': '原稿の未定義・未使用・不整合な略語を検査。',
+  'tool.duplicate-citation-finder.name': '重複引用検出',
+  'tool.duplicate-citation-finder.desc': 'BibTeX または文献リスト内の重複エントリと衝突するキーを検出。',
+  'tool.title-case-brace-fixer.name': 'タイトル大文字小文字・波括弧修正',
+  'tool.title-case-brace-fixer.desc': 'BibTeX タイトルの大文字小文字を修正し、波括弧保護用語を保持。',
+  'tool.page-range-fixer.name': 'ページ範囲・全角ダッシュ修正',
+  'tool.page-range-fixer.desc': 'ページ範囲を正規化、ハイフンを全角ダッシュに変換、略記を展開、逆順範囲を修正。',
+  'tool.credit-author-generator.name': 'CRediT 著者貢献生成',
+  'tool.credit-author-generator.desc': '原稿用の CRediT 著者貢献テーブルと声明を生成。',
+  'tool.author-affiliation-formatter.name': '著者・所属フォーマッタ',
+  'tool.author-affiliation-formatter.desc': '所属、メール、ORCID、貢献マーカー付き著者リストを原稿用に整形。',
+  'tool.double-blind-anonymizer.name': 'ダブルブラインド原稿匿名化',
+  'tool.double-blind-anonymizer.desc': '著者名、所属、メール等の識別情報をマスキングし、ダブルブラインド査読用に原稿を匿名化。',
 
   'opt.wordLimit.label': '語数上限チェック（任意）',
   'opt.wordLimit.placeholder': '例: 1500',
@@ -681,6 +693,67 @@ export const ja: TranslationDict = {
   'opt.checkPlurals.label': '複数形の不整合を検出',
   'opt.checkCaseConsistency.label': '定義の大文字小文字不整合を検出',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'DOI による一致 (完全一致)',
+  'opt.checkByTitleAuthorYear.label': '正規化タイトル・筆頭著者・年での一致',
+  'opt.checkKeyConflicts.label': '大文字小文字を区別しないキー衝突と疑わしい類似キーを報告',
+  'opt.includePageRangeWarnings.label': '逆順・曖昧なページ範囲を報告',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': '波括弧保護用語を保持 (例: {NASA}, {XPS}, {SnO2})',
+  'opt.protectLatexCommands.label': 'LaTeX コマンドを保持 (\\emph{}, \\textbf{}, \\url{} 等)',
+  'opt.caseMode.label': 'タイトル大文字小文字モード',
+  'opt.caseMode.sentence': '文頭大文字 (最初の単語のみ大文字、他は小文字)',
+  'opt.caseMode.title': 'タイトルケース (主要単語を大文字)',
+  'opt.caseMode.lower': '小文字 (すべて小文字、保護用語は保持)',
+  'opt.caseMode.upper': '大文字 (すべて大文字、保護用語は保持)',
+  'opt.caseMode.none': '大文字小文字変更なし (波括弧の検証のみ)',
+  'opt.fixUnbalancedBraces.label': '不均衡な波括弧の自動修正を試みる',
+  'opt.reportChanges.label': 'すべての大文字小文字変更を詳細に報告',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'ハイフンを全角ダッシュ (--) に変換',
+  'opt.expandShorthand.label': '略記範囲を展開 (例: 112-8 → 112--118)',
+  'opt.fixReversed.label': '逆順範囲 (開始 > 終了) を警告しつつ元の順序を維持',
+  'opt.handleMultiRanges.label': 'カンマ区切りの複数範囲を処理',
+  'opt.preserveArticleNumbers.label': '論文番号 / eLocator を保持 (例: e12345, 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': '著者数',
+  'opt.creditOutputFormat.label': '出力形式',
+  'opt.creditOutputFormat.statement': 'CRediT 声明 (テキスト)',
+  'opt.creditOutputFormat.table': '貢献テーブル (TSV)',
+  'opt.creditOutputFormat.json': '構造化 JSON',
+  'opt.creditOutputFormat.all': 'すべての形式',
+  'opt.creditAuthorsJson.label': '著者データ (JSON 配列、任意)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': '出力スタイル',
+  'opt.outputStyle.standard': '標準 (Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': '所属ごとにグループ化',
+  'opt.outputStyle.numbered': '番号付きリスト (1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'LaTeX \\author/\\affil 形式',
+  'opt.outputStyle.apa': 'APA 形式 (Name, I.^1, Name, I.^2)',
+  'opt.outputStyle.json': '構造化 JSON',
+  'opt.includeAffiliationNumbers.label': '所属に番号を付与',
+  'opt.includeEmails.label': 'メールアドレスを含める',
+  'opt.includeOrcids.label': 'ORCID を含める',
+  'opt.markEqualContribution.label': '同等貢献をマーク (†)',
+  'opt.markCorresponding.label': '責任著者をマーク (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': '著者名らしきものをマスク',
+  'opt.maskEmails.label': 'メールアドレスをマスク',
+  'opt.maskOrcids.label': 'ORCID をマスク',
+  'opt.maskUrls.label': 'URL をマスク',
+  'opt.maskDois.label': 'DOI をマスク',
+  'opt.maskGrants.label': '助成金/資金番号をマスク',
+  'opt.maskAffiliations.label': '所属機関をマスク',
+  'opt.maskAddresses.label': '住所をマスク',
+  'opt.maskPhones.label': '電話番号をマスク',
+  'opt.removeAcknowledgments.label': '謝辞/資金提供セクションを削除',
+  'opt.customPatterns.label': 'カスタム正規表現パターン (1 行 1 パターン; ネストした量指定子は拒否)',
+
   'nav.homeAria': 'Origin ホーム',
   'nav.breadcrumbAria': 'パンくずリスト',
   'onboarding.ariaLabel': 'クイックスタートガイド',
@@ -760,6 +833,12 @@ export const ja: TranslationDict = {
   'sum.citationFormatted': '{count} 件の文献を {style} 形式で整形しました。',
   'sum.referenceSorter': '{kept} 件の文献を並べ替えました（類似候補 {near} 組）。',
   'sum.submissionPack': '{count} 件の出力を submission-pack.zip にまとめました。',
+  'sum.dupFinder': 'ユニーク {unique} 件、重複 {duplicates} 件、キー競合 {conflicts} 件を検出。',
+  'sum.tcbFixed': '{processed} 件中 {changed} 件変更、波括弧警告 {warnings} 件。',
+  'sum.prfFixed': '{entries} 件中 {fixed} 範囲修正（{warnings} 警告）。',
+  'sum.creditGenerated': '{authors} 名の著者に対する CRediT 貢献を生成（{format}）。',
+  'sum.affFormatted': '{authors} 名の著者を {affiliations} 所属で整形（{style}）。',
+  'sum.anonDone': '{patterns} パターンで匿名化完了（総マスク数 {total}）。',
 
   'about.title': 'Origin について',
   'about.p1':
@@ -975,6 +1054,53 @@ export const ja: TranslationDict = {
   'acronym.action.standardize': 'すべての定義で大文字小文字を統一してください。',
   'acronym.action.checkPlural': '複数形の使用を確認し、単数形との整合性を確保してください。',
 
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== 重複引用検出 ===',
+  'prev.dupEntries': '解析エントリ数: {count}',
+  'prev.dupUnique': 'ユニークエントリ数: {count}',
+  'prev.dupGroups': '重複グループ数: {count}',
+  'prev.dupTotal': '重複総数: {count}',
+  'prev.dupKeyConflicts': 'キー競合:',
+  'prev.dupPageRanges': 'ページ範囲警告:',
+  'prev.dupPreviewHeader': '=== レポートプレビュー ===',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== タイトル大文字小文字・波括弧修正 ===',
+  'prev.tcbProcessed': '処理タイトル数: {count}',
+  'prev.tcbChanged': '変更タイトル数: {count}',
+  'prev.tcbWarnings': '波括弧警告数: {count}',
+  'prev.tcbChangesHeader': '変更内容:',
+  'prev.tcbBraceWarnings': '波括弧警告:',
+  'prev.tcbPreviewHeader': '=== 修正済みプレビュー ===',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== ページ範囲・全角ダッシュ修正 ===',
+  'prev.prfEntries': 'エントリ数: {count}',
+  'prev.prfWithPages': 'ページフィールドあり: {count}',
+  'prev.prfFixed': '修正範囲数: {count}',
+  'prev.prfWarnings': '警告数: {count}',
+  'prev.prfChangesHeader': '変更内容:',
+  'prev.prfWarningsList': '警告:',
+  'prev.prfPreviewHeader': '=== 修正済みプレビュー ===',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== CRediT 著者貢献生成 ===',
+  'prev.creditAuthors': '著者数: {count}',
+  'prev.creditRoles': 'CRediT 役割数: {count}',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== 著者・所属フォーマッタ ===',
+  'prev.affAuthors': '著者数: {count}',
+  'prev.affAffiliations': '所属数: {count}',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== ダブルブラインド原稿匿名化 ===',
+  'prev.anonOriginal': '元の文字数: {count} 文字',
+  'prev.anonAnonymized': '匿名化後文字数: {count} 文字',
+  'prev.anonPatterns': '有効パターン数: {count}',
+  'prev.anonTotal': 'マスク総数: {count}',
+  'prev.anonPreviewHeader': '=== 匿名化プレビュー ===',
+
   'prev.citHeader': '=== {style}（{count} 件の参考文献） ===',
   'prev.refTotal': '参考文献の総数:   {count}',
   'prev.refExact': '完全一致の削除:   {count}',
@@ -1084,6 +1210,22 @@ export const ja: TranslationDict = {
   'tool.md-preview.desc': 'Markdown を安全にオフライン描画し、無害化済み HTML を出力',
   'tool.md-print.name': 'Markdown 印刷レイアウト',
   'tool.md-print.desc': 'Markdown を印刷用 CSS 付き自己完結型 HTML に変換',
+  'tool.pdf-watermark.name': 'PDFに透かし',
+  'tool.pdf-watermark.desc': 'ページ全体に半透明の斜めテキストをスタンプします。',
+  'err.watermarkOpacityRange': '不透明度は 0 〜 1 の範囲で指定してください。',
+  'err.watermarkFontSizeRange': 'フォントサイズは 1 〜 500 pt の範囲で指定してください。',
+  'err.watermarkRotationRange': '回転角度は -360 〜 360 度の範囲で指定してください。',
+  'err.watermarkNoText': '透かしテキストは空にできません。',
+  'err.watermarkOpacityNonFinite': '不透明度は有限の数値で指定してください。',
+  'err.watermarkFontSizeNonFinite': 'フォントサイズは有限の数値で指定してください。',
+  'err.watermarkRotationNonFinite': '回転角度は有限の数値で指定してください。',
+  'err.watermarkUnsupportedChars': '透かしテキストにサポートされていない文字が含まれています。ASCII と Latin-1 文字のみサポートされます（Helvetica フォントの制限）。',
+  'sum.watermarkDone': '{pages} ページに「{text}」の透かしを適用しました',
+  'prev.watermarkReady': '透かし入り PDF が準備できました（{pages} ページ）',
+  'prev.watermarkText': 'テキスト: {text}',
+  'prev.watermarkOpacity': '不透明度: {opacity}%',
+  'prev.watermarkRotation': '回転: {rotation}°',
+  'prev.watermarkPagesWatermarked': '透かし適用ページ数: {count}',
   'err.caseConvertNoInput': '変換するテキストを貼り付けるか .txt / .md / .docx ファイルを選択してください。',
   'prev.caseConvertHeader': 'ケース変換 ({mode})',
   'prev.caseConvertNote': 'Title Case は英語の小文字語ルールと Unicode 単語境界に基づきます。',
@@ -1176,5 +1318,50 @@ export const ja: TranslationDict = {
   'prev.jwtSharedEnvWarn': '警告: 共有端末や公開環境で本番用認証情報や機密トークンを貼り付けないでください。',
   'sum.jwtDecoded': 'JWT をデコードしました（alg: {alg}）— 署名未検証',
   'sw.updateReady': '新しいバージョンが利用可能です。作業が落ち着いたら再読み込みしてください。',
-  'sw.preloadBlocked': '新しいビルドが利用可能ですが、現在の作業は保持されています。終了後に再読み込みしてください。'
+  'sw.preloadBlocked': '新しいビルドが利用可能ですが、現在の作業は保持されています。終了後に再読み込みしてください。',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': '著者データが提供されていません。著者リストを貼り付けるか、ファイルを選択してください。',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': '原稿テキストが提供されていません。テキストを貼り付けるか、ファイルを選択してください。',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': '著者数が無効です: 有限の数値を指定してください。',
+  'err.creditAuthorCountRange': '著者数は 1 から 20 の間で指定してください。',
+  'err.creditInvalidJson': '著者データの JSON が無効です: {detail}。',
+  'err.creditNotArray': '著者データは JSON 配列でなければなりません。',
+  'err.creditEmptyName': '著者エントリには空でない名前が必要です。',
+
+  'tool.photo-studio.name': '写真を調整',
+  'tool.photo-studio.desc': '露出、コントラスト、彩度、向きを調整します。',
+  'tool.img-resize.name': '画像をリサイズ',
+  'tool.img-resize.desc': '比率を固定して正確なピクセルサイズに拡大縮小します。',
+  'tool.img-compress.name': '画像を圧縮',
+  'tool.img-compress.desc': '画像をWebPに圧縮し、節約サイズを表示します。',
+  'tool.img-convert.name': '画像を変換',
+  'tool.img-convert.desc': 'PNG、JPEG、WebPの間で変換します。',
+  'tool.img-crop.name': '比率に切り抜き',
+  'tool.img-crop.desc': '1:1、16:9、4:3、9:16の比率で中央切り抜きします。',
+  'tool.img-palette.name': '画像パレット',
+  'tool.img-palette.desc': '写真から代表色のスウォッチを抽出します。',
+  'tool.svg-raster.name': 'SVGをPNGに',
+  'tool.svg-raster.desc': '生のSVGから1x〜4xの鮮明なPNGを書き出します。',
+  'tool.color-studio.name': 'コントラストチェッカ',
+  'tool.color-studio.desc': 'WCAG AAおよびAAAの色の可読性を検証します。',
+  'tool.gradient-lab.name': 'グラデーション作成',
+  'tool.gradient-lab.desc': '滑らかな線形CSSグラデーションを作成します。',
+  'tool.qr-studio.name': 'QRコード',
+  'tool.qr-studio.desc': '任意の色で読み取り可能なSVG QRコードを作成します。',
+  'tool.shadow-lab.name': 'シャドウ作成',
+  'tool.shadow-lab.desc': 'ライブプレビュー付きでCSSボックスシャドウを作成します。',
+  'tool.type-scale.name': 'タイプスケール',
+  'tool.type-scale.desc': 'モジュラーなタイポグラフィ階層を生成します。',
+  'tool.unit-calc.name': '単位変換',
+  'tool.unit-calc.desc': 'px、rem、pt、mmを瞬時に変換します。',
+  'tool.code-minify.name': 'CSS / HTML圧縮',
+  'tool.code-minify.desc': 'バイト統計付きでマークアップとスタイルシートを圧縮します。',
+
+  // Generic cancellation error
+  'err.cancelled': '操作がキャンセルされました。'
 };

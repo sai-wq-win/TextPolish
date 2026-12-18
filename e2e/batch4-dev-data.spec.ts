@@ -16,7 +16,7 @@ test.describe('Batch 4: Developer & Data Inspection Utilities (yaml-json, url-pa
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('46');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('67');
 
     const dataStudio = page.locator('[data-origin-studio-list="data"]');
     await expect(dataStudio.getByRole('button', { name: /YAML <-> JSON/i })).toBeVisible();

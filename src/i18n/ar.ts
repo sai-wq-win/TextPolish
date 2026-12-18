@@ -577,6 +577,18 @@ export const ar: TranslationDict = {
   'tool.latex-escaper.desc': 'تهريب أو إلغاء تهريب النص لـ LaTeX.',
   'tool.acronym-auditor.name': 'مدقق الاختصارات',
   'tool.acronym-auditor.desc': 'فحص المخطوطات للاختصارات غير المعرفة أو غير المستخدمة أو غير المتسقة.',
+  'tool.duplicate-citation-finder.name': 'باحث الاستشهادات المكررة',
+  'tool.duplicate-citation-finder.desc': 'العثور على إدخالات الاستشهاد المكررة والمفاتيح المتعارضة في BibTeX أو قوائم المراجع.',
+  'tool.title-case-brace-fixer.name': 'مصحح حالة العنوان والأقواس',
+  'tool.title-case-brace-fixer.desc': 'إصلاح حالة العنوان وحماية المصطلحات داخل الأقواس في عناوين BibTeX.',
+  'tool.page-range-fixer.name': 'مصحح نطاقات الصفحات والشرطة الطويلة',
+  'tool.page-range-fixer.desc': 'توحيد نطاقات الصفحات، تحويل الشرطة إلى شرطة طويلة، توسيع الاختصارات، وإصلاح النطاقات المعكوسة.',
+  'tool.credit-author-generator.name': 'منشئ إسهامات مؤلفين CRediT',
+  'tool.credit-author-generator.desc': 'إنشاء جداول وإقرارات إسهامات المؤلفين CRediT للمخطوطات.',
+  'tool.author-affiliation-formatter.name': 'منسق المؤلفين والانتماءات',
+  'tool.author-affiliation-formatter.desc': 'تنسيق قوائم المؤلفين مع الانتماءات والبريد الإلكتروني و ORCID وعلامات الإسهام للمخطوطات.',
+  'tool.double-blind-anonymizer.name': 'مجهول مخطوطات المراجعة المزدوجة',
+  'tool.double-blind-anonymizer.desc': 'إخفاء أسماء المؤلفين والانتماءات والبريد الإلكتروني ومعلومات التعريف الأخرى للمخطوطات لمراجعة الأقران المزدوجة التعمية.',
 
   'opt.wordLimit.label': 'فحص حد الكلمات (اختياري)',
   'opt.wordLimit.placeholder': 'مثال: 1500',
@@ -679,6 +691,67 @@ export const ar: TranslationDict = {
   'opt.checkPlurals.label': 'رصد صيغ الجمع غير المتسقة',
   'opt.checkCaseConsistency.label': 'رصد اختلاف حالة الحروف في التعريفات',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'مطابقة بواسطة DOI (مطابقة تامة)',
+  'opt.checkByTitleAuthorYear.label': 'مطابقة بواسطة العنوان المعياري والمؤلف الأول والسنة',
+  'opt.checkKeyConflicts.label': 'الإبلاغ عن تضارب مفاتيح غير حساسة لحالة الأحرف ومفاتيح مشبوهة التشابه',
+  'opt.includePageRangeWarnings.label': 'الإبلاغ عن نطاقات صفحات معكوسة أو غامضة',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': 'حماية المصطلحات داخل الأقواس (مثل {NASA}، {XPS}، {SnO2})',
+  'opt.protectLatexCommands.label': 'حماية أوامر LaTeX (\\emph{}، \\textbf{}، \\url{}، إلخ)',
+  'opt.caseMode.label': 'وضع حالة العنوان',
+  'opt.caseMode.sentence': 'حالة الجملة (الحرف الأول كبير، الباقي صغير)',
+  'opt.caseMode.title': 'حالة العنوان (الكلمات الرئيسية كبيرة)',
+  'opt.caseMode.lower': 'أحرف صغيرة (الكل صغير، المصطلحات المحمية محفوظة)',
+  'opt.caseMode.upper': 'أحرف كبيرة (الكل كبير، المصطلحات المحمية محفوظة)',
+  'opt.caseMode.none': 'بدون تغيير حالة (فحص توازن الأقواس فقط)',
+  'opt.fixUnbalancedBraces.label': 'محاولة إصلاح الأقواس غير المتوازنة',
+  'opt.reportChanges.label': 'الإبلاغ عن جميع تغييرات حالة العنوان بالتفصيل',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'تحويل الشرطة إلى شرطة طويلة (--)',
+  'opt.expandShorthand.label': 'توسيع الاختصارات (مثل 112-8 → 112--118)',
+  'opt.fixReversed.label': 'تحذير من النطاقات المعكوسة (البداية > النهاية) مع الحفاظ على الترتيب',
+  'opt.handleMultiRanges.label': 'معالجة نطاقات متعددة مفصولة بفواصل',
+  'opt.preserveArticleNumbers.label': 'الحفاظ على أرقام المقالات/المحددات الإلكترونية (مثل e12345، 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': 'عدد المؤلفين',
+  'opt.creditOutputFormat.label': 'صيغة الإخراج',
+  'opt.creditOutputFormat.statement': 'إقرار CRediT (نص)',
+  'opt.creditOutputFormat.table': 'جدول الإسهامات (TSV)',
+  'opt.creditOutputFormat.json': 'JSON منظم',
+  'opt.creditOutputFormat.all': 'جميع الصيغ',
+  'opt.creditAuthorsJson.label': 'بيانات المؤلفين (مصفوفة JSON، اختياري)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': 'نمط الإخراج',
+  'opt.outputStyle.standard': 'قياسي (Name^1, Name^2, …)',
+  'opt.outputStyle.grouped': 'مجمع حسب الانتماء',
+  'opt.outputStyle.numbered': 'قائمة مرقمة (1. Name^1, 2. Name^2, …)',
+  'opt.outputStyle.latex': 'صيغة LaTeX \\author/\\affil',
+  'opt.outputStyle.apa': 'نمط APA (Name, I.^1, Name, I.^2)',
+  'opt.outputStyle.json': 'JSON منظم',
+  'opt.includeAffiliationNumbers.label': 'ترقيم الانتماءات',
+  'opt.includeEmails.label': 'تضمين عناوين البريد الإلكتروني',
+  'opt.includeOrcids.label': 'تضمين ORCID',
+  'opt.markEqualContribution.label': 'تمييز الإسهام المتساوي (†)',
+  'opt.markCorresponding.label': 'تمييز المؤلف المسؤول للمراسلة (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': 'إخفاء الأسماء الشبيهة بأسماء المؤلفين',
+  'opt.maskEmails.label': 'إخفاء عناوين البريد الإلكتروني',
+  'opt.maskOrcids.label': 'إخفاء ORCID',
+  'opt.maskUrls.label': 'إخفاء الروابط (URLs)',
+  'opt.maskDois.label': 'إخفاء DOIs',
+  'opt.maskGrants.label': 'إخفاء أرقام المنح/التمويل',
+  'opt.maskAffiliations.label': 'إخفاء الانتماءات المؤسسية',
+  'opt.maskAddresses.label': 'إخفاء العناوين البريدية',
+  'opt.maskPhones.label': 'إخفاء أرقام الهواتف',
+  'opt.removeAcknowledgments.label': 'إزالة قسم الشكر/التمويل',
+  'opt.customPatterns.label': 'أنماط تعبيرات منتظمة مخصصة (واحد لكل سطر؛ كميات مدمجة مرفوضة)',
+
   'nav.homeAria': 'الصفحة الرئيسية لـ Origin',
   'nav.breadcrumbAria': 'مسار التنقل',
   'onboarding.ariaLabel': 'دليل البدء السريع',
@@ -758,6 +831,12 @@ export const ar: TranslationDict = {
   'sum.citationFormatted': 'تم تنسيق {count} مرجع بنمط {style}.',
   'sum.referenceSorter': 'تم فرز {kept} مرجع (تنبيه إلى {near} زوج متشابه).',
   'sum.submissionPack': 'تم تجميع {count} مخرج في submission-pack.zip.',
+  'sum.dupFinder': 'تم العثور على {unique} إدخال فريد، {duplicates} تكرار، {conflicts} تعارض مفاتيح.',
+  'sum.tcbFixed': 'تمت معالجة {processed} عنوان، تعديل {changed}، تحذيرات أقواس {warnings}.',
+  'sum.prfFixed': 'تم إصلاح {fixed} نطاق صفحات في {entries} إدخال ({warnings} تحذيرات).',
+  'sum.creditGenerated': 'تم إنشاء إسهامات CRediT لـ {authors} مؤلف ({format}).',
+  'sum.affFormatted': 'تم تنسيق {authors} مؤلف مع {affiliations} انتماء ({style}).',
+  'sum.anonDone': 'تم تجيهل المخطوطة باستخدام {patterns} نمط ({total} تطابق مخفي).',
 
   'about.title': 'حول Origin',
   'about.p1': 'تطلب معظم أدوات PDF والنصوص على الإنترنت رفع الأوراق غير المنشورة أو الواجبات أو المسودات إلى خوادم بعيدة.',
@@ -970,6 +1049,53 @@ export const ar: TranslationDict = {
   'acronym.action.standardize': 'وحّد حالة الحروف في جميع التعريفات.',
   'acronym.action.checkPlural': 'راجع صيغ الجمع؛ تأكد من اتساقها مع المفرد.',
 
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== باحث الاستشهادات المكررة ===',
+  'prev.dupEntries': 'الإدخالات المحللة: {count}',
+  'prev.dupUnique': 'الإدخالات الفريدة: {count}',
+  'prev.dupGroups': 'مجموعات التكرار: {count}',
+  'prev.dupTotal': 'إجمالي التكرارات: {count}',
+  'prev.dupKeyConflicts': 'تعارضات المفاتيح:',
+  'prev.dupPageRanges': 'تحذيرات نطاقات الصفحات:',
+  'prev.dupPreviewHeader': '=== معاينة التقرير ===',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== مصحح حالة العنوان والأقواس ===',
+  'prev.tcbProcessed': 'العناوين المعالجة: {count}',
+  'prev.tcbChanged': 'العناوين المعدلة: {count}',
+  'prev.tcbWarnings': '警告 الأقواس: {count}',
+  'prev.tcbChangesHeader': 'التغييرات:',
+  'prev.tcbBraceWarnings': 'تحذيرات الأقواس:',
+  'prev.tcbPreviewHeader': '=== معاينة المصحح ===',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== مصحح نطاقات الصفحات والشرطة الطويلة ===',
+  'prev.prfEntries': 'الإدخالات: {count}',
+  'prev.prfWithPages': 'الإدخالات ذات حقول صفحات: {count}',
+  'prev.prfFixed': 'النطاقات المصلحة: {count}',
+  'prev.prfWarnings': 'التحذيرات: {count}',
+  'prev.prfChangesHeader': 'التغييرات:',
+  'prev.prfWarningsList': 'التحذيرات:',
+  'prev.prfPreviewHeader': '=== معاينة المصحح ===',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== منشئ إسهامات CRediT ===',
+  'prev.creditAuthors': 'المؤلفون: {count}',
+  'prev.creditRoles': 'أدوار CRediT المتاحة: {count}',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== منسق المؤلفين والانتماءات ===',
+  'prev.affAuthors': 'المؤلفون: {count}',
+  'prev.affAffiliations': 'الانتماءات: {count}',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== مجهول مخطوطات المراجعة المزدوجة ===',
+  'prev.anonOriginal': 'الطول الأصلي: {count} حرف',
+  'prev.anonAnonymized': 'الطول بعد التجيهل: {count} حرف',
+  'prev.anonPatterns': 'الأنماط النشطة: {count}',
+  'prev.anonTotal': 'إجمالي التطابقات المخفية: {count}',
+  'prev.anonPreviewHeader': '=== معاينة مجهولة ===',
+
   'prev.citHeader': '=== {style} ({count} مرجعاً) ===',
   'prev.refTotal': 'إجمالي المراجع:         {count}',
   'prev.refExact': 'التكرارات التامة المزالة:{count}',
@@ -1079,6 +1205,22 @@ export const ar: TranslationDict = {
   'tool.md-preview.desc': 'عرض Markdown دون اتصال مع مخرجات HTML معقّمة بأمان',
   'tool.md-print.name': 'طباعة Markdown',
   'tool.md-print.desc': 'تحويل Markdown إلى مستند HTML مستقل جاهز للطباعة دون اتصال',
+  'tool.pdf-watermark.name': 'علامة مائية على PDF',
+  'tool.pdf-watermark.desc': 'اختم نصًا قطريًا شفافًا عبر الصفحات.',
+  'err.watermarkOpacityRange': 'يجب أن تكون الشفافية بين 0 و 1.',
+  'err.watermarkFontSizeRange': 'يجب أن يكون حجم الخط بين 1 و 500 نقطة.',
+  'err.watermarkRotationRange': 'يجب أن يكون الدوران بين -360 و 360 درجة.',
+  'err.watermarkNoText': 'لا يمكن أن يكون نص العلامة المائية فارغاً.',
+  'err.watermarkOpacityNonFinite': 'يجب أن تكون الشفافية رقماً محدوداً صحيحاً.',
+  'err.watermarkFontSizeNonFinite': 'يجب أن يكون حجم الخط رقماً محدوداً صحيحاً.',
+  'err.watermarkRotationNonFinite': 'يجب أن يكون الدوران رقماً محدوداً صحيحاً.',
+  'err.watermarkUnsupportedChars': 'نص العلامة المائية يحتوي على أحرف غير مدعومة. يدعم فقط أحرف ASCII و Latin-1 (قيود خط Helvetica).',
+  'sum.watermarkDone': 'تم وضع العلامة المائية “{text}” на {pages} صفحة',
+  'prev.watermarkReady': 'PDF بعلامة مائية جاهز ({pages} صفحة)',
+  'prev.watermarkText': 'النص: {text}',
+  'prev.watermarkOpacity': 'الشفافية: {opacity}%',
+  'prev.watermarkRotation': 'الدوران: {rotation}°',
+  'prev.watermarkPagesWatermarked': 'الصفحات ذات العلامة المائية: {count}',
   'err.caseConvertNoInput': 'الصق نصاً أو اختر ملف .txt أو .md أو .docx للتحويل.',
   'prev.caseConvertHeader': 'تحويل حالة الأحرف ({mode})',
   'prev.caseConvertNote': 'يتبع نمط Title Case قواعد الكلمات الإنجليزية وحدود الكلمات في Unicode.',
@@ -1171,5 +1313,50 @@ export const ar: TranslationDict = {
   'prev.jwtSharedEnvWarn': 'تحذير: لا تلصق بيانات اعتماد إنتاجية أو رموزاً حساسة في بيئات عامة أو مشتركة.',
   'sum.jwtDecoded': 'تم فك رمز JWT (alg: {alg}) — لم يُتحقق من التوقيع',
   'sw.updateReady': 'يتوفر إصدار جديد. أعد التحميل عند الانتهاء للتبديل.',
-  'sw.preloadBlocked': 'يتوفر بناء أحدث، وتم الحفاظ على عملك الحالي. أعد التحميل عند الانتهاء.'
+  'sw.preloadBlocked': 'يتوفر بناء أحدث، وتم الحفاظ على عملك الحالي. أعد التحميل عند الانتهاء.',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': 'لم يتم توفير بيانات المؤلف. الصق قائمة المؤلفين أو اختر ملفاً.',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': 'لم يتم توفير نص المخطوطة. الصق النص أو اختر ملفاً.',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': 'عدد المؤلفين غير صالح: يجب أن يكون رقمًا محدودًا.',
+  'err.creditAuthorCountRange': 'يجب أن يكون عدد المؤلفين بين 1 و 20.',
+  'err.creditInvalidJson': 'JSON في بيانات المؤلف غير صالح: {detail}.',
+  'err.creditNotArray': 'يجب أن تكون بيانات المؤلف مصفوفة JSON.',
+  'err.creditEmptyName': 'يجب أن يحتوي إدخال المؤلف على اسم غير فارغ.',
+
+  'tool.photo-studio.name': 'ضبط الصورة',
+  'tool.photo-studio.desc': 'اضبط التعريض والتباين والتشبع والاتجاه.',
+  'tool.img-resize.name': 'تغيير حجم الصورة',
+  'tool.img-resize.desc': 'غيّر الحجم إلى أبعاد بكسل دقيقة مع قفل النسبة.',
+  'tool.img-compress.name': 'ضغط الصورة',
+  'tool.img-compress.desc': 'قلّص الصور إلى WebP واعرض الحجم الموفر.',
+  'tool.img-convert.name': 'تحويل الصورة',
+  'tool.img-convert.desc': 'حوّل بسلاسة بين PNG وJPEG وWebP.',
+  'tool.img-crop.name': 'قصّ حسب النسبة',
+  'tool.img-crop.desc': 'اقصّ من المنتصف إلى 1:1 أو 16:9 أو 4:3 أو 9:16.',
+  'tool.img-palette.name': 'لوحة ألوان الصورة',
+  'tool.img-palette.desc': 'استخرج عينات الألوان السائدة من أي صورة.',
+  'tool.svg-raster.name': 'SVG إلى PNG',
+  'tool.svg-raster.desc': 'صدّر ملفات PNG حادة بمقاس 1x–4x من ترميز SVG الخام.',
+  'tool.color-studio.name': 'مدقق التباين',
+  'tool.color-studio.desc': 'تحقق من وضوح ألوان WCAG AA وAAA.',
+  'tool.gradient-lab.name': 'منشئ التدرجات',
+  'tool.gradient-lab.desc': 'ركّب تدرجات CSS خطية سلسة.',
+  'tool.qr-studio.name': 'رمز QR',
+  'tool.qr-studio.desc': 'أنشئ رمز QR بصيغة SVG قابلًا للمسح بأي ألوان.',
+  'tool.shadow-lab.name': 'منشئ الظلال',
+  'tool.shadow-lab.desc': 'ابنِ ظل صندوق CSS مع معاينة حية.',
+  'tool.type-scale.name': 'مقياس الخط',
+  'tool.type-scale.desc': 'أنشئ تسلسلات خطّية معيارية.',
+  'tool.unit-calc.name': 'محول الوحدات',
+  'tool.unit-calc.desc': 'حوّل px وrem وpt وmm فورًا.',
+  'tool.code-minify.name': 'مصغّر CSS / HTML',
+  'tool.code-minify.desc': 'اضغط الترميز وأوراق الأنماط مع إحصاءات البايتات.',
+
+  // خطأ إلغاء عام
+  'err.cancelled': 'تم إلغاء العملية.'
 };

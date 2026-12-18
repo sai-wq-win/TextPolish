@@ -12,7 +12,7 @@ test.describe('Batch 2: Writing tools (case-convert, line-tools, md-preview, md-
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('46');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('67');
 
     // 1. Case Converter
     await page.locator('[data-origin-search]').fill('case');
@@ -25,6 +25,7 @@ test.describe('Batch 2: Writing tools (case-convert, line-tools, md-preview, md-
     await page.locator('#panel-copy-btn').click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hello_world_test');
     await page.locator('#panel-close').click();
+    await expect(page.locator('#panel')).toBeHidden();
 
     // 2. Line Tools
     await page.locator('[data-origin-search]').fill('line');
@@ -36,6 +37,7 @@ test.describe('Batch 2: Writing tools (case-convert, line-tools, md-preview, md-
     await page.locator('#opt-textInput').fill('zeta\nalpha\nalpha\nbeta');
     await expect(page.locator('#panel-preview')).toContainText('alpha\nbeta\nzeta');
     await page.locator('#panel-close').click();
+    await expect(page.locator('#panel')).toBeHidden();
 
     // 3. Markdown Preview (including XSS/javascript: link protection)
     await page.locator('[data-origin-search]').fill('markdown preview');
@@ -47,6 +49,7 @@ test.describe('Batch 2: Writing tools (case-convert, line-tools, md-preview, md-
     await expect(page.locator('#panel-preview script')).toHaveCount(0);
     await expect(page.locator('#panel-preview')).not.toContainText('javascript:');
     await page.locator('#panel-close').click();
+    await expect(page.locator('#panel')).toBeHidden();
 
     // 4. Markdown Print (self-contained print HTML download)
     await page.locator('[data-origin-search]').fill('markdown print');

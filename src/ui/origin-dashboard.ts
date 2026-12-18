@@ -39,9 +39,6 @@ export interface OriginCatalogueEntry {
   tags: string[];
 }
 
-const WIP = (slug: string, studio: OriginStudioId, io: string, tags: string[]): OriginCatalogueEntry => ({
-  kind: 'wip', slug, studio, io, tags
-});
 const REAL = (toolId: string, studio: OriginStudioId, io: string, tags: string[]): OriginCatalogueEntry => ({
   kind: 'tool', toolId, studio, io, tags
 });
@@ -59,16 +56,16 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('pdf-to-text', 'documents', 'pdf>txt', ['pdf', 'text', 'extract']),
   REAL('submission-pack', 'documents', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
   // Documents — WIP demo entries
-  WIP('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
+  REAL('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
   REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
-  // Images — all demo entries are WIP (no real image tools in the existing catalogue)
-  WIP('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
-  WIP('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
-  WIP('img-compress', 'images', 'image>webp', ['image', 'optimize', 'webp']),
-  WIP('img-convert', 'images', 'image>png jpg webp', ['image', 'png', 'jpg', 'webp']),
-  WIP('img-crop', 'images', 'image>png', ['image', 'ratio', 'crop']),
-  WIP('img-palette', 'images', 'image>hex', ['image', 'colors', 'hex']),
-  WIP('svg-raster', 'images', 'svg>png', ['svg', 'png', 'vector']),
+  // Images — Batch 3 tools
+  REAL('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
+  REAL('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
+  REAL('img-compress', 'images', 'image>webp', ['image', 'optimize', 'webp']),
+  REAL('img-convert', 'images', 'image>png jpg webp', ['image', 'png', 'jpg', 'webp']),
+  REAL('img-crop', 'images', 'image>png', ['image', 'ratio', 'crop']),
+  REAL('img-palette', 'images', 'image>hex', ['image', 'colors', 'hex']),
+  REAL('svg-raster', 'images', 'svg>png', ['svg', 'png', 'vector']),
   // Writing — mapped demo tools
   REAL('count-words', 'writing', 'text>stats', ['text', 'words', 'reading']),
   REAL('text-diff', 'writing', 'text ×2>patch', ['diff', 'compare', 'changes']),
@@ -89,6 +86,9 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('latex-escaper', 'writing', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
   REAL('acronym-auditor', 'writing', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
   REAL('lorem-gen', 'writing', 'none>text', ['lorem', 'placeholder', 'dummy', 'copy']),
+  REAL('credit-author-generator', 'writing', 'none>credittable', ['credit', 'authors', 'contributions', 'taxonomy']),
+  REAL('author-affiliation-formatter', 'writing', 'text>authors', ['authors', 'affiliations', 'orcid', 'latex', 'apa']),
+  REAL('double-blind-anonymizer', 'writing', 'text>masked', ['anonymize', 'blind', 'review', 'mask', 'pii']),
   // Writing — Batch 2 tools
   REAL('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake', 'uppercase', 'lowercase', 'title']),
   REAL('md-preview', 'writing', 'md>html', ['markdown', 'md', 'preview', 'write']),
@@ -106,14 +106,17 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('regex-lab', 'data', 'text>matches', ['regex', 'pattern', 'match', 'groups']),
   REAL('jwt-decode', 'data', 'jwt>json', ['jwt', 'token', 'claims']),
   REAL('time-epoch', 'data', 'unix<>iso', ['timestamp', 'unix', 'iso', 'epoch', 'utc']),
-  // Design — WIP demo entries
-  WIP('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
-  WIP('gradient-lab', 'design', 'none>css', ['css', 'gradient']),
-  WIP('qr-studio', 'design', 'text>svg', ['qr', 'barcode', 'svg']),
-  WIP('shadow-lab', 'design', 'none>css', ['css', 'shadow', 'elevation']),
-  WIP('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
-  WIP('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
-  WIP('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
+  REAL('duplicate-citation-finder', 'data', 'bib txt>audit', ['bib', 'citations', 'duplicates', 'keys']),
+  REAL('title-case-brace-fixer', 'data', 'bib>bib', ['bib', 'titlecase', 'braces', 'latex']),
+  REAL('page-range-fixer', 'data', 'bib>bib', ['bib', 'pages', 'ranges', 'endash']),
+  // Design — Batch 4 tools
+  REAL('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
+  REAL('gradient-lab', 'design', 'none>css', ['css', 'gradient']),
+  REAL('qr-studio', 'design', 'text>svg', ['qr', 'barcode', 'svg']),
+  REAL('shadow-lab', 'design', 'none>css', ['css', 'shadow', 'elevation']),
+  REAL('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
+  REAL('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
+  REAL('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
   // Security — implemented tools
   REAL('redact-helper', 'security', 'text>masked', ['redact', 'privacy', 'mask']),
   REAL('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),

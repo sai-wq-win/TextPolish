@@ -83,9 +83,21 @@ const SUPPORTED_EXTS = new Set([
   '.jpg',
   '.jpeg',
   '.png',
+  '.webp',
+  '.gif',
+  '.bmp',
+  '.svg',
   '.bib',
+  '.ris',
+  '.tex',
+  '.tsv',
+  '.yaml',
+  '.yml',
   '.json',
-  '.csv'
+  '.csv',
+  '.css',
+  '.html',
+  '.htm'
 ]);
 const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
 const POPULAR_TOOL_IDS: Record<AudienceFilter, string[]> = {

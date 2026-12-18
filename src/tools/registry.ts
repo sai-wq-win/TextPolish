@@ -4,18 +4,37 @@ import { academicFormatterTool } from './academic-formatter';
 import { acronymAuditorTool } from './acronym-auditor';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
+import { authorAffiliationFormatterTool } from './author-affiliation-formatter';
 import { base64Tool } from './base64-tool';
 import { bibtexCleanerTool } from './bibtex-cleaner';
 import { bibliographyConverterTool } from './bibliography-converter';
 import { caseConvertTool } from './case-convert';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
+import { codeMinifyTool } from './code-minify';
+import { colorStudioTool } from './color-studio';
 import { countWordsTool } from './count-words';
+import { gradientLabTool } from './gradient-lab';
+import { qrStudioTool } from './qr-studio';
+import { shadowLabTool } from './shadow-lab';
+import { typeScaleTool } from './type-scale';
+import { unitCalcTool } from './unit-calc';
 import { coverLetterStudioTool } from './cover-letter-studio';
+import { creditAuthorGeneratorTool } from './credit-author-generator';
 import { csvJsonTool } from './csv-json';
+import { doubleBlindAnonymizerTool } from './double-blind-anonymizer';
+import { pdfWatermarkTool } from './pdf-watermark';
+import { duplicateCitationFinderTool } from './duplicate-citation-finder';
 import { extractPagesTool } from './extract-pages';
 import { hashGenTool } from './hash-gen';
 import { imagesToPdfTool } from './images-to-pdf';
+import { imgCompressTool } from './img-compress';
+import { imgConvertTool } from './img-convert';
+import { imgCropTool } from './img-crop';
+import { imgPaletteTool } from './img-palette';
+import { imgResizeTool } from './img-resize';
+import { photoStudioTool } from './photo-studio';
+import { svgRasterTool } from './svg-raster';
 import { jsonFormatTool } from './json-format';
 import { jwtDecodeTool } from './jwt-decode';
 import { latexEscaperTool } from './latex-escaper';
@@ -26,6 +45,7 @@ import { loremGenTool } from './lorem-gen';
 import { mdPreviewTool } from './md-preview';
 import { mdPrintTool } from './md-print';
 import { mergePdfsTool } from './merge-pdfs';
+import { pageRangeFixerTool } from './page-range-fixer';
 import { passForgeTool } from './pass-forge';
 import { pdfToTextTool } from './pdf-to-text';
 import { readabilityTool } from './readability';
@@ -43,6 +63,7 @@ import { submissionPackTool } from './submission-pack';
 import { templateStudioTool } from './template-studio';
 import { textDiffTool } from './text-diff';
 import { timeEpochTool } from './time-epoch';
+import { titleCaseBraceFixerTool } from './title-case-brace-fixer';
 import type { Tool } from './types';
 import { urlParserTool } from './url-parser';
 import { uuidGenTool } from './uuid-gen';
@@ -68,6 +89,9 @@ const toolDefinitions: Tool[] = [
   bibliographyConverterTool,
   citationFormatterTool,
   referenceSorterTool,
+  duplicateCitationFinderTool,
+  titleCaseBraceFixerTool,
+  pageRangeFixerTool,
   submissionPackTool,
   atsAnalyzerTool,
   resumeStudioTool,
@@ -80,6 +104,10 @@ const toolDefinitions: Tool[] = [
   latexTableGeneratorTool,
   latexEscaperTool,
   acronymAuditorTool,
+  creditAuthorGeneratorTool,
+  authorAffiliationFormatterTool,
+  doubleBlindAnonymizerTool,
+  pdfWatermarkTool,
   passForgeTool,
   hashGenTool,
   uuidGenTool,
@@ -95,7 +123,21 @@ const toolDefinitions: Tool[] = [
   yamlJsonTool,
   urlParserTool,
   regexLabTool,
-  jwtDecodeTool
+  jwtDecodeTool,
+  photoStudioTool,
+  imgResizeTool,
+  imgCompressTool,
+  imgConvertTool,
+  imgCropTool,
+  imgPaletteTool,
+  svgRasterTool,
+  colorStudioTool,
+  gradientLabTool,
+  qrStudioTool,
+  shadowLabTool,
+  typeScaleTool,
+  unitCalcTool,
+  codeMinifyTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

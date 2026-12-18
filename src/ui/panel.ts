@@ -282,10 +282,13 @@ export function initResultPanel(
         ta.dataset.fieldKey = field.key;
         const ph = getOptionPlaceholder(field.key, field.placeholder);
         if (ph) ta.placeholder = ph;
-        ta.addEventListener('input', () => {
+        const syncTextarea = () => {
+          if (optionValues[field.key] === ta.value) return;
           optionValues[field.key] = ta.value;
           scheduleRun();
-        });
+        };
+        ta.addEventListener('input', syncTextarea);
+        ta.addEventListener('change', syncTextarea);
         control = ta;
         if (!firstInput) firstInput = ta;
       } else {
@@ -300,10 +303,13 @@ export function initResultPanel(
         if (field.type === 'number' && typeof field.min === 'number') {
           input.min = String(field.min);
         }
-        input.addEventListener('input', () => {
+        const syncInput = () => {
+          if (optionValues[field.key] === input.value) return;
           optionValues[field.key] = input.value;
           scheduleRun();
-        });
+        };
+        input.addEventListener('input', syncInput);
+        input.addEventListener('change', syncInput);
         control = input;
         if (!firstInput) firstInput = input;
       }

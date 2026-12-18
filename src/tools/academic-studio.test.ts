@@ -168,3 +168,4 @@ describe('Chunk 4 Academic Formatting & Research Utilities', () => {
     expect(parsed[0].id).toBe('k2024');
   });
 });
+

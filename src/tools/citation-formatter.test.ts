@@ -146,3 +146,4 @@ describe('citation-formatter parsing', () => {
     expect(plainNd[0].issued).toBeUndefined();
   });
 });
+

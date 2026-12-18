@@ -521,3 +521,4 @@ describe('tool audit regression tests', () => {
     }
   });
 });
+

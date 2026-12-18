@@ -47,7 +47,7 @@ export function categoryOf(filename: string): FileCategory {
   if (ext === '.pdf') return 'pdf';
   if (ext === '.txt' || ext === '.md') return 'text';
   if (ext === '.docx') return 'word';
-  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png') return 'image';
+  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png' || ext === '.webp' || ext === '.gif' || ext === '.bmp' || ext === '.svg') return 'image';
   if (ext === '.bib') return 'bib';
   return 'other';
 }

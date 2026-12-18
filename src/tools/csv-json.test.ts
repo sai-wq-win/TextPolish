@@ -66,3 +66,4 @@ describe('csvJsonTool', () => {
     expect(out.outputs[0].name).toBe('converted.json');
   });
 });
+

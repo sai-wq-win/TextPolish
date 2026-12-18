@@ -83,3 +83,4 @@ describe('lineToolsTool', () => {
     expect(await res.outputs[0].blob.text()).toBe('beta\nalpha');
   });
 });
+

@@ -51,3 +51,4 @@ describe('jsonFormatTool', () => {
     expect(res.copyableItems?.[0]).toBe('{\n  "ok": true\n}');
   });
 });
+

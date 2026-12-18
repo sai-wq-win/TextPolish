@@ -52,3 +52,4 @@ describe('hash-gen (Hash Generator)', () => {
     expect(bytesToHex(buf)).toBe('000fabff');
   });
 });
+

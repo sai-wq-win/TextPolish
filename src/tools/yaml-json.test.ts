@@ -98,3 +98,4 @@ describe('yamlJsonTool', () => {
     expect(JSON.parse(await res.outputs[0].blob.text())).toEqual({ a: 1 });
   });
 });
+

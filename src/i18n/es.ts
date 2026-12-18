@@ -579,6 +579,18 @@ export const es: TranslationDict = {
   'tool.latex-escaper.desc': 'Escape o desescape texto para LaTeX.',
   'tool.acronym-auditor.name': 'Auditor de acrónimos',
   'tool.acronym-auditor.desc': 'Auditar manuscritos para acrónimos no definidos, sin usar o inconsistentes.',
+  'tool.duplicate-citation-finder.name': 'Buscador de citas duplicadas',
+  'tool.duplicate-citation-finder.desc': 'Encontrar entradas de citas duplicadas y claves en conflicto en BibTeX o listas de referencias.',
+  'tool.title-case-brace-fixer.name': 'Corrector de mayúsculas y llaves en títulos',
+  'tool.title-case-brace-fixer.desc': 'Corregir mayúsculas en títulos y proteger términos entre llaves en BibTeX.',
+  'tool.page-range-fixer.name': 'Corrector de rangos de páginas y guion largo',
+  'tool.page-range-fixer.desc': 'Normalizar rangos de páginas, convertir guiones a guiones largos, expandir abreviaturas y corregir rangos invertidos.',
+  'tool.credit-author-generator.name': 'Generador de contribuciones CRediT',
+  'tool.credit-author-generator.desc': 'Generar tablas y declaraciones de contribución de autores CRediT para manuscritos.',
+  'tool.author-affiliation-formatter.name': 'Formateador de autores y afiliaciones',
+  'tool.author-affiliation-formatter.desc': 'Formatear listas de autores con afiliaciones, correos, ORCID y marcadores de contribución para manuscritos.',
+  'tool.double-blind-anonymizer.name': 'Anonimizador de manuscritos para revisión ciega',
+  'tool.double-blind-anonymizer.desc': 'Anonimizar manuscritos para revisión por pares doble ciega enmascarando nombres, afiliaciones, correos y otra información identificativa.',
 
   'opt.wordLimit.label': 'Comprobación de límite de palabras (opcional)',
   'opt.wordLimit.placeholder': 'ej. 1500',
@@ -681,6 +693,67 @@ export const es: TranslationDict = {
   'opt.checkPlurals.label': 'Marcar plurales inconsistentes',
   'opt.checkCaseConsistency.label': 'Marcar mayúsculas/minúsculas inconsistentes en definiciones',
 
+  // Duplicate Citation Finder options
+  'opt.checkByDoi.label': 'Coincidir por DOI (exacto)',
+  'opt.checkByTitleAuthorYear.label': 'Coincidir por título normalizado, primer autor y año',
+  'opt.checkKeyConflicts.label': 'Reportar claves insensibles a mayúsculas y claves sospechosamente similares',
+  'opt.includePageRangeWarnings.label': 'Reportar rangos de páginas invertidos o ambiguos',
+
+  // Title Case & Brace Fixer options
+  'opt.protectBraces.label': 'Preservar términos entre llaves (ej. {NASA}, {XPS}, {SnO2})',
+  'opt.protectLatexCommands.label': 'Preservar comandos LaTeX (\\emph{}, \\textbf{}, \\url{}, etc.)',
+  'opt.caseMode.label': 'Modo de mayúsculas en título',
+  'opt.caseMode.sentence': 'Mayúscula inicial (primera palabra en mayúscula, resto en minúscula)',
+  'opt.caseMode.title': 'Título Case (palabras principales en mayúscula)',
+  'opt.caseMode.lower': 'minúsculas (todo en minúscula, términos protegidos conservados)',
+  'opt.caseMode.upper': 'MAYÚSCULAS (todo en mayúscula, términos protegidos conservados)',
+  'opt.caseMode.none': 'Sin cambio de mayúsculas (solo validar balance de llaves)',
+  'opt.fixUnbalancedBraces.label': 'Intentar corregir llaves desequilibradas en títulos',
+  'opt.reportChanges.label': 'Reportar todos los cambios de mayúsculas en detalle',
+
+  // Page Range & En-Dash Fixer options
+  'opt.hyphenToEndash.label': 'Convertir guiones a guiones largos (--)',
+  'opt.expandShorthand.label': 'Expandir rangos abreviados (ej. 112-8 → 112--118)',
+  'opt.fixReversed.label': 'Avisar en rangos invertidos (inicio > fin) pero mantener orden original',
+  'opt.handleMultiRanges.label': 'Procesar múltiples rangos separados por comas',
+  'opt.preserveArticleNumbers.label': 'Preservar números de artículo / eLocators (ej. e12345, 12345)',
+
+  // CRediT Author Contribution Generator options
+  'opt.creditAuthorCount.label': 'Número de autores',
+  'opt.creditOutputFormat.label': 'Formato de salida',
+  'opt.creditOutputFormat.statement': 'Declaración CRediT (texto)',
+  'opt.creditOutputFormat.table': 'Tabla de contribuciones (TSV)',
+  'opt.creditOutputFormat.json': 'JSON estructurado',
+  'opt.creditOutputFormat.all': 'Todos los formatos',
+  'opt.creditAuthorsJson.label': 'Datos de autores (array JSON, opcional)',
+
+  // Author & Affiliation Formatter options
+  'opt.outputStyle.label': 'Estilo de salida',
+  'opt.outputStyle.standard': 'Estándar (Nombre^1, Nombre^2, …)',
+  'opt.outputStyle.grouped': 'Agrupado por afiliación',
+  'opt.outputStyle.numbered': 'Lista numerada (1. Nombre^1, 2. Nombre^2, …)',
+  'opt.outputStyle.latex': 'Formato LaTeX \\author/\\affil',
+  'opt.outputStyle.apa': 'Estilo APA (Nombre, I.^1, Nombre, I.^2)',
+  'opt.outputStyle.json': 'JSON estructurado',
+  'opt.includeAffiliationNumbers.label': 'Numerar afiliaciones en la salida',
+  'opt.includeEmails.label': 'Incluir direcciones de correo',
+  'opt.includeOrcids.label': 'Incluir ORCID',
+  'opt.markEqualContribution.label': 'Marcar contribución igual (†)',
+  'opt.markCorresponding.label': 'Marcar autor correspondiente (*)',
+
+  // Double-Blind Manuscript Anonymizer options
+  'opt.maskNames.label': 'Enmascarar nombres de autores',
+  'opt.maskEmails.label': 'Enmascarar correos electrónicos',
+  'opt.maskOrcids.label': 'Enmascarar ORCID',
+  'opt.maskUrls.label': 'Enmascarar URLs',
+  'opt.maskDois.label': 'Enmascarar DOIs',
+  'opt.maskGrants.label': 'Enmascarar números de subvención/financiación',
+  'opt.maskAffiliations.label': 'Enmascarar afiliaciones institucionales',
+  'opt.maskAddresses.label': 'Enmascarar direcciones postales',
+  'opt.maskPhones.label': 'Enmascarar números de teléfono',
+  'opt.removeAcknowledgments.label': 'Eliminar sección de agradecimientos/financiación',
+  'opt.customPatterns.label': 'Patrones regex personalizados (uno por línea; cuantificadores anidados rechazados)',
+
   'nav.homeAria': 'Inicio de Origin',
   'nav.breadcrumbAria': 'Ruta de navegación',
   'onboarding.ariaLabel': 'Guía rápida',
@@ -760,6 +833,12 @@ export const es: TranslationDict = {
   'sum.citationFormatted': 'Formateada(s) {count} referencia(s) en {style}.',
   'sum.referenceSorter': 'Ordenada(s) {kept} referencia(s) ({near} par(es) similar(es) señalado(s)).',
   'sum.submissionPack': 'Empaquetado(s) {count} resultado(s) en submission-pack.zip.',
+  'sum.dupFinder': 'Encontradas {unique} entradas únicas, {duplicates} duplicados, {conflicts} conflictos de claves.',
+  'sum.tcbFixed': 'Procesados {processed} títulos, modificados {changed}, advertencias de llaves {warnings}.',
+  'sum.prfFixed': '{fixed} rangos de páginas corregidos en {entries} entradas ({warnings} advertencias).',
+  'sum.creditGenerated': 'Contribuciones CRediT generadas para {authors} autores ({format}).',
+  'sum.affFormatted': '{authors} autores formateados con {affiliations} afiliaciones ({style}).',
+  'sum.anonDone': 'Manuscrito anonimizado con {patterns} patrones ({total} coincidencias enmascaradas).',
 
   'about.title': 'Acerca de Origin',
   'about.p1': 'Muchas utilidades en línea de PDF y texto piden subir artículos inéditos, tareas o borradores a servidores externos.',
@@ -972,6 +1051,53 @@ export const es: TranslationDict = {
   'acronym.action.standardize': 'Estandarice mayúsculas/minúsculas en todas las definiciones.',
   'acronym.action.checkPlural': 'Revise el uso del plural; asegure coherencia con el singular.',
 
+  // Duplicate Citation Finder messages
+  'prev.dupHeader': '=== BUSCADOR DE CITAS DUPLICADAS ===',
+  'prev.dupEntries': 'Entradas analizadas: {count}',
+  'prev.dupUnique': 'Entradas únicas: {count}',
+  'prev.dupGroups': 'Grupos de duplicados: {count}',
+  'prev.dupTotal': 'Total duplicados: {count}',
+  'prev.dupKeyConflicts': 'Conflictos de claves:',
+  'prev.dupPageRanges': 'Advertencias de rangos de páginas:',
+  'prev.dupPreviewHeader': '=== VISTA PREVIA DEL INFORME ===',
+
+  // Title Case & Brace Fixer messages
+  'prev.tcbHeader': '=== CORRECTOR DE MAYÚSCULAS Y LLAVES EN TÍTULOS ===',
+  'prev.tcbProcessed': 'Títulos procesados: {count}',
+  'prev.tcbChanged': 'Títulos modificados: {count}',
+  'prev.tcbWarnings': 'Advertencias de llaves: {count}',
+  'prev.tcbChangesHeader': 'Cambios:',
+  'prev.tcbBraceWarnings': 'Advertencias de llaves:',
+  'prev.tcbPreviewHeader': '=== VISTA PREVIA CORREGIDA ===',
+
+  // Page Range & En-Dash Fixer messages
+  'prev.prfHeader': '=== CORRECTOR DE RANGOS DE PÁGINAS Y GUION LARGO ===',
+  'prev.prfEntries': 'Entradas analizadas: {count}',
+  'prev.prfWithPages': 'Entradas con campos de páginas: {count}',
+  'prev.prfFixed': 'Rangos corregidos: {count}',
+  'prev.prfWarnings': 'Advertencias: {count}',
+  'prev.prfChangesHeader': 'Cambios:',
+  'prev.prfWarningsList': 'Advertencias:',
+  'prev.prfPreviewHeader': '=== VISTA PREVIA CORREGIDA ===',
+
+  // CRediT Author Contribution Generator messages
+  'prev.creditHeader': '=== GENERADOR DE CONTRIBUCIONES CRediT ===',
+  'prev.creditAuthors': 'Autores: {count}',
+  'prev.creditRoles': 'Roles CRediT disponibles: {count}',
+
+  // Author & Affiliation Formatter messages
+  'prev.affHeader': '=== FORMATEADOR DE AUTORES Y AFILIACIONES ===',
+  'prev.affAuthors': 'Autores: {count}',
+  'prev.affAffiliations': 'Afiliaciones: {count}',
+
+  // Double-Blind Manuscript Anonymizer messages
+  'prev.anonHeader': '=== ANONIMIZADOR DE MANUSCRITOS PARA REVISIÓN CIEGA ===',
+  'prev.anonOriginal': 'Longitud original: {count} caracteres',
+  'prev.anonAnonymized': 'Longitud anonimizada: {count} caracteres',
+  'prev.anonPatterns': 'Patrones activos: {count}',
+  'prev.anonTotal': 'Total de coincidencias enmascaradas: {count}',
+  'prev.anonPreviewHeader': '=== VISTA PREVIA ANONIMIZADA ===',
+
   'prev.citHeader': '=== {style} ({count} referencia(s)) ===',
   'prev.refTotal': 'Total de referencias:       {count}',
   'prev.refExact': 'Duplicados exactos quitados:{count}',
@@ -1081,6 +1207,22 @@ export const es: TranslationDict = {
   'tool.md-preview.desc': 'Renderiza Markdown sin conexión con salida HTML saneada',
   'tool.md-print.name': 'Markdown para imprimir',
   'tool.md-print.desc': 'Convierte Markdown en un documento HTML autónomo listo para imprimir',
+  'tool.pdf-watermark.name': 'Marca de agua en PDF',
+  'tool.pdf-watermark.desc': 'Estampa texto diagonal translúcido en las páginas.',
+  'err.watermarkOpacityRange': 'La opacidad debe estar entre 0 y 1.',
+  'err.watermarkFontSizeRange': 'El tamaño de fuente debe estar entre 1 y 500 pt.',
+  'err.watermarkRotationRange': 'La rotación debe estar entre -360 y 360 grados.',
+  'err.watermarkNoText': 'El texto de la marca de agua no puede estar vacío.',
+  'err.watermarkOpacityNonFinite': 'La opacidad debe ser un número finito válido.',
+  'err.watermarkFontSizeNonFinite': 'El tamaño de fuente debe ser un número finito válido.',
+  'err.watermarkRotationNonFinite': 'La rotación debe ser un número finito válido.',
+  'err.watermarkUnsupportedChars': 'El texto de la marca de agua contiene caracteres no soportados. Solo se admiten caracteres ASCII y Latin-1 (limitación de la fuente Helvetica).',
+  'sum.watermarkDone': '{pages} página(s) con marca de agua “{text}”',
+  'prev.watermarkReady': 'PDF con marca de agua listo ({pages} página(s))',
+  'prev.watermarkText': 'Texto: {text}',
+  'prev.watermarkOpacity': 'Opacidad: {opacity}%',
+  'prev.watermarkRotation': 'Rotación: {rotation}°',
+  'prev.watermarkPagesWatermarked': 'Páginas con marca de agua: {count}',
   'err.caseConvertNoInput': 'Pega texto o selecciona un archivo .txt, .md o .docx.',
   'prev.caseConvertHeader': 'Conversión de texto ({mode})',
   'prev.caseConvertNote': 'Title Case sigue reglas inglesas básicas y límites de palabra Unicode.',
@@ -1173,5 +1315,50 @@ export const es: TranslationDict = {
   'prev.jwtSharedEnvWarn': 'Advertencia: no pegues credenciales de producción en entornos compartidos o públicos.',
   'sum.jwtDecoded': 'JWT decodificado (alg: {alg}) — firma NO verificada',
   'sw.updateReady': 'Hay una nueva versión lista. Recarga cuando estés inactivo para cambiar.',
-  'sw.preloadBlocked': 'Hay una compilación más reciente disponible, pero tu trabajo actual se conserva. Recarga al terminar.'
+  'sw.preloadBlocked': 'Hay una compilación más reciente disponible, pero tu trabajo actual se conserva. Recarga al terminar.',
+
+  // Author & Affiliation Formatter errors
+  'err.affNoAuthorData': 'No se proporcionaron datos de autor. Pegue la lista de autores o seleccione un archivo.',
+
+  // Double-Blind Manuscript Anonymizer errors
+  'err.anonNoText': 'No se proporcionó texto del manuscrito. Pegue el texto o seleccione un archivo.',
+
+  // CRediT Author Contribution Generator errors
+  'err.creditInvalidAuthorCount': 'Número de autores inválido: debe ser un número finito.',
+  'err.creditAuthorCountRange': 'El número de autores debe estar entre 1 y 20.',
+  'err.creditInvalidJson': 'JSON inválido en los datos de autor: {detail}.',
+  'err.creditNotArray': 'Los datos de autor deben ser un array JSON.',
+  'err.creditEmptyName': 'La entrada de autor debe tener un nombre no vacío.',
+
+  'tool.photo-studio.name': 'Ajustar foto',
+  'tool.photo-studio.desc': 'Ajusta exposición, contraste, saturación y orientación.',
+  'tool.img-resize.name': 'Redimensionar imagen',
+  'tool.img-resize.desc': 'Escala imágenes a dimensiones exactas con bloqueo de proporción.',
+  'tool.img-compress.name': 'Comprimir imagen',
+  'tool.img-compress.desc': 'Reduce imágenes a WebP y consulta el tamaño ahorrado.',
+  'tool.img-convert.name': 'Convertir imagen',
+  'tool.img-convert.desc': 'Convierte entre PNG, JPEG y WebP.',
+  'tool.img-crop.name': 'Recortar a proporción',
+  'tool.img-crop.desc': 'Recorta al centro en 1:1, 16:9, 4:3 o 9:16.',
+  'tool.img-palette.name': 'Paleta de imagen',
+  'tool.img-palette.desc': 'Extrae muestras de color dominantes de cualquier foto.',
+  'tool.svg-raster.name': 'SVG a PNG',
+  'tool.svg-raster.desc': 'Exporta PNG nítidos de 1x–4x desde SVG sin procesar.',
+  'tool.color-studio.name': 'Verificador de contraste',
+  'tool.color-studio.desc': 'Verifica la legibilidad de colores WCAG AA y AAA.',
+  'tool.gradient-lab.name': 'Creador de degradados',
+  'tool.gradient-lab.desc': 'Crea degradados CSS lineales suaves.',
+  'tool.qr-studio.name': 'Código QR',
+  'tool.qr-studio.desc': 'Crea un código QR SVG escaneable en cualquier color.',
+  'tool.shadow-lab.name': 'Creador de sombras',
+  'tool.shadow-lab.desc': 'Crea una sombra de caja CSS con vista previa en vivo.',
+  'tool.type-scale.name': 'Escala tipográfica',
+  'tool.type-scale.desc': 'Genera jerarquías tipográficas modulares.',
+  'tool.unit-calc.name': 'Conversor de unidades',
+  'tool.unit-calc.desc': 'Convierte px, rem, pt y mm al instante.',
+  'tool.code-minify.name': 'Minificador CSS / HTML',
+  'tool.code-minify.desc': 'Comprime marcado y hojas de estilo con estadísticas de bytes.',
+
+  // Generic cancellation error
+  'err.cancelled': 'Operación cancelada.'
 };

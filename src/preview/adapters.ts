@@ -486,6 +486,18 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     limitations: 'Produces a self-contained print-ready HTML file with @page CSS; final pagination depends on your browser print dialog.'
   },
   {
+    toolId: 'pdf-watermark',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Adds translucent diagonal text watermark to PDF pages. Does not modify existing page content.'
+  },
+  {
     toolId: 'json-format',
     supportedInputs: ['.json', '.txt'],
     mode: 'before-after',
@@ -580,6 +592,232 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'Decoding only—does not verify signatures or establish token authenticity; transient memory only.'
+  },
+  {
+    toolId: 'duplicate-citation-finder',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'structured-data',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Detects duplicate BibTeX entries by DOI or normalized title/author/year; reports key conflicts and page range warnings.'
+  },
+  {
+    toolId: 'title-case-brace-fixer',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Applies sentence case, Title Case, or validates brace balance; preserves LaTeX commands and brace-wrapped terms.'
+  },
+  {
+    toolId: 'page-range-fixer',
+    supportedInputs: ['.bib', '.txt', '.md'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Normalizes page ranges in BibTeX; converts hyphens to en-dashes, expands shorthand, flags reversed ranges.'
+  },
+  {
+    toolId: 'credit-author-generator',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'sync',
+    reversible: true,
+    limitations: 'Generates CRediT author contribution tables (TSV), statements (text), or JSON; bounded to 20 authors and 14 CRediT roles.'
+  },
+  {
+    toolId: 'author-affiliation-formatter',
+    supportedInputs: ['.txt', '.md', '.json'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Formats author lists with affiliations, emails, ORCIDs, and contribution markers; supports Standard, Grouped, Numbered, LaTeX, APA, and JSON output styles.'
+  },
+  {
+    toolId: 'double-blind-anonymizer',
+    supportedInputs: ['.txt', '.md', '.tex'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Pattern-based anonymization only; cannot detect contextual identifiers like self-citations or unique methodology descriptions. Always manually review output.'
+  },
+  {
+    toolId: 'photo-studio',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-resize',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-compress',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-convert',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-crop',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-palette',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'structured-data',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'svg-raster',
+    supportedInputs: ['.svg'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'color-studio',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'gradient-lab',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'qr-studio',
+    supportedInputs: ['.txt'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'shadow-lab',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'type-scale',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'unit-calc',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'code-minify',
+    supportedInputs: ['.css', '.html', '.htm', '.txt'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
   }
 ];
 
