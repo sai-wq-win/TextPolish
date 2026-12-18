@@ -153,9 +153,11 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
       await page.locator(`[data-set-theme="${theme}"]`).click();
       await expect(page.locator('html')).toHaveAttribute('data-origin-theme', theme);
 
-      // Trigger empty/incompatible state and expand WIP section so all disabled/unavailable states are measured
-      await page.locator('[data-origin-wip-toggle]').click();
-      await expect(page.locator('[data-origin-wip-list]')).toBeVisible();
+      // Trigger empty/incompatible state (and expand WIP section if any WIP items exist)
+      if ((await page.locator('[data-origin-wip-toggle]').count()) > 0 && (await page.locator('[data-origin-wip-count]').count()) > 0) {
+        await page.locator('[data-origin-wip-toggle]').click();
+        await expect(page.locator('[data-origin-wip-list]')).toBeVisible();
+      }
       await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
       await page.locator('[data-origin-file-input]').setInputFiles({
         name: 'bad.pdf',
@@ -164,7 +166,7 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
       });
       await expect(page.locator('.origin-empty-incompatible')).toBeVisible();
 
-      const checks: Array<{ selector: string; minRatio: number }> = [
+      const checks: Array<{ selector: string; minRatio: number; optional?: boolean }> = [
         { selector: '.hero h1', minRatio: 3.0 },
         { selector: '.grp-h h2', minRatio: 3.0 },
         { selector: '.grp-h p', minRatio: 4.5 },
@@ -173,15 +175,16 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
         { selector: '.rt small', minRatio: 4.5 },
         { selector: '.btn-spatial-primary', minRatio: 4.5 },
         { selector: '.studio-count-badge', minRatio: 4.5 },
-        { selector: '.studio-empty-note', minRatio: 4.5 },
-        { selector: '.wip-badge', minRatio: 4.5 },
-        { selector: '[data-origin-wip-list] .row:disabled .rt b', minRatio: 4.5 },
-        { selector: '[data-origin-wip-list] .row:disabled .rt small', minRatio: 4.5 },
+        { selector: '.studio-empty-note', minRatio: 4.5, optional: true },
+        { selector: '.wip-badge', minRatio: 4.5, optional: true },
+        { selector: '[data-origin-wip-list] .row:disabled .rt b', minRatio: 4.5, optional: true },
+        { selector: '[data-origin-wip-list] .row:disabled .rt small', minRatio: 4.5, optional: true },
         { selector: '.origin-empty-formats', minRatio: 4.5 },
         { selector: '.origin-empty-incompatible', minRatio: 4.5 }
       ];
 
-      for (const { selector, minRatio } of checks) {
+      for (const { selector, minRatio, optional } of checks) {
+        if (optional && (await page.locator(selector).count()) === 0) continue;
         const res = await measureContrast(page, selector);
         expect(res.ratio, `${theme} ${selector} contrast (${res.fg} on ${res.bg})`).toBeGreaterThanOrEqual(minRatio);
       }
@@ -284,28 +287,20 @@ test.describe('Defect D: Empty studios, single-tool studio, and WIP availability
     for (const view of ['index', 'deck'] as const) {
       await page.locator(`[data-origin-view="${view}"]`).click();
 
-      // Empty studios (images, design) must show clear unavailability notice
+      // All 6 studios (documents, images, writing, data, design, security) are now populated
       const emptyStudios = page.locator('[data-origin-studio-empty="true"]');
-      await expect(emptyStudios).toHaveCount(2);
-      await expect(emptyStudios.first()).toContainText(/Work in progress|Coming later/i);
+      await expect(emptyStudios).toHaveCount(0);
 
       // Populated studio (security) remains functional (redact-helper + Batch 1 security tools)
       await expect(page.locator('[data-origin-studio-list="security"] button')).toHaveCount(4);
 
-      // Multi-tool studio (documents) remains populated
-      const docCount = await page.locator('[data-origin-studio-list="documents"] button').count();
-      expect(docCount).toBeGreaterThan(1);
+      // Multi-tool studios (documents, images, design) remain populated
+      expect(await page.locator('[data-origin-studio-list="documents"] button').count()).toBeGreaterThan(1);
+      expect(await page.locator('[data-origin-studio-list="images"] button').count()).toBe(7);
+      expect(await page.locator('[data-origin-studio-list="design"] button').count()).toBe(7);
     }
 
-    // WIP section expands and keeps WIP entries disabled
-    const wipToggle = page.locator('[data-origin-wip-toggle]');
-    await wipToggle.click();
-    await expect(wipToggle).toHaveAttribute('aria-expanded', 'true');
-    const firstWipBtn = page.locator('[data-origin-wip-list] button').first();
-    await expect(firstWipBtn).toBeDisabled();
-    await expect(firstWipBtn).toHaveAttribute('aria-disabled', 'true');
-
-    // Search hides empty studios and reveals matching working tools
+    // Search filters matching working tools cleanly
     await page.locator('[data-origin-search]').fill('pdf');
     await expect(page.locator('[data-origin-studio-empty="true"]')).toHaveCount(0);
     await expect(page.locator('[data-origin-studio-list="documents"] button').first()).toBeVisible();

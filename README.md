@@ -4,7 +4,7 @@
 
 *One origin. Infinite possibilities.*
 
-Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **46 implemented document tools**, **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
+Origin is a free, open-source, local-first, privacy-focused document and productivity workspace. It brings **67 implemented tools** across **6 studios** (Documents, Images, Writing, Data, Design, and Security), **6 audience workspaces**, and an offline-capable **Document Template Studio** together in a single browser-native application — with zero accounts, zero telemetry, and zero file uploads.
 
 [Open Origin](https://sai-wq-win.github.io/TextPolish/) · [Open workspace](https://sai-wq-win.github.io/TextPolish/app/) · [View source](https://github.com/sai-wq-win/TextPolish) · [Report an issue](https://github.com/sai-wq-win/TextPolish/issues)
 
@@ -12,7 +12,7 @@ Origin is a free, open-source, local-first, privacy-focused document and product
 
 ## Workspaces
 
-Origin organizes 46 implemented tools across six dedicated workspaces:
+Origin organizes 67 implemented tools across six dedicated workspaces and six Origin studios:
 
 - **For Writers:** Word counting, text cleaning, readability analysis, inline diffing, redaction helpers, and document templates.
 - **For Researchers:** BibTeX cleaning, CSL citation formatting, reference sorting, citation auditing, research structure checks, and PDF metadata stripping.
@@ -21,7 +21,7 @@ Origin organizes 46 implemented tools across six dedicated workspaces:
 - **For Analysts:** Text extraction from PDFs, structured diffing, text normalization, and document inspection.
 - **For Business:** Document Template Studio, PDF merging/splitting, redaction helpers, and clean export workflows (`TXT`, `MD`, `DOCX`, `PDF`, `ZIP`).
 
-## Tools (46 built-in utilities)
+## Tools (67 built-in utilities)
 
 ### Text and writing
 
@@ -51,6 +51,19 @@ Origin organizes 46 implemented tools across six dedicated workspaces:
 | Images to PDF | `JPG`, `PNG` | Converts validated JPEG and PNG images into an `A4`, `US Letter`, or fit-to-image PDF. |
 | PDF to text | `PDF` | Extracts selectable, embedded page text to `.txt` or `.md` using a local `pdfjs-dist` worker. |
 | Remove PDF metadata | `PDF` | Inspects and strips document metadata, embedded attachments, and reviewer author/date fields while preserving readable page content and links. |
+| Watermark PDF | `PDF` | Stamps configurable translucent diagonal text (`opacity`, `fontSize`, `rotation`, color, and page ranges) across selected PDF pages while preserving existing page rotations. |
+
+### Images and SVG
+
+| Tool | Accepts | What it does |
+| --- | --- | --- |
+| Adjust Photo | `PNG`, `JPG`, `WEBP` | Adjusts brightness, contrast, saturation, 90° rotation, and horizontal/vertical flip locally via HTML5 Canvas. |
+| Resize Image | `PNG`, `JPG`, `WEBP` | Scales images to exact pixel dimensions with optional aspect-ratio lock and pre-decode dimension safeguards. |
+| Compress Image | `PNG`, `JPG`, `WEBP` | Re-encodes raster images to WebP or JPEG with configurable quality and optional max width, reporting exact bytes saved. |
+| Convert Image | `PNG`, `JPG`, `WEBP`, `GIF`, `BMP` | Converts cleanly between PNG, JPEG, and WebP with configurable background fill for JPEG output. |
+| Crop to Ratio | `PNG`, `JPG`, `WEBP` | Crops frames to `1:1`, `16:9`, `4:3`, `9:16`, `3:2`, or `4:5` aspect ratios with selectable anchor alignment. |
+| Image Palette | `PNG`, `JPG`, `WEBP` | Extracts dominant color swatches (HEX, RGB, HSL, and pixel share) and exports CSS custom properties, JSON, or plain text. |
+| SVG to PNG | `SVG` | Sanitizes SVG markup (stripping scripts, event handlers, `foreignObject`, and external links) and exports crisp `1×–4×` PNGs. |
 
 ### Citations, research, and submissions
 
@@ -58,6 +71,9 @@ Origin organizes 46 implemented tools across six dedicated workspaces:
 | --- | --- | --- |
 | BibTeX cleaner | `BIB` | Parses `.bib` libraries (including `@string` macros, `#` concatenation, and Unicode normalization), removes duplicate entries by DOI or title, disambiguates duplicate keys, sorts keys, and flags missing fields. |
 | Bibliography format converter | `BIB`, `RIS`, `JSON` | Converts reference entries locally between BibTeX, RIS, and CSL-JSON formats. |
+| Duplicate Citation Finder | `BIB`, `TXT`, `MD` | Detects duplicate BibTeX entries by DOI or normalized title/author/year and surfaces key conflicts and page-range warnings. |
+| Title Case & Brace Fixer | `BIB`, `TXT`, `MD` | Converts BibTeX titles to Title Case or sentence case while preserving LaTeX commands and brace-protected terms. |
+| Page Range Fixer | `BIB`, `TXT`, `MD` | Normalizes hyphenated BibTeX page ranges to en-dashes (`--` or `–`) and flags reversed or malformed ranges. |
 | Citation formatter | `BIB`, `TXT`, `MD`, pasted text | Formats bibliographies in APA 7, MLA 9, Harvard, IEEE, and Chicago (Author-Date) via `citeproc`, exporting `.txt`, `.md`, or `.docx`. |
 | Reference list sorter | `TXT`, `MD`, `DOCX`, `BIB` | Sorts reference lists alphabetically, optionally removes exact duplicates, and flags near-duplicates across Latin, CJK, and Hangul text; exports `.txt` or `.md`. |
 | Reference & citation auditor | `TXT`, `MD`, `DOCX`, `BIB` | Cross-checks in-text citations against bibliography entries to surface missing or uncited references. |
@@ -82,6 +98,9 @@ Origin organizes 46 implemented tools across six dedicated workspaces:
 | LaTeX Table Generator | `CSV`, `TSV`, `MD`, `TXT` | Converts CSV, TSV, or Markdown tables into LaTeX `tabular`/`table` environments with custom alignment and `booktabs` options. |
 | LaTeX Escaper | `TXT`, `MD`, `TEX` | Escapes reserved LaTeX characters and `\char"XXXX` Unicode sequences in a single pass, or reverses common unambiguous escapes. |
 | Acronym Auditor | `TXT`, `MD`, `DOCX` | Audits manuscripts for undefined, unused, redefined, out-of-order, or inconsistently capitalized/pluralized acronyms. |
+| CRediT Author Contribution Generator | Local, `JSON`, `TXT` | Builds NISO CRediT (14-role) author contribution statements in prose, Markdown, LaTeX, and structured JSON. |
+| Author & Affiliation Formatter | `TXT`, `MD`, `JSON` | Formats manuscript author lists, superscript affiliations, ORCIDs, emails, and equal/corresponding markers into Standard, LaTeX, APA, or JSON output. |
+| Double-Blind Manuscript Anonymizer | `TXT`, `MD`, `TEX` | Masks author names, affiliations, emails, ORCIDs, URLs, DOIs, grants, and optional custom patterns for double-blind peer review. |
 
 ### Security and identifiers
 
@@ -103,6 +122,18 @@ Origin organizes 46 implemented tools across six dedicated workspaces:
 | URL Parser | `URL`, `TXT` | Parses URLs into protocol, host, path, duplicate-preserving query parameters, and hash (requiring explicit Base URL for relative URLs and redacting credentials from all outputs), plus component vs full-URL encoding/decoding. |
 | Regex Tester | `TXT`, `MD` | Tests JavaScript `RegExp` patterns, flags, indices, and capture groups inside an isolated, terminable Web Worker (2 s deadline) with zero-length match protection, 100k-char cap, and backtracking warnings. |
 | JWT Decoder | `JWT`, `TXT` | Decodes JWT headers, payloads, and timestamp claims in transient memory without network requests or signature verification (decoding is not verification). |
+
+### Design and web utilities
+
+| Tool | Accepts | What it does |
+| --- | --- | --- |
+| Contrast Checker | Local | Computes WCAG 2.1 relative luminance and contrast ratios (`AA`/`AAA` normal and large text) with live specimen preview. |
+| Gradient Builder | Local | Composes 2- or 3-stop linear and radial CSS gradients with live preview and `.css` export. |
+| QR Code | Local, `TXT` | Encodes text or URLs into scannable ISO/IEC 18004 SVG QR codes completely offline with configurable ECC (`L`/`M`/`Q`/`H`) and colors. |
+| Shadow Builder | Local | Builds CSS `box-shadow` declarations (offset, blur, spread, color, opacity, inset) with a live card preview. |
+| Type Scale | Local | Generates modular typographic scales in `px` and `rem` (`css`, `json`, or `txt`). |
+| Unit Converter | Local | Converts `px`, `rem`, `em`, `pt`, `mm`, `cm`, and `in` simultaneously using a configurable root font size. |
+| CSS / HTML Minifier | `CSS`, `HTML`, `TXT` | Strips comments and redundant whitespace while preserving quoted strings and `<pre>`/`<code>`/`<script>`/`<style>` blocks, reporting bytes saved. |
 
 ## Privacy and architecture
 
