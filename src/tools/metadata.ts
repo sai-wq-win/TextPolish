@@ -1547,6 +1547,147 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Is SVG input sanitized?', a: 'Yes. Scripts, inline event handlers, foreignObject elements, and external URLs are stripped before rendering.' }
     ],
     relatedIds: ['img-convert', 'img-resize', 'images-to-pdf']
+  },
+  {
+    id: 'color-studio',
+    slug: 'color-studio',
+    name: 'Contrast Checker',
+    audience: 'professionals',
+    audiences: ['professionals', 'writers', 'business'],
+    shortDesc: 'Verify WCAG AA and AAA color legibility with live specimen preview',
+    metaDescription: 'Check WCAG 2.1 AA and AAA foreground/background color contrast ratios locally in your browser.',
+    explanation: [
+      'Contrast Checker computes exact WCAG 2.1 relative luminance and contrast ratio for any foreground and background color pair.'
+    ],
+    steps: [
+      'Enter foreground and background hex or rgb() colors.',
+      'Inspect AA Normal, AA Large, AAA Normal, and AAA Large pass/fail badges and export JSON.'
+    ],
+    faqs: [
+      { q: 'What contrast ratio passes WCAG AA for normal text?', a: '4.5:1 or higher for normal text, and 3.0:1 or higher for large text.' }
+    ],
+    relatedIds: ['gradient-lab', 'img-palette', 'shadow-lab']
+  },
+  {
+    id: 'gradient-lab',
+    slug: 'gradient-lab',
+    name: 'Gradient Builder',
+    audience: 'professionals',
+    audiences: ['professionals', 'business', 'writers'],
+    shortDesc: 'Compose smooth linear and radial CSS gradients with live preview',
+    metaDescription: 'Build linear and radial CSS gradients with 2 or 3 color stops and export clean CSS locally.',
+    explanation: [
+      'Gradient Builder generates clean linear-gradient() and radial-gradient() CSS rules with a live surface preview.'
+    ],
+    steps: [
+      'Choose linear or radial mode, angle, and 2–3 color stops.',
+      'Copy the CSS rule or download gradient.css.'
+    ],
+    faqs: [
+      { q: 'Can I add a third midpoint color?', a: 'Yes, enter an optional middle color stop.' }
+    ],
+    relatedIds: ['shadow-lab', 'color-studio']
+  },
+  {
+    id: 'qr-studio',
+    slug: 'qr-studio',
+    name: 'QR Code',
+    audience: 'business',
+    audiences: ['business', 'professionals', 'writers'],
+    shortDesc: 'Generate scannable SVG QR codes locally with custom colors and error correction',
+    metaDescription: 'Generate scannable ISO/IEC 18004 SVG QR codes offline in your browser with zero external requests.',
+    explanation: [
+      'QR Code encodes URLs or text into a standards-compliant SVG QR matrix entirely offline using Reed-Solomon error correction.'
+    ],
+    steps: [
+      'Enter a URL or text (or drop a .txt file).',
+      'Pick error correction level (L/M/Q/H) and foreground/background colors.',
+      'Download qr-code.svg or copy the SVG markup.'
+    ],
+    faqs: [
+      { q: 'Is any network request made to generate the QR code?', a: 'No. The QR matrix and SVG are computed 100% locally in your browser.' }
+    ],
+    relatedIds: ['svg-raster', 'color-studio']
+  },
+  {
+    id: 'shadow-lab',
+    slug: 'shadow-lab',
+    name: 'Shadow Builder',
+    audience: 'professionals',
+    audiences: ['professionals', 'business'],
+    shortDesc: 'Build CSS box-shadow declarations with a live card preview',
+    metaDescription: 'Design CSS box-shadow elevation styles with offset, blur, spread, color, opacity, and inset controls.',
+    explanation: [
+      'Shadow Builder lets you configure X/Y offsets, blur, spread, color, opacity, and inset mode with a live preview card.'
+    ],
+    steps: [
+      'Adjust shadow offsets, blur, spread, color, and opacity.',
+      'Copy the CSS box-shadow declaration or download shadow.css.'
+    ],
+    faqs: [
+      { q: 'Does it support inset shadows?', a: 'Yes, toggle the Inset shadow checkbox.' }
+    ],
+    relatedIds: ['gradient-lab', 'type-scale']
+  },
+  {
+    id: 'type-scale',
+    slug: 'type-scale',
+    name: 'Type Scale',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Generate modular typographic hierarchies in CSS, JSON, or text',
+    metaDescription: 'Generate modular typographic scales (Major Third, Perfect Fourth, Golden Ratio) as CSS variables or JSON.',
+    explanation: [
+      'Type Scale computes harmonic font-size steps in px and rem from a base size and modular ratio.'
+    ],
+    steps: [
+      'Set the base font size and select a modular ratio.',
+      'Preview the live specimen and export CSS custom properties, JSON, or plain text.'
+    ],
+    faqs: [
+      { q: 'What root size is rem calculated against?', a: '16px standard browser root font size.' }
+    ],
+    relatedIds: ['unit-calc', 'shadow-lab']
+  },
+  {
+    id: 'unit-calc',
+    slug: 'unit-calc',
+    name: 'Unit Converter',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'writers'],
+    shortDesc: 'Convert px, rem, em, pt, mm, cm, and in simultaneously',
+    metaDescription: 'Convert CSS and print length units (px, rem, em, pt, mm, cm, in) instantly in your browser.',
+    explanation: [
+      'Unit Converter translates any CSS or print length into all 7 supported units using configurable root font size.'
+    ],
+    steps: [
+      'Enter a numeric value, source unit, and root font size.',
+      'Copy any converted unit value or export JSON.'
+    ],
+    faqs: [
+      { q: 'What DPI is used for pt/mm/cm/in?', a: 'Standard CSS 96 DPI (1in = 96px = 72pt = 25.4mm).' }
+    ],
+    relatedIds: ['type-scale', 'code-minify']
+  },
+  {
+    id: 'code-minify',
+    slug: 'code-minify',
+    name: 'CSS / HTML Minifier',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'business'],
+    shortDesc: 'Compress CSS stylesheets and HTML markup with byte-savings statistics',
+    metaDescription: 'Minify CSS and HTML locally in your browser while preserving strings and preformatted blocks.',
+    explanation: [
+      'CSS / HTML Minifier strips comments and redundant whitespace while preserving quoted strings and <pre>/<code>/<script>/<style> blocks.'
+    ],
+    steps: [
+      'Paste CSS or HTML code or select a .css / .html file.',
+      'Inspect the minified output and byte savings, then copy or download.'
+    ],
+    faqs: [
+      { q: 'Can I keep license comments?', a: 'Yes, enable Preserve license comments (/*! ... */).' }
+    ],
+    relatedIds: ['json-format', 'yaml-json']
   }
 ];
 

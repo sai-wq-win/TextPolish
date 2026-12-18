@@ -1342,6 +1342,20 @@ export const zhCN: TranslationDict = {
   'tool.img-palette.desc': '从任意照片中提取主色调。',
   'tool.svg-raster.name': 'SVG 转 PNG',
   'tool.svg-raster.desc': '从原始 SVG 导出清晰的 1x–4x PNG。',
+  'tool.color-studio.name': '对比度检查',
+  'tool.color-studio.desc': '验证 WCAG AA 和 AAA 颜色可读性。',
+  'tool.gradient-lab.name': '渐变构建器',
+  'tool.gradient-lab.desc': '组合平滑的线性 CSS 渐变。',
+  'tool.qr-studio.name': '二维码',
+  'tool.qr-studio.desc': '以任意颜色生成可扫描的 SVG 二维码。',
+  'tool.shadow-lab.name': '阴影构建器',
+  'tool.shadow-lab.desc': '用实时预览构建 CSS 盒阴影。',
+  'tool.type-scale.name': '字体比例',
+  'tool.type-scale.desc': '生成模块化排字层级。',
+  'tool.unit-calc.name': '单位换算',
+  'tool.unit-calc.desc': '即时转换 px、rem、pt 和 mm。',
+  'tool.code-minify.name': 'CSS / HTML 压缩',
+  'tool.code-minify.desc': '压缩标记和样式表并显示字节统计。',
 
   // 通用取消错误
   'err.cancelled': '操作已取消。'

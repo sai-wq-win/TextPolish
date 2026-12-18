@@ -1347,6 +1347,20 @@ export const ko: TranslationDict = {
   'tool.img-palette.desc': '사진에서 주요 색상 스와치를 추출합니다.',
   'tool.svg-raster.name': 'SVG를 PNG로',
   'tool.svg-raster.desc': '원본 SVG에서 선명한 1x–4x PNG를 내보냅니다.',
+  'tool.color-studio.name': '대비 검사기',
+  'tool.color-studio.desc': 'WCAG AA 및 AAA 색상 가독성을 확인합니다.',
+  'tool.gradient-lab.name': '그라디언트 빌더',
+  'tool.gradient-lab.desc': '부드러운 선형 CSS 그라디언트를 만듭니다.',
+  'tool.qr-studio.name': 'QR 코드',
+  'tool.qr-studio.desc': '모든 색상으로 스캔 가능한 SVG QR 코드를 만듭니다.',
+  'tool.shadow-lab.name': '그림자 빌더',
+  'tool.shadow-lab.desc': '실시간 미리보기와 함께 CSS 그림자를 만듭니다.',
+  'tool.type-scale.name': '타이포 스케일',
+  'tool.type-scale.desc': '모듈러 타이포그래피 위계를 생성합니다.',
+  'tool.unit-calc.name': '단위 변환기',
+  'tool.unit-calc.desc': 'px, rem, pt, mm을(를) 즉시 변환합니다.',
+  'tool.code-minify.name': 'CSS / HTML 압축기',
+  'tool.code-minify.desc': '바이트 통계와 함께 마크업과 스타일시트를 압축합니다.',
 
   // Generic cancellation error
   'err.cancelled': '작업이 취소되었습니다.'

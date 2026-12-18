@@ -39,9 +39,6 @@ export interface OriginCatalogueEntry {
   tags: string[];
 }
 
-const WIP = (slug: string, studio: OriginStudioId, io: string, tags: string[]): OriginCatalogueEntry => ({
-  kind: 'wip', slug, studio, io, tags
-});
 const REAL = (toolId: string, studio: OriginStudioId, io: string, tags: string[]): OriginCatalogueEntry => ({
   kind: 'tool', toolId, studio, io, tags
 });
@@ -112,14 +109,14 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('duplicate-citation-finder', 'data', 'bib txt>audit', ['bib', 'citations', 'duplicates', 'keys']),
   REAL('title-case-brace-fixer', 'data', 'bib>bib', ['bib', 'titlecase', 'braces', 'latex']),
   REAL('page-range-fixer', 'data', 'bib>bib', ['bib', 'pages', 'ranges', 'endash']),
-  // Design — WIP demo entries
-  WIP('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
-  WIP('gradient-lab', 'design', 'none>css', ['css', 'gradient']),
-  WIP('qr-studio', 'design', 'text>svg', ['qr', 'barcode', 'svg']),
-  WIP('shadow-lab', 'design', 'none>css', ['css', 'shadow', 'elevation']),
-  WIP('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
-  WIP('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
-  WIP('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
+  // Design — Batch 4 tools
+  REAL('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
+  REAL('gradient-lab', 'design', 'none>css', ['css', 'gradient']),
+  REAL('qr-studio', 'design', 'text>svg', ['qr', 'barcode', 'svg']),
+  REAL('shadow-lab', 'design', 'none>css', ['css', 'shadow', 'elevation']),
+  REAL('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
+  REAL('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
+  REAL('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
   // Security — implemented tools
   REAL('redact-helper', 'security', 'text>masked', ['redact', 'privacy', 'mask']),
   REAL('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),

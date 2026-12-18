@@ -1347,6 +1347,20 @@ export const ja: TranslationDict = {
   'tool.img-palette.desc': '写真から代表色のスウォッチを抽出します。',
   'tool.svg-raster.name': 'SVGをPNGに',
   'tool.svg-raster.desc': '生のSVGから1x〜4xの鮮明なPNGを書き出します。',
+  'tool.color-studio.name': 'コントラストチェッカ',
+  'tool.color-studio.desc': 'WCAG AAおよびAAAの色の可読性を検証します。',
+  'tool.gradient-lab.name': 'グラデーション作成',
+  'tool.gradient-lab.desc': '滑らかな線形CSSグラデーションを作成します。',
+  'tool.qr-studio.name': 'QRコード',
+  'tool.qr-studio.desc': '任意の色で読み取り可能なSVG QRコードを作成します。',
+  'tool.shadow-lab.name': 'シャドウ作成',
+  'tool.shadow-lab.desc': 'ライブプレビュー付きでCSSボックスシャドウを作成します。',
+  'tool.type-scale.name': 'タイプスケール',
+  'tool.type-scale.desc': 'モジュラーなタイポグラフィ階層を生成します。',
+  'tool.unit-calc.name': '単位変換',
+  'tool.unit-calc.desc': 'px、rem、pt、mmを瞬時に変換します。',
+  'tool.code-minify.name': 'CSS / HTML圧縮',
+  'tool.code-minify.desc': 'バイト統計付きでマークアップとスタイルシートを圧縮します。',
 
   // Generic cancellation error
   'err.cancelled': '操作がキャンセルされました。'

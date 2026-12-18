@@ -11,7 +11,14 @@ import { bibliographyConverterTool } from './bibliography-converter';
 import { caseConvertTool } from './case-convert';
 import { citationFormatterTool } from './citation-formatter';
 import { cleanTextTool } from './clean-text';
+import { codeMinifyTool } from './code-minify';
+import { colorStudioTool } from './color-studio';
 import { countWordsTool } from './count-words';
+import { gradientLabTool } from './gradient-lab';
+import { qrStudioTool } from './qr-studio';
+import { shadowLabTool } from './shadow-lab';
+import { typeScaleTool } from './type-scale';
+import { unitCalcTool } from './unit-calc';
 import { coverLetterStudioTool } from './cover-letter-studio';
 import { creditAuthorGeneratorTool } from './credit-author-generator';
 import { csvJsonTool } from './csv-json';
@@ -123,7 +130,14 @@ const toolDefinitions: Tool[] = [
   imgConvertTool,
   imgCropTool,
   imgPaletteTool,
-  svgRasterTool
+  svgRasterTool,
+  colorStudioTool,
+  gradientLabTool,
+  qrStudioTool,
+  shadowLabTool,
+  typeScaleTool,
+  unitCalcTool,
+  codeMinifyTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

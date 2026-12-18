@@ -73,7 +73,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Utilities',
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling, local pattern redaction, password generation, hashing, and UUID v4.',
-    toolIds: ['images-to-pdf', 'photo-studio', 'img-resize', 'img-compress', 'img-convert', 'img-crop', 'img-palette', 'svg-raster', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
+    toolIds: ['images-to-pdf', 'photo-studio', 'img-resize', 'img-compress', 'img-convert', 'img-crop', 'img-palette', 'svg-raster', 'color-studio', 'gradient-lab', 'qr-studio', 'shadow-lab', 'type-scale', 'unit-calc', 'code-minify', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
   },
   {
     id: 'career-applications',
@@ -173,7 +173,14 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'img-convert': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP'],
   'img-crop': ['PNG', 'JPG', 'WEBP'],
   'img-palette': ['PNG', 'JPG', 'WEBP'],
-  'svg-raster': ['SVG']
+  'svg-raster': ['SVG'],
+  'color-studio': ['Local'],
+  'gradient-lab': ['Local'],
+  'qr-studio': ['Local', 'TXT'],
+  'shadow-lab': ['Local'],
+  'type-scale': ['Local'],
+  'unit-calc': ['Local'],
+  'code-minify': ['CSS', 'HTML', 'TXT']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

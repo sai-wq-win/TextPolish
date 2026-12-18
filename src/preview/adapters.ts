@@ -664,6 +664,160 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     execution: 'async',
     reversible: true,
     limitations: 'Pattern-based anonymization only; cannot detect contextual identifiers like self-citations or unique methodology descriptions. Always manually review output.'
+  },
+  {
+    toolId: 'photo-studio',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-resize',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-compress',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-convert',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-crop',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'before-after',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'img-palette',
+    supportedInputs: ['.png', '.jpg', '.jpeg', '.webp'],
+    mode: 'structured-data',
+    originalMode: 'image',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'svg-raster',
+    supportedInputs: ['.svg'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'color-studio',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'gradient-lab',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'qr-studio',
+    supportedInputs: ['.txt'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'shadow-lab',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'type-scale',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'unit-calc',
+    supportedInputs: ['*'],
+    mode: 'structured-data',
+    originalMode: 'structured-data',
+    hasOriginalPreview: false,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
+  },
+  {
+    toolId: 'code-minify',
+    supportedInputs: ['.css', '.html', '.htm', '.txt'],
+    mode: 'before-after',
+    originalMode: 'rich-document',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true
   }
 ];
 

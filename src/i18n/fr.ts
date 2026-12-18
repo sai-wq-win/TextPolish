@@ -1344,6 +1344,20 @@ export const fr: TranslationDict = {
   'tool.img-palette.desc': 'Extrayez les nuances dominantes d’une photo.',
   'tool.svg-raster.name': 'SVG en PNG',
   'tool.svg-raster.desc': 'Exportez des PNG nets de 1x à 4x depuis du SVG brut.',
+  'tool.color-studio.name': 'Vérificateur de contraste',
+  'tool.color-studio.desc': 'Vérifiez la lisibilité WCAG AA et AAA des couleurs.',
+  'tool.gradient-lab.name': 'Créateur de dégradés',
+  'tool.gradient-lab.desc': 'Composez des dégradés CSS linéaires fluides.',
+  'tool.qr-studio.name': 'QR Code',
+  'tool.qr-studio.desc': 'Créez un QR code SVG scannable aux couleurs de votre choix.',
+  'tool.shadow-lab.name': 'Créateur d’ombres',
+  'tool.shadow-lab.desc': 'Créez une ombre de boîte CSS avec aperçu en direct.',
+  'tool.type-scale.name': 'Échelle typographique',
+  'tool.type-scale.desc': 'Générez des hiérarchies typographiques modulaires.',
+  'tool.unit-calc.name': 'Convertisseur d’unités',
+  'tool.unit-calc.desc': 'Convertissez px, rem, pt et mm instantanément.',
+  'tool.code-minify.name': 'Minifieur CSS / HTML',
+  'tool.code-minify.desc': 'Compressez le balisage et les feuilles de style avec stats en octets.',
 
   // Generic cancellation error
   'err.cancelled': 'Opération annulée.'

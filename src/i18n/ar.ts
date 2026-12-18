@@ -1342,6 +1342,20 @@ export const ar: TranslationDict = {
   'tool.img-palette.desc': 'استخرج عينات الألوان السائدة من أي صورة.',
   'tool.svg-raster.name': 'SVG إلى PNG',
   'tool.svg-raster.desc': 'صدّر ملفات PNG حادة بمقاس 1x–4x من ترميز SVG الخام.',
+  'tool.color-studio.name': 'مدقق التباين',
+  'tool.color-studio.desc': 'تحقق من وضوح ألوان WCAG AA وAAA.',
+  'tool.gradient-lab.name': 'منشئ التدرجات',
+  'tool.gradient-lab.desc': 'ركّب تدرجات CSS خطية سلسة.',
+  'tool.qr-studio.name': 'رمز QR',
+  'tool.qr-studio.desc': 'أنشئ رمز QR بصيغة SVG قابلًا للمسح بأي ألوان.',
+  'tool.shadow-lab.name': 'منشئ الظلال',
+  'tool.shadow-lab.desc': 'ابنِ ظل صندوق CSS مع معاينة حية.',
+  'tool.type-scale.name': 'مقياس الخط',
+  'tool.type-scale.desc': 'أنشئ تسلسلات خطّية معيارية.',
+  'tool.unit-calc.name': 'محول الوحدات',
+  'tool.unit-calc.desc': 'حوّل px وrem وpt وmm فورًا.',
+  'tool.code-minify.name': 'مصغّر CSS / HTML',
+  'tool.code-minify.desc': 'اضغط الترميز وأوراق الأنماط مع إحصاءات البايتات.',
 
   // خطأ إلغاء عام
   'err.cancelled': 'تم إلغاء العملية.'

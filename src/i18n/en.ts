@@ -1371,6 +1371,20 @@ export const en = {
   'tool.img-palette.desc': 'Extract dominant color swatches from any photo.',
   'tool.svg-raster.name': 'SVG to PNG',
   'tool.svg-raster.desc': 'Export crisp 1x–4x PNGs from raw SVG markup.',
+  'tool.color-studio.name': 'Contrast Checker',
+  'tool.color-studio.desc': 'Verify WCAG AA and AAA color legibility.',
+  'tool.gradient-lab.name': 'Gradient Builder',
+  'tool.gradient-lab.desc': 'Compose smooth linear CSS gradients.',
+  'tool.qr-studio.name': 'QR Code',
+  'tool.qr-studio.desc': 'Make a scannable SVG QR code in any colors.',
+  'tool.shadow-lab.name': 'Shadow Builder',
+  'tool.shadow-lab.desc': 'Build a CSS box-shadow with a live preview.',
+  'tool.type-scale.name': 'Type Scale',
+  'tool.type-scale.desc': 'Generate modular typographic hierarchies.',
+  'tool.unit-calc.name': 'Unit Converter',
+  'tool.unit-calc.desc': 'Convert px, rem, pt, and mm instantly.',
+  'tool.code-minify.name': 'CSS / HTML Minifier',
+  'tool.code-minify.desc': 'Compress markup and stylesheets with byte stats.',
 
   // Generic cancellation error
   'err.cancelled': 'Operation cancelled.'
