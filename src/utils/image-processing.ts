@@ -341,14 +341,9 @@ export async function encodeCanvasToBlob(
   return blob;
 }
 
-export function buildImagePreviewHtml(blob: Blob, alt: string, caption: string): string {
-  const url = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : '';
-  const safeAlt = escapeHtml(alt);
+export function buildImagePreviewHtml(_blob: Blob, _alt: string, caption: string): string {
   const safeCaption = escapeHtml(caption);
-  if (!url) {
-    return `<div class="studio-preview"><p>${safeCaption}</p></div>`;
-  }
-  return `<div class="studio-preview"><p style="margin:0 0 0.75rem;font-size:0.875rem;opacity:0.85;">${safeCaption}</p><img src="${escapeHtml(url)}" alt="${safeAlt}" style="max-width:100%;max-height:420px;height:auto;border-radius:6px;border:1px solid rgba(128,128,128,0.25);display:block;" /></div>`;
+  return `<div class="studio-preview"><p>${safeCaption}</p></div>`;
 }
 
 export function applyPhotoAdjustmentsToRgba(

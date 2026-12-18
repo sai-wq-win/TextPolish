@@ -66,44 +66,83 @@ test.describe('Batch 3: Image tools', () => {
       await expect(page.locator('#panel')).toBeVisible();
     }
 
-    // 1. Adjust Photo (photo-studio)
+    // Helper to assert output image preview renders, decodes, and has nonzero dimensions
+    async function expectDecodedOutputImage(expectedWidth?: number, expectedHeight?: number): Promise<string> {
+      const img = page.locator('.preview-visual-mount img.preview-image-el');
+      await expect(img).toBeVisible();
+      await expect
+        .poll(async () =>
+          img.evaluate(el => {
+            const i = el as HTMLImageElement;
+            return i.complete && i.naturalWidth > 0 && i.naturalHeight > 0 ? i.naturalWidth : 0;
+          })
+        )
+        .toBeGreaterThan(0);
+      const info = await img.evaluate(el => {
+        const i = el as HTMLImageElement;
+        return { src: i.src, w: i.naturalWidth, h: i.naturalHeight };
+      });
+      expect(info.src.startsWith('blob:')).toBe(true);
+      if (expectedWidth !== undefined) expect(info.w).toBe(expectedWidth);
+      if (expectedHeight !== undefined) expect(info.h).toBe(expectedHeight);
+      return info.src;
+    }
+
+    // 1. Adjust Photo (photo-studio) — PNG output + Compare view
     await openWithFile('adjust photo', /Adjust Photo/i, 'sample.png', 'image/png', pngBuf);
     await page.locator('#opt-brightness').fill('15');
     await page.locator('#opt-rotation').selectOption('90');
     await expect(page.locator('#panel-preview')).toContainText('20×40 px');
+    const photoPreviewUrl = await expectDecodedOutputImage(20, 40);
+
+    // Compare tab shows both original and output images side-by-side
+    await page.locator('[data-preview-tab="compare"]').click();
+    await expect(page.locator('.compare-pane img.preview-image-el')).toHaveCount(2);
+    await page.locator('[data-preview-tab="output"]').click();
+
     const [dl1] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
     expect(dl1.suggestedFilename()).toBe('sample-adjusted.png');
     expect(readFileSync((await dl1.path())!).subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
     await expect(page.locator('#panel')).toBeHidden();
+    // Verify temporary blob URL was revoked after closing workspace
+    expect(await page.evaluate(async url => { try { await fetch(url); return false; } catch { return true; } }, photoPreviewUrl)).toBe(true);
 
-    // 2. Resize Image (img-resize)
+    // 2. Resize Image (img-resize) — changing option updates preview & revokes old blob URL
     await openWithFile('resize image', /Resize Image/i, 'sample.png', 'image/png', pngBuf);
     await page.locator('#opt-width').fill('80');
     await expect(page.locator('#panel-preview')).toContainText('80×40 px');
+    const resizeUrl1 = await expectDecodedOutputImage(80, 40);
+    await page.locator('#opt-width').fill('120');
+    await expect(page.locator('#panel-preview')).toContainText('120×60 px');
+    const resizeUrl2 = await expectDecodedOutputImage(120, 60);
+    expect(resizeUrl2).not.toBe(resizeUrl1);
     const [dl2] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
-    expect(dl2.suggestedFilename()).toBe('sample-80x40.png');
+    expect(dl2.suggestedFilename()).toBe('sample-120x60.png');
     await expect(page.locator('#panel')).toBeHidden();
 
-    // 3. Compress Image (img-compress)
+    // 3. Compress Image (img-compress) — WebP output preview
     await openWithFile('compress image', /Compress Image/i, 'sample.png', 'image/png', pngBuf);
     await expect(page.locator('#panel-preview')).toContainText('WEBP');
+    await expectDecodedOutputImage(40, 20);
     const [dl3] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
     expect(dl3.suggestedFilename()).toBe('sample-compressed.webp');
     await expect(page.locator('#panel')).toBeHidden();
 
-    // 4. Convert Image (img-convert)
+    // 4. Convert Image (img-convert) — JPEG output preview
     await openWithFile('convert image', /Convert Image/i, 'sample.png', 'image/png', pngBuf);
     await page.locator('#opt-outputFormat').selectOption('jpeg');
     await expect(page.locator('#panel-preview')).toContainText('JPEG');
+    await expectDecodedOutputImage(40, 20);
     const [dl4] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
     expect(dl4.suggestedFilename()).toBe('sample.jpg');
     expect(readFileSync((await dl4.path())!).subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
     await expect(page.locator('#panel')).toBeHidden();
 
-    // 5. Crop to Ratio (img-crop)
+    // 5. Crop to Ratio (img-crop) — PNG output preview
     await openWithFile('crop to ratio', /Crop to Ratio/i, 'sample.png', 'image/png', pngBuf);
     await page.locator('#opt-aspectRatio').selectOption('1:1');
     await expect(page.locator('#panel-preview')).toContainText('20×20 px');
+    await expectDecodedOutputImage(20, 20);
     const [dl5] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
     expect(dl5.suggestedFilename()).toBe('sample-crop-1x1.png');
     await expect(page.locator('#panel')).toBeHidden();
@@ -116,13 +155,19 @@ test.describe('Batch 3: Image tools', () => {
     expect(dl6.suggestedFilename()).toBe('sample-palette.css');
     await expect(page.locator('#panel')).toBeHidden();
 
-    // 7. SVG to PNG (svg-raster)
+    // 7. SVG to PNG (svg-raster) — PNG output preview
     await openWithFile('svg to png', /SVG to PNG/i, 'graphic.svg', 'image/svg+xml', Buffer.from(svgText, 'utf8'));
     await page.locator('#opt-scale').selectOption('2');
     await expect(page.locator('#panel-preview')).toContainText('120×60 px');
+    const svgOutUrl = await expectDecodedOutputImage(120, 60);
     const [dl7] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
     expect(dl7.suggestedFilename()).toBe('graphic-2x.png');
     expect(readFileSync((await dl7.path())!).subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    await expect(page.locator('#panel')).toBeHidden();
+    expect(await page.evaluate(async url => { try { await fetch(url); return false; } catch { return true; } }, svgOutUrl)).toBe(true);
+
+    // Re-open SVG to PNG for mobile & Arabic RTL check
+    await openWithFile('svg to png', /SVG to PNG/i, 'graphic.svg', 'image/svg+xml', Buffer.from(svgText, 'utf8'));
 
     // Mobile & Arabic RTL check on SVG to PNG
     await page.setViewportSize({ width: 390, height: 667 });

@@ -7,7 +7,7 @@ import type { ToolOutput } from '../tools/types';
 function classifyExt(name: string): OutputArtifactChoice['kind'] {
   const ext = extOf(name);
   if (ext === '.pdf') return 'pdf';
-  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png') return 'image';
+  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png' || ext === '.webp' || ext === '.gif' || ext === '.bmp' || ext === '.svg') return 'image';
   if (ext === '.txt' || ext === '.md' || ext === '.bib' || ext === '.csv' || ext === '.json') return 'text';
   return 'other';
 }

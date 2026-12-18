@@ -417,6 +417,31 @@ export function mountPdfNavigator(
   };
 }
 
+const RASTER_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp']);
+
+function mountImagePreview(container: HTMLElement, blob: Blob, label: string): CleanupHandle {
+  const wrap = document.createElement('div');
+  wrap.className = 'image-preview-stage';
+  const url = URL.createObjectURL(blob);
+
+  const img = document.createElement('img');
+  img.src = url;
+  img.alt = label;
+  img.className = 'preview-image-el';
+  wrap.appendChild(img);
+  container.appendChild(wrap);
+
+  let revoked = false;
+  return {
+    destroy() {
+      if (!revoked) {
+        revoked = true;
+        URL.revokeObjectURL(url);
+      }
+    }
+  };
+}
+
 /**
  * Renders an immediate original-document preview for selected PDF, image, or text/DOCX/BibTeX files.
  * Strictly tracks and revokes object URLs and destroys pdfjs documents on teardown.
@@ -503,18 +528,8 @@ export function mountOriginalDocumentViewer(
       return;
     }
 
-    if (ext === '.jpg' || ext === '.jpeg' || ext === '.png') {
-      const wrap = document.createElement('div');
-      wrap.className = 'image-preview-stage';
-      const url = URL.createObjectURL(file);
-      objectUrls.push(url);
-
-      const img = document.createElement('img');
-      img.src = url;
-      img.alt = file.name;
-      img.className = 'preview-image-el';
-      wrap.appendChild(img);
-      body.appendChild(wrap);
+    if (RASTER_IMAGE_EXTS.has(ext)) {
+      activeCleanup = mountImagePreview(body, file, file.name);
       return;
     }
 
@@ -778,7 +793,10 @@ export function createPreviewWorkspace(
     const hasComparableImgPdf =
       Boolean(chosenArtifact?.kind === 'pdf') &&
       currentFiles.some(f => ['.jpg', '.jpeg', '.png'].includes(extOf(f.name)));
-    const canCompare = hasOriginal && (hasComparablePdf || hasComparableImgPdf || hasComparableText);
+    const hasComparableImage =
+      Boolean(chosenArtifact?.kind === 'image') &&
+      currentFiles.some(f => RASTER_IMAGE_EXTS.has(extOf(f.name)));
+    const canCompare = hasOriginal && (hasComparablePdf || hasComparableImgPdf || hasComparableImage || hasComparableText);
 
     syncTabs(hasOriginal, canCompare);
 
@@ -832,6 +850,14 @@ export function createPreviewWorkspace(
       if (chosenBlob) {
         cleanups.push(mountPdfNavigator(visualMount, chosenBlob, chosenArtifact.label));
       }
+      return;
+    }
+
+    if (chosenArtifact && chosenArtifact.kind === 'image' && chosenBlob) {
+      visualMount.hidden = false;
+      legacyWrap.hidden = false;
+      legacyWrap.classList.add('is-secondary');
+      cleanups.push(mountImagePreview(visualMount, chosenBlob, chosenArtifact.label));
       return;
     }
 
@@ -948,6 +974,14 @@ export function createPreviewWorkspace(
       cleanups.push(mountOriginalDocumentViewer(leftBody, currentFiles, { compact: true }));
       if (chosenBlob) {
         cleanups.push(mountPdfNavigator(rightBody, chosenBlob, chosenArtifact.label, { compact: true }));
+      }
+      return;
+    }
+
+    if (chosenArtifact?.kind === 'image' && currentFiles.some(f => RASTER_IMAGE_EXTS.has(extOf(f.name)))) {
+      cleanups.push(mountOriginalDocumentViewer(leftBody, currentFiles, { compact: true }));
+      if (chosenBlob) {
+        cleanups.push(mountImagePreview(rightBody, chosenBlob, chosenArtifact.label));
       }
       return;
     }

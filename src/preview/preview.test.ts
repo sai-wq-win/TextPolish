@@ -77,4 +77,15 @@ describe('Universal Live Preview System', () => {
     const reloadedOut = await PDFDocument.load(await result.outputs[0].blob.arrayBuffer());
     expect(reloadedOut.getPage(0).getRotation().angle).toBe(90);
   });
+
+  it('classifies PNG, JPEG, WebP, and SVG outputs as image artifacts', async () => {
+    const outputs = [
+      { name: 'a.png', blob: new Blob([new Uint8Array([1])], { type: 'image/png' }) },
+      { name: 'b.jpg', blob: new Blob([new Uint8Array([1])], { type: 'image/jpeg' }) },
+      { name: 'c.webp', blob: new Blob([new Uint8Array([1])], { type: 'image/webp' }) },
+      { name: 'd.svg', blob: new Blob(['<svg></svg>'], { type: 'image/svg+xml' }) }
+    ];
+    const choices = await collectInspectableOutputs(outputs);
+    expect(choices.map(c => c.kind)).toEqual(['image', 'image', 'image', 'image']);
+  });
 });
