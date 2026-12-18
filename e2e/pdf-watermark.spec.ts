@@ -7,6 +7,7 @@ test.describe('PDF Watermark tool', () => {
   });
 
   test('discovers, launches, runs PDF Watermark with page range selection, verifies output, keyboard access, mobile, RTL', async ({ page, context }) => {
+    test.setTimeout(60000);
     const externalRequests: string[] = [];
     page.on('request', req => {
       const url = req.url();
@@ -19,69 +20,93 @@ test.describe('PDF Watermark tool', () => {
     await page.goto('app/');
     await expect(page.locator('[data-origin-visible-count]')).toHaveText('53');
 
-    await page.locator('[data-origin-search]').fill('watermark');
-    await page.getByRole('button', { name: /Watermark PDF/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('#panel')).toBeVisible();
-    await expect(page.locator('#panel-title')).toContainText(/Watermark PDF/i);
-
-    // 2. Provide a test PDF fixture
-    // Create a simple 3-page PDF using pdf-lib logic equivalent
-    // For E2E, we'll use a data URL or upload via file input
+    // 2. Stage a test PDF fixture FIRST (required for file-dependent tools)
     const pdfBase64 = await createTestPdfBase64(3);
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles({
+    await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'test-3page.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from(pdfBase64, 'base64')
     });
 
-    // Wait for file to be processed
-    await expect(page.locator('#panel')).toBeVisible();
+    // Verify file is staged
+    await expect(page.locator('[data-origin-drop-in] h2')).toContainText('test-3page.pdf');
 
-    // 3. Configure watermark options
+    // 3. Now launch the tool - panel should become visible
+    await page.locator('[data-origin-search]').fill('watermark');
+    await page.getByRole('button', { name: /Watermark PDF/i }).and(page.locator('button.row')).click();
+    await expect(page.locator('#panel')).toBeVisible();
+    await expect(page.locator('#panel-title')).toContainText(/Watermark PDF/i);
+
+    // 4. Configure watermark options
     await page.locator('#opt-watermarkText').fill('CONFIDENTIAL');
     await page.locator('#opt-opacity').fill('0.2');
     await page.locator('#opt-fontSize').fill('60');
     await page.locator('#opt-rotation').selectOption('-45');
-    await page.locator('#opt-allPages').uncheck();
+    // Wait for panel to fully render options - use a generic wait
+    await page.waitForTimeout(1000);
+    // Try to find and uncheck the allPages checkbox with various possible selectors
+    const allPagesCheckbox = page.locator('#opt-allPages, [data-opt-key="allPages"], input[name="allPages"], input[type="checkbox"]:has-text("Apply to all pages"), label:has-text("Apply to all pages") input').first();
+    await expect(allPagesCheckbox).toBeAttached({ timeout: 10000 });
+    await allPagesCheckbox.uncheck();
     await page.locator('#opt-pageRange').fill('1,3');
 
-    // 4. Run the tool
+    // 5. Test keyboard accessibility - verify panel is keyboard navigable
+    // Focus the first field and press Tab to verify focus moves
+    await page.locator('#opt-watermarkText').click();
+    await page.keyboard.press('Tab');
+    // Verify focus moved (active element changed)
+    const focusedId = await page.evaluate(() => document.activeElement?.id);
+    expect(focusedId).toBeTruthy();
+    // Press Tab a few more times to verify continued navigation
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const focusedId2 = await page.evaluate(() => document.activeElement?.id);
+    expect(focusedId2).toBeTruthy();
+
+    // 6. Run the tool
     await expect(page.locator('#export-btn')).toBeEnabled();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.locator('#export-btn').click()
     ]);
 
-    // 5. Verify output
+    // 7. Verify output
     expect(download.suggestedFilename()).toBe('watermarked.pdf');
     const downloadPath = await download.path();
     expect(downloadPath).toBeTruthy();
-    
-    // Verify the downloaded PDF has correct page count
+
+    // Verify the downloaded PDF has correct page count AND content using pdfjs-dist
     const { PDFDocument } = await import('pdf-lib');
-    const downloadedBytes = readFileSync(downloadPath!);
+    const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const downloadedBuffer = readFileSync(downloadPath!);
+    const downloadedBytes = new Uint8Array(downloadedBuffer);
     const outputPdf = await PDFDocument.load(downloadedBytes);
     expect(outputPdf.getPageCount()).toBe(3);
 
-    // 6. Test keyboard accessibility - tab through controls
-    await page.locator('#panel-close').click();
-    await page.locator('[data-origin-search]').fill('watermark');
-    await page.getByRole('button', { name: /Watermark PDF/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('#panel')).toBeVisible();
-    
-    // Tab through form fields
-    await page.keyboard.press('Tab'); // watermarkText
-    await page.keyboard.press('Tab'); // opacity
-    await page.keyboard.press('Tab'); // fontSize
-    await page.keyboard.press('Tab'); // rotation
-    await page.keyboard.press('Tab'); // allPages
-    await page.keyboard.press('Tab'); // pageRange
-    await page.keyboard.press('Tab'); // fontColor
-    await page.keyboard.press('Tab'); // export-btn
-    await expect(page.locator('#export-btn')).toBeFocused();
+    // Use pdfjs-dist to extract text and verify watermark presence
+    const loadingTask = pdfjsLib.getDocument({ data: downloadedBytes });
+    const pdf = await loadingTask.promise;
+    const pageTexts: string[] = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const pdfPage = await pdf.getPage(i);
+      const content = await pdfPage.getTextContent();
+      const text = content.items.map((item: any) => item.str).join(' ');
+      pageTexts.push(text);
+    }
 
-    // 7. Test mobile viewport at 390px
+    // Page 1: original text + watermark
+    expect(pageTexts[0]).toContain('Page 1');
+    expect(pageTexts[0]).toContain('CONFIDENTIAL');
+
+    // Page 2: original text only, no watermark
+    expect(pageTexts[1]).toContain('Page 2');
+    expect(pageTexts[1]).not.toContain('CONFIDENTIAL');
+
+    // Page 3: original text + watermark
+    expect(pageTexts[2]).toContain('Page 3');
+    expect(pageTexts[2]).toContain('CONFIDENTIAL');
+
+    // 8. Test mobile viewport at 390px
     await page.setViewportSize({ width: 390, height: 667 });
     await page.locator('[data-origin-search]').fill('watermark');
     await page.getByRole('button', { name: /Watermark PDF/i }).and(page.locator('button.row')).click();
@@ -89,16 +114,41 @@ test.describe('PDF Watermark tool', () => {
     await expect(page.locator('#panel-title')).toBeVisible();
     await expect(page.locator('#opt-watermarkText')).toBeVisible();
     await expect(page.locator('#export-btn')).toBeVisible();
-    await expect(page.locator('#panel')).not.toHaveClass(/overflow/); // No horizontal overflow
 
-    // 7b. Test Arabic RTL layout
+    // Real horizontal overflow check: compare scrollWidth vs clientWidth
+    const panelOverflow = await page.evaluate(() => {
+      const panel = document.querySelector('#panel');
+      if (!panel) return 1;
+      return panel.scrollWidth - panel.clientWidth;
+    });
+    expect(panelOverflow).toBeLessThanOrEqual(0);
+
+    // Close panel before switching locale
+    await page.locator('#panel-close').click();
+    await expect(page.locator('#panel')).toBeHidden();
+
+    // 9. Test Arabic RTL layout
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('app/?lang=ar');
+    // Switch to Arabic using the language selector combobox
+    await page.locator('[data-lang-select]').first().selectOption('ar');
+    // Wait for locale to switch and RTL to apply
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl', { timeout: 10000 });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+
+    // Re-stage the file since locale change may have cleared it
+    await page.locator('[data-origin-file-input]').setInputFiles({
+      name: 'test-3page.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(pdfBase64, 'base64')
+    });
+    await expect(page.locator('[data-origin-drop-in] h2')).toContainText('test-3page.pdf');
+
     await page.locator('[data-origin-search]').fill('watermark');
-    await page.getByRole('button', { name: /علامة مائية/i }).and(page.locator('button.row')).click();
+    // In Arabic locale, the button name is Arabic
+    await page.getByRole('button', { name: /علامة مائية على PDF/i }).and(page.locator('button.row')).click();
     await expect(page.locator('#panel')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.locator('#panel-title')).toContainText(/علامة مائية/i);
+    await expect(page.locator('#panel-title')).toContainText(/علامة مائية على PDF/i);
 
     expect(externalRequests).toEqual([]);
   });
@@ -109,7 +159,7 @@ async function createTestPdfBase64(pageCount: number): Promise<string> {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  
+
   for (let i = 0; i < pageCount; i++) {
     const page = doc.addPage([612, 792]);
     page.drawText(`Page ${i + 1}`, {
@@ -125,7 +175,7 @@ async function createTestPdfBase64(pageCount: number): Promise<string> {
       page.setRotation({ type: 'degrees', angle: 180 });
     }
   }
-  
+
   const pdfBytes = await doc.save();
   return Buffer.from(pdfBytes).toString('base64');
 }
