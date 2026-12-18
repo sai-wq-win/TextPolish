@@ -1333,6 +1333,21 @@ export const ko: TranslationDict = {
   'err.creditNotArray': '저자数据是 JSON 배열이어야 합니다.',
   'err.creditEmptyName': '저자 항목에는 빈 이름이 아닌 이름이 있어야 합니다.',
 
+  'tool.photo-studio.name': '사진 조정',
+  'tool.photo-studio.desc': '노출, 대비, 채도 및 방향을 조정합니다.',
+  'tool.img-resize.name': '이미지 크기 변경',
+  'tool.img-resize.desc': '비율 고정으로 정확한 픽셀 크기로 조정합니다.',
+  'tool.img-compress.name': '이미지 압축',
+  'tool.img-compress.desc': '이미지를 WebP로 줄이고 절약된 크기를 보여줍니다.',
+  'tool.img-convert.name': '이미지 변환',
+  'tool.img-convert.desc': 'PNG, JPEG, WebP 간에 깔끔하게 변환합니다.',
+  'tool.img-crop.name': '비율로 자르기',
+  'tool.img-crop.desc': '1:1, 16:9, 4:3 또는 9:16 비율로 가운데를 자릅니다.',
+  'tool.img-palette.name': '이미지 팔레트',
+  'tool.img-palette.desc': '사진에서 주요 색상 스와치를 추출합니다.',
+  'tool.svg-raster.name': 'SVG를 PNG로',
+  'tool.svg-raster.desc': '원본 SVG에서 선명한 1x–4x PNG를 내보냅니다.',
+
   // Generic cancellation error
   'err.cancelled': '작업이 취소되었습니다.'
 };

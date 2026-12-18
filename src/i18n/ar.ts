@@ -1328,6 +1328,21 @@ export const ar: TranslationDict = {
   'err.creditNotArray': 'يجب أن تكون بيانات المؤلف مصفوفة JSON.',
   'err.creditEmptyName': 'يجب أن يحتوي إدخال المؤلف على اسم غير فارغ.',
 
+  'tool.photo-studio.name': 'ضبط الصورة',
+  'tool.photo-studio.desc': 'اضبط التعريض والتباين والتشبع والاتجاه.',
+  'tool.img-resize.name': 'تغيير حجم الصورة',
+  'tool.img-resize.desc': 'غيّر الحجم إلى أبعاد بكسل دقيقة مع قفل النسبة.',
+  'tool.img-compress.name': 'ضغط الصورة',
+  'tool.img-compress.desc': 'قلّص الصور إلى WebP واعرض الحجم الموفر.',
+  'tool.img-convert.name': 'تحويل الصورة',
+  'tool.img-convert.desc': 'حوّل بسلاسة بين PNG وJPEG وWebP.',
+  'tool.img-crop.name': 'قصّ حسب النسبة',
+  'tool.img-crop.desc': 'اقصّ من المنتصف إلى 1:1 أو 16:9 أو 4:3 أو 9:16.',
+  'tool.img-palette.name': 'لوحة ألوان الصورة',
+  'tool.img-palette.desc': 'استخرج عينات الألوان السائدة من أي صورة.',
+  'tool.svg-raster.name': 'SVG إلى PNG',
+  'tool.svg-raster.desc': 'صدّر ملفات PNG حادة بمقاس 1x–4x من ترميز SVG الخام.',
+
   // خطأ إلغاء عام
   'err.cancelled': 'تم إلغاء العملية.'
 };

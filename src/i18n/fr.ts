@@ -1330,6 +1330,21 @@ export const fr: TranslationDict = {
   'err.creditNotArray': 'Les données d\'auteur doivent être un tableau JSON.',
   'err.creditEmptyName': 'L\'entrée d\'auteur doit avoir un nom non vide.',
 
+  'tool.photo-studio.name': 'Ajuster la photo',
+  'tool.photo-studio.desc': 'Réglez l’exposition, le contraste, la saturation et l’orientation.',
+  'tool.img-resize.name': 'Redimensionner l’image',
+  'tool.img-resize.desc': 'Mise à l’échelle aux dimensions exactes avec verrouillage du ratio.',
+  'tool.img-compress.name': 'Compresser l’image',
+  'tool.img-compress.desc': 'Réduisez l’image en WebP et voyez l’espace économisé.',
+  'tool.img-convert.name': 'Convertir l’image',
+  'tool.img-convert.desc': 'Convertissez proprement entre PNG, JPEG et WebP.',
+  'tool.img-crop.name': 'Recadrer au ratio',
+  'tool.img-crop.desc': 'Recadrez au centre en 1:1, 16:9, 4:3 ou 9:16.',
+  'tool.img-palette.name': 'Palette d’image',
+  'tool.img-palette.desc': 'Extrayez les nuances dominantes d’une photo.',
+  'tool.svg-raster.name': 'SVG en PNG',
+  'tool.svg-raster.desc': 'Exportez des PNG nets de 1x à 4x depuis du SVG brut.',
+
   // Generic cancellation error
   'err.cancelled': 'Opération annulée.'
 };

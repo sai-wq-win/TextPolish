@@ -21,6 +21,13 @@ import { duplicateCitationFinderTool } from './duplicate-citation-finder';
 import { extractPagesTool } from './extract-pages';
 import { hashGenTool } from './hash-gen';
 import { imagesToPdfTool } from './images-to-pdf';
+import { imgCompressTool } from './img-compress';
+import { imgConvertTool } from './img-convert';
+import { imgCropTool } from './img-crop';
+import { imgPaletteTool } from './img-palette';
+import { imgResizeTool } from './img-resize';
+import { photoStudioTool } from './photo-studio';
+import { svgRasterTool } from './svg-raster';
 import { jsonFormatTool } from './json-format';
 import { jwtDecodeTool } from './jwt-decode';
 import { latexEscaperTool } from './latex-escaper';
@@ -109,7 +116,14 @@ const toolDefinitions: Tool[] = [
   yamlJsonTool,
   urlParserTool,
   regexLabTool,
-  jwtDecodeTool
+  jwtDecodeTool,
+  photoStudioTool,
+  imgResizeTool,
+  imgCompressTool,
+  imgConvertTool,
+  imgCropTool,
+  imgPaletteTool,
+  svgRasterTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

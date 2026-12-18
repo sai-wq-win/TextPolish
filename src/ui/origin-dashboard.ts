@@ -61,14 +61,14 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   // Documents — WIP demo entries
   REAL('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
   REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
-  // Images — all demo entries are WIP (no real image tools in the existing catalogue)
-  WIP('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
-  WIP('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
-  WIP('img-compress', 'images', 'image>webp', ['image', 'optimize', 'webp']),
-  WIP('img-convert', 'images', 'image>png jpg webp', ['image', 'png', 'jpg', 'webp']),
-  WIP('img-crop', 'images', 'image>png', ['image', 'ratio', 'crop']),
-  WIP('img-palette', 'images', 'image>hex', ['image', 'colors', 'hex']),
-  WIP('svg-raster', 'images', 'svg>png', ['svg', 'png', 'vector']),
+  // Images — Batch 3 tools
+  REAL('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
+  REAL('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
+  REAL('img-compress', 'images', 'image>webp', ['image', 'optimize', 'webp']),
+  REAL('img-convert', 'images', 'image>png jpg webp', ['image', 'png', 'jpg', 'webp']),
+  REAL('img-crop', 'images', 'image>png', ['image', 'ratio', 'crop']),
+  REAL('img-palette', 'images', 'image>hex', ['image', 'colors', 'hex']),
+  REAL('svg-raster', 'images', 'svg>png', ['svg', 'png', 'vector']),
   // Writing — mapped demo tools
   REAL('count-words', 'writing', 'text>stats', ['text', 'words', 'reading']),
   REAL('text-diff', 'writing', 'text ×2>patch', ['diff', 'compare', 'changes']),

@@ -1395,6 +1395,158 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Does it process PDF files?', a: 'No. It processes plain text, Markdown, and LaTeX source files. For PDFs, extract text first using PDF to text tool.' }
     ],
     relatedIds: ['redact-helper', 'remove-pdf-metadata', 'academic-formatter']
+  },
+  {
+    id: 'photo-studio',
+    slug: 'photo-studio',
+    name: 'Adjust Photo',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Adjust exposure, contrast, saturation, and orientation locally in your browser',
+    metaDescription: 'Adjust photo brightness, contrast, saturation, rotation, and flip locally in your browser with zero uploads.',
+    explanation: [
+      'Adjust Photo lets you fine-tune brightness, contrast, and saturation, rotate in 90-degree increments, or flip horizontally/vertically.',
+      'All pixel processing runs locally using HTML5 Canvas—your photos never leave your device.'
+    ],
+    steps: [
+      'Select a PNG, JPEG, or WebP image.',
+      'Set brightness, contrast, saturation, rotation, flip, and target format.',
+      'Preview and download the adjusted image.'
+    ],
+    faqs: [
+      { q: 'Are my photos uploaded?', a: 'No. All image decoding, pixel adjustments, and encoding happen locally in your browser.' }
+    ],
+    relatedIds: ['img-resize', 'img-crop', 'img-convert']
+  },
+  {
+    id: 'img-resize',
+    slug: 'img-resize',
+    name: 'Resize Image',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Scale images to exact pixel dimensions with optional aspect-ratio lock',
+    metaDescription: 'Resize PNG, JPEG, and WebP images to exact pixel dimensions with aspect-ratio lock locally in your browser.',
+    explanation: [
+      'Resize Image scales PNG, JPEG, and WebP files to exact pixel dimensions with optional aspect-ratio preservation.',
+      'Header dimensions are checked before decoding to guard against oversized files.'
+    ],
+    steps: [
+      'Select a PNG, JPEG, or WebP image.',
+      'Enter target width and/or height and choose whether to lock the aspect ratio.',
+      'Download the resized image.'
+    ],
+    faqs: [
+      { q: 'How does aspect ratio lock work?', a: 'When enabled, specifying width automatically computes the proportional height (and vice versa).' }
+    ],
+    relatedIds: ['img-compress', 'img-crop', 'photo-studio']
+  },
+  {
+    id: 'img-compress',
+    slug: 'img-compress',
+    name: 'Compress Image',
+    audience: 'business',
+    audiences: ['business', 'professionals', 'writers'],
+    shortDesc: 'Shrink images to WebP or JPEG and see the exact bytes saved',
+    metaDescription: 'Compress PNG, JPEG, and WebP images to smaller WebP or JPEG files locally in your browser.',
+    explanation: [
+      'Compress Image re-encodes raster images into WebP or JPEG at your chosen quality level and optionally constrains maximum width.',
+      'Displays exact original size, compressed size, and percentage saved.'
+    ],
+    steps: [
+      'Select a PNG, JPEG, or WebP image.',
+      'Choose WebP or JPEG, quality (10–100), and optional max width.',
+      'Review size savings and download.'
+    ],
+    faqs: [
+      { q: 'Which format gives smaller files?', a: 'WebP typically produces smaller files than JPEG at equivalent visual quality.' }
+    ],
+    relatedIds: ['img-resize', 'img-convert', 'images-to-pdf']
+  },
+  {
+    id: 'img-convert',
+    slug: 'img-convert',
+    name: 'Convert Image',
+    audience: 'professionals',
+    audiences: ['professionals', 'writers', 'business'],
+    shortDesc: 'Convert cleanly between PNG, JPEG, and WebP formats',
+    metaDescription: 'Convert PNG, JPEG, WebP, GIF, and BMP images to PNG, JPEG, or WebP locally in your browser.',
+    explanation: [
+      'Convert Image decodes PNG, JPEG, WebP, GIF, or BMP files and exports them as PNG, JPEG, or WebP.',
+      'When converting transparent images to JPEG, a configurable background fill color is applied.'
+    ],
+    steps: [
+      'Select an image file.',
+      'Choose the target format (PNG, JPEG, or WebP) and quality.',
+      'Download the converted image.'
+    ],
+    faqs: [
+      { q: 'What happens to transparency when converting to JPEG?', a: 'JPEG does not support alpha transparency, so transparent pixels are composited onto the chosen background color.' }
+    ],
+    relatedIds: ['img-compress', 'svg-raster', 'images-to-pdf']
+  },
+  {
+    id: 'img-crop',
+    slug: 'img-crop',
+    name: 'Crop to Ratio',
+    audience: 'writers',
+    audiences: ['writers', 'professionals', 'business'],
+    shortDesc: 'Crop images cleanly to 1:1, 16:9, 4:3, 9:16, 3:2, or 4:5 aspect ratios',
+    metaDescription: 'Crop PNG, JPEG, and WebP images to exact aspect ratios (1:1, 16:9, 4:3, 9:16, 3:2, 4:5) locally in your browser.',
+    explanation: [
+      'Crop to Ratio trims images to standard aspect ratios with selectable anchor alignment (center, top, bottom, left, right).'
+    ],
+    steps: [
+      'Select an image file.',
+      'Pick an aspect ratio and crop anchor.',
+      'Preview and download the cropped image.'
+    ],
+    faqs: [
+      { q: 'Does cropping upscale the image?', a: 'No. It extracts the largest matching rectangle within the original pixel dimensions.' }
+    ],
+    relatedIds: ['img-resize', 'photo-studio', 'img-convert']
+  },
+  {
+    id: 'img-palette',
+    slug: 'img-palette',
+    name: 'Image Palette',
+    audience: 'analysts',
+    audiences: ['analysts', 'writers', 'business'],
+    shortDesc: 'Extract dominant color swatches (HEX, RGB, HSL) from any image',
+    metaDescription: 'Extract dominant color swatches from any PNG, JPEG, or WebP image as CSS variables, JSON, or plain text.',
+    explanation: [
+      'Image Palette samples pixels locally on a canvas, clusters dominant colors, and exports HEX, RGB, and HSL swatches.',
+      'Copy individual hex codes directly or export as CSS custom properties or JSON.'
+    ],
+    steps: [
+      'Select an image file.',
+      'Choose how many swatches (3–12) and export format (CSS, JSON, or text).',
+      'Copy individual hex values or download the palette.'
+    ],
+    faqs: [
+      { q: 'Are transparent pixels included?', a: 'Pixels with very low alpha are ignored so transparent backgrounds do not skew the palette.' }
+    ],
+    relatedIds: ['img-convert', 'photo-studio']
+  },
+  {
+    id: 'svg-raster',
+    slug: 'svg-raster',
+    name: 'SVG to PNG',
+    audience: 'professionals',
+    audiences: ['professionals', 'writers', 'business'],
+    shortDesc: 'Export crisp 1x–4x PNGs from sanitized SVG files',
+    metaDescription: 'Convert SVG vector graphics to crisp 1x–4x PNG images locally in your browser with script sanitization.',
+    explanation: [
+      'SVG to PNG sanitizes SVG markup (stripping scripts, event handlers, foreignObject, and external links) and renders it to a high-resolution PNG at 1×–4× scale.'
+    ],
+    steps: [
+      'Select an .svg file.',
+      'Choose scale factor (1×–4×) and background (transparent, white, or black).',
+      'Download the rendered PNG.'
+    ],
+    faqs: [
+      { q: 'Is SVG input sanitized?', a: 'Yes. Scripts, inline event handlers, foreignObject elements, and external URLs are stripped before rendering.' }
+    ],
+    relatedIds: ['img-convert', 'img-resize', 'images-to-pdf']
   }
 ];
 

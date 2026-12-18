@@ -73,7 +73,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Utilities',
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling, local pattern redaction, password generation, hashing, and UUID v4.',
-    toolIds: ['images-to-pdf', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
+    toolIds: ['images-to-pdf', 'photo-studio', 'img-resize', 'img-compress', 'img-convert', 'img-crop', 'img-palette', 'svg-raster', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
   },
   {
     id: 'career-applications',
@@ -166,7 +166,14 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'yaml-json': ['YAML', 'YML', 'JSON', 'TXT'],
   'url-parser': ['URL', 'TXT'],
   'regex-lab': ['TXT', 'MD'],
-  'jwt-decode': ['JWT', 'TXT']
+  'jwt-decode': ['JWT', 'TXT'],
+  'photo-studio': ['PNG', 'JPG', 'WEBP'],
+  'img-resize': ['PNG', 'JPG', 'WEBP'],
+  'img-compress': ['PNG', 'JPG', 'WEBP'],
+  'img-convert': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP'],
+  'img-crop': ['PNG', 'JPG', 'WEBP'],
+  'img-palette': ['PNG', 'JPG', 'WEBP'],
+  'svg-raster': ['SVG']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

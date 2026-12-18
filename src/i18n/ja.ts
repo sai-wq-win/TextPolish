@@ -1333,6 +1333,21 @@ export const ja: TranslationDict = {
   'err.creditNotArray': '著者データは JSON 配列でなければなりません。',
   'err.creditEmptyName': '著者エントリには空でない名前が必要です。',
 
+  'tool.photo-studio.name': '写真を調整',
+  'tool.photo-studio.desc': '露出、コントラスト、彩度、向きを調整します。',
+  'tool.img-resize.name': '画像をリサイズ',
+  'tool.img-resize.desc': '比率を固定して正確なピクセルサイズに拡大縮小します。',
+  'tool.img-compress.name': '画像を圧縮',
+  'tool.img-compress.desc': '画像をWebPに圧縮し、節約サイズを表示します。',
+  'tool.img-convert.name': '画像を変換',
+  'tool.img-convert.desc': 'PNG、JPEG、WebPの間で変換します。',
+  'tool.img-crop.name': '比率に切り抜き',
+  'tool.img-crop.desc': '1:1、16:9、4:3、9:16の比率で中央切り抜きします。',
+  'tool.img-palette.name': '画像パレット',
+  'tool.img-palette.desc': '写真から代表色のスウォッチを抽出します。',
+  'tool.svg-raster.name': 'SVGをPNGに',
+  'tool.svg-raster.desc': '生のSVGから1x〜4xの鮮明なPNGを書き出します。',
+
   // Generic cancellation error
   'err.cancelled': '操作がキャンセルされました。'
 };

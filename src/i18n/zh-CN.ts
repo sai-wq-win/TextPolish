@@ -1328,6 +1328,21 @@ export const zhCN: TranslationDict = {
   'err.creditNotArray': '作者数据必须为 JSON 数组。',
   'err.creditEmptyName': '作者条目必须包含非空名称。',
 
+  'tool.photo-studio.name': '调整照片',
+  'tool.photo-studio.desc': '调整曝光、对比度、饱和度和方向。',
+  'tool.img-resize.name': '调整图像尺寸',
+  'tool.img-resize.desc': '锁定比例，将图像缩放到精确像素尺寸。',
+  'tool.img-compress.name': '压缩图像',
+  'tool.img-compress.desc': '将图像压缩为 WebP 并查看节省的大小。',
+  'tool.img-convert.name': '转换图像',
+  'tool.img-convert.desc': '在 PNG、JPEG 和 WebP 之间转换。',
+  'tool.img-crop.name': '按比例裁剪',
+  'tool.img-crop.desc': '居中裁剪为 1:1、16:9、4:3 或 9:16。',
+  'tool.img-palette.name': '图像调色板',
+  'tool.img-palette.desc': '从任意照片中提取主色调。',
+  'tool.svg-raster.name': 'SVG 转 PNG',
+  'tool.svg-raster.desc': '从原始 SVG 导出清晰的 1x–4x PNG。',
+
   // 通用取消错误
   'err.cancelled': '操作已取消。'
 };

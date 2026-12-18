@@ -1357,6 +1357,21 @@ export const en = {
   'err.creditNotArray': 'Author data must be a JSON array.',
   'err.creditEmptyName': 'Author entry must have a non-empty name.',
 
+  'tool.photo-studio.name': 'Adjust Photo',
+  'tool.photo-studio.desc': 'Adjust exposure, contrast, saturation, and orientation.',
+  'tool.img-resize.name': 'Resize Image',
+  'tool.img-resize.desc': 'Scale images to exact pixel dimensions with ratio lock.',
+  'tool.img-compress.name': 'Compress Image',
+  'tool.img-compress.desc': 'Shrink images to WebP and see the size saved.',
+  'tool.img-convert.name': 'Convert Image',
+  'tool.img-convert.desc': 'Convert cleanly between PNG, JPEG, and WebP.',
+  'tool.img-crop.name': 'Crop to Ratio',
+  'tool.img-crop.desc': 'Center-crop frames to 1:1, 16:9, 4:3, or 9:16.',
+  'tool.img-palette.name': 'Image Palette',
+  'tool.img-palette.desc': 'Extract dominant color swatches from any photo.',
+  'tool.svg-raster.name': 'SVG to PNG',
+  'tool.svg-raster.desc': 'Export crisp 1x–4x PNGs from raw SVG markup.',
+
   // Generic cancellation error
   'err.cancelled': 'Operation cancelled.'
 } as const;
