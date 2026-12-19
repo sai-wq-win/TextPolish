@@ -47,9 +47,27 @@ test.describe('Workbench: PDF Page Organizer (E1)', () => {
       buffer: pdf3
     });
     await expect(wb.locator('[data-wb-status-pages]')).toContainText('3 pages');
+    await expect(wb.locator('[data-wb-fit-page]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(wb.locator('[data-wb-status-zoom]')).toContainText('Fit page');
+
+    // Menu Bar (File, Edit, View, Page, Help) & Properties Inspector
+    for (const menu of ['file', 'edit', 'view', 'page', 'help'] as const) {
+      await expect(wb.locator(`[data-wb-menu="${menu}"]`)).toBeVisible();
+    }
+    const inspector = wb.locator('[data-wb-inspector]');
+    await expect(inspector).toBeVisible();
+    await expect(inspector).toContainText('0°');
 
     // 2. Rotate right, insert blank, duplicate, reorder with keyboard (Alt+ArrowUp) and button, delete, undo/redo
     await wb.locator('[data-wb-rotate-right]').click();
+    await expect(wb.locator('[data-wb-status-changes]')).toContainText('1 changes');
+    await expect(inspector).toContainText('90°');
+
+    // Menu Bar action: Page -> Rotate left -> restores 0°
+    await wb.locator('[data-wb-menu="page"]').click();
+    await wb.getByRole('menuitem', { name: /Rotate left/i }).click();
+    await expect(inspector).toContainText('0°');
+    await wb.locator('[data-wb-undo]').click();
     await expect(wb.locator('[data-wb-status-changes]')).toContainText('1 changes');
 
     await wb.locator('[data-wb-insert-blank]').click();
