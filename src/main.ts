@@ -776,6 +776,43 @@ async function runToolById(toolId: string): Promise<void> {
   recordRecentToolId(toolId);
   renderTools();
 
+  if (tool.surface === 'workbench' && tool.mountWorkbench) {
+    try {
+      const { openWorkbenchHost } = await import('./workbench/host');
+      await new Promise<void>(resolve => {
+        void openWorkbenchHost({
+          tool,
+          files: selected.filter(f => extOf(f.name) === '.pdf'),
+          onExport: async output => {
+            const { downloadBlob } = await import('./utils/format');
+            downloadBlob(output.name, output.blob);
+            void addRecentItem(tool, selected);
+            renderTools();
+            showToast(t('panel.exported', { name: getToolName(tool.id, tool.name) }));
+          },
+          onStageOutput: file => {
+            const entry: FileEntry = { id: nextFileId++, file };
+            entries.push(entry);
+            selectedIds.clear();
+            selectedIds.add(entry.id);
+            renderAllFileState();
+            syncStagedFileToOrigin?.(file);
+            showToast(t('files.stagedFromExport', { name: file.name }));
+          },
+          onClose: resolve
+        }).catch(err => {
+          const msg = err instanceof Error ? err.message : t('panel.failed');
+          showToast(msg);
+          resolve();
+        });
+      });
+    } finally {
+      runningToolId = null;
+      renderTools();
+    }
+    return;
+  }
+
   try {
     await panel.openForTool(tool, selected);
   } catch (err) {

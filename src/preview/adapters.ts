@@ -818,6 +818,18 @@ export const PREVIEW_ADAPTERS: PreviewAdapterDescriptor[] = [
     fidelity: 'exact',
     execution: 'async',
     reversible: true
+  },
+  {
+    toolId: 'pdf-organizer',
+    supportedInputs: ['.pdf'],
+    mode: 'paginated-pdf',
+    originalMode: 'paginated-pdf',
+    hasOriginalPreview: true,
+    hasOutputPreview: true,
+    fidelity: 'exact',
+    execution: 'async',
+    reversible: true,
+    limitations: 'Document-level bookmarks, form fields, and structure tags are not carried over on export.'
   }
 ];
 

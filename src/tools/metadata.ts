@@ -1688,6 +1688,28 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Can I keep license comments?', a: 'Yes, enable Preserve license comments (/*! ... */).' }
     ],
     relatedIds: ['json-format', 'yaml-json']
+  },
+  {
+    id: 'pdf-organizer',
+    slug: 'pdf-organizer',
+    name: 'PDF Page Organizer',
+    audience: 'students',
+    audiences: ['students', 'researchers', 'professionals', 'business'],
+    shortDesc: 'Inspect, rotate, reorder, duplicate, delete, and insert blank or PDF pages interactively',
+    metaDescription: 'Organize PDF pages locally in your browser: view thumbnails, rotate, reorder, duplicate, delete, insert blank or PDF pages, undo/redo, and export.',
+    explanation: [
+      'PDF Page Organizer opens a full-viewport local workbench to visually inspect, rotate, reorder, duplicate, delete, and insert blank or PDF pages.',
+      'All rendering and PDF assembly run strictly in your browser with undo/redo and post-export PDF.js verification.'
+    ],
+    steps: [
+      'Open PDF Page Organizer with a staged PDF or choose a PDF inside the workbench.',
+      'Select pages to rotate, duplicate, delete, reorder, or insert blank/PDF pages.',
+      'Export organized.pdf after automatic PDF.js page-count verification.'
+    ],
+    faqs: [
+      { q: 'Are bookmarks or form fields preserved?', a: 'No. Like Merge PDFs and Extract pages, page-level content and rotations are preserved while document-level bookmarks, form fields, and tags are not carried over.' }
+    ],
+    relatedIds: ['merge-pdfs', 'rotate-and-delete-pdf-pages', 'reorder-pdf-pages']
   }
 ];
 

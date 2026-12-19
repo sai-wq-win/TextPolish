@@ -54,7 +54,8 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
       'rotate-delete-pages',
       'reorder-pages',
       'pdf-to-text',
-      'pdf-watermark'
+      'pdf-watermark',
+      'pdf-organizer'
     ]
   },
   {
@@ -159,6 +160,7 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'md-preview': ['MD', 'TXT'],
   'md-print': ['MD', 'TXT'],
   'pdf-watermark': ['PDF'],
+  'pdf-organizer': ['PDF'],
   'json-format': ['JSON', 'TXT'],
   'csv-json': ['CSV', 'TSV', 'JSON', 'TXT'],
   'base64-tool': ['TXT', 'B64', 'MD', 'JSON', 'CSV'],
