@@ -57,6 +57,22 @@ export interface ToolRunOptions {
   signal?: AbortSignal;
 }
 
+export interface WorkbenchHostContext {
+  tool: Tool;
+  initialFiles: File[];
+  container: HTMLElement;
+  setDirty(dirty: boolean): void;
+  setDialogBusy(busy: boolean): void;
+  announce(message: string): void;
+  onExport(output: ToolOutput): void;
+  onStageOutput?(file: File): void;
+  requestClose(): void;
+}
+
+export interface WorkbenchSession {
+  destroy(): void;
+}
+
 export interface Tool {
   id: string;
   name: string;
@@ -67,9 +83,11 @@ export interface Tool {
   allowRegenerate?: boolean;
   allowClear?: boolean;
   sensitiveOutput?: boolean;
+  surface?: 'panel' | 'workbench';
   desc: string;
   icon: string;
   allowReorder?: boolean;
   optionFields?: ToolOptionField[];
   run(files: File[], options: ToolRunOptions): Promise<ToolResult>;
+  mountWorkbench?(host: WorkbenchHostContext): Promise<WorkbenchSession>;
 }

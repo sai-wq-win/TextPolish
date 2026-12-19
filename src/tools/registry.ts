@@ -47,6 +47,7 @@ import { mdPrintTool } from './md-print';
 import { mergePdfsTool } from './merge-pdfs';
 import { pageRangeFixerTool } from './page-range-fixer';
 import { passForgeTool } from './pass-forge';
+import { pdfOrganizerTool } from './pdf-organizer';
 import { pdfToTextTool } from './pdf-to-text';
 import { readabilityTool } from './readability';
 import { redactHelperTool } from './redact-helper';
@@ -137,7 +138,8 @@ const toolDefinitions: Tool[] = [
   shadowLabTool,
   typeScaleTool,
   unitCalcTool,
-  codeMinifyTool
+  codeMinifyTool,
+  pdfOrganizerTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({
