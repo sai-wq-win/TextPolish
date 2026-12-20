@@ -57,6 +57,7 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('submission-pack', 'documents', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
   // Documents — WIP demo entries
   REAL('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
+  REAL('pdf-organizer', 'documents', 'pdf>pdf', ['pdf', 'pages', 'organize', 'rotate', 'reorder']),
   REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
   // Images — Batch 3 tools
   REAL('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),

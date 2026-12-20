@@ -12,7 +12,7 @@ test.describe('Batch 1: Remaining tools (credit-author-generator, page-range-fix
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('67');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
 
     // 1. CRediT Author Contribution Generator
     await page.locator('[data-origin-search]').fill('credit');
