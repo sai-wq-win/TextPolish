@@ -5,16 +5,24 @@
   --paper: #0b1c34;
   --sheet: #102743;
   --ink: #ecf6ff;
-  --ink-2: #c5dcf5;
-  --muted: #93b6dc;
-  --line: #23466f;
-  --blue: #67c7ff;
-  --pink: #a9a1ff;
+  --ink-2: #cfe3f8;
+  --muted: #a9c8ea;
+  --line: #2c5684;
+  --blue: #74d0ff;
+  --pink: #b5adff;
   --glass-hover: #173453;
-  --border-strong: #3b628e;
-  --faint: #89add4;
-  --accent-glow: rgba(103, 199, 255, 0.13);
+  --border-strong: #4b78a8;
+  --faint: #9abce2;
+  --accent-glow: rgba(116, 208, 255, 0.16);
   --shadow-lg: 0 18px 44px -18px #00101f;
+
+  /* Footer semantic tokens (WCAG >= 4.5:1 on #081629) */
+  --footer-bg: #081629;
+  --footer-border: #2c5684;
+  --footer-ink: #f0f7ff;
+  --footer-ink-2: #c9e0f7;
+  --footer-muted: #9ec0e6;
+  --footer-accent: #7fd4ff;
 
   /* Shared workspace & panel tokens */
   --bg: var(--paper);

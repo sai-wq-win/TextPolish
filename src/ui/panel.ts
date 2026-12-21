@@ -5,6 +5,7 @@ import { createPreviewWorkspace } from '../preview/viewers';
 import type { Tool, ToolResult } from '../tools/types';
 import { downloadBlob, escapeHtml, extOf } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
+import { createWorkspaceOnboarding } from '../workbench/onboarding';
 import { trapModalFocus } from './focus-trap';
 
 export interface PanelController {
@@ -517,6 +518,52 @@ export function initResultPanel(
     if (!panel.hidden) trapModalFocus(panel, e);
   });
 
+  function renderPanelOnboarding(tool: Tool): void {
+    activeResult = null;
+    exportBtn.disabled = true;
+    if (copyBtn) copyBtn.disabled = true;
+    if (stageBtn) stageBtn.hidden = true;
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+    summaryEl.textContent =
+      tool.needs > 1
+        ? `Select at least ${tool.needs} files to begin.`
+        : 'Choose or drop a file to start editing.';
+    previewWorkspace.reset();
+    previewEl.innerHTML = '';
+
+    const onboarding = createWorkspaceOnboarding({
+      tool,
+      multiple: tool.needs !== 1,
+      rootDataAttr: 'data-panel-onboarding',
+      chooseBtnDataAttr: 'data-panel-choose-files',
+      fileInputDataAttr: 'data-panel-file-input',
+      onFilesSelected: picked => {
+        if (!activeTool || activeTool.id !== tool.id) return;
+        if (tool.needs === 1) {
+          activeFiles = [picked[0]];
+        } else {
+          const merged = [...activeFiles, ...picked];
+          const seen = new Set<string>();
+          activeFiles = merged.filter(f => {
+            const key = `${f.name}:${f.size}:${f.lastModified}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        }
+        if (activeFiles.length < tool.needs) {
+          summaryEl.textContent = `${activeFiles.length} of ${tool.needs} files added. Add ${tool.needs - activeFiles.length} more to start.`;
+          onboarding.showError(`Added ${picked.map(f => f.name).join(', ')}. Select at least ${tool.needs} files to continue.`);
+          return;
+        }
+        void executeTool();
+      }
+    });
+    previewEl.appendChild(onboarding.root);
+    window.requestAnimationFrame(() => onboarding.focusPrimary());
+  }
+
   return {
     async openForTool(tool: Tool, files: File[]): Promise<void> {
       window.cancelAnimationFrame(openRaf);
@@ -533,6 +580,7 @@ export function initResultPanel(
       }
 
       const firstInput = buildOptionsUI(tool);
+      const needsFilesFirst = tool.needs > 0 && !tool.allowEmptyFiles && activeFiles.length < tool.needs;
 
       backdrop.hidden = false;
       panel.hidden = false;
@@ -540,9 +588,16 @@ export function initResultPanel(
         openRaf = 0;
         backdrop.classList.add('open');
         panel.classList.add('open');
-        if (firstInput) firstInput.focus();
-        else closeBtn.focus();
+        if (!needsFilesFirst) {
+          if (firstInput) firstInput.focus();
+          else closeBtn.focus();
+        }
       });
+
+      if (needsFilesFirst) {
+        renderPanelOnboarding(tool);
+        return;
+      }
 
       await new Promise<void>(resolve => {
         let settled = false;

@@ -16,6 +16,14 @@
   --accent-glow: rgba(35, 68, 204, 0.1);
   --shadow-lg: 0 12px 32px -16px rgba(26, 29, 43, 0.25);
 
+  /* Footer semantic tokens */
+  --footer-bg: #e5e4dd;
+  --footer-border: #c5c3ba;
+  --footer-ink: #1a1d2b;
+  --footer-ink-2: #34394a;
+  --footer-muted: #4f5468;
+  --footer-accent: #1d3bb8;
+
   /* Shared workspace & panel tokens */
   --bg: var(--paper);
   --surface: var(--sheet);

@@ -62,8 +62,9 @@ test.describe('Batch 3: Image tools', () => {
       await page.locator('[data-origin-file-input]').setInputFiles([]);
       await page.locator('[data-origin-search]').fill(search);
       await page.getByRole('button', { name: nameRegex }).and(page.locator('button.row')).click();
-      await page.locator('[data-origin-file-input]').setInputFiles({ name: fileName, mimeType, buffer });
       await expect(page.locator('#panel')).toBeVisible();
+      await page.locator('[data-panel-file-input]').setInputFiles({ name: fileName, mimeType, buffer });
+      await expect(page.locator('[data-panel-onboarding]')).toHaveCount(0);
     }
 
     // Helper to assert output image preview renders, decodes, and has nonzero dimensions

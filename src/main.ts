@@ -766,11 +766,12 @@ const panel = initResultPanel(
   }
 );
 
-async function runToolById(toolId: string): Promise<void> {
+async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: boolean }): Promise<void> {
   if (runningToolId) return;
   const tool = getToolById(toolId);
   const selected = getSelectedFiles();
-  if (!tool || !toolEnabled(tool, selected)) return;
+  if (!tool) return;
+  if (!opts?.allowWorkspaceOnboarding && !toolEnabled(tool, selected)) return;
 
   runningToolId = toolId;
   recordRecentToolId(toolId);
@@ -814,7 +815,9 @@ async function runToolById(toolId: string): Promise<void> {
   }
 
   try {
-    await panel.openForTool(tool, selected);
+    const compatibleFiles =
+      tool.accepts.length === 0 ? selected : selected.filter(f => tool.accepts.includes(extOf(f.name)));
+    await panel.openForTool(tool, compatibleFiles);
   } catch (err) {
     const msg = err instanceof Error ? err.message : t('panel.failed');
     showToast(msg);
@@ -1741,14 +1744,7 @@ if (originRootEl) {
       seedOriginFiles(files);
       const tool = getToolById(toolId);
       if (!tool) return;
-      const selected = getSelectedFiles();
-      if (toolEnabled(tool, selected)) {
-        void runToolById(toolId);
-      } else {
-        // Keep the user in Origin and display a clear empty/incompatible-file prompt.
-        originController.showToolPrompt(tool, selected);
-        showToast(t('tools.addFileToStart'));
-      }
+      void runToolById(toolId, { allowWorkspaceOnboarding: true });
     }
   });
   syncStagedFileToOrigin = file => originController.showStagedFile(file);

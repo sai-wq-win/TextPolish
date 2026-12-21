@@ -283,7 +283,21 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
           <div class="recent" data-origin-recent hidden>
             <span data-i18n="nav.recent"></span>
             <span data-origin-recent-chips style="display:contents"></span>
-            <button type="button" class="linkish" data-origin-clear-recent style="margin-inline-start:auto;color:var(--muted)" data-i18n="origin.recent.clear"></button>
+            <div class="recent-clear-anchor">
+              <button type="button" class="linkish recent-clear-trigger" data-origin-clear-recent aria-haspopup="dialog" aria-expanded="false" data-i18n="origin.recent.clear"></button>
+              <div class="recent-confirm-popover" data-origin-clear-popover role="alertdialog" aria-modal="false" aria-labelledby="recent-confirm-title" hidden>
+                <div class="recent-confirm-head">
+                  <span class="recent-confirm-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </span>
+                  <p id="recent-confirm-title" class="recent-confirm-text">Clear recent tools history on this device?</p>
+                </div>
+                <div class="recent-confirm-actions">
+                  <button type="button" class="btn-spatial recent-confirm-cancel" data-origin-clear-cancel>Cancel</button>
+                  <button type="button" class="btn-spatial recent-confirm-danger" data-origin-clear-confirm>Clear history</button>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="index-toolbar">
             <span class="index-count"><strong data-origin-visible-count>0</strong> <span data-i18n="origin.index.instruments"></span></span>
@@ -296,42 +310,47 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         </section>
       </main>
 
-      <footer class="site-footer">
-        <div class="footer-main">
-          <div class="footer-brand">
-            <a href="#" class="brand" data-origin-brand><i class="mark" aria-hidden="true"></i><span>Origin</span></a>
-            <p data-i18n="origin.footer.tagline"></p>
-            <span class="footer-note" data-i18n="origin.footer.note"></span>
+      <footer class="site-footer" role="contentinfo">
+        <div class="footer-inner">
+          <div class="footer-main">
+            <div class="footer-brand">
+              <a href="#" class="brand" data-origin-brand><i class="mark" aria-hidden="true"></i><span>Origin</span><span class="footer-brand-sub">by TextPolish</span></a>
+              <p data-i18n="origin.footer.tagline"></p>
+              <div class="footer-privacy-pill">
+                <span class="footer-status-dot" aria-hidden="true"></span>
+                <span data-i18n="origin.footer.note"></span>
+              </div>
+            </div>
+            <div class="footer-col">
+              <h3 data-i18n="origin.footer.explore"></h3>
+              <a href="#origin-index" data-i18n="origin.footer.allInstruments"></a>
+              <a href="#origin-index" data-origin-footer-tag="pdf" data-i18n="origin.footer.pdfTools"></a>
+              <a href="#origin-index" data-origin-footer-tag="image" data-i18n="origin.footer.imageTools"></a>
+              <a href="#origin-index" data-origin-footer-tag="text" data-i18n="origin.footer.writingTools"></a>
+            </div>
+            <div class="footer-col">
+              <h3 data-i18n="origin.footer.resources"></h3>
+              <button type="button" data-origin-soon="origin.footer.shortcuts" data-i18n="origin.footer.shortcuts"></button>
+              <button type="button" data-origin-soon="origin.footer.offlineGuide" data-i18n="origin.footer.offlineGuide"></button>
+              <button type="button" data-origin-soon="origin.footer.privacyNotes" data-i18n="origin.footer.privacyNotes"></button>
+              <button type="button" data-origin-soon="origin.footer.releaseNotes" data-i18n="origin.footer.releaseNotes"></button>
+            </div>
+            <div class="footer-col">
+              <h3 data-i18n="origin.footer.contribute"></h3>
+              <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.source"></a>
+              <a href="https://github.com/sai-wq-win/TextPolish/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.reportBug"></a>
+              <button type="button" data-origin-soon="origin.footer.suggest" data-i18n="origin.footer.suggest"></button>
+              <span class="footer-version" aria-label="Application version">v2.0.0 · MIT License</span>
+            </div>
           </div>
-          <div class="footer-col">
-            <h3 data-i18n="origin.footer.explore"></h3>
-            <a href="#origin-index" data-i18n="origin.footer.allInstruments"></a>
-            <a href="#origin-index" data-origin-footer-tag="pdf" data-i18n="origin.footer.pdfTools"></a>
-            <a href="#origin-index" data-origin-footer-tag="image" data-i18n="origin.footer.imageTools"></a>
-            <a href="#origin-index" data-origin-footer-tag="text" data-i18n="origin.footer.writingTools"></a>
+          <div class="footer-tags">
+            <span class="footer-tags-label" data-i18n="origin.footer.browseByTag"></span>
+            <div data-origin-footer-tags></div>
           </div>
-          <div class="footer-col">
-            <h3 data-i18n="origin.footer.resources"></h3>
-            <button type="button" data-origin-soon="origin.footer.shortcuts" data-i18n="origin.footer.shortcuts"></button>
-            <button type="button" data-origin-soon="origin.footer.offlineGuide" data-i18n="origin.footer.offlineGuide"></button>
-            <button type="button" data-origin-soon="origin.footer.privacyNotes" data-i18n="origin.footer.privacyNotes"></button>
-            <button type="button" data-origin-soon="origin.footer.releaseNotes" data-i18n="origin.footer.releaseNotes"></button>
+          <div class="footer-bottom">
+            <span data-i18n="origin.footer.bottom"></span>
+            <span class="footer-shortcuts"><kbd>/</kbd> <span data-i18n="origin.footer.shortcutSearch"></span> <kbd>Ctrl/⌘ K</kbd> <span data-i18n="origin.footer.shortcutJump"></span> <kbd>Esc</kbd> <span data-i18n="origin.footer.shortcutBack"></span></span>
           </div>
-          <div class="footer-col">
-            <h3 data-i18n="origin.footer.contribute"></h3>
-            <button type="button" data-origin-soon="origin.footer.support" data-i18n="origin.footer.support"></button>
-            <button type="button" data-origin-soon="origin.footer.suggest" data-i18n="origin.footer.suggest"></button>
-            <button type="button" data-origin-soon="origin.footer.reportBug" data-i18n="origin.footer.reportBug"></button>
-            <button type="button" data-origin-soon="origin.footer.source" data-i18n="origin.footer.source"></button>
-          </div>
-        </div>
-        <div class="footer-tags">
-          <span class="footer-tags-label" data-i18n="origin.footer.browseByTag"></span>
-          <div data-origin-footer-tags></div>
-        </div>
-        <div class="footer-bottom">
-          <span data-i18n="origin.footer.bottom"></span>
-          <span><kbd>/</kbd> <span data-i18n="origin.footer.shortcutSearch"></span> <kbd>Ctrl/⌘ K</kbd> <span data-i18n="origin.footer.shortcutJump"></span> <kbd>Esc</kbd> <span data-i18n="origin.footer.shortcutBack"></span></span>
         </div>
       </footer>
 
@@ -1075,11 +1094,70 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     });
   });
 
-  el<HTMLButtonElement>(root, '[data-origin-clear-recent]')?.addEventListener('click', () => {
+  const clearRecentBtn = el<HTMLButtonElement>(root, '[data-origin-clear-recent]');
+  const clearPopover = el<HTMLElement>(root, '[data-origin-clear-popover]');
+  const clearCancelBtn = el<HTMLButtonElement>(root, '[data-origin-clear-cancel]');
+  const clearConfirmBtn = el<HTMLButtonElement>(root, '[data-origin-clear-confirm]');
+  let clearPopoverTimer: number | undefined;
+
+  function closeClearPopover(restoreFocus = false): void {
+    if (!clearPopover || clearPopover.hidden) return;
+    clearPopover.classList.remove('is-open');
+    clearRecentBtn?.setAttribute('aria-expanded', 'false');
+    window.clearTimeout(clearPopoverTimer);
+    clearPopoverTimer = window.setTimeout(() => {
+      if (clearPopover && !clearPopover.classList.contains('is-open')) {
+        clearPopover.hidden = true;
+      }
+    }, 170);
+    if (restoreFocus) clearRecentBtn?.focus();
+  }
+
+  function openClearPopover(): void {
+    if (!clearPopover) return;
+    window.clearTimeout(clearPopoverTimer);
+    clearPopover.hidden = false;
+    clearRecentBtn?.setAttribute('aria-expanded', 'true');
+    window.requestAnimationFrame(() => {
+      clearPopover.classList.add('is-open');
+      clearCancelBtn?.focus();
+    });
+  }
+
+  clearRecentBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (clearPopover?.hidden) openClearPopover();
+    else closeClearPopover(false);
+  });
+
+  clearCancelBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeClearPopover(true);
+  });
+
+  clearConfirmBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
     state.recentCleared = true;
     try { localStorage.removeItem(RECENT_TOOLS_KEY); } catch { /* ignore */ }
+    closeClearPopover(false);
     renderRecent();
     showToast(tr('origin.recent.cleared'));
+  });
+
+  clearPopover?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeClearPopover(true);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!clearPopover || clearPopover.hidden) return;
+    const target = e.target as Node;
+    if (!clearPopover.contains(target) && target !== clearRecentBtn) {
+      closeClearPopover(false);
+    }
   });
 
   el<HTMLButtonElement>(root, '[data-origin-back]')?.addEventListener('click', closeTool);

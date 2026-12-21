@@ -9,6 +9,7 @@ import {
   createStatusBar,
   createWorkbenchHeader
 } from './shell';
+import { createWorkspaceOnboarding } from './onboarding';
 import {
   OrganizerHistory,
   createInitialOrganizerState,
@@ -871,32 +872,30 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     }
 
     if (pages.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'wb-empty-state';
-      empty.dataset.wbEmpty = '';
-      const msg = document.createElement('p');
-      msg.style.margin = '0';
-      msg.textContent = t('wb.emptyPrompt');
-      const chooseBtn = document.createElement('button');
-      chooseBtn.type = 'button';
-      chooseBtn.className = 'wb-btn wb-btn-primary';
-      chooseBtn.textContent = t('wb.choosePdf');
-      chooseBtn.dataset.wbChoosePdf = '';
-      chooseBtn.addEventListener('click', () => openFilePicker('open'));
-      const blankStartBtn = document.createElement('button');
-      blankStartBtn.type = 'button';
-      blankStartBtn.className = 'wb-btn';
-      blankStartBtn.textContent = t('wb.insertBlank');
-      blankStartBtn.addEventListener('click', () => {
-        const res = insertBlankPageAfter(history.current, -1);
-        if (res.next && res.newPage) {
-          selectedIds = new Set([res.newPage.id]);
-          currentId = res.newPage.id;
-          applyState(res.next, t('wb.insertedBlank'));
+      const onboarding = createWorkspaceOnboarding({
+        tool: host.tool,
+        accepts: ['.pdf'],
+        multiple: true,
+        rootDataAttr: 'data-wb-empty',
+        chooseBtnDataAttr: 'data-wb-choose-pdf',
+        chooseLabel: t('wb.choosePdf'),
+        externalFileInput: fileInput,
+        secondaryAction: {
+          label: t('wb.insertBlank'),
+          onClick: () => {
+            const res = insertBlankPageAfter(history.current, -1);
+            if (res.next && res.newPage) {
+              selectedIds = new Set([res.newPage.id]);
+              currentId = res.newPage.id;
+              applyState(res.next, t('wb.insertedBlank'));
+            }
+          }
+        },
+        onFilesSelected: picked => {
+          void ingestPdfFiles(picked, 'open');
         }
       });
-      empty.append(msg, chooseBtn, blankStartBtn);
-      canvasArea.appendChild(empty);
+      canvasArea.appendChild(onboarding.root);
       updateToolbarAndStatus();
       return;
     }

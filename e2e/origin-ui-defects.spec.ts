@@ -74,65 +74,55 @@ async function measureContrast(page: Page, selector: string): Promise<{ ratio: n
 }
 
 test.describe('Defect A: Tool selection and empty-file states', () => {
-  test('shows accepted formats, explains incompatible files, prevents duplicate staging, and runs BibTeX cleaner on drop or select', async ({ page }) => {
+  test('opens tool workspace immediately with accepted formats, explains incompatible files, prevents duplicate staging, and runs BibTeX cleaner on file select', async ({ page }) => {
     await page.goto('app/');
     await expect(page.locator('[data-origin-search]')).toBeVisible();
 
-    // 1. Open a file-dependent tool without a file
+    // 1. Open a file-dependent tool without a file -> opens workspace onboarding immediately
     await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('[data-origin-drop-in] h2')).toContainText(/BibTeX cleaner/i);
-    await expect(page.locator('.origin-empty-formats')).toContainText(/bib/i);
-    await expect(page.locator('[data-origin-choose]')).toBeVisible();
-    await expect(page.locator('[data-origin-choose]')).toBeFocused();
-    await expect(page.locator('#panel')).toBeHidden();
+    await expect(page.locator('#panel')).toBeVisible();
+    await expect(page.locator('#panel-title')).toContainText(/BibTeX cleaner/i);
+    await expect(page.locator('[data-panel-onboarding]')).toBeVisible();
+    await expect(page.locator('.wb-onboarding-formats')).toContainText(/bib/i);
+    await expect(page.locator('[data-panel-choose-files]')).toBeVisible();
+    await expect(page.locator('[data-panel-choose-files]')).toBeFocused();
 
-    // 2. Select an incompatible PDF file -> explains why & does not enter broken ready state
+    // 2. Select an incompatible PDF file inside onboarding -> explains why & stays on onboarding
     const pdfBuf = await buildSamplePdfBuffer();
-    await page.locator('[data-origin-file-input]').setInputFiles({
+    await page.locator('[data-panel-file-input]').setInputFiles({
       name: 'wrong-type.pdf',
       mimeType: 'application/pdf',
       buffer: pdfBuf
     });
-    await expect(page.locator('#panel')).toBeHidden();
-    await expect(page.locator('.origin-empty-incompatible')).toBeVisible();
-    await expect(page.locator('.origin-empty-incompatible')).toContainText('wrong-type.pdf');
-    await expect(page.locator('.origin-empty-incompatible')).toContainText(/bib/i);
+    await expect(page.locator('.wb-onboarding-error')).toBeVisible();
+    await expect(page.locator('.wb-onboarding-error')).toContainText('wrong-type.pdf');
+    await expect(page.locator('.wb-onboarding-error')).toContainText(/bib/i);
 
-    // 3. Drop a compatible .bib file -> immediately launches BibTeX cleaner once
+    // 3. Select a compatible .bib file -> immediately runs BibTeX cleaner in the same workspace
     const bibContent = '@article{smith2024, author={Smith, A.}, title={Local Tools}, year={2024}}';
-    await page.evaluate((text) => {
-      const dt = new DataTransfer();
-      dt.items.add(new File([text], 'library.bib', { type: 'text/plain' }));
-      window.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-    }, bibContent);
+    await page.locator('[data-panel-file-input]').setInputFiles({
+      name: 'library.bib',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(bibContent)
+    });
+    await expect(page.locator('[data-panel-onboarding]')).toHaveCount(0);
+    await expect(page.locator('#panel-preview')).toContainText('smith2024');
 
-    await expect(page.locator('#panel')).toBeVisible();
-    await expect(page.locator('#panel-title')).toContainText(/BibTeX cleaner/i);
-
-    // Close panel and verify Escape/cancel resets empty prompt cleanly
+    // Close panel and verify Escape closes onboarding cleanly
     await page.locator('#panel-close').click();
     await expect(page.locator('#panel')).toBeHidden();
 
-    // Re-open BibTeX cleaner via search + Enter and select compatible file via file input
-    await page.locator('[data-origin-file-input]').setInputFiles([]);
-    await page.locator('[data-origin-brand]').first().click();
     await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('[data-origin-choose]')).toBeFocused();
+    await expect(page.locator('[data-panel-onboarding]')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('[data-origin-specimen-title]')).toBeVisible();
+    await expect(page.locator('#panel')).toBeHidden();
 
-    await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
+    // 4. Duplicate file drop/selection: staging the same file twice keeps 1 staged file and 1 tool launch
     await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'refs.bib',
       mimeType: 'text/plain',
       buffer: Buffer.from(bibContent)
     });
-    await expect(page.locator('#panel')).toBeVisible();
-    await expect(page.locator('#panel-title')).toContainText(/BibTeX cleaner/i);
-
-    // 4. Duplicate file drop/selection: dropping the same file twice keeps 1 staged file and 1 tool launch
-    await page.locator('#panel-close').click();
-    await expect(page.locator('#panel')).toBeHidden();
     await page.locator('[data-origin-file-input]').setInputFiles({
       name: 'refs.bib',
       mimeType: 'text/plain',
@@ -159,18 +149,18 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
         await expect(page.locator('[data-origin-wip-list]')).toBeVisible();
       }
       await page.getByRole('button', { name: /BibTeX cleaner/i }).and(page.locator('button.row')).click();
-      await page.locator('[data-origin-file-input]').setInputFiles({
+      await expect(page.locator('[data-panel-onboarding]')).toBeVisible();
+      await page.locator('[data-panel-file-input]').setInputFiles({
         name: 'bad.pdf',
         mimeType: 'application/pdf',
         buffer: await buildSamplePdfBuffer()
       });
-      await expect(page.locator('.origin-empty-incompatible')).toBeVisible();
+      await expect(page.locator('.wb-onboarding-error')).toBeVisible();
 
       const checks: Array<{ selector: string; minRatio: number; optional?: boolean }> = [
         { selector: '.hero h1', minRatio: 3.0 },
         { selector: '.grp-h h2', minRatio: 3.0 },
         { selector: '.grp-h p', minRatio: 4.5 },
-        { selector: '[data-origin-drop-in] > p', minRatio: 4.5 },
         { selector: '.rt b', minRatio: 4.5 },
         { selector: '.rt small', minRatio: 4.5 },
         { selector: '.btn-spatial-primary', minRatio: 4.5 },
@@ -179,8 +169,8 @@ test.describe('Defect B: Origin theme consistency and WCAG AA contrast', () => {
         { selector: '.wip-badge', minRatio: 4.5, optional: true },
         { selector: '[data-origin-wip-list] .row:disabled .rt b', minRatio: 4.5, optional: true },
         { selector: '[data-origin-wip-list] .row:disabled .rt small', minRatio: 4.5, optional: true },
-        { selector: '.origin-empty-formats', minRatio: 4.5 },
-        { selector: '.origin-empty-incompatible', minRatio: 4.5 }
+        { selector: '.wb-onboarding-formats', minRatio: 4.5 },
+        { selector: '.wb-onboarding-error', minRatio: 4.5 }
       ];
 
       for (const { selector, minRatio, optional } of checks) {
