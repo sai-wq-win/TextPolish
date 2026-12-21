@@ -148,11 +148,10 @@ test.describe('Universal Live Document Preview System', () => {
     });
 
     await launchOriginTool(page, /^Clean text/);
-    await expect(page.locator('#panel')).toBeVisible();
-    await page.locator('#panel-preview-stage button[data-preview-tab="compare"]').click();
-    await expect(page.locator('.compare-split-grid')).toBeVisible();
-    await expect(page.locator('.compare-text-box').first()).toContainText('“Smart quotes”');
-    await expect(page.locator('.compare-text-box').nth(1)).toContainText('"Smart quotes"');
+    const cleanWb = page.locator('[data-workbench-tool="clean-text"]');
+    await expect(cleanWb).toBeVisible();
+    await expect(cleanWb.locator('[data-wb-text-input]')).toHaveValue(/“Smart quotes”/);
+    await expect(cleanWb.locator('[data-wb-text-output]')).toContainText('"Smart quotes"');
   });
 
   test('keeps the original-file tab content when a slower earlier render resolves late', async ({ page }) => {

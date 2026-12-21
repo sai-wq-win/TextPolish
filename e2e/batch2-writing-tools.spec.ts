@@ -27,17 +27,18 @@ test.describe('Batch 2: Writing tools (case-convert, line-tools, md-preview, md-
     await page.locator('#panel-close').click();
     await expect(page.locator('#panel')).toBeHidden();
 
-    // 2. Line Tools
+    // 2. Line Tools (Two-Pane Text Workbench)
     await page.locator('[data-origin-search]').fill('line');
     await page.getByRole('button', { name: /Line Tools/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('#panel')).toBeVisible();
-    await expect(page.locator('#panel-title')).toContainText(/Line Tools/i);
-    await page.locator('#opt-sortOrder').selectOption('asc');
-    await page.locator('#opt-deduplicate').selectOption('exact');
-    await page.locator('#opt-textInput').fill('zeta\nalpha\nalpha\nbeta');
-    await expect(page.locator('#panel-preview')).toContainText('alpha\nbeta\nzeta');
-    await page.locator('#panel-close').click();
-    await expect(page.locator('#panel')).toBeHidden();
+    const lineWb = page.locator('[data-workbench-tool="line-tools"]');
+    await expect(lineWb).toBeVisible();
+    await lineWb.locator('[data-wb-opt-sort]').selectOption('asc');
+    await lineWb.locator('[data-wb-opt-dedup]').selectOption('exact');
+    await lineWb.locator('[data-wb-text-input]').fill('zeta\nalpha\nalpha\nbeta');
+    await expect(lineWb.locator('[data-wb-text-output]')).toContainText('alpha\nbeta\nzeta');
+    await lineWb.locator('[data-wb-close]').click();
+    await lineWb.locator('[data-wb-discard]').click();
+    await expect(lineWb).toHaveCount(0);
 
     // 3. Markdown Preview (including XSS/javascript: link protection)
     await page.locator('[data-origin-search]').fill('markdown preview');

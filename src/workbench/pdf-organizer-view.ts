@@ -5,6 +5,11 @@ import type { WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { trapModalFocus } from '../ui/focus-trap';
 import { formatBytes } from '../utils/format';
 import {
+  createIconButton,
+  createStatusBar,
+  createWorkbenchHeader
+} from './shell';
+import {
   OrganizerHistory,
   createInitialOrganizerState,
   deleteSelectedPages,
@@ -57,74 +62,25 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   let thumbObserver: IntersectionObserver | null = null;
   let shortcutsDialog: HTMLElement | null = null;
   let openMenuName: string | null = null;
+  let exportInProgress = false;
 
-  // 1. Application Header
-  const header = document.createElement('header');
-  header.className = 'wb-header';
-
-  const headerStart = document.createElement('div');
-  headerStart.className = 'wb-header-start';
-
-  const breadcrumb = document.createElement('nav');
-  breadcrumb.className = 'wb-breadcrumb';
-  breadcrumb.setAttribute('aria-label', 'Breadcrumb');
-
-  const homeCrumb = document.createElement('button');
-  homeCrumb.type = 'button';
-  homeCrumb.className = 'wb-breadcrumb-link';
-  homeCrumb.textContent = 'Origin';
-  homeCrumb.addEventListener('click', () => host.requestClose());
-
-  const sep1 = document.createElement('span');
-  sep1.className = 'wb-breadcrumb-sep';
-  sep1.setAttribute('aria-hidden', 'true');
-  sep1.textContent = '/';
-
-  const docCrumb = document.createElement('span');
-  docCrumb.className = 'wb-breadcrumb-doc';
-  docCrumb.textContent = t('wb.breadcrumbDoc');
-
-  const sep2 = document.createElement('span');
-  sep2.className = 'wb-breadcrumb-sep wb-breadcrumb-doc';
-  sep2.setAttribute('aria-hidden', 'true');
-  sep2.textContent = '/';
-
-  const titleEl = document.createElement('h2');
-  titleEl.className = 'wb-title';
-  titleEl.textContent = getToolName(host.tool.id, host.tool.name);
-
-  breadcrumb.append(homeCrumb, sep1, docCrumb, sep2, titleEl);
-
-  const privacyBadge = document.createElement('span');
-  privacyBadge.className = 'wb-privacy-badge';
-  privacyBadge.textContent = t('wb.localBadge');
-  headerStart.append(breadcrumb, privacyBadge);
-
-  const headerEnd = document.createElement('div');
-  headerEnd.className = 'wb-header-end';
-
-  const helpBtn = document.createElement('button');
-  helpBtn.type = 'button';
-  helpBtn.className = 'wb-btn';
-  helpBtn.textContent = '?';
-  helpBtn.setAttribute('aria-label', t('wb.shortcuts'));
-  helpBtn.title = t('wb.shortcuts');
-  helpBtn.dataset.wbShortcuts = '';
-
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'wb-btn';
-  closeBtn.textContent = t('wb.close');
-  closeBtn.dataset.wbClose = '';
-
-  const exportBtn = document.createElement('button');
-  exportBtn.type = 'button';
-  exportBtn.className = 'wb-btn wb-btn-primary';
-  exportBtn.textContent = t('wb.export');
-  exportBtn.dataset.wbExport = '';
-
-  headerEnd.append(helpBtn, closeBtn, exportBtn);
-  header.append(headerStart, headerEnd);
+  // 1. Shared Application Header (54px)
+  const headerHandle = createWorkbenchHeader({
+    toolId: host.tool.id,
+    toolName: getToolName(host.tool.id, host.tool.name),
+    toolIconSvg: host.tool.icon,
+    breadcrumbCategory: t('wb.breadcrumbDoc'),
+    onHomeClick: () => host.requestClose(),
+    onShortcutsClick: () => showShortcutsDialog(),
+    onCloseClick: () => host.requestClose(),
+    primaryAction: {
+      label: t('wb.export'),
+      datasetAttr: 'data-wb-export',
+      onClick: () => void handleExport()
+    }
+  });
+  const header = headerHandle.root;
+  const exportBtn = headerHandle.primaryBtn!;
 
   // 2. Conventional Menu Bar (File, Edit, View, Page, Help)
   const menubar = document.createElement('div');
@@ -273,20 +229,15 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     menuRefs.push({ name: def.name, trigger, dropdown, items });
   }
 
-  // 3. Compact Editor Toolbar
+  // 3. Compact Editor Toolbar (32px icon buttons + contextual hint)
   const toolbar = document.createElement('div');
   toolbar.className = 'wb-toolbar';
   toolbar.setAttribute('role', 'toolbar');
   toolbar.setAttribute('aria-label', t('wb.toolbarLabel'));
 
-  const makeToolBtn = (label: string, attr: string, extraClass = ''): HTMLButtonElement => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `wb-btn ${extraClass}`.trim();
-    b.textContent = label;
-    b.setAttribute(attr, '');
-    return b;
-  };
+  const toolbarRow = document.createElement('div');
+  toolbarRow.className = 'wb-toolbar-row';
+
   const makeSep = () => {
     const s = document.createElement('span');
     s.className = 'wb-toolbar-sep';
@@ -294,26 +245,88 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     return s;
   };
 
-  const togglePanelBtn = makeToolBtn(t('wb.pagesPanel'), 'data-wb-toggle-panel');
-  const toggleInspectorBtn = makeToolBtn(t('wb.prop.title'), 'data-wb-toggle-inspector');
-  const undoBtn = makeToolBtn(t('wb.undo'), 'data-wb-undo');
-  const redoBtn = makeToolBtn(t('wb.redo'), 'data-wb-redo');
-  const zoomOutBtn = makeToolBtn('−', 'data-wb-zoom-out');
-  zoomOutBtn.setAttribute('aria-label', t('wb.zoomOut'));
-  const zoomInBtn = makeToolBtn('+', 'data-wb-zoom-in');
-  zoomInBtn.setAttribute('aria-label', t('wb.zoomIn'));
-  const fitWidthBtn = makeToolBtn(t('wb.fitWidth'), 'data-wb-fit-width');
-  const fitPageBtn = makeToolBtn(t('wb.fitPage'), 'data-wb-fit-page');
-  const rotLeftBtn = makeToolBtn(t('wb.rotateLeft'), 'data-wb-rotate-left');
-  const rotRightBtn = makeToolBtn(t('wb.rotateRight'), 'data-wb-rotate-right');
-  const dupBtn = makeToolBtn(t('wb.duplicate'), 'data-wb-duplicate');
-  const blankBtn = makeToolBtn(t('wb.insertBlank'), 'data-wb-insert-blank');
-  const insertPdfBtn = makeToolBtn(t('wb.insertPdf'), 'data-wb-insert-pdf');
-  const deleteBtn = makeToolBtn(t('wb.delete'), 'data-wb-delete', 'wb-btn-danger');
-  const toolbarSpacer = document.createElement('span');
-  toolbarSpacer.className = 'wb-toolbar-spacer';
+  const undoBtn = createIconButton({
+    label: t('wb.undo'),
+    svgPath: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    dataAttr: 'data-wb-undo'
+  });
+  const redoBtn = createIconButton({
+    label: t('wb.redo'),
+    svgPath: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>',
+    dataAttr: 'data-wb-redo'
+  });
+  const zoomOutBtn = createIconButton({
+    label: t('wb.zoomOut'),
+    svgPath: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>',
+    dataAttr: 'data-wb-zoom-out'
+  });
+  const zoomInBtn = createIconButton({
+    label: t('wb.zoomIn'),
+    svgPath: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>',
+    dataAttr: 'data-wb-zoom-in'
+  });
+  const fitWidthBtn = createIconButton({
+    label: t('wb.fitWidth'),
+    textLabel: t('wb.fitWidth'),
+    dataAttr: 'data-wb-fit-width',
+    pressed: false
+  });
+  const fitPageBtn = createIconButton({
+    label: t('wb.fitPage'),
+    textLabel: t('wb.fitPage'),
+    dataAttr: 'data-wb-fit-page',
+    pressed: true
+  });
+  const rotLeftBtn = createIconButton({
+    label: t('wb.rotateLeft'),
+    svgPath: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    dataAttr: 'data-wb-rotate-left'
+  });
+  const rotRightBtn = createIconButton({
+    label: t('wb.rotateRight'),
+    svgPath: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    dataAttr: 'data-wb-rotate-right'
+  });
+  const dupBtn = createIconButton({
+    label: t('wb.duplicate'),
+    svgPath: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    dataAttr: 'data-wb-duplicate'
+  });
+  const blankBtn = createIconButton({
+    label: t('wb.insertBlank'),
+    textLabel: t('wb.insertBlank'),
+    svgPath: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>',
+    dataAttr: 'data-wb-insert-blank'
+  });
+  const insertPdfBtn = createIconButton({
+    label: t('wb.insertPdf'),
+    textLabel: t('wb.insertPdf'),
+    dataAttr: 'data-wb-insert-pdf'
+  });
+  const deleteBtn = createIconButton({
+    label: t('wb.delete'),
+    svgPath: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    dataAttr: 'data-wb-delete',
+    danger: true
+  });
 
-  toolbar.append(
+  const toolbarHint = document.createElement('span');
+  toolbarHint.className = 'wb-toolbar-hint';
+
+  const togglePanelBtn = createIconButton({
+    label: t('wb.pagesPanel'),
+    textLabel: t('wb.pagesPanel'),
+    dataAttr: 'data-wb-toggle-panel',
+    pressed: !pagesCollapsed
+  });
+  const toggleInspectorBtn = createIconButton({
+    label: t('wb.prop.title'),
+    textLabel: t('wb.prop.title'),
+    dataAttr: 'data-wb-toggle-inspector',
+    pressed: !inspectorCollapsed
+  });
+
+  toolbarRow.append(
     undoBtn,
     redoBtn,
     makeSep(),
@@ -328,10 +341,11 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     blankBtn,
     insertPdfBtn,
     deleteBtn,
-    toolbarSpacer,
+    toolbarHint,
     togglePanelBtn,
     toggleInspectorBtn
   );
+  toolbar.appendChild(toolbarRow);
 
   // 4. Three-Column Workspace (Left Pages | Center Canvas | Right Properties)
   const body = document.createElement('div');
@@ -409,29 +423,17 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   exportNoteBar.className = 'wb-export-note';
   exportNoteBar.hidden = true;
 
-  // 5. Bottom Status Bar
-  const statusBar = document.createElement('footer');
-  statusBar.className = 'wb-status-bar';
-  const statusLeft = document.createElement('div');
-  statusLeft.className = 'wb-status-group';
-  const statusChanges = document.createElement('span');
-  statusChanges.dataset.wbStatusChanges = '';
-  const statusSelection = document.createElement('span');
-  statusSelection.dataset.wbStatusSelection = '';
-  statusLeft.append(statusChanges, statusSelection);
-
-  const statusCenter = document.createElement('div');
-  statusCenter.className = 'wb-status-group';
-  const statusPages = document.createElement('span');
-  statusPages.dataset.wbStatusPages = '';
-  const statusZoom = document.createElement('span');
-  statusZoom.dataset.wbStatusZoom = '';
-  statusCenter.append(statusPages, statusZoom);
-
-  const statusRight = document.createElement('span');
-  statusRight.textContent = t('wb.status.local');
-
-  statusBar.append(statusLeft, statusCenter, statusRight);
+  // 5. Two-Level Quiet Status Area
+  const statusHandle = createStatusBar({
+    changes: t('wb.noChanges'),
+    pages: t('wb.pagesCount', { count: 0 }),
+    zoom: t('wb.fitPage')
+  });
+  const statusBar = statusHandle.root;
+  const statusChanges = statusHandle.changesEl;
+  const statusSelection = statusHandle.selectionEl;
+  const statusPages = statusHandle.pagesEl;
+  const statusZoom = statusHandle.zoomEl;
 
   // Hidden file input
   const fileInput = document.createElement('input');
@@ -690,12 +692,22 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     toggleInspectorBtn.setAttribute('aria-pressed', String(!inspectorCollapsed));
     toggleInspectorBtn.setAttribute('aria-expanded', String(!inspectorCollapsed));
 
+    pagesPanel.hidden = pagesCollapsed;
+    inspectorPanel.hidden = inspectorCollapsed;
     pagesPanel.classList.toggle('is-collapsed', pagesCollapsed);
     inspectorPanel.classList.toggle('is-collapsed', inspectorCollapsed);
 
     const w = typeof window !== 'undefined' ? window.innerWidth : 1440;
     const anyDrawerOpen = (w <= 820 && !pagesCollapsed) || (w <= 1080 && !inspectorCollapsed);
+    drawerScrim.hidden = !anyDrawerOpen;
     drawerScrim.classList.toggle('is-open', anyDrawerOpen);
+
+    toolbarHint.textContent =
+      count === 0
+        ? t('wb.emptyPrompt')
+        : selectedIds.size > 1
+          ? t('wb.prop.selectedCount', { count: selectedIds.size })
+          : t('wb.shortcuts');
 
     pagesCountBadge.textContent = String(count);
 
@@ -1302,8 +1314,6 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   };
   window.addEventListener('resize', onResize);
 
-  closeBtn.addEventListener('click', () => host.requestClose());
-  helpBtn.addEventListener('click', showShortcutsDialog);
   togglePanelBtn.addEventListener('click', () => {
     pagesCollapsed = !pagesCollapsed;
     updateToolbarAndStatus();
@@ -1397,8 +1407,9 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     if (picked.length > 0) void ingestPdfFiles(picked, fileInputMode);
   });
 
-  exportBtn.addEventListener('click', async () => {
-    if (history.current.pages.length === 0) return;
+  async function handleExport(): Promise<void> {
+    if (history.current.pages.length === 0 || exportInProgress) return;
+    exportInProgress = true;
     exportBtn.disabled = true;
     host.setDialogBusy(true);
     try {
@@ -1416,17 +1427,15 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
       renderWorkspace();
       host.announce(errorMessage);
     } finally {
+      exportInProgress = false;
       host.setDialogBusy(false);
       exportBtn.disabled = history.current.pages.length === 0;
     }
-  });
+  }
 
   const onWorkbenchKeyDown = (e: KeyboardEvent) => {
-    if (openMenuName && e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
+    if (e.key === 'Escape') {
       closeAllMenus();
-      return;
     }
     if (shortcutsDialog) return;
     const mod = e.ctrlKey || e.metaKey;
@@ -1447,7 +1456,7 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     renderWorkspace();
   }
 
-  closeBtn.focus();
+  header.querySelector<HTMLButtonElement>('[data-wb-close]')?.focus();
 
   return {
     destroy() {

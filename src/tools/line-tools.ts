@@ -77,8 +77,13 @@ export const lineToolsTool: Tool = {
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
+  surface: 'workbench',
   desc: 'Trim, filter, deduplicate, sort, reverse, number, or wrap lines locally',
   icon: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  async mountWorkbench(host) {
+    const { mountTextWorkbench } = await import('../workbench/text-workbench-view');
+    return mountTextWorkbench(host, 'line-tools');
+  },
   optionFields: [
     {
       type: 'checkbox',

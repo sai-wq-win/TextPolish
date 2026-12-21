@@ -54,9 +54,9 @@ test('surfaces one to four recent tools as chips and opens the selected tool', a
     mimeType: 'text/plain',
     buffer: Buffer.from('  hello   world  ')
   });
-  await page.locator('[data-origin-recent-chips] button.chip').first().click();
+  await page.locator('[data-origin-recent-chips] button.chip').nth(1).click();
   await expect(page.locator('#panel')).toBeVisible();
-  await expect(page.locator('#panel-title')).toContainText(/Clean text/);
+  await expect(page.locator('#panel-title')).toContainText(/Count words/);
 });
 
 test('reports mixed-category drops and filters compatible tools to the selected files', async ({ page }) => {

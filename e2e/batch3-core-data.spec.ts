@@ -26,18 +26,22 @@ test.describe('Batch 3: Core Data Utilities (json-format, csv-json, base64-tool,
 
     await page.locator('[data-origin-search]').fill('json formatter');
     await page.getByRole('button', { name: /JSON Formatter/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('#panel')).toBeVisible();
+    const jsonWb = page.locator('[data-workbench-tool="json-format"]');
+    await expect(jsonWb).toBeVisible();
 
-    await page.locator('#opt-textInput').fill('{"bad":}');
-    await expect(page.locator('#panel-error')).toContainText(/Invalid JSON/i);
+    await jsonWb.locator('[data-wb-data-input]').fill('{"bad":}');
+    await expect(jsonWb.locator('[data-wb-validation]')).toContainText(/Invalid JSON/i);
 
-    await page.locator('#opt-textInput').fill('{"b":1,"a":true}');
-    await expect(page.locator('#panel-preview')).toContainText('"b": 1');
-    await page.locator('#panel-copy-btn').click();
+    await jsonWb.locator('[data-wb-data-input]').fill('{"b":1,"a":true}');
+    await jsonWb.locator('[data-wb-view-code]').click();
+    await expect(jsonWb.locator('[data-wb-data-output]')).toContainText('"b": 1');
+    await jsonWb.locator('[data-wb-copy]').click();
     const copiedJson = await page.evaluate(() => navigator.clipboard.readText());
     expect(copiedJson.replace(/\r\n/g, '\n')).toBe('{\n  "b": 1,\n  "a": true\n}');
 
-    await page.locator('#panel-clear-btn').click();
+    await jsonWb.locator('[data-wb-clear]').click();
+    await jsonWb.locator('[data-wb-close]').click();
+    await expect(jsonWb).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
     expect(externalRequests).toEqual([]);
   });
@@ -46,15 +50,18 @@ test.describe('Batch 3: Core Data Utilities (json-format, csv-json, base64-tool,
     await page.goto('app/');
     await page.locator('[data-origin-search]').fill('csv');
     await page.getByRole('button', { name: /CSV <-> JSON/i }).and(page.locator('button.row')).click();
-    await expect(page.locator('#panel')).toBeVisible();
+    const csvWb = page.locator('[data-workbench-tool="csv-json"]');
+    await expect(csvWb).toBeVisible();
 
-    await page.locator('#opt-textInput').fill('name,role\nAda,Analyst');
-    await expect(page.locator('#panel-preview')).toContainText('"role": "Analyst"');
-    await expect(page.locator('#export-btn')).toBeEnabled();
+    await csvWb.locator('[data-wb-data-input]').fill('name,role\nAda,Analyst');
+    await expect(csvWb.locator('[data-wb-data-output]')).toContainText('Analyst');
+    await csvWb.locator('[data-wb-view-code]').click();
+    await expect(csvWb.locator('[data-wb-data-output]')).toContainText('"role": "Analyst"');
+    await expect(csvWb.locator('[data-wb-export]')).toBeEnabled();
 
     const [csvDownload] = await Promise.all([
       page.waitForEvent('download'),
-      page.locator('#export-btn').click()
+      csvWb.locator('[data-wb-export]').click()
     ]);
     expect(csvDownload.suggestedFilename()).toBe('converted.json');
   });

@@ -147,11 +147,11 @@ test('Origin paste accepts text without relying on the Classic file list', async
   });
   await expect(page.locator('[data-origin-drop-in] h2')).toContainText('pasted.txt');
 
-  // The pasted content reached the processing engine: cleaning the pasted
-  // file returns the pasted text itself in the result preview.
-  await page.getByRole('button', { name: /^Clean text/ }).and(page.locator('button.row')).click();
+  // The pasted content reached the processing engine: counting the pasted
+  // file reports 5 words in the result preview.
+  await page.getByRole('button', { name: /^Count words/ }).and(page.locator('button.row')).click();
   await expect(page.locator('#panel')).toBeVisible();
-  await expect(page.locator('#panel-preview')).toContainText('pasted hello world from Origin');
+  await expect(page.locator('#panel-preview')).toContainText('5');
 });
 
 test('Origin slash shortcut focuses search and Escape clears selected files', async ({ page }) => {
@@ -200,12 +200,13 @@ test('M4: staged output becomes visible in Origin and launches the next tool', a
   await expect(page.locator('[data-origin-drop-in] h2')).toContainText('dirty.txt');
 
   await page.getByRole('button', { name: /^Clean text/ }).and(page.locator('button.row')).click();
-  await expect(page.locator('#panel')).toBeVisible();
-  await expect(page.locator('#export-btn')).toBeEnabled({ timeout: 30000 });
-  await expect(page.locator('#stage-output-btn')).toBeVisible();
-
-  await page.locator('#stage-output-btn').click();
-  await expect(page.locator('#panel')).toBeHidden();
+  const cleanWb = page.locator('[data-workbench-tool="clean-text"]');
+  await expect(cleanWb).toBeVisible();
+  await cleanWb.locator('[data-wb-export]').click();
+  await expect(cleanWb.locator('.wb-export-note')).toBeVisible();
+  await cleanWb.getByRole('button', { name: /Add output to files/i }).click();
+  await cleanWb.locator('[data-wb-close]').click();
+  await expect(cleanWb).toHaveCount(0);
   await expect(page.locator('[data-origin-drop-in] h2')).toContainText('dirty-cleaned');
 
   await page.getByRole('button', { name: /^Count words/ }).and(page.locator('button.row')).click();
@@ -240,7 +241,7 @@ test('mobile Origin header fits narrow screens and tool panel fills the viewport
     buffer: Buffer.from('  hello   world  \\n\\nsecond   line  \\n')
   });
   await expect(page.locator('[data-origin-drop-in] h2')).toContainText('dirty.txt');
-  await page.getByRole('button', { name: /^Clean text/ }).and(page.locator('button.row')).click();
+  await page.getByRole('button', { name: /^Count words/ }).and(page.locator('button.row')).click();
   await expect(page.locator('#panel')).toBeVisible();
   await expect.poll(async () => {
     const box = await page.locator('#panel').boundingBox();

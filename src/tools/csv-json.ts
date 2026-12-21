@@ -271,8 +271,13 @@ export const csvJsonTool: Tool = {
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
+  surface: 'workbench',
   desc: 'Convert RFC-4180 CSV/TSV to JSON and JSON arrays of objects to CSV locally',
   icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  async mountWorkbench(host) {
+    const { mountDataWorkbench } = await import('../workbench/data-workbench-view');
+    return mountDataWorkbench(host, 'csv-json');
+  },
   optionFields: [
     {
       type: 'select',

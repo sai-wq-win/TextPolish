@@ -66,8 +66,13 @@ export const jsonFormatTool: Tool = {
   needs: 0,
   allowEmptyFiles: true,
   allowClear: true,
+  surface: 'workbench',
   desc: 'Format, minify, and validate JSON locally without modifying values',
   icon: '<path d="M8 3H6a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2"/><path d="M16 3h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2"/>',
+  async mountWorkbench(host) {
+    const { mountDataWorkbench } = await import('../workbench/data-workbench-view');
+    return mountDataWorkbench(host, 'json-format');
+  },
   optionFields: [
     {
       type: 'select',
