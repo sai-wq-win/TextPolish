@@ -1,6 +1,7 @@
 import './workbench.css';
 import { t } from '../i18n';
 import { getToolName } from '../i18n/tool-i18n';
+import { getCategoryForToolId } from '../tools/categories';
 import type { Tool, ToolOutput, WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { trapModalFocus } from '../ui/focus-trap';
 
@@ -28,6 +29,7 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
   overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', getToolName(tool.id, tool.name));
   overlay.dataset.workbenchTool = tool.id;
+  overlay.dataset.cat = getCategoryForToolId(tool.id).id;
 
   const liveRegion = document.createElement('div');
   liveRegion.className = 'sr-only';

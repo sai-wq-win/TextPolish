@@ -782,7 +782,7 @@ async function runToolById(toolId: string): Promise<void> {
       await new Promise<void>(resolve => {
         void openWorkbenchHost({
           tool,
-          files: selected.filter(f => extOf(f.name) === '.pdf'),
+          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.includes(extOf(f.name))),
           onExport: async output => {
             const { downloadBlob } = await import('./utils/format');
             downloadBlob(output.name, output.blob);

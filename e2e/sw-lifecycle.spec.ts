@@ -462,8 +462,8 @@ test.describe('Phase 1 Service-Worker Lifecycle', () => {
       expect(rejections.expiredRenew).toEqual({ ok: false, reason: 'ambiguous' });
 
       // Busy-page safety: stage text in a tool and ensure BOTH vite:preloadError AND real controllerchange do not reload
-      await page.locator('[data-origin-search]').fill('json formatter');
-      await page.getByRole('button', { name: /JSON Formatter/i }).and(page.locator('button.row')).click();
+      await page.locator('[data-origin-search]').fill('yaml');
+      await page.getByRole('button', { name: /YAML/i }).and(page.locator('button.row')).click();
       await page.locator('#opt-textInput').fill('{"busy": true}');
       await page.evaluate(() => {
         window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
