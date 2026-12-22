@@ -53,17 +53,20 @@ export function createContinueWithBar(opts: ContinueWithBarOptions): HTMLElement
   const bar = document.createElement('div');
   bar.className = 'ed-continue-bar wb-continue-bar';
   bar.dataset.wbContinueBar = '';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', t('wb.continue.label'));
 
   const lbl = document.createElement('span');
   lbl.className = 'ed-continue-label';
   lbl.textContent = t('wb.continue.label');
   bar.appendChild(lbl);
 
+  const arrow = document.documentElement.dir === 'rtl' ? '←' : '→';
   for (const nextTool of nextTools) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ed-continue-chip';
-    btn.textContent = `${getToolName(nextTool.id, nextTool.name)} →`;
+    btn.textContent = `${getToolName(nextTool.id, nextTool.name)} ${arrow}`;
     btn.addEventListener('click', () => {
       opts.onSelectTool(nextTool, opts.outputFile);
     });
@@ -99,7 +102,7 @@ export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHe
 
   const breadcrumb = document.createElement('nav');
   breadcrumb.className = 'wb-breadcrumb';
-  breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+  breadcrumb.setAttribute('aria-label', t('wb.common.breadcrumb'));
 
   const homeCrumb = document.createElement('button');
   homeCrumb.type = 'button';

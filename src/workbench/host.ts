@@ -50,6 +50,7 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
   let confirmDialog: HTMLElement | null = null;
   let session: WorkbenchSession | null = null;
   let closed = false;
+  let pendingSwitch: (() => void) | null = null;
 
   const onBeforeUnload = (e: BeforeUnloadEvent) => {
     if (!isDirty) return;
@@ -76,6 +77,9 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
         lastFocused.focus({ preventScroll: true });
       }
       onClose?.();
+      const next = pendingSwitch;
+      pendingSwitch = null;
+      next?.();
     }
   }
 
@@ -121,7 +125,10 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
       if (prevFocus?.isConnected) prevFocus.focus();
     };
 
-    keepBtn.addEventListener('click', dismissConfirm);
+    keepBtn.addEventListener('click', () => {
+      pendingSwitch = null;
+      dismissConfirm();
+    });
     discardBtn.addEventListener('click', () => {
       dismissConfirm();
       forceClose();
@@ -130,6 +137,7 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
+        pendingSwitch = null;
         dismissConfirm();
         return;
       }
@@ -191,6 +199,10 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
       : undefined,
     onSwitchTool: onSwitchTool
       ? (nextTool: Tool, nextFiles: File[]) => {
+          if (!closed && confirmDialog) {
+            pendingSwitch = () => onSwitchTool(nextTool, nextFiles);
+            return;
+          }
           onSwitchTool(nextTool, nextFiles);
         }
       : undefined,

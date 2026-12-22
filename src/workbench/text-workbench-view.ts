@@ -529,7 +529,6 @@ export async function mountTextWorkbench(
           currentToolId: host.tool.id,
           outputFile: outFile,
           onSelectTool: (nextTool, file) => {
-            host.setDirty(false);
             host.requestClose();
             host.onSwitchTool?.(nextTool, [file]);
           }
