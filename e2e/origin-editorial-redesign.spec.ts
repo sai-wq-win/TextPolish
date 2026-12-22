@@ -220,8 +220,52 @@ test.describe('Final Origin Editorial Redesign & Universal Workbench', () => {
     await page.screenshot({ path: path.join(SHOT_DIR, 'pdf-organizer-floating-bar.png') });
     await page.locator('#wb-floating-page-bar button').nth(1).click(); // Rotate right
     await expect(wb.locator('[data-wb-inspector]')).toContainText('90°');
+    // Localized Inspector move buttons must not use broken word-split "Reorder" label
+    await expect(wb.locator('[data-wb-inspector]')).not.toContainText('Reorder');
+    await expect(wb.locator('[data-wb-inspector]').getByRole('button', { name: 'Move page 1 up' })).toBeVisible();
+    await expect(wb.locator('[data-wb-inspector]').getByRole('button', { name: 'Move page 1 down' })).toBeVisible();
+    // Pressing Escape with a menubar dropdown open closes only the menu (not the workbench)
+    await wb.locator('[data-wb-menu="file"]').click();
+    await expect(wb.locator('[data-wb-menu="file"]')).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(wb.locator('[data-wb-menu="file"]')).toHaveAttribute('aria-expanded', 'false');
+    await expect(wb).toBeVisible();
     await wb.locator('[data-wb-close]').click();
     await wb.locator('[data-wb-discard]').click();
+
+    // Phase 1 regression: toast must stay compact (never stretch across viewport height)
+    await page.locator('[data-origin-search]').fill('json format');
+    await page.getByRole('button', { name: /JSON Formatter/i }).and(page.locator('button.row')).click();
+    const jsonWb = page.locator('[data-workbench-tool="json-format"]');
+    await expect(jsonWb).toBeVisible();
+    // Phase 2 parity: shared Local proof pill, Related popover, Favourite star, and real Undo/Redo
+    await expect(jsonWb.locator('[data-wb-local-badge]')).toBeVisible();
+    await expect(jsonWb.locator('[data-wb-related]')).toBeVisible();
+    await expect(jsonWb.locator('[data-wb-fav]')).toBeVisible();
+    await jsonWb.locator('[data-wb-sample]').click();
+    await expect(jsonWb.locator('[data-wb-undo]')).toBeEnabled();
+    await jsonWb.locator('[data-wb-undo]').click();
+    await expect(jsonWb.locator('[data-wb-redo]')).toBeEnabled();
+    await jsonWb.locator('[data-wb-redo]').click();
+    await jsonWb.locator('[data-wb-export]').click();
+    const toastBox = await page.locator('#toast.show').boundingBox();
+    expect(toastBox?.height ?? 999).toBeLessThan(80);
+    const contBar = jsonWb.locator('[data-wb-continue-bar]');
+    await expect(contBar).toBeVisible();
+    await expect(contBar).toHaveAttribute('role', 'group');
+    await expect(contBar).toHaveAttribute('aria-label', /.+/);
+    // Clicking Continue-With switches cleanly to the next tool and closes the previous workbench
+    const firstChip = contBar.locator('button.ed-continue-chip').first();
+    await firstChip.focus();
+    await page.keyboard.press('Enter');
+    await expect(jsonWb).toBeHidden();
+    const switchedDialog = page.locator('[data-workbench-tool], #panel.open').first();
+    await expect(switchedDialog).toBeVisible();
+    if (await page.locator('[data-workbench-tool]').count()) {
+      await page.locator('[data-workbench-tool] [data-wb-close]').click();
+    } else if (await page.locator('#panelClose').isVisible()) {
+      await page.locator('#panelClose').click();
+    }
 
     // Mobile 390px + Arabic RTL screenshot & zero overflow
     await page.setViewportSize({ width: 390, height: 844 });

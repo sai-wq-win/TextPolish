@@ -149,14 +149,35 @@ export async function readTextBlob(file: Blob, signal?: AbortSignal): Promise<st
   return text;
 }
 
+const PLAIN_TEXT_EXTS = new Set([
+  '.txt',
+  '.md',
+  '.markdown',
+  '.bib',
+  '.ris',
+  '.json',
+  '.csv',
+  '.tsv',
+  '.yaml',
+  '.yml',
+  '.env',
+  '.tex',
+  '.css',
+  '.html',
+  '.htm',
+  '.svg',
+  '.xml',
+  '.log'
+]);
+
 export async function readTextFromFile(
   file: File,
   onProgress?: (message: string) => void,
   signal?: AbortSignal
 ): Promise<string> {
   throwIfAborted(signal);
-  const ext = extOf(file.name);
-  if (ext === '.txt' || ext === '.md' || ext === '.bib') {
+  const ext = extOf(file.name).toLowerCase();
+  if (PLAIN_TEXT_EXTS.has(ext)) {
     const raw = await readTextBlob(file, signal);
     return raw.replace(/^\uFEFF/, '');
   }

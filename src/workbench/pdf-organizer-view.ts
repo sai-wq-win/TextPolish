@@ -5,6 +5,7 @@ import type { WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { trapModalFocus } from '../ui/focus-trap';
 import { formatBytes } from '../utils/format';
 import {
+  createContinueWithBar,
   createIconButton,
   createStatusBar,
   createWorkbenchHeader
@@ -156,6 +157,14 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     onHomeClick: () => host.requestClose(),
     onShortcutsClick: () => showShortcutsDialog(),
     onCloseClick: () => host.requestClose(),
+    onSwitchTool: host.onSwitchTool
+      ? (nextTool, files) => {
+          host.requestClose();
+          host.onSwitchTool?.(nextTool, files);
+        }
+      : undefined,
+    onFavouriteChanged: host.onFavouriteChanged,
+    getCurrentFiles: () => host.initialFiles,
     primaryAction: {
       label: t('wb.export'),
       datasetAttr: 'data-wb-export',
@@ -683,11 +692,18 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     const actGrid = document.createElement('div');
     actGrid.className = 'wb-prop-actions-grid';
 
-    const makeInspBtn = (label: string, disabled: boolean, onClick: () => void, extra = '') => {
+    const makeInspBtn = (
+      label: string,
+      disabled: boolean,
+      onClick: () => void,
+      extra = '',
+      ariaLabel?: string
+    ) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `wb-btn ${extra}`.trim();
       b.textContent = label;
+      if (ariaLabel) b.setAttribute('aria-label', ariaLabel);
       b.disabled = disabled;
       b.addEventListener('click', onClick);
       return b;
@@ -701,22 +717,34 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     actGrid.append(
       makeInspBtn(t('wb.rotateLeft'), !hasSel, () => rotLeftBtn.click()),
       makeInspBtn(t('wb.rotateRight'), !hasSel, () => rotRightBtn.click()),
-      makeInspBtn('↑ ' + t('wb.reorderPages').split(' ')[0], !canMoveUp, () => {
-        if (activePage) {
-          applyState(
-            movePageByStep(history.current, activePage.id, -1),
-            t('wb.movedPage', { from: activeIdx + 1, to: activeIdx })
-          );
-        }
-      }),
-      makeInspBtn('↓ ' + t('wb.reorderPages').split(' ')[0], !canMoveDown, () => {
-        if (activePage) {
-          applyState(
-            movePageByStep(history.current, activePage.id, 1),
-            t('wb.movedPage', { from: activeIdx + 1, to: activeIdx + 2 })
-          );
-        }
-      }),
+      makeInspBtn(
+        '↑ ' + t('wb.moveUpShort'),
+        !canMoveUp,
+        () => {
+          if (activePage) {
+            applyState(
+              movePageByStep(history.current, activePage.id, -1),
+              t('wb.movedPage', { from: activeIdx + 1, to: activeIdx })
+            );
+          }
+        },
+        '',
+        activePage ? t('wb.moveUp', { num: activeIdx + 1 }) : t('wb.moveUpShort')
+      ),
+      makeInspBtn(
+        '↓ ' + t('wb.moveDownShort'),
+        !canMoveDown,
+        () => {
+          if (activePage) {
+            applyState(
+              movePageByStep(history.current, activePage.id, 1),
+              t('wb.movedPage', { from: activeIdx + 1, to: activeIdx + 2 })
+            );
+          }
+        },
+        '',
+        activePage ? t('wb.moveDown', { num: activeIdx + 1 }) : t('wb.moveDownShort')
+      ),
       makeInspBtn(t('wb.duplicate'), !hasSel, () => dupBtn.click()),
       makeInspBtn(t('wb.insertBlank'), false, () => blankBtn.click()),
       makeInspBtn(t('wb.delete'), !canDel, handleDeleteSelection, 'wb-btn-danger')
@@ -843,6 +871,18 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
       });
       noteActions.appendChild(dismissBtn);
       exportNoteBar.append(noteText, noteActions);
+      if (host.onSwitchTool) {
+        const outFile = new File([lastExportedBlob], 'organized.pdf', { type: 'application/pdf' });
+        const contBar = createContinueWithBar({
+          currentToolId: host.tool.id,
+          outputFile: outFile,
+          onSelectTool: (nextTool, file) => {
+            host.requestClose();
+            host.onSwitchTool?.(nextTool, [file]);
+          }
+        });
+        if (contBar) exportNoteBar.appendChild(contBar);
+      }
     } else {
       exportNoteBar.hidden = true;
     }
@@ -931,6 +971,13 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   function renderWorkspace(): void {
     resetObservers();
     const pages = history.current.pages;
+    if (
+      floatingPageBar?.isOpen() &&
+      (!activeFloatingPageId || !pages.some(p => p.id === activeFloatingPageId))
+    ) {
+      activeFloatingPageId = null;
+      floatingPageBar.close(false);
+    }
     pagesList.innerHTML = '';
     canvasArea.innerHTML = '';
 
@@ -1523,8 +1570,11 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   }
 
   const onWorkbenchKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && openMenuName !== null) {
+      e.preventDefault();
+      e.stopPropagation();
       closeAllMenus();
+      return;
     }
     if (shortcutsDialog) return;
     const mod = e.ctrlKey || e.metaKey;
@@ -1555,6 +1605,7 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   return {
     destroy() {
       destroyed = true;
+      headerHandle.destroy();
       floatingPageBar?.destroy();
       floatingPageBar = null;
       resetObservers();

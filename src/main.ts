@@ -819,6 +819,18 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
             syncStagedFileToOrigin?.(file);
             showToast(t('files.stagedFromExport', { name: file.name }));
           },
+          onSwitchTool: (nextTool, nextFiles) => {
+            if (nextFiles.length > 0) {
+              selectedIds.clear();
+              seedOriginFiles(nextFiles);
+            }
+            window.setTimeout(() => {
+              void runToolById(nextTool.id, { allowWorkspaceOnboarding: true });
+            }, 60);
+          },
+          onFavouriteChanged: () => {
+            originRefresh?.();
+          },
           onClose: resolve
         }).catch(err => {
           const msg = err instanceof Error ? err.message : t('panel.failed');
