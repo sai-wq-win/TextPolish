@@ -5,6 +5,7 @@ import type { WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { trapModalFocus } from '../ui/focus-trap';
 import { formatBytes } from '../utils/format';
 import {
+  createContinueWithBar,
   createIconButton,
   createStatusBar,
   createWorkbenchHeader
@@ -851,6 +852,19 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
       });
       noteActions.appendChild(dismissBtn);
       exportNoteBar.append(noteText, noteActions);
+      if (host.onSwitchTool) {
+        const outFile = new File([lastExportedBlob], 'organized.pdf', { type: 'application/pdf' });
+        const contBar = createContinueWithBar({
+          currentToolId: host.tool.id,
+          outputFile: outFile,
+          onSelectTool: (nextTool, file) => {
+            host.setDirty(false);
+            host.requestClose();
+            host.onSwitchTool?.(nextTool, [file]);
+          }
+        });
+        if (contBar) exportNoteBar.appendChild(contBar);
+      }
     } else {
       exportNoteBar.hidden = true;
     }

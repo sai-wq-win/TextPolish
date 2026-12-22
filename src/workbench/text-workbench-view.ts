@@ -4,6 +4,7 @@ import type { WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { cleanPlainText, readTextFromFile } from '../utils/format';
 import { transformLines, type LineToolsOptions } from '../tools/line-tools';
 import {
+  createContinueWithBar,
   createIconButton,
   createPanelSection,
   createStatusBar,
@@ -104,40 +105,40 @@ export async function mountTextWorkbench(
     dataAttr: 'data-wb-redo'
   });
   const openBtn = createIconButton({
-    label: t('wb.menu.openPdf').replace('PDF', 'file'),
-    textLabel: 'Open file',
+    label: t('wb.common.openFile'),
+    textLabel: t('wb.common.openFile'),
     svgPath: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
     dataAttr: 'data-wb-open-file'
   });
   const sampleBtn = createIconButton({
-    label: 'Load sample text',
-    textLabel: 'Sample',
+    label: t('wb.common.sample'),
+    textLabel: t('wb.common.sample'),
     dataAttr: 'data-wb-sample'
   });
   const clearBtn = createIconButton({
-    label: 'Clear',
-    textLabel: 'Clear',
+    label: t('wb.common.clear'),
+    textLabel: t('wb.common.clear'),
     dataAttr: 'data-wb-clear'
   });
   const applyBtn = createIconButton({
-    label: 'Apply to input',
-    textLabel: 'Apply to input',
+    label: t('wb.common.applyInput'),
+    textLabel: t('wb.common.applyInput'),
     dataAttr: 'data-wb-apply'
   });
   const copyBtn = createIconButton({
-    label: 'Copy output',
-    textLabel: 'Copy',
+    label: t('wb.common.copy'),
+    textLabel: t('wb.common.copy'),
     svgPath: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     dataAttr: 'data-wb-copy'
   });
 
   const toolbarHint = document.createElement('span');
   toolbarHint.className = 'wb-toolbar-hint';
-  toolbarHint.textContent = 'Live two-pane workspace · Zero external requests';
+  toolbarHint.textContent = t('wb.text.hint');
 
   const toggleInspectorBtn = createIconButton({
-    label: 'Options',
-    textLabel: 'Options',
+    label: t('wb.common.options'),
+    textLabel: t('wb.common.options'),
     dataAttr: 'data-wb-toggle-inspector',
     pressed: !inspectorCollapsed
   });
@@ -178,7 +179,7 @@ export async function mountTextWorkbench(
   inputHead.className = 'wb-pane-head';
   const inputTitle = document.createElement('h3');
   inputTitle.className = 'wb-pane-title';
-  inputTitle.textContent = 'Input';
+  inputTitle.textContent = t('wb.common.input');
   const inputMeta = document.createElement('span');
   inputMeta.className = 'wb-pane-meta';
   inputMeta.dataset.wbInputMeta = '';
@@ -201,7 +202,7 @@ export async function mountTextWorkbench(
   outputHead.className = 'wb-pane-head';
   const outputTitle = document.createElement('h3');
   outputTitle.className = 'wb-pane-title';
-  outputTitle.textContent = 'Output';
+  outputTitle.textContent = t('wb.common.output');
   const outputMeta = document.createElement('span');
   outputMeta.className = 'wb-pane-meta';
   outputMeta.dataset.wbOutputMeta = '';
@@ -225,7 +226,7 @@ export async function mountTextWorkbench(
   const inspHead = document.createElement('div');
   inspHead.className = 'wb-panel-header';
   const inspTitle = document.createElement('span');
-  inspTitle.textContent = 'Options';
+  inspTitle.textContent = t('wb.common.options');
   const inspClose = document.createElement('button');
   inspClose.type = 'button';
   inspClose.className = 'wb-drawer-close';
@@ -241,7 +242,7 @@ export async function mountTextWorkbench(
   inspBody.className = 'wb-inspector-body';
 
   // Stats grid inside Inspector
-  const statsSection = createPanelSection({ title: 'Statistics' });
+  const statsSection = createPanelSection({ title: t('wb.common.statistics') });
   const statsDl = document.createElement('dl');
   statsDl.className = 'wb-prop-grid';
   const statLinesEl = document.createElement('dd');
@@ -256,13 +257,13 @@ export async function mountTextWorkbench(
     dt.textContent = label;
     statsDl.append(dt, dd);
   };
-  addStatRow('Lines', statLinesEl);
-  addStatRow('Words', statWordsEl);
-  addStatRow('Characters', statCharsEl);
+  addStatRow(t('wb.common.lines'), statLinesEl);
+  addStatRow(t('wb.common.words'), statWordsEl);
+  addStatRow(t('wb.common.characters'), statCharsEl);
   statsSection.body.appendChild(statsDl);
 
   if (mode === 'clean-text') {
-    const secMode = createPanelSection({ title: 'Cleanup & format' });
+    const secMode = createPanelSection({ title: t('wb.text.cleanupFormat') });
     const fmtField = document.createElement('div');
     fmtField.className = 'wb-field';
     const fmtLabel = document.createElement('label');
@@ -289,7 +290,7 @@ export async function mountTextWorkbench(
     fmtField.append(fmtLabel, fmtSelect);
 
     const liveSw = createSwitch({
-      label: 'Live preview',
+      label: t('wb.text.livePreview'),
       description: 'Update output as you type',
       checked: livePreview,
       dataAttr: 'data-wb-live-preview',
@@ -301,10 +302,10 @@ export async function mountTextWorkbench(
     secMode.body.append(fmtField, liveSw.root);
     inspBody.append(secMode.root, statsSection.root);
   } else {
-    const secClean = createPanelSection({ title: 'Line cleanup' });
+    const secClean = createPanelSection({ title: t('wb.text.lineCleanup') });
     secClean.body.append(
       createSwitch({
-        label: 'Trim whitespace',
+        label: t('wb.text.trimWhitespace'),
         checked: lineOpts.trimLines,
         dataAttr: 'data-wb-opt-trim',
         onChange: v => {
@@ -313,7 +314,7 @@ export async function mountTextWorkbench(
         }
       }).root,
       createSwitch({
-        label: 'Remove blank lines',
+        label: t('wb.text.removeBlank'),
         checked: lineOpts.removeBlankLines,
         dataAttr: 'data-wb-opt-blank',
         onChange: v => {
@@ -322,7 +323,7 @@ export async function mountTextWorkbench(
         }
       }).root,
       createSwitch({
-        label: 'Reverse order',
+        label: t('wb.text.reverseOrder'),
         checked: lineOpts.reverseLines,
         dataAttr: 'data-wb-opt-reverse',
         onChange: v => {
@@ -331,7 +332,7 @@ export async function mountTextWorkbench(
         }
       }).root,
       createSwitch({
-        label: 'Add line numbers',
+        label: t('wb.text.lineNumbers'),
         checked: lineOpts.lineNumbers,
         dataAttr: 'data-wb-opt-numbers',
         onChange: v => {
@@ -341,7 +342,7 @@ export async function mountTextWorkbench(
       }).root
     );
 
-    const secSort = createPanelSection({ title: 'Deduplicate & sort' });
+    const secSort = createPanelSection({ title: t('wb.text.dedupSort') });
     const dedupField = document.createElement('div');
     dedupField.className = 'wb-field';
     const dedupLbl = document.createElement('label');
@@ -404,7 +405,7 @@ export async function mountTextWorkbench(
     filterInput.id = 'wb-opt-filter';
     filterInput.type = 'text';
     filterInput.className = 'wb-input';
-    filterInput.placeholder = 'Optional substring…';
+    filterInput.placeholder = t('wb.text.filterPlaceholder');
     filterInput.dataset.wbOptFilter = '';
     filterInput.addEventListener('input', () => {
       lineOpts.filterTerm = filterInput.value;
@@ -522,6 +523,19 @@ export async function mountTextWorkbench(
       });
       acts.appendChild(dismissBtn);
       exportNoteBar.append(msg, acts);
+      if (host.onSwitchTool) {
+        const outFile = new File([lastExportedBlob], lastExportedName, { type: lastExportedBlob.type });
+        const contBar = createContinueWithBar({
+          currentToolId: host.tool.id,
+          outputFile: outFile,
+          onSelectTool: (nextTool, file) => {
+            host.setDirty(false);
+            host.requestClose();
+            host.onSwitchTool?.(nextTool, [file]);
+          }
+        });
+        if (contBar) exportNoteBar.appendChild(contBar);
+      }
     } else {
       exportNoteBar.hidden = true;
     }
@@ -591,10 +605,10 @@ export async function mountTextWorkbench(
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      toolbarHint.textContent = 'Copied output to clipboard';
-      host.announce('Copied output to clipboard');
+      toolbarHint.textContent = t('wb.common.copied');
+      host.announce(t('wb.common.copied'));
     } catch {
-      toolbarHint.textContent = 'Copy unavailable in this context';
+      toolbarHint.textContent = t('wb.common.copyUnavailable');
     }
   });
   toggleInspectorBtn.addEventListener('click', () => {

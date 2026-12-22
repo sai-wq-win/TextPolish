@@ -33,6 +33,45 @@ export interface WorkbenchHeaderHandle {
   destroy: () => void;
 }
 
+export interface ContinueWithBarOptions {
+  currentToolId: string;
+  outputFile: File;
+  onSelectTool: (tool: Tool, file: File) => void;
+}
+
+/** Shared post-export chaining bar recommending compatible next tools from canonical TOOLS. */
+export function createContinueWithBar(opts: ContinueWithBarOptions): HTMLElement | null {
+  const outExt = extOf(opts.outputFile.name).toLowerCase();
+  const nextTools = TOOLS.filter(
+    candidate =>
+      candidate.id !== opts.currentToolId &&
+      candidate.accepts.length > 0 &&
+      candidate.accepts.some(a => a.toLowerCase() === outExt)
+  ).slice(0, 3);
+  if (nextTools.length === 0) return null;
+
+  const bar = document.createElement('div');
+  bar.className = 'ed-continue-bar wb-continue-bar';
+  bar.dataset.wbContinueBar = '';
+
+  const lbl = document.createElement('span');
+  lbl.className = 'ed-continue-label';
+  lbl.textContent = t('wb.continue.label');
+  bar.appendChild(lbl);
+
+  for (const nextTool of nextTools) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ed-continue-chip';
+    btn.textContent = `${getToolName(nextTool.id, nextTool.name)} →`;
+    btn.addEventListener('click', () => {
+      opts.onSelectTool(nextTool, opts.outputFile);
+    });
+    bar.appendChild(btn);
+  }
+  return bar;
+}
+
 export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHeaderHandle {
   const catMeta = getCategoryForToolId(opts.toolId);
   const header = document.createElement('header');

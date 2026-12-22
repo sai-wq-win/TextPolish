@@ -5,6 +5,7 @@ import { formatJsonText, type JsonFormatMode, type JsonIndent } from '../tools/j
 import type { WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { formatBytes, readTextFromFile } from '../utils/format';
 import {
+  createContinueWithBar,
   createIconButton,
   createPanelSection,
   createStatusBar,
@@ -161,8 +162,8 @@ export async function mountDataWorkbench(
     toolbarRow.append(dirCsvBtn, dirJsonBtn, makeSep());
   } else {
     prettyBtn = createIconButton({
-      label: 'Pretty-print',
-      textLabel: 'Pretty',
+      label: t('wb.data.pretty'),
+      textLabel: t('wb.data.pretty'),
       dataAttr: 'data-wb-mode-pretty',
       pressed: true,
       onClick: () => {
@@ -171,8 +172,8 @@ export async function mountDataWorkbench(
       }
     });
     minifyBtn = createIconButton({
-      label: 'Minify',
-      textLabel: 'Minify',
+      label: t('wb.data.minify'),
+      textLabel: t('wb.data.minify'),
       dataAttr: 'data-wb-mode-minify',
       pressed: false,
       onClick: () => {
@@ -181,8 +182,8 @@ export async function mountDataWorkbench(
       }
     });
     validateBtn = createIconButton({
-      label: 'Validate',
-      textLabel: 'Validate',
+      label: t('wb.data.validate'),
+      textLabel: t('wb.data.validate'),
       dataAttr: 'data-wb-mode-validate',
       pressed: false,
       onClick: () => {
@@ -244,8 +245,8 @@ export async function mountDataWorkbench(
   toolbarRow.append(undoBtn, redoBtn, makeSep());
 
   const structuredViewBtn = createIconButton({
-    label: mode === 'csv-json' ? 'Table view' : 'Tree view',
-    textLabel: mode === 'csv-json' ? 'Table' : 'Tree',
+    label: mode === 'csv-json' ? t('wb.data.table') : t('wb.data.tree'),
+    textLabel: mode === 'csv-json' ? t('wb.data.table') : t('wb.data.tree'),
     dataAttr: 'data-wb-view-structured',
     pressed: true,
     onClick: () => {
@@ -254,8 +255,8 @@ export async function mountDataWorkbench(
     }
   });
   const codeViewBtn = createIconButton({
-    label: 'Formatted output',
-    textLabel: 'Code',
+    label: t('wb.data.code'),
+    textLabel: t('wb.data.code'),
     dataAttr: 'data-wb-view-code',
     pressed: false,
     onClick: () => {
@@ -265,33 +266,33 @@ export async function mountDataWorkbench(
   });
 
   const openBtn = createIconButton({
-    label: 'Open file',
-    textLabel: 'Open file',
+    label: t('wb.common.openFile'),
+    textLabel: t('wb.common.openFile'),
     dataAttr: 'data-wb-open-file'
   });
   const sampleBtn = createIconButton({
-    label: 'Load sample data',
-    textLabel: 'Sample',
+    label: t('wb.common.sample'),
+    textLabel: t('wb.common.sample'),
     dataAttr: 'data-wb-sample'
   });
   const clearBtn = createIconButton({
-    label: 'Clear',
-    textLabel: 'Clear',
+    label: t('wb.common.clear'),
+    textLabel: t('wb.common.clear'),
     dataAttr: 'data-wb-clear'
   });
   const copyBtn = createIconButton({
-    label: 'Copy output',
-    textLabel: 'Copy',
+    label: t('wb.common.copy'),
+    textLabel: t('wb.common.copy'),
     dataAttr: 'data-wb-copy'
   });
 
   const toolbarHint = document.createElement('span');
   toolbarHint.className = 'wb-toolbar-hint';
-  toolbarHint.textContent = mode === 'csv-json' ? 'RFC-4180 CSV ↔ JSON workspace' : 'Local JSON parser & inspector';
+  toolbarHint.textContent = mode === 'csv-json' ? t('wb.data.csvHint') : t('wb.data.jsonHint');
 
   const toggleInspectorBtn = createIconButton({
-    label: 'Options',
-    textLabel: 'Options',
+    label: t('wb.common.options'),
+    textLabel: t('wb.common.options'),
     dataAttr: 'data-wb-toggle-inspector',
     pressed: !inspectorCollapsed
   });
@@ -394,7 +395,7 @@ export async function mountDataWorkbench(
   const inspBody = document.createElement('div');
   inspBody.className = 'wb-inspector-body';
 
-  const summarySec = createPanelSection({ title: 'Summary' });
+  const summarySec = createPanelSection({ title: t('wb.common.summary') });
   const summaryDl = document.createElement('dl');
   summaryDl.className = 'wb-prop-grid';
   const stat1Val = document.createElement('dd');
@@ -421,7 +422,7 @@ export async function mountDataWorkbench(
   summarySec.body.appendChild(summaryDl);
 
   if (mode === 'csv-json') {
-    const convSec = createPanelSection({ title: 'Conversion settings' });
+    const convSec = createPanelSection({ title: t('wb.data.convSettings') });
     const delimField = document.createElement('div');
     delimField.className = 'wb-field';
     const delimLbl = document.createElement('label');
@@ -450,7 +451,7 @@ export async function mountDataWorkbench(
     delimField.append(delimLbl, delimSel);
 
     const headerSw = createSwitch({
-      label: 'First row is header',
+      label: t('wb.data.firstRowHeader'),
       checked: hasHeader,
       dataAttr: 'data-wb-csv-header',
       onChange: v => {
@@ -461,7 +462,7 @@ export async function mountDataWorkbench(
     convSec.body.append(delimField, headerSw.root);
     inspBody.append(convSec.root, summarySec.root);
   } else {
-    const fmtSec = createPanelSection({ title: 'JSON formatting' });
+    const fmtSec = createPanelSection({ title: t('wb.data.jsonFormatting') });
     const indentField = document.createElement('div');
     indentField.className = 'wb-field';
     const indentLbl = document.createElement('label');
@@ -699,6 +700,19 @@ export async function mountDataWorkbench(
       });
       acts.appendChild(dismissBtn);
       exportNoteBar.append(msg, acts);
+      if (host.onSwitchTool) {
+        const outFile = new File([lastExportedBlob], lastExportedName, { type: lastExportedBlob.type });
+        const contBar = createContinueWithBar({
+          currentToolId: host.tool.id,
+          outputFile: outFile,
+          onSelectTool: (nextTool, file) => {
+            host.setDirty(false);
+            host.requestClose();
+            host.onSwitchTool?.(nextTool, [file]);
+          }
+        });
+        if (contBar) exportNoteBar.appendChild(contBar);
+      }
     } else {
       exportNoteBar.hidden = true;
     }
@@ -747,10 +761,10 @@ export async function mountDataWorkbench(
     if (!lastFormattedOutput) return;
     try {
       await navigator.clipboard.writeText(lastFormattedOutput);
-      toolbarHint.textContent = 'Copied output to clipboard';
-      host.announce('Copied output to clipboard');
+      toolbarHint.textContent = t('wb.common.copied');
+      host.announce(t('wb.common.copied'));
     } catch {
-      toolbarHint.textContent = 'Copy unavailable in this context';
+      toolbarHint.textContent = t('wb.common.copyUnavailable');
     }
   });
   toggleInspectorBtn.addEventListener('click', () => {

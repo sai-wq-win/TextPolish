@@ -240,6 +240,7 @@ test.describe('Final Origin Editorial Redesign & Universal Workbench', () => {
     await jsonWb.locator('[data-wb-export]').click();
     const toastBox = await page.locator('#toast.show').boundingBox();
     expect(toastBox?.height ?? 999).toBeLessThan(80);
+    await expect(jsonWb.locator('[data-wb-continue-bar]')).toBeVisible();
     await jsonWb.locator('[data-wb-close]').click();
 
     // Mobile 390px + Arabic RTL screenshot & zero overflow
