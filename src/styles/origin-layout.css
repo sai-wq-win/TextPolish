@@ -1164,7 +1164,7 @@
 
 @keyframes wb-onboarding-in {
   from {
-    opacity: 0;
+    opacity: 1;
     transform: translateY(6px) scale(0.985);
   }
   to {
