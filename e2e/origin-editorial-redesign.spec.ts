@@ -223,6 +223,25 @@ test.describe('Final Origin Editorial Redesign & Universal Workbench', () => {
     await wb.locator('[data-wb-close]').click();
     await wb.locator('[data-wb-discard]').click();
 
+    // Phase 1 regression: toast must stay compact (never stretch across viewport height)
+    await page.locator('[data-origin-search]').fill('json format');
+    await page.getByRole('button', { name: /JSON Formatter/i }).and(page.locator('button.row')).click();
+    const jsonWb = page.locator('[data-workbench-tool="json-format"]');
+    await expect(jsonWb).toBeVisible();
+    // Phase 2 parity: shared Local proof pill, Related popover, Favourite star, and real Undo/Redo
+    await expect(jsonWb.locator('[data-wb-local-badge]')).toBeVisible();
+    await expect(jsonWb.locator('[data-wb-related]')).toBeVisible();
+    await expect(jsonWb.locator('[data-wb-fav]')).toBeVisible();
+    await jsonWb.locator('[data-wb-sample]').click();
+    await expect(jsonWb.locator('[data-wb-undo]')).toBeEnabled();
+    await jsonWb.locator('[data-wb-undo]').click();
+    await expect(jsonWb.locator('[data-wb-redo]')).toBeEnabled();
+    await jsonWb.locator('[data-wb-redo]').click();
+    await jsonWb.locator('[data-wb-export]').click();
+    const toastBox = await page.locator('#toast.show').boundingBox();
+    expect(toastBox?.height ?? 999).toBeLessThan(80);
+    await jsonWb.locator('[data-wb-close]').click();
+
     // Mobile 390px + Arabic RTL screenshot & zero overflow
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('app/');

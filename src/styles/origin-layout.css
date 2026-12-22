@@ -1395,9 +1395,14 @@
 
 .origin-app .toast {
   position: fixed;
+  top: auto;
   left: 50%;
   bottom: 26px;
   z-index: 250;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  height: auto;
+  text-align: center;
   transform: translate(-50%, 12px);
   background: var(--ink);
   color: var(--paper);

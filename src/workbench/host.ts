@@ -4,17 +4,20 @@ import { getToolName } from '../i18n/tool-i18n';
 import { getCategoryForToolId } from '../tools/categories';
 import type { Tool, ToolOutput, WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { trapModalFocus } from '../ui/focus-trap';
+import { closeActivePopover } from './overlays';
 
 export interface OpenWorkbenchOptions {
   tool: Tool;
   files: File[];
   onExport: (output: ToolOutput) => void;
   onStageOutput?: (file: File) => void;
+  onSwitchTool?: (tool: Tool, files: File[]) => void;
+  onFavouriteChanged?: () => void;
   onClose?: () => void;
 }
 
 export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<{ close: () => void }> {
-  const { tool, files, onExport, onStageOutput, onClose } = options;
+  const { tool, files, onExport, onStageOutput, onSwitchTool, onFavouriteChanged, onClose } = options;
   if (!tool.mountWorkbench) {
     throw new Error(`Tool "${tool.id}" does not implement mountWorkbench.`);
   }
@@ -58,6 +61,7 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
   function forceClose(): void {
     if (closed) return;
     closed = true;
+    closeActivePopover();
     window.removeEventListener('beforeunload', onBeforeUnload);
     overlay.removeEventListener('keydown', onKeyDown);
     confirmDialog?.remove();
@@ -185,6 +189,12 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
           onStageOutput(file);
         }
       : undefined,
+    onSwitchTool: onSwitchTool
+      ? (nextTool: Tool, nextFiles: File[]) => {
+          onSwitchTool(nextTool, nextFiles);
+        }
+      : undefined,
+    onFavouriteChanged,
     requestClose
   };
 

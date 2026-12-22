@@ -67,6 +67,8 @@ export async function mountDataWorkbench(
 
   let sourceText = '';
   let lastSavedText = '';
+  let undoStack: string[] = [];
+  let redoStack: string[] = [];
   let direction: CsvJsonDirection = 'csv-to-json';
   let delimiter = ',';
   let hasHeader = true;
@@ -86,6 +88,23 @@ export async function mountDataWorkbench(
     toolIconSvg: host.tool.icon,
     onHomeClick: () => host.requestClose(),
     onCloseClick: () => host.requestClose(),
+    onSwitchTool: host.onSwitchTool
+      ? (nextTool, files) => {
+          host.requestClose();
+          host.onSwitchTool?.(nextTool, files);
+        }
+      : undefined,
+    onFavouriteChanged: host.onFavouriteChanged,
+    getCurrentFiles: () =>
+      sourceText
+        ? [
+            new File(
+              [sourceText],
+              mode === 'csv-json' ? (direction === 'csv-to-json' ? 'data.csv' : 'data.json') : 'data.json',
+              { type: 'text/plain;charset=utf-8' }
+            )
+          ]
+        : [],
     primaryAction: {
       label: t('panel.export'),
       datasetAttr: 'data-wb-export',
@@ -173,6 +192,56 @@ export async function mountDataWorkbench(
     });
     toolbarRow.append(prettyBtn, minifyBtn, validateBtn, makeSep());
   }
+
+  const undoBtn = createIconButton({
+    label: t('wb.undo'),
+    svgPath: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+    dataAttr: 'data-wb-undo'
+  });
+  const redoBtn = createIconButton({
+    label: t('wb.redo'),
+    svgPath: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/>',
+    dataAttr: 'data-wb-redo'
+  });
+  const syncUndoRedo = () => {
+    undoBtn.disabled = undoStack.length === 0;
+    redoBtn.disabled = redoStack.length === 0;
+  };
+  const pushSource = (nextText: string, recordUndo = true) => {
+    if (recordUndo && nextText !== sourceText) {
+      undoStack.push(sourceText);
+      if (undoStack.length > 50) undoStack.shift();
+      redoStack = [];
+    }
+    sourceText = nextText;
+    if (textarea.value !== nextText) textarea.value = nextText;
+    host.setDirty(sourceText !== lastSavedText);
+    syncUndoRedo();
+    refreshResult();
+  };
+  undoBtn.addEventListener('click', () => {
+    const prev = undoStack.pop();
+    if (prev !== undefined) {
+      redoStack.push(sourceText);
+      sourceText = prev;
+      textarea.value = prev;
+      host.setDirty(sourceText !== lastSavedText);
+      syncUndoRedo();
+      refreshResult();
+    }
+  });
+  redoBtn.addEventListener('click', () => {
+    const next = redoStack.pop();
+    if (next !== undefined) {
+      undoStack.push(sourceText);
+      sourceText = next;
+      textarea.value = next;
+      host.setDirty(sourceText !== lastSavedText);
+      syncUndoRedo();
+      refreshResult();
+    }
+  });
+  toolbarRow.append(undoBtn, redoBtn, makeSep());
 
   const structuredViewBtn = createIconButton({
     label: mode === 'csv-json' ? 'Table view' : 'Tree view',
@@ -664,27 +733,16 @@ export async function mountDataWorkbench(
     refreshResult();
   }
 
-  textarea.addEventListener('input', () => {
-    sourceText = textarea.value;
-    host.setDirty(sourceText !== lastSavedText);
-    refreshResult();
-  });
+  textarea.addEventListener('input', () => pushSource(textarea.value, true));
   openBtn.addEventListener('click', () => fileInput.click());
   sampleBtn.addEventListener('click', () => {
-    sourceText =
+    const sample =
       mode === 'csv-json'
         ? 'name,role,score\nAda Lovelace,Mathematician,98\nAlan Turing,Computer Scientist,99\nGrace Hopper,Admiral,97'
-        : '{\n  "workspace": "TextPolish",\n  "localOnly": true,\n  "tools": ["pdf-organizer", "clean-text", "csv-json", "json-format"]\n}';
-    textarea.value = sourceText;
-    host.setDirty(sourceText !== lastSavedText);
-    refreshResult();
+        : '{\n  "workspace": "Origin",\n  "localOnly": true,\n  "tools": ["pdf-organizer", "clean-text", "csv-json", "json-format"]\n}';
+    pushSource(sample, true);
   });
-  clearBtn.addEventListener('click', () => {
-    sourceText = '';
-    textarea.value = '';
-    host.setDirty(sourceText !== lastSavedText);
-    refreshResult();
-  });
+  clearBtn.addEventListener('click', () => pushSource('', true));
   copyBtn.addEventListener('click', async () => {
     if (!lastFormattedOutput) return;
     try {
@@ -741,6 +799,7 @@ export async function mountDataWorkbench(
     }
   }
 
+  syncUndoRedo();
   syncLayout();
   refreshResult();
   textarea.focus();
@@ -748,6 +807,7 @@ export async function mountDataWorkbench(
   return {
     destroy() {
       destroyed = true;
+      headerHandle.destroy();
       window.removeEventListener('resize', onResize);
       container.innerHTML = '';
     }

@@ -59,6 +59,15 @@ export async function mountTextWorkbench(
     toolIconSvg: host.tool.icon,
     onHomeClick: () => host.requestClose(),
     onCloseClick: () => host.requestClose(),
+    onSwitchTool: host.onSwitchTool
+      ? (nextTool, files) => {
+          host.requestClose();
+          host.onSwitchTool?.(nextTool, files);
+        }
+      : undefined,
+    onFavouriteChanged: host.onFavouriteChanged,
+    getCurrentFiles: () =>
+      sourceText ? [new File([sourceText], sourceName, { type: 'text/plain;charset=utf-8' })] : [],
     primaryAction: {
       label: t('panel.export'),
       datasetAttr: 'data-wb-export',
@@ -634,6 +643,7 @@ export async function mountTextWorkbench(
   return {
     destroy() {
       destroyed = true;
+      headerHandle.destroy();
       window.removeEventListener('resize', onResize);
       container.innerHTML = '';
     }

@@ -66,6 +66,8 @@ export interface WorkbenchHostContext {
   announce(message: string): void;
   onExport(output: ToolOutput): void;
   onStageOutput?(file: File): void;
+  onSwitchTool?(tool: Tool, files: File[]): void;
+  onFavouriteChanged?(): void;
   requestClose(): void;
 }
 

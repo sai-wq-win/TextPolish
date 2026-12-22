@@ -156,6 +156,14 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     onHomeClick: () => host.requestClose(),
     onShortcutsClick: () => showShortcutsDialog(),
     onCloseClick: () => host.requestClose(),
+    onSwitchTool: host.onSwitchTool
+      ? (nextTool, files) => {
+          host.requestClose();
+          host.onSwitchTool?.(nextTool, files);
+        }
+      : undefined,
+    onFavouriteChanged: host.onFavouriteChanged,
+    getCurrentFiles: () => host.initialFiles,
     primaryAction: {
       label: t('wb.export'),
       datasetAttr: 'data-wb-export',
@@ -1555,6 +1563,7 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   return {
     destroy() {
       destroyed = true;
+      headerHandle.destroy();
       floatingPageBar?.destroy();
       floatingPageBar = null;
       resetObservers();

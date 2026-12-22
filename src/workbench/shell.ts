@@ -1,5 +1,11 @@
 import { t } from '../i18n';
-import { getCategoryForToolId } from '../tools/categories';
+import { getToolName } from '../i18n/tool-i18n';
+import { getCategoryForToolId, TOOL_FORMATS_BY_ID } from '../tools/categories';
+import { getToolById, TOOLS } from '../tools/registry';
+import type { Tool } from '../tools/types';
+import { extOf } from '../utils/format';
+import { isFavouriteTool, toggleFavouriteTool } from '../utils/storage';
+import { createAnchoredPopover, type AnchoredPopoverHandle } from './overlays';
 
 export interface WorkbenchHeaderOptions {
   toolId: string;
@@ -9,6 +15,9 @@ export interface WorkbenchHeaderOptions {
   onHomeClick: () => void;
   onShortcutsClick?: () => void;
   onCloseClick: () => void;
+  onSwitchTool?: (tool: Tool, files: File[]) => void;
+  onFavouriteChanged?: () => void;
+  getCurrentFiles?: () => File[];
   primaryAction?: {
     label: string;
     datasetAttr?: string;
@@ -21,6 +30,7 @@ export interface WorkbenchHeaderHandle {
   root: HTMLElement;
   primaryBtn: HTMLButtonElement | null;
   setDocBadge: (text: string | null) => void;
+  destroy: () => void;
 }
 
 export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHeaderHandle {
@@ -78,14 +88,134 @@ export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHe
 
   breadcrumb.append(homeCrumb, sep1, catCrumb, sep2, titleEl);
 
-  const privacyBadge = document.createElement('span');
-  privacyBadge.className = 'wb-privacy-badge';
+  const popovers: AnchoredPopoverHandle[] = [];
+
+  const privacyBadge = document.createElement('button');
+  privacyBadge.type = 'button';
+  privacyBadge.className = 'wb-privacy-badge wb-privacy-btn';
+  privacyBadge.dataset.wbLocalBadge = '';
   privacyBadge.textContent = t('wb.localBadge');
+
+  const proofBody = document.createElement('div');
+  proofBody.className = 'ed-local-proof';
+  const proofTitle = document.createElement('strong');
+  const proofList = document.createElement('ul');
+  proofBody.append(proofTitle, proofList);
+  popovers.push(
+    createAnchoredPopover({
+      id: `wb-local-proof-${opts.toolId}`,
+      trigger: privacyBadge,
+      content: proofBody,
+      align: 'start',
+      onOpen: () => {
+        proofTitle.textContent = t('origin.local.title');
+        proofList.innerHTML = '';
+        const offlineReady = Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
+        for (const text of [
+          t('origin.local.bytes'),
+          t('origin.local.csp'),
+          offlineReady ? t('origin.local.offlineReady') : t('origin.local.offlineChecking')
+        ]) {
+          const li = document.createElement('li');
+          li.textContent = text;
+          proofList.appendChild(li);
+        }
+      }
+    })
+  );
 
   start.append(catTile, breadcrumb, privacyBadge);
 
   const end = document.createElement('div');
   end.className = 'wb-header-end';
+
+  if (opts.onSwitchTool) {
+    const relatedBtn = document.createElement('button');
+    relatedBtn.type = 'button';
+    relatedBtn.className = 'wb-btn wb-related-btn';
+    relatedBtn.dataset.wbRelated = '';
+    relatedBtn.textContent = t('wb.related.button');
+
+    const relatedBody = document.createElement('div');
+    relatedBody.className = 'ed-popover-list';
+    const relatedPop = createAnchoredPopover({
+      id: `wb-related-${opts.toolId}`,
+      trigger: relatedBtn,
+      content: relatedBody,
+      align: 'end',
+      onOpen: () => {
+        relatedBody.innerHTML = '';
+        const h = document.createElement('div');
+        h.className = 'ed-popover-title';
+        h.textContent = t('wb.related.title');
+        relatedBody.appendChild(h);
+        const curTool = getToolById(opts.toolId);
+        const curAcc = new Set((curTool?.accepts ?? []).map(a => a.toLowerCase()));
+        const curCat = catMeta.id;
+        const related = TOOLS.filter(c => c.id !== opts.toolId)
+          .map(c => ({
+            c,
+            score:
+              (getCategoryForToolId(c.id).id === curCat ? 3 : 0) +
+              c.accepts.filter(a => curAcc.has(a.toLowerCase())).length * 2
+          }))
+          .filter(x => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 6)
+          .map(x => x.c);
+
+        if (related.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'ed-popover-empty';
+          empty.textContent = t('wb.related.empty');
+          relatedBody.appendChild(empty);
+          return;
+        }
+        const curFiles = opts.getCurrentFiles?.() ?? [];
+        for (const nextTool of related) {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'ed-popover-item';
+          const b = document.createElement('b');
+          b.textContent = getToolName(nextTool.id, nextTool.name);
+          const s = document.createElement('small');
+          s.textContent = (TOOL_FORMATS_BY_ID[nextTool.id] ?? []).slice(0, 3).join(' · ');
+          item.append(b, s);
+          item.addEventListener('click', () => {
+            relatedPop.close(false);
+            const acc = nextTool.accepts.map(a => a.toLowerCase());
+            const compat = acc.length === 0 ? curFiles : curFiles.filter(f => acc.includes(extOf(f.name).toLowerCase()));
+            opts.onSwitchTool?.(nextTool, compat);
+          });
+          relatedBody.appendChild(item);
+        }
+      }
+    });
+    popovers.push(relatedPop);
+    end.appendChild(relatedBtn);
+  }
+
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = 'wb-btn wb-btn-icon ed-panel-fav-btn';
+  favBtn.dataset.wbFav = '';
+  const syncFav = () => {
+    const isFav = isFavouriteTool(opts.toolId);
+    favBtn.textContent = isFav ? '★' : '☆';
+    favBtn.classList.toggle('is-fav', isFav);
+    favBtn.setAttribute('aria-pressed', String(isFav));
+    favBtn.setAttribute(
+      'aria-label',
+      isFav ? t('origin.fav.remove', { tool: opts.toolName }) : t('origin.fav.add', { tool: opts.toolName })
+    );
+  };
+  syncFav();
+  favBtn.addEventListener('click', () => {
+    toggleFavouriteTool(opts.toolId);
+    syncFav();
+    opts.onFavouriteChanged?.();
+  });
+  end.appendChild(favBtn);
 
   if (opts.extraActions) {
     for (const el of opts.extraActions) {
@@ -133,6 +263,9 @@ export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHe
     primaryBtn,
     setDocBadge(text: string | null) {
       privacyBadge.textContent = text ? `${text} · ${t('wb.status.local')}` : t('wb.localBadge');
+    },
+    destroy() {
+      for (const pop of popovers) pop.destroy();
     }
   };
 }
