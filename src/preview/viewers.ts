@@ -1041,6 +1041,9 @@ export function createPreviewWorkspace(
       inspectableOutputs = [];
       currentResult = null;
       artifactSelect.hidden = true;
+      statusBar.innerHTML = '';
+      limitationBanner.textContent = '';
+      limitationBanner.hidden = true;
       visualMount.innerHTML = '';
       visualMount.hidden = true;
       legacyWrap.hidden = false;

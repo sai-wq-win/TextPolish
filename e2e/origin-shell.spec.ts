@@ -161,7 +161,7 @@ test('Origin slash shortcut focuses search and Escape clears selected files', as
   });
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-origin-stage]')).toBeVisible();
-  await page.locator('body').click();
+  await page.locator('.hero h1').click();
   await page.keyboard.press('/');
   await expect(page.locator('[data-origin-search]')).toBeFocused();
 });

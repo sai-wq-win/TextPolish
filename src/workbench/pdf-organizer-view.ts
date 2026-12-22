@@ -9,7 +9,7 @@ import {
   createStatusBar,
   createWorkbenchHeader
 } from './shell';
-import { createWorkspaceOnboarding } from './onboarding';
+import { createWorkspaceOnboarding, type WorkspaceOnboardingHandle } from './onboarding';
 import {
   OrganizerHistory,
   createInitialOrganizerState,
@@ -62,6 +62,7 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   let mainObserver: IntersectionObserver | null = null;
   let thumbObserver: IntersectionObserver | null = null;
   let shortcutsDialog: HTMLElement | null = null;
+  let emptyOnboarding: WorkspaceOnboardingHandle | null = null;
   let openMenuName: string | null = null;
   let exportInProgress = false;
 
@@ -872,7 +873,7 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     }
 
     if (pages.length === 0) {
-      const onboarding = createWorkspaceOnboarding({
+      emptyOnboarding = createWorkspaceOnboarding({
         tool: host.tool,
         accepts: ['.pdf'],
         multiple: true,
@@ -895,10 +896,11 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
           void ingestPdfFiles(picked, 'open');
         }
       });
-      canvasArea.appendChild(onboarding.root);
+      canvasArea.appendChild(emptyOnboarding.root);
       updateToolbarAndStatus();
       return;
     }
+    emptyOnboarding = null;
 
     if (!currentId || !pages.some(p => p.id === currentId)) {
       currentId = pages[0].id;
@@ -1403,7 +1405,13 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   fileInput.addEventListener('change', () => {
     const picked = Array.from(fileInput.files ?? []);
     fileInput.value = '';
-    if (picked.length > 0) void ingestPdfFiles(picked, fileInputMode);
+    if (picked.length === 0) return;
+    if (history.current.pages.length === 0 && emptyOnboarding) {
+      fileInputMode = 'open';
+      emptyOnboarding.validateAndSelect(picked);
+      return;
+    }
+    void ingestPdfFiles(picked, fileInputMode);
   });
 
   async function handleExport(): Promise<void> {
@@ -1455,7 +1463,12 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
     renderWorkspace();
   }
 
-  header.querySelector<HTMLButtonElement>('[data-wb-close]')?.focus();
+  const activeOnboarding = emptyOnboarding as WorkspaceOnboardingHandle | null;
+  if (activeOnboarding) {
+    activeOnboarding.focusPrimary();
+  } else {
+    header.querySelector<HTMLButtonElement>('[data-wb-close]')?.focus();
+  }
 
   return {
     destroy() {

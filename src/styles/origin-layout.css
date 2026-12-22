@@ -880,7 +880,7 @@
   color: var(--ink);
   box-shadow: 0 12px 30px -8px rgba(10, 14, 24, 0.28);
   opacity: 0;
-  transform: translateY(-4px) scale(0.97);
+  transform: translate(var(--popover-shift-x, 0px), -4px) scale(0.97);
   transform-origin: top right;
   transition:
     opacity 160ms cubic-bezier(0.2, 0, 0, 1),
@@ -893,7 +893,7 @@
 
 .origin-app .recent-confirm-popover.is-open {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate(var(--popover-shift-x, 0px), 0) scale(1);
 }
 
 .origin-app .recent-confirm-head {
@@ -937,14 +937,20 @@
   border-radius: 6px;
 }
 
-.origin-app .recent-confirm-danger {
+.origin-app .recent-confirm-actions .recent-confirm-danger {
   background: var(--danger, #b4232a);
   border-color: var(--danger, #b4232a);
   color: #ffffff;
 }
 
-:root[data-origin-theme="dark"] .origin-app .recent-confirm-danger,
-:root[data-origin-theme="blueprint"] .origin-app .recent-confirm-danger {
+.origin-app .recent-confirm-actions .recent-confirm-danger:hover {
+  filter: brightness(1.08);
+}
+
+:root[data-origin-theme="dark"] .origin-app .recent-confirm-actions .recent-confirm-danger,
+:root[data-origin-theme="blueprint"] .origin-app .recent-confirm-actions .recent-confirm-danger {
+  background: var(--danger);
+  border-color: var(--danger);
   color: #0b1320;
 }
 
@@ -1136,6 +1142,50 @@
   font: 500 10.5px var(--mono);
 }
 
+/* Base button styles for shared onboarding outside .wb-overlay (e.g. inside #panel) */
+.preview-box:has([data-panel-onboarding]) {
+  max-height: none;
+  overflow: visible;
+  white-space: normal;
+  font-family: var(--sans, system-ui, -apple-system, sans-serif);
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.wb-onboarding .wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 34px;
+  padding-inline: 0.85rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong, #b3b2aa);
+  background: var(--sheet, #fbfaf6);
+  color: var(--ink, #1a1d2b);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 120ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.wb-onboarding .wb-btn:hover {
+  background: var(--surface-hover, var(--glass-hover, #f3f2ec));
+}
+
+.wb-onboarding .wb-btn-primary {
+  background: var(--wb-cat, var(--accent, #2344cc));
+  border-color: var(--wb-cat, var(--accent, #2344cc));
+  color: var(--on-accent, #ffffff);
+  font-weight: 600;
+}
+
+.wb-onboarding .wb-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
 /* Reusable Workspace Onboarding (shared inside #panel and workbench overlay) */
 .wb-onboarding {
   width: 100%;
@@ -1272,6 +1322,17 @@
   border: 1px solid var(--border, #d3d2ca);
   background: var(--surface-subtle, transparent);
   color: var(--ink-2, #454a5c);
+}
+
+.wb-onboarding-status {
+  margin: 0;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--wb-cat, var(--accent, #2244aa)) 35%, transparent);
+  background: var(--wb-cat-soft, var(--accent-soft, rgba(35, 68, 204, 0.08)));
+  color: var(--ink, #1a1d2b);
+  font-size: 0.8rem;
 }
 
 .wb-onboarding-error {
@@ -1829,32 +1890,7 @@
   padding: 6px 0 18px;
 }
 
-/* Footer tag cloud (reference #footerTagCloud) */
-.origin-app .footer-tag-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.origin-app .footer-tag-cloud button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--muted);
-  font: 11px var(--mono);
-  padding: 5px 8px;
-  cursor: pointer;
-}
-.origin-app .footer-tag-cloud button span {
-  color: var(--muted);
-  font-size: 9px;
-}
-.origin-app .footer-tag-cloud button:hover {
-  border-color: var(--blue);
-  color: var(--blue);
-}
+/* Footer tag cloud handled by semantic --footer-* rules above */
 
 /* Shell toggle (Origin surface -> classic workspace) */
 .origin-app .shell-toggle {

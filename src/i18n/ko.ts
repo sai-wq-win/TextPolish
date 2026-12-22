@@ -1438,6 +1438,30 @@ export const ko: TranslationDict = {
   'wb.rendering': '페이지 렌더링 중…',
   'wb.dismiss': '닫기',
 
+  // 워크스페이스 온보딩, 최근 기록 삭제 확인 및 푸터
+  'wb.onboarding.regionAria': '{tool} 파일 가져오기',
+  'wb.onboarding.dropSingle': '파일을 여기에 끌어다 놓거나 기기에서 선택하세요',
+  'wb.onboarding.dropMulti': '파일들을 여기에 끌어다 놓거나 기기에서 선택하세요',
+  'wb.onboarding.chooseFile': '파일 선택',
+  'wb.onboarding.chooseFiles': '파일 선택',
+  'wb.onboarding.supportedFormats': '지원 형식:',
+  'wb.onboarding.minFiles': '(최소 {count}개 선택)',
+  'wb.onboarding.privacy': '파일은 이 기기에만 머물며 업로드되지 않습니다.',
+  'wb.onboarding.unsupportedFile': '지원하지 않는 파일: {files}. {formats} 형식을 선택하세요.',
+  'wb.onboarding.supportedFileFallback': '지원되는 파일',
+  'wb.onboarding.skippedFiles': '지원하지 않는 파일을 건너뛰었습니다: {files}.',
+  'wb.onboarding.stagedIncompatible': '선택된 파일은 {tool}와(과) 호환되지 않습니다: {files}. {formats} 형식을 선택하세요.',
+  'wb.onboarding.needMinFiles': '시작하려면 최소 {count}개의 파일을 선택하세요.',
+  'wb.onboarding.chooseToStart': '편집을 시작하려면 파일을 선택하거나 끌어다 놓으세요.',
+  'wb.onboarding.progressCount': '{total}개 중 {current}개 파일 추가됨. 시작하려면 {remaining}개를 더 추가하세요.',
+  'wb.onboarding.addedNeedMore': '{files} 추가됨. 계속하려면 최소 {total}개의 파일을 선택하세요.',
+  'origin.recent.confirmTitle': '이 기기에서 최근 도구 기록을 지울까요?',
+  'origin.recent.cancel': '취소',
+  'origin.recent.confirmClear': '기록 지우기',
+  'origin.footer.byTextPolish': 'TextPolish 제작',
+  'origin.footer.versionAria': '애플리케이션 버전',
+  'origin.footer.versionLicense': 'v{version} · MIT 라이선스',
+
   // Generic cancellation error
   'err.cancelled': '작업이 취소되었습니다.'
 };

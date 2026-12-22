@@ -284,17 +284,17 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
             <span data-i18n="nav.recent"></span>
             <span data-origin-recent-chips style="display:contents"></span>
             <div class="recent-clear-anchor">
-              <button type="button" class="linkish recent-clear-trigger" data-origin-clear-recent aria-haspopup="dialog" aria-expanded="false" data-i18n="origin.recent.clear"></button>
-              <div class="recent-confirm-popover" data-origin-clear-popover role="alertdialog" aria-modal="false" aria-labelledby="recent-confirm-title" hidden>
+              <button type="button" class="linkish recent-clear-trigger" data-origin-clear-recent aria-haspopup="dialog" aria-expanded="false" aria-controls="recent-confirm-popover" data-i18n="origin.recent.clear"></button>
+              <div id="recent-confirm-popover" class="recent-confirm-popover" data-origin-clear-popover role="alertdialog" aria-modal="false" aria-labelledby="recent-confirm-title" hidden>
                 <div class="recent-confirm-head">
                   <span class="recent-confirm-icon" aria-hidden="true">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   </span>
-                  <p id="recent-confirm-title" class="recent-confirm-text">Clear recent tools history on this device?</p>
+                  <p id="recent-confirm-title" class="recent-confirm-text" data-i18n="origin.recent.confirmTitle"></p>
                 </div>
                 <div class="recent-confirm-actions">
-                  <button type="button" class="btn-spatial recent-confirm-cancel" data-origin-clear-cancel>Cancel</button>
-                  <button type="button" class="btn-spatial recent-confirm-danger" data-origin-clear-confirm>Clear history</button>
+                  <button type="button" class="btn-spatial recent-confirm-cancel" data-origin-clear-cancel data-i18n="origin.recent.cancel"></button>
+                  <button type="button" class="btn-spatial recent-confirm-danger" data-origin-clear-confirm data-i18n="origin.recent.confirmClear"></button>
                 </div>
               </div>
             </div>
@@ -314,7 +314,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         <div class="footer-inner">
           <div class="footer-main">
             <div class="footer-brand">
-              <a href="#" class="brand" data-origin-brand><i class="mark" aria-hidden="true"></i><span>Origin</span><span class="footer-brand-sub">by TextPolish</span></a>
+              <a href="#" class="brand" data-origin-brand><i class="mark" aria-hidden="true"></i><span>Origin</span><span class="footer-brand-sub" data-i18n="origin.footer.byTextPolish"></span></a>
               <p data-i18n="origin.footer.tagline"></p>
               <div class="footer-privacy-pill">
                 <span class="footer-status-dot" aria-hidden="true"></span>
@@ -340,7 +340,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
               <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.source"></a>
               <a href="https://github.com/sai-wq-win/TextPolish/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.reportBug"></a>
               <button type="button" data-origin-soon="origin.footer.suggest" data-i18n="origin.footer.suggest"></button>
-              <span class="footer-version" aria-label="Application version">v2.0.0 · MIT License</span>
+              <span class="footer-version" data-origin-footer-version data-i18n-aria-label="origin.footer.versionAria"></span>
             </div>
           </div>
           <div class="footer-tags">
@@ -1012,8 +1012,14 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     if (label) label.textContent = `${Math.round(state.zoom * 100)}%`;
   }
 
+  function syncFooterVersion(): void {
+    const vEl = el<HTMLElement>(root, '[data-origin-footer-version]');
+    if (vEl) vEl.textContent = tr('origin.footer.versionLicense', { version: '2.0.0' });
+  }
+
   function refresh(): void {
     translateDocument(root);
+    syncFooterVersion();
     applyTheme(readOriginTheme(), false);
     renderGroups();
     renderRecent();
@@ -1038,6 +1044,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   initLanguageSwitcher(root);
   applyTheme(readOriginTheme());
   translateDocument(root);
+  syncFooterVersion();
   renderGroups();
   renderRecent();
   renderFooterTags();
@@ -1099,34 +1106,81 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   const clearCancelBtn = el<HTMLButtonElement>(root, '[data-origin-clear-cancel]');
   const clearConfirmBtn = el<HTMLButtonElement>(root, '[data-origin-clear-confirm]');
   let clearPopoverTimer: number | undefined;
+  let clearPopoverOpen = false;
+  let clearPopoverRaf = 0;
+
+  function prefersReducedMotion(): boolean {
+    return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function clampClearPopover(): void {
+    if (!clearPopover || clearPopover.hidden) return;
+    clearPopover.style.transform = '';
+    const rect = clearPopover.getBoundingClientRect();
+    const pad = 12;
+    let shiftX = 0;
+    if (rect.left < pad) {
+      shiftX = pad - rect.left;
+    } else if (rect.right > window.innerWidth - pad) {
+      shiftX = window.innerWidth - pad - rect.right;
+    }
+    if (shiftX !== 0) {
+      clearPopover.style.setProperty('--popover-shift-x', `${Math.round(shiftX)}px`);
+    } else {
+      clearPopover.style.removeProperty('--popover-shift-x');
+    }
+  }
 
   function closeClearPopover(restoreFocus = false): void {
-    if (!clearPopover || clearPopover.hidden) return;
+    if (!clearPopover) return;
+    clearPopoverOpen = false;
+    window.cancelAnimationFrame(clearPopoverRaf);
+    clearPopoverRaf = 0;
+    window.clearTimeout(clearPopoverTimer);
+    if (clearPopover.hidden) return;
     clearPopover.classList.remove('is-open');
     clearRecentBtn?.setAttribute('aria-expanded', 'false');
-    window.clearTimeout(clearPopoverTimer);
-    clearPopoverTimer = window.setTimeout(() => {
-      if (clearPopover && !clearPopover.classList.contains('is-open')) {
-        clearPopover.hidden = true;
-      }
-    }, 170);
-    if (restoreFocus) clearRecentBtn?.focus();
+    if (prefersReducedMotion()) {
+      clearPopover.hidden = true;
+      clearPopover.style.removeProperty('--popover-shift-x');
+    } else {
+      clearPopoverTimer = window.setTimeout(() => {
+        if (!clearPopoverOpen && clearPopover) {
+          clearPopover.hidden = true;
+          clearPopover.style.removeProperty('--popover-shift-x');
+        }
+      }, 170);
+    }
+    if (restoreFocus && clearRecentBtn && !clearRecentBtn.hidden) {
+      clearRecentBtn.focus();
+    }
   }
 
   function openClearPopover(): void {
     if (!clearPopover) return;
+    clearPopoverOpen = true;
     window.clearTimeout(clearPopoverTimer);
+    window.cancelAnimationFrame(clearPopoverRaf);
     clearPopover.hidden = false;
     clearRecentBtn?.setAttribute('aria-expanded', 'true');
-    window.requestAnimationFrame(() => {
+    if (prefersReducedMotion()) {
       clearPopover.classList.add('is-open');
+      clampClearPopover();
+      clearCancelBtn?.focus();
+      return;
+    }
+    clearPopoverRaf = window.requestAnimationFrame(() => {
+      clearPopoverRaf = 0;
+      if (!clearPopoverOpen || !clearPopover) return;
+      clearPopover.classList.add('is-open');
+      clampClearPopover();
       clearCancelBtn?.focus();
     });
   }
 
   clearRecentBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (clearPopover?.hidden) openClearPopover();
+    if (!clearPopoverOpen || clearPopover?.hidden) openClearPopover();
     else closeClearPopover(false);
   });
 
@@ -1142,6 +1196,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     closeClearPopover(false);
     renderRecent();
     showToast(tr('origin.recent.cleared'));
+    if (searchInput) searchInput.focus({ preventScroll: true });
   });
 
   clearPopover?.addEventListener('keydown', (e) => {
@@ -1149,11 +1204,25 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       e.preventDefault();
       e.stopPropagation();
       closeClearPopover(true);
+      return;
+    }
+    if (e.key === 'Tab' && clearCancelBtn && clearConfirmBtn) {
+      if (e.shiftKey && document.activeElement === clearCancelBtn) {
+        e.preventDefault();
+        clearConfirmBtn.focus();
+      } else if (!e.shiftKey && document.activeElement === clearConfirmBtn) {
+        e.preventDefault();
+        clearCancelBtn.focus();
+      }
     }
   });
 
+  window.addEventListener('resize', () => {
+    if (clearPopoverOpen) clampClearPopover();
+  });
+
   document.addEventListener('click', (e) => {
-    if (!clearPopover || clearPopover.hidden) return;
+    if (!clearPopoverOpen || !clearPopover || clearPopover.hidden) return;
     const target = e.target as Node;
     if (!clearPopover.contains(target) && target !== clearRecentBtn) {
       closeClearPopover(false);
@@ -1225,24 +1294,31 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     });
   });
 
+  function externalWorkspaceOpen(): boolean {
+    const panel = document.getElementById('panel');
+    if (panel && !panel.hidden) return true;
+    if (document.querySelector('.wb-overlay')) return true;
+    return false;
+  }
+
   let dragDepth = 0;
   const curtain = el<HTMLElement>(root, '[data-origin-curtain]');
   window.addEventListener('dragenter', (event) => {
-    if (!originShellActive() || state.openToolId || !event.dataTransfer?.types?.includes('Files')) return;
+    if (!originShellActive() || state.openToolId || externalWorkspaceOpen() || !event.dataTransfer?.types?.includes('Files')) return;
     dragDepth++;
     curtain?.classList.add('show');
   });
   window.addEventListener('dragover', (event) => {
-    if (!originShellActive()) return;
+    if (!originShellActive() || externalWorkspaceOpen()) return;
     if (!state.openToolId) event.preventDefault();
   });
   window.addEventListener('dragleave', () => {
-    if (!originShellActive() || state.openToolId) return;
+    if (!originShellActive() || state.openToolId || externalWorkspaceOpen()) return;
     dragDepth = Math.max(0, dragDepth - 1);
     if (!dragDepth) curtain?.classList.remove('show');
   });
   window.addEventListener('drop', (event) => {
-    if (!originShellActive() || state.openToolId) return;
+    if (!originShellActive() || state.openToolId || externalWorkspaceOpen()) return;
     event.preventDefault();
     dragDepth = 0;
     curtain?.classList.remove('show');
@@ -1258,7 +1334,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
   // Paste a file or text anywhere that is not a text field (reference behaviour).
   window.addEventListener('paste', (event) => {
-    if (!originShellActive() || state.openToolId) return;
+    if (!originShellActive() || state.openToolId || externalWorkspaceOpen()) return;
     const active = document.activeElement as HTMLElement | null;
     if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
     const files = Array.from(event.clipboardData?.files ?? []);
@@ -1292,7 +1368,13 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   });
 
   window.addEventListener('keydown', (event) => {
-    if (!originShellActive()) return;
+    if (!originShellActive() || externalWorkspaceOpen()) return;
+    if (event.key === 'Escape' && clearPopoverOpen && clearPopover && !clearPopover.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeClearPopover(true);
+      return;
+    }
     const active = document.activeElement as HTMLElement | null;
     const typing = Boolean(active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
     if (options.disableGlobalShortcuts && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') return;

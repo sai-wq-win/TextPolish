@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { getToolDesc, getToolName } from '../i18n/tool-i18n';
 import { getCategoryForToolId, TOOL_FORMATS_BY_ID } from '../tools/categories';
 import type { Tool } from '../tools/types';
@@ -14,6 +15,8 @@ export interface WorkspaceOnboardingOptions {
   chooseBtnDataAttr?: string;
   rootDataAttr?: string;
   fileInputDataAttr?: string;
+  initialStatus?: string;
+  initialError?: string;
   sampleAction?: {
     label: string;
     dataAttr?: string;
@@ -33,8 +36,11 @@ export interface WorkspaceOnboardingHandle {
   root: HTMLElement;
   fileInput: HTMLInputElement;
   chooseBtn: HTMLButtonElement;
+  showStatus: (message: string) => void;
+  clearStatus: () => void;
   showError: (message: string) => void;
   clearError: () => void;
+  validateAndSelect: (files: File[]) => void;
   focusPrimary: () => void;
 }
 
@@ -47,7 +53,7 @@ function formatListForTool(tool: Tool, accepts: string[]): string[] {
 
 export function isFileAcceptedByTool(file: File, accepts: string[]): boolean {
   if (!accepts || accepts.length === 0) return true;
-  const ext = extOf(file.name);
+  const ext = extOf(file.name).toLowerCase();
   return accepts.some(a => a.toLowerCase() === ext);
 }
 
@@ -68,7 +74,7 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
   const dropCard = document.createElement('div');
   dropCard.className = 'wb-onboarding-card';
   dropCard.setAttribute('role', 'region');
-  dropCard.setAttribute('aria-label', `${toolTitle} file import`);
+  dropCard.setAttribute('aria-label', t('wb.onboarding.regionAria', { tool: toolTitle }));
 
   // Category-tinted icon header
   const iconWrap = document.createElement('div');
@@ -96,21 +102,15 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
   desc.className = 'wb-onboarding-desc';
   desc.textContent = toolDesc;
 
-  // Drop area
+  // Semantic drop container (no nested role="button" around real <button> children)
   const dropZone = document.createElement('div');
   dropZone.className = 'wb-onboarding-dropzone';
-  dropZone.setAttribute('tabindex', '0');
-  dropZone.setAttribute('role', 'button');
-  dropZone.setAttribute(
-    'aria-label',
-    multiple ? `Drop files here or press Enter to choose files for ${toolTitle}` : `Drop a file here or press Enter to choose a file for ${toolTitle}`
-  );
 
   const dropLabel = document.createElement('p');
   dropLabel.className = 'wb-onboarding-drop-label';
   dropLabel.textContent = multiple
-    ? 'Drag and drop files here, or choose from your device'
-    : 'Drag and drop a file here, or choose from your device';
+    ? t('wb.onboarding.dropMulti')
+    : t('wb.onboarding.dropSingle');
 
   const actions = document.createElement('div');
   actions.className = 'wb-onboarding-actions';
@@ -118,7 +118,8 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
   const chooseBtn = document.createElement('button');
   chooseBtn.type = 'button';
   chooseBtn.className = 'wb-btn wb-btn-primary wb-onboarding-primary';
-  chooseBtn.textContent = opts.chooseLabel ?? (multiple ? 'Choose files' : 'Choose file');
+  chooseBtn.textContent =
+    opts.chooseLabel ?? (multiple ? t('wb.onboarding.chooseFiles') : t('wb.onboarding.chooseFile'));
   if (opts.chooseBtnDataAttr) chooseBtn.setAttribute(opts.chooseBtnDataAttr, '');
   chooseBtn.dataset.wbOnboardingChoose = '';
   actions.appendChild(chooseBtn);
@@ -157,7 +158,7 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
   if (formats.length > 0) {
     const lbl = document.createElement('span');
     lbl.className = 'wb-onboarding-formats-label';
-    lbl.textContent = 'Supported formats:';
+    lbl.textContent = t('wb.onboarding.supportedFormats');
     formatsRow.appendChild(lbl);
     for (const fmt of formats) {
       const chip = document.createElement('span');
@@ -168,17 +169,26 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
     if (tool.needs > 1) {
       const minNote = document.createElement('span');
       minNote.className = 'wb-onboarding-min-note';
-      minNote.textContent = `(select at least ${tool.needs})`;
+      minNote.textContent = t('wb.onboarding.minFiles', { count: tool.needs });
       formatsRow.appendChild(minNote);
     }
   }
 
-  // Inline validation error
+  // Dedicated non-error status/progress element (e.g. "1 of 2 files added")
+  const statusEl = document.createElement('p');
+  statusEl.className = 'wb-onboarding-status';
+  statusEl.setAttribute('role', 'status');
+  statusEl.setAttribute('aria-live', 'polite');
+  statusEl.hidden = !opts.initialStatus;
+  if (opts.initialStatus) statusEl.textContent = opts.initialStatus;
+
+  // Inline validation error (separate from progress status so they don't clobber each other)
   const errorEl = document.createElement('p');
   errorEl.className = 'wb-onboarding-error';
   errorEl.setAttribute('role', 'status');
   errorEl.setAttribute('aria-live', 'polite');
-  errorEl.hidden = true;
+  errorEl.hidden = !opts.initialError;
+  if (opts.initialError) errorEl.textContent = opts.initialError;
 
   // Local-only privacy footer
   const privacy = document.createElement('p');
@@ -187,7 +197,7 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
   dot.className = 'wb-status-dot';
   dot.setAttribute('aria-hidden', 'true');
   const pText = document.createElement('span');
-  pText.textContent = opts.privacyMessage ?? 'Your files stay on this device. Nothing is uploaded.';
+  pText.textContent = opts.privacyMessage ?? t('wb.onboarding.privacy');
   privacy.append(dot, pText);
 
   // File input
@@ -200,6 +210,15 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
     if (opts.fileInputDataAttr) fileInput.setAttribute(opts.fileInputDataAttr, '');
   }
 
+  const showStatus = (message: string) => {
+    statusEl.textContent = message;
+    statusEl.hidden = false;
+  };
+  const clearStatus = () => {
+    statusEl.textContent = '';
+    statusEl.hidden = true;
+  };
+
   const showError = (message: string) => {
     errorEl.textContent = message;
     errorEl.hidden = false;
@@ -209,18 +228,18 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
     errorEl.hidden = true;
   };
 
-  const handleFiles = (raw: File[]) => {
+  const validateAndSelect = (raw: File[]) => {
     if (raw.length === 0) return;
     const valid = raw.filter(f => isFileAcceptedByTool(f, accepts));
     const rejected = raw.filter(f => !isFileAcceptedByTool(f, accepts));
     if (valid.length === 0) {
       const names = rejected.map(f => f.name).join(', ');
-      const fmtText = formats.length > 0 ? formats.join(', ') : accepts.join(', ');
-      showError(`Unsupported file: ${names}. Choose ${fmtText || 'a supported file'}.`);
+      const fmtText = formats.length > 0 ? formats.join(', ') : (accepts.join(', ') || t('wb.onboarding.supportedFileFallback'));
+      showError(t('wb.onboarding.unsupportedFile', { files: names, formats: fmtText }));
       return;
     }
     if (rejected.length > 0) {
-      showError(`Skipped unsupported file(s): ${rejected.map(f => f.name).join(', ')}.`);
+      showError(t('wb.onboarding.skippedFiles', { files: rejected.map(f => f.name).join(', ') }));
     } else {
       clearError();
     }
@@ -234,12 +253,6 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
 
   dropZone.addEventListener('click', e => {
     if (e.target === dropZone || e.target === dropLabel) {
-      fileInput.click();
-    }
-  });
-  dropZone.addEventListener('keydown', e => {
-    if (e.target === dropZone && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
       fileInput.click();
     }
   });
@@ -264,18 +277,18 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
     dragDepth = 0;
     dropZone.classList.remove('is-dragover');
     const dropped = Array.from(e.dataTransfer?.files ?? []);
-    handleFiles(dropped);
+    validateAndSelect(dropped);
   });
 
   if (!opts.externalFileInput) {
     fileInput.addEventListener('change', () => {
       const picked = Array.from(fileInput.files ?? []);
       fileInput.value = '';
-      handleFiles(picked);
+      validateAndSelect(picked);
     });
   }
 
-  dropCard.append(iconWrap, heading, desc, dropZone, formatsRow, errorEl, privacy);
+  dropCard.append(iconWrap, heading, desc, dropZone, formatsRow, statusEl, errorEl, privacy);
   if (!opts.externalFileInput) {
     root.append(dropCard, fileInput);
   } else {
@@ -286,8 +299,11 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
     root,
     fileInput,
     chooseBtn,
+    showStatus,
+    clearStatus,
     showError,
     clearError,
+    validateAndSelect,
     focusPrimary: () => chooseBtn.focus()
   };
 }

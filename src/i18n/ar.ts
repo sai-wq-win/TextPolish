@@ -1433,6 +1433,30 @@ export const ar: TranslationDict = {
   'wb.rendering': 'جارٍ عرض الصفحة…',
   'wb.dismiss': 'إخفاء',
 
+  // إعداد مساحة العمل، نافذة مسح السجل وتذييل الصفحة
+  'wb.onboarding.regionAria': 'استيراد ملفات {tool}',
+  'wb.onboarding.dropSingle': 'اسحب ملفًا وأفلته هنا أو اختره من جهازك',
+  'wb.onboarding.dropMulti': 'اسحب الملفات وأفلتها هنا أو اخترها من جهازك',
+  'wb.onboarding.chooseFile': 'اختر ملفًا',
+  'wb.onboarding.chooseFiles': 'اختر ملفات',
+  'wb.onboarding.supportedFormats': 'التنسيقات المدعومة:',
+  'wb.onboarding.minFiles': '(اختر {count} على الأقل)',
+  'wb.onboarding.privacy': 'تبقى ملفاتك على هذا الجهاز ولا يتم رفع أي شيء.',
+  'wb.onboarding.unsupportedFile': 'ملف غير مدعوم: {files}. اختر {formats}.',
+  'wb.onboarding.supportedFileFallback': 'ملفًا مدعومًا',
+  'wb.onboarding.skippedFiles': 'تم تخطي ملفات غير مدعومة: {files}.',
+  'wb.onboarding.stagedIncompatible': 'الملفات المحددة غير متوافقة مع {tool}: {files}. اختر {formats}.',
+  'wb.onboarding.needMinFiles': 'اختر {count} ملفات على الأقل للبدء.',
+  'wb.onboarding.chooseToStart': 'اختر ملفًا أو أفلته هنا لبدء التحرير.',
+  'wb.onboarding.progressCount': 'تمت إضافة {current} من أصل {total} ملفات. أضف {remaining} للبدء.',
+  'wb.onboarding.addedNeedMore': 'تمت إضافة {files}. اختر {total} ملفات على الأقل للمتابعة.',
+  'origin.recent.confirmTitle': 'هل تريد مسح سجل الأدوات الأخيرة على هذا الجهاز؟',
+  'origin.recent.cancel': 'إلغاء',
+  'origin.recent.confirmClear': 'مسح السجل',
+  'origin.footer.byTextPolish': 'من TextPolish',
+  'origin.footer.versionAria': 'إصدار التطبيق',
+  'origin.footer.versionLicense': 'v{version} · رخصة MIT',
+
   // خطأ إلغاء عام
   'err.cancelled': 'تم إلغاء العملية.'
 };

@@ -1433,6 +1433,30 @@ export const zhCN: TranslationDict = {
   'wb.rendering': '正在渲染页面…',
   'wb.dismiss': '关闭',
 
+  // 工作区引导、清除记录确认及页脚
+  'wb.onboarding.regionAria': '{tool} 文件导入',
+  'wb.onboarding.dropSingle': '将文件拖放到此处，或从设备中选择',
+  'wb.onboarding.dropMulti': '将多个文件拖放到此处，或从设备中选择',
+  'wb.onboarding.chooseFile': '选择文件',
+  'wb.onboarding.chooseFiles': '选择文件',
+  'wb.onboarding.supportedFormats': '支持的格式：',
+  'wb.onboarding.minFiles': '（至少选择 {count} 个）',
+  'wb.onboarding.privacy': '您的文件仅保留在本地设备上，不会上传任何内容。',
+  'wb.onboarding.unsupportedFile': '不支持的文件：{files}。请选择 {formats}。',
+  'wb.onboarding.supportedFileFallback': '受支持的文件',
+  'wb.onboarding.skippedFiles': '已跳过不支持的文件：{files}。',
+  'wb.onboarding.stagedIncompatible': '已选文件与 {tool} 不兼容：{files}。请选择 {formats}。',
+  'wb.onboarding.needMinFiles': '请至少选择 {count} 个文件以开始。',
+  'wb.onboarding.chooseToStart': '请选择或拖放文件以开始编辑。',
+  'wb.onboarding.progressCount': '已添加 {current} / {total} 个文件。还需添加 {remaining} 个即可开始。',
+  'wb.onboarding.addedNeedMore': '已添加 {files}。请至少选择 {total} 个文件以继续。',
+  'origin.recent.confirmTitle': '确定清除此设备上的最近使用记录吗？',
+  'origin.recent.cancel': '取消',
+  'origin.recent.confirmClear': '清除记录',
+  'origin.footer.byTextPolish': '由 TextPolish 提供',
+  'origin.footer.versionAria': '应用版本',
+  'origin.footer.versionLicense': 'v{version} · MIT 许可证',
+
   // 通用取消错误
   'err.cancelled': '操作已取消。'
 };

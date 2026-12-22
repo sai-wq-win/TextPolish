@@ -2,6 +2,7 @@ import { GITHUB_ISSUES_URL } from '../config/support';
 import { t } from '../i18n';
 import { getOptionChoiceLabel, getOptionLabel, getOptionPlaceholder, getToolName } from '../i18n/tool-i18n';
 import { createPreviewWorkspace } from '../preview/viewers';
+import { TOOL_FORMATS_BY_ID } from '../tools/categories';
 import type { Tool, ToolResult } from '../tools/types';
 import { downloadBlob, escapeHtml, extOf } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
@@ -9,7 +10,7 @@ import { createWorkspaceOnboarding } from '../workbench/onboarding';
 import { trapModalFocus } from './focus-trap';
 
 export interface PanelController {
-  openForTool(tool: Tool, files: File[]): Promise<void>;
+  openForTool(tool: Tool, files: File[], opts?: { incompatibleFiles?: File[] }): Promise<void>;
   close(): void;
   isOpen(): boolean;
 }
@@ -342,6 +343,9 @@ export function initResultPanel(
 
   async function executeTool(): Promise<void> {
     if (!activeTool) return;
+    if (activeTool.needs > 0 && !activeTool.allowEmptyFiles && activeFiles.length < activeTool.needs) {
+      return;
+    }
     const mySeq = ++runSeq;
     activeController?.abort();
     const controller = new AbortController();
@@ -518,17 +522,48 @@ export function initResultPanel(
     if (!panel.hidden) trapModalFocus(panel, e);
   });
 
-  function renderPanelOnboarding(tool: Tool): void {
+  function renderPanelOnboarding(tool: Tool, incompatibleFiles: File[] = []): void {
     activeResult = null;
     exportBtn.disabled = true;
-    if (copyBtn) copyBtn.disabled = true;
+    optionsWrap.hidden = true;
+    renderCopyItems(undefined);
+    if (copyBtn) {
+      copyBtn.disabled = true;
+      copyBtn.hidden = true;
+    }
+    if (regenerateBtn) regenerateBtn.hidden = true;
+    if (clearBtn) clearBtn.hidden = true;
     if (stageBtn) stageBtn.hidden = true;
     errorEl.hidden = true;
     errorEl.textContent = '';
+
+    const fmtText =
+      (TOOL_FORMATS_BY_ID[tool.id] ?? tool.accepts.map(e => e.replace(/^\./, '').toUpperCase())).join(', ') ||
+      t('wb.onboarding.supportedFileFallback');
+    const localizedName = getToolName(tool.id, tool.name);
+
+    const initialStatus =
+      activeFiles.length > 0 && activeFiles.length < tool.needs
+        ? t('wb.onboarding.progressCount', {
+            current: activeFiles.length,
+            total: tool.needs,
+            remaining: tool.needs - activeFiles.length
+          })
+        : undefined;
+    const initialError =
+      incompatibleFiles.length > 0
+        ? t('wb.onboarding.stagedIncompatible', {
+            tool: localizedName,
+            files: incompatibleFiles.map(f => f.name).join(', '),
+            formats: fmtText
+          })
+        : undefined;
+
     summaryEl.textContent =
-      tool.needs > 1
-        ? `Select at least ${tool.needs} files to begin.`
-        : 'Choose or drop a file to start editing.';
+      initialStatus ??
+      (tool.needs > 1
+        ? t('wb.onboarding.needMinFiles', { count: tool.needs })
+        : t('wb.onboarding.chooseToStart'));
     previewWorkspace.reset();
     previewEl.innerHTML = '';
 
@@ -538,6 +573,8 @@ export function initResultPanel(
       rootDataAttr: 'data-panel-onboarding',
       chooseBtnDataAttr: 'data-panel-choose-files',
       fileInputDataAttr: 'data-panel-file-input',
+      initialStatus,
+      initialError,
       onFilesSelected: picked => {
         if (!activeTool || activeTool.id !== tool.id) return;
         if (tool.needs === 1) {
@@ -553,10 +590,24 @@ export function initResultPanel(
           });
         }
         if (activeFiles.length < tool.needs) {
-          summaryEl.textContent = `${activeFiles.length} of ${tool.needs} files added. Add ${tool.needs - activeFiles.length} more to start.`;
-          onboarding.showError(`Added ${picked.map(f => f.name).join(', ')}. Select at least ${tool.needs} files to continue.`);
+          const remaining = tool.needs - activeFiles.length;
+          summaryEl.textContent = t('wb.onboarding.progressCount', {
+            current: activeFiles.length,
+            total: tool.needs,
+            remaining
+          });
+          onboarding.showStatus(
+            t('wb.onboarding.addedNeedMore', {
+              files: picked.map(f => f.name).join(', '),
+              total: tool.needs
+            })
+          );
           return;
         }
+        if (copyBtn) copyBtn.hidden = false;
+        if (regenerateBtn) regenerateBtn.hidden = !tool.allowRegenerate;
+        if (clearBtn) clearBtn.hidden = !tool.allowClear;
+        buildOptionsUI(tool);
         void executeTool();
       }
     });
@@ -565,7 +616,7 @@ export function initResultPanel(
   }
 
   return {
-    async openForTool(tool: Tool, files: File[]): Promise<void> {
+    async openForTool(tool: Tool, files: File[], opts?: { incompatibleFiles?: File[] }): Promise<void> {
       window.cancelAnimationFrame(openRaf);
       window.clearTimeout(closeTimer);
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -579,6 +630,9 @@ export function initResultPanel(
         reportBtn.rel = 'noopener noreferrer';
       }
 
+      if (copyBtn) copyBtn.hidden = false;
+      if (regenerateBtn) regenerateBtn.hidden = !tool.allowRegenerate;
+      if (clearBtn) clearBtn.hidden = !tool.allowClear;
       const firstInput = buildOptionsUI(tool);
       const needsFilesFirst = tool.needs > 0 && !tool.allowEmptyFiles && activeFiles.length < tool.needs;
 
@@ -595,7 +649,7 @@ export function initResultPanel(
       });
 
       if (needsFilesFirst) {
-        renderPanelOnboarding(tool);
+        renderPanelOnboarding(tool, opts?.incompatibleFiles ?? []);
         return;
       }
 

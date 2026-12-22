@@ -1435,6 +1435,30 @@ export const es: TranslationDict = {
   'wb.rendering': 'Renderizando página…',
   'wb.dismiss': 'Descartar',
 
+  // Incorporación del espacio de trabajo, confirmación de recientes y pie de página
+  'wb.onboarding.regionAria': 'Importación de archivos de {tool}',
+  'wb.onboarding.dropSingle': 'Arrastra y suelta un archivo aquí, o elígelo de tu dispositivo',
+  'wb.onboarding.dropMulti': 'Arrastra y suelta archivos aquí, o elígelos de tu dispositivo',
+  'wb.onboarding.chooseFile': 'Elegir archivo',
+  'wb.onboarding.chooseFiles': 'Elegir archivos',
+  'wb.onboarding.supportedFormats': 'Formatos compatibles:',
+  'wb.onboarding.minFiles': '(selecciona al menos {count})',
+  'wb.onboarding.privacy': 'Tus archivos permanecen en este dispositivo. No se sube nada.',
+  'wb.onboarding.unsupportedFile': 'Archivo no compatible: {files}. Elige {formats}.',
+  'wb.onboarding.supportedFileFallback': 'un archivo compatible',
+  'wb.onboarding.skippedFiles': 'Se omitieron archivo(s) no compatible(s): {files}.',
+  'wb.onboarding.stagedIncompatible': 'Archivo(s) preparado(s) incompatible(s) con {tool}: {files}. Elige {formats}.',
+  'wb.onboarding.needMinFiles': 'Selecciona al menos {count} archivos para empezar.',
+  'wb.onboarding.chooseToStart': 'Elige o suelta un archivo para empezar a editar.',
+  'wb.onboarding.progressCount': '{current} de {total} archivos añadidos. Añade {remaining} más para empezar.',
+  'wb.onboarding.addedNeedMore': 'Añadido: {files}. Selecciona al menos {total} archivos para continuar.',
+  'origin.recent.confirmTitle': '¿Borrar el historial de herramientas recientes en este dispositivo?',
+  'origin.recent.cancel': 'Cancelar',
+  'origin.recent.confirmClear': 'Borrar historial',
+  'origin.footer.byTextPolish': 'por TextPolish',
+  'origin.footer.versionAria': 'Versión de la aplicación',
+  'origin.footer.versionLicense': 'v{version} · Licencia MIT',
+
   // Generic cancellation error
   'err.cancelled': 'Operación cancelada.'
 };

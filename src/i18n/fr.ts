@@ -1435,6 +1435,30 @@ export const fr: TranslationDict = {
   'wb.rendering': 'Rendu de la page…',
   'wb.dismiss': 'Masquer',
 
+  // Accueil de l’espace de travail, confirmation de l’historique et pied de page
+  'wb.onboarding.regionAria': 'Importation de fichiers pour {tool}',
+  'wb.onboarding.dropSingle': 'Glissez-déposez un fichier ici ou choisissez-le sur votre appareil',
+  'wb.onboarding.dropMulti': 'Glissez-déposez des fichiers ici ou choisissez-les sur votre appareil',
+  'wb.onboarding.chooseFile': 'Choisir un fichier',
+  'wb.onboarding.chooseFiles': 'Choisir des fichiers',
+  'wb.onboarding.supportedFormats': 'Formats pris en charge :',
+  'wb.onboarding.minFiles': '(sélectionnez-en au moins {count})',
+  'wb.onboarding.privacy': 'Vos fichiers restent sur cet appareil. Rien n’est envoyé.',
+  'wb.onboarding.unsupportedFile': 'Fichier non pris en charge : {files}. Choisissez {formats}.',
+  'wb.onboarding.supportedFileFallback': 'un fichier pris en charge',
+  'wb.onboarding.skippedFiles': 'Fichier(s) non pris en charge ignoré(s) : {files}.',
+  'wb.onboarding.stagedIncompatible': 'Fichier(s) sélectionné(s) incompatible(s) avec {tool} : {files}. Choisissez {formats}.',
+  'wb.onboarding.needMinFiles': 'Sélectionnez au moins {count} fichiers pour commencer.',
+  'wb.onboarding.chooseToStart': 'Choisissez ou déposez un fichier pour commencer.',
+  'wb.onboarding.progressCount': '{current} fichier(s) sur {total} ajouté(s). Ajoutez-en {remaining} pour commencer.',
+  'wb.onboarding.addedNeedMore': 'Ajouté : {files}. Sélectionnez au moins {total} fichiers pour continuer.',
+  'origin.recent.confirmTitle': 'Effacer l’historique des outils récents sur cet appareil ?',
+  'origin.recent.cancel': 'Annuler',
+  'origin.recent.confirmClear': 'Effacer l’historique',
+  'origin.footer.byTextPolish': 'par TextPolish',
+  'origin.footer.versionAria': 'Version de l’application',
+  'origin.footer.versionLicense': 'v{version} · Licence MIT',
+
   // Generic cancellation error
   'err.cancelled': 'Opération annulée.'
 };

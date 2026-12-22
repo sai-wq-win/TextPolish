@@ -783,7 +783,7 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
       await new Promise<void>(resolve => {
         void openWorkbenchHost({
           tool,
-          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.includes(extOf(f.name))),
+          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.some(a => a.toLowerCase() === extOf(f.name).toLowerCase())),
           onExport: async output => {
             const { downloadBlob } = await import('./utils/format');
             downloadBlob(output.name, output.blob);
@@ -815,9 +815,16 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
   }
 
   try {
+    const acceptsLower = tool.accepts.map(a => a.toLowerCase());
     const compatibleFiles =
-      tool.accepts.length === 0 ? selected : selected.filter(f => tool.accepts.includes(extOf(f.name)));
-    await panel.openForTool(tool, compatibleFiles);
+      acceptsLower.length === 0 ? selected : selected.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
+    const incompatibleFiles =
+      acceptsLower.length === 0 ? [] : selected.filter(f => !acceptsLower.includes(extOf(f.name).toLowerCase()));
+    await panel.openForTool(
+      tool,
+      compatibleFiles,
+      compatibleFiles.length === 0 && incompatibleFiles.length > 0 ? { incompatibleFiles } : undefined
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : t('panel.failed');
     showToast(msg);
