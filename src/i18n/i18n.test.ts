@@ -74,4 +74,36 @@ describe('i18n completeness and integrity', () => {
     expect(formatLocaleDate('2026-12-07T00:00:00Z', 'en')).toContain('2026');
     expect(formatLocaleDate('not-a-date', 'en')).toBe('—');
   });
+
+  it('localizes all PR #38 onboarding, Clear Recent, and footer keys in non-English locales', () => {
+    const pr38Keys: MessageKey[] = [
+      'wb.onboarding.regionAria',
+      'wb.onboarding.dropSingle',
+      'wb.onboarding.dropMulti',
+      'wb.onboarding.chooseFile',
+      'wb.onboarding.chooseFiles',
+      'wb.onboarding.supportedFormats',
+      'wb.onboarding.minFiles',
+      'wb.onboarding.privacy',
+      'wb.onboarding.unsupportedFile',
+      'wb.onboarding.supportedFileFallback',
+      'wb.onboarding.skippedFiles',
+      'wb.onboarding.stagedIncompatible',
+      'wb.onboarding.needMinFiles',
+      'wb.onboarding.chooseToStart',
+      'wb.onboarding.progressCount',
+      'wb.onboarding.addedNeedMore',
+      'origin.recent.confirmTitle',
+      'origin.recent.cancel',
+      'origin.recent.confirmClear',
+      'origin.footer.byTextPolish',
+      'origin.footer.versionAria',
+      'origin.footer.versionLicense'
+    ];
+    for (const loc of SUPPORTED_LOCALES.filter(l => l.code !== 'en')) {
+      for (const key of pr38Keys) {
+        expect(DICTIONARIES[loc.code][key], `${loc.code}:${key} should not leak English`).not.toBe(en[key]);
+      }
+    }
+  });
 });

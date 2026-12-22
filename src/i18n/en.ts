@@ -1462,6 +1462,30 @@ export const en = {
   'wb.rendering': 'Rendering page…',
   'wb.dismiss': 'Dismiss',
 
+  // Workspace onboarding, Clear Recent popover & footer metadata
+  'wb.onboarding.regionAria': '{tool} file import',
+  'wb.onboarding.dropSingle': 'Drag and drop a file here, or choose from your device',
+  'wb.onboarding.dropMulti': 'Drag and drop files here, or choose from your device',
+  'wb.onboarding.chooseFile': 'Choose file',
+  'wb.onboarding.chooseFiles': 'Choose files',
+  'wb.onboarding.supportedFormats': 'Supported formats:',
+  'wb.onboarding.minFiles': '(select at least {count})',
+  'wb.onboarding.privacy': 'Your files stay on this device. Nothing is uploaded.',
+  'wb.onboarding.unsupportedFile': 'Unsupported file: {files}. Choose {formats}.',
+  'wb.onboarding.supportedFileFallback': 'a supported file',
+  'wb.onboarding.skippedFiles': 'Skipped unsupported file(s): {files}.',
+  'wb.onboarding.stagedIncompatible': 'Staged file(s) not compatible with {tool}: {files}. Choose {formats}.',
+  'wb.onboarding.needMinFiles': 'Select at least {count} files to begin.',
+  'wb.onboarding.chooseToStart': 'Choose or drop a file to start editing.',
+  'wb.onboarding.progressCount': '{current} of {total} files added. Add {remaining} more to start.',
+  'wb.onboarding.addedNeedMore': 'Added {files}. Select at least {total} files to continue.',
+  'origin.recent.confirmTitle': 'Clear recent tools history on this device?',
+  'origin.recent.cancel': 'Cancel',
+  'origin.recent.confirmClear': 'Clear history',
+  'origin.footer.byTextPolish': 'by TextPolish',
+  'origin.footer.versionAria': 'Application version',
+  'origin.footer.versionLicense': 'v{version} · MIT License',
+
   // Generic cancellation error
   'err.cancelled': 'Operation cancelled.'
 } as const;

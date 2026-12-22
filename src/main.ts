@@ -766,11 +766,12 @@ const panel = initResultPanel(
   }
 );
 
-async function runToolById(toolId: string): Promise<void> {
+async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: boolean }): Promise<void> {
   if (runningToolId) return;
   const tool = getToolById(toolId);
   const selected = getSelectedFiles();
-  if (!tool || !toolEnabled(tool, selected)) return;
+  if (!tool) return;
+  if (!opts?.allowWorkspaceOnboarding && !toolEnabled(tool, selected)) return;
 
   runningToolId = toolId;
   recordRecentToolId(toolId);
@@ -782,7 +783,7 @@ async function runToolById(toolId: string): Promise<void> {
       await new Promise<void>(resolve => {
         void openWorkbenchHost({
           tool,
-          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.includes(extOf(f.name))),
+          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.some(a => a.toLowerCase() === extOf(f.name).toLowerCase())),
           onExport: async output => {
             const { downloadBlob } = await import('./utils/format');
             downloadBlob(output.name, output.blob);
@@ -814,7 +815,16 @@ async function runToolById(toolId: string): Promise<void> {
   }
 
   try {
-    await panel.openForTool(tool, selected);
+    const acceptsLower = tool.accepts.map(a => a.toLowerCase());
+    const compatibleFiles =
+      acceptsLower.length === 0 ? selected : selected.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
+    const incompatibleFiles =
+      acceptsLower.length === 0 ? [] : selected.filter(f => !acceptsLower.includes(extOf(f.name).toLowerCase()));
+    await panel.openForTool(
+      tool,
+      compatibleFiles,
+      compatibleFiles.length === 0 && incompatibleFiles.length > 0 ? { incompatibleFiles } : undefined
+    );
   } catch (err) {
     const msg = err instanceof Error ? err.message : t('panel.failed');
     showToast(msg);
@@ -1741,14 +1751,7 @@ if (originRootEl) {
       seedOriginFiles(files);
       const tool = getToolById(toolId);
       if (!tool) return;
-      const selected = getSelectedFiles();
-      if (toolEnabled(tool, selected)) {
-        void runToolById(toolId);
-      } else {
-        // Keep the user in Origin and display a clear empty/incompatible-file prompt.
-        originController.showToolPrompt(tool, selected);
-        showToast(t('tools.addFileToStart'));
-      }
+      void runToolById(toolId, { allowWorkspaceOnboarding: true });
     }
   });
   syncStagedFileToOrigin = file => originController.showStagedFile(file);

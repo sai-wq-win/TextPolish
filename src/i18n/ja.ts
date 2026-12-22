@@ -1438,6 +1438,30 @@ export const ja: TranslationDict = {
   'wb.rendering': 'ページを描画中…',
   'wb.dismiss': '閉じる',
 
+  // ワークスペース導入・履歴消去確認・フッター
+  'wb.onboarding.regionAria': '{tool} のファイル読み込み',
+  'wb.onboarding.dropSingle': 'ファイルをここにドラッグ＆ドロップ、または端末から選択',
+  'wb.onboarding.dropMulti': 'ファイルをここにドラッグ＆ドロップ、または端末から複数選択',
+  'wb.onboarding.chooseFile': 'ファイルを選択',
+  'wb.onboarding.chooseFiles': 'ファイルを選択',
+  'wb.onboarding.supportedFormats': '対応形式:',
+  'wb.onboarding.minFiles': '（{count}件以上選択）',
+  'wb.onboarding.privacy': 'ファイルはこの端末内で処理され、外部にアップロードされません。',
+  'wb.onboarding.unsupportedFile': '非対応ファイル: {files}。{formats} を選択してください。',
+  'wb.onboarding.supportedFileFallback': '対応ファイル',
+  'wb.onboarding.skippedFiles': '非対応ファイルをスキップしました: {files}。',
+  'wb.onboarding.stagedIncompatible': '選択中のファイルは {tool} に対応していません: {files}。{formats} を選択してください。',
+  'wb.onboarding.needMinFiles': '開始するには {count} 件以上のファイルを選択してください。',
+  'wb.onboarding.chooseToStart': 'ファイルを選択またはドロップして編集を開始します。',
+  'wb.onboarding.progressCount': '{total}件中 {current}件追加済み。あと {remaining}件追加すると開始できます。',
+  'wb.onboarding.addedNeedMore': '{files} を追加しました。続行するには {total} 件以上選択してください。',
+  'origin.recent.confirmTitle': 'この端末上の最近使用したツール履歴を消去しますか？',
+  'origin.recent.cancel': 'キャンセル',
+  'origin.recent.confirmClear': '履歴を消去',
+  'origin.footer.byTextPolish': 'TextPolish 製',
+  'origin.footer.versionAria': 'アプリバージョン',
+  'origin.footer.versionLicense': 'v{version} · MIT ライセンス',
+
   // Generic cancellation error
   'err.cancelled': '操作がキャンセルされました。'
 };
