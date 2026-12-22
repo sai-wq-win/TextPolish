@@ -831,11 +831,28 @@ export function initResultPanel(
     return firstInput;
   }
 
+  function syncOptionValuesFromDom(): void {
+    optionsBody
+      .querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('[data-field-key]')
+      .forEach(el => {
+        const key = el.dataset.fieldKey;
+        if (!key) return;
+        if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+          optionValues[key] = el.checked;
+        } else {
+          optionValues[key] = el.value;
+        }
+      });
+  }
+
   async function executeTool(): Promise<void> {
+    window.clearTimeout(debounceTimer);
+    debounceTimer = undefined;
     if (!activeTool) return;
     if (activeTool.needs > 0 && !activeTool.allowEmptyFiles && activeFiles.length < activeTool.needs) {
       return;
     }
+    syncOptionValuesFromDom();
     const mySeq = ++runSeq;
     activeController?.abort();
     const controller = new AbortController();
@@ -1119,6 +1136,8 @@ export function initResultPanel(
     async openForTool(tool: Tool, files: File[], opts?: { incompatibleFiles?: File[] }): Promise<void> {
       window.cancelAnimationFrame(openRaf);
       window.clearTimeout(closeTimer);
+      window.clearTimeout(debounceTimer);
+      debounceTimer = undefined;
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       activeTool = tool;
       activeFiles = [...files];
