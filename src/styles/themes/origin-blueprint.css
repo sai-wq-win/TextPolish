@@ -1,28 +1,38 @@
-/* Origin theme — Blueprint */
+/* Origin theme — Blueprint (harmonized drafting navy + lime precision accent; WCAG AA verified) */
 :root[data-origin-theme="blueprint"],
 :root[data-theme][data-origin-theme="blueprint"] {
   color-scheme: dark;
   --paper: #0b1c34;
   --sheet: #102743;
+  --surface-2: #163356;
+  --canvas: #081528;
   --ink: #ecf6ff;
   --ink-2: #cfe3f8;
-  --muted: #a9c8ea;
-  --line: #2c5684;
-  --blue: #74d0ff;
-  --pink: #b5adff;
-  --glass-hover: #173453;
-  --border-strong: #4b78a8;
-  --faint: #9abce2;
-  --accent-glow: rgba(116, 208, 255, 0.16);
-  --shadow-lg: 0 18px 44px -18px #00101f;
+  --muted: #9ec0e6;
+  --line: #284f7b;
+  --border-strong: #4874a4;
+  --faint: #9ec0e6;
+  --accent-lime: #d6ef83;
+  --accent-lime-hover: #e3f79b;
+  --accent-lime-ink: #0f2014;
+  --green: #7ae5aa;
+  --green-soft: rgba(122, 229, 170, 0.16);
+  --blue: #d6ef83;
+  --pink: #ff9894;
+  --glass-hover: #163356;
+  --accent-glow: rgba(214, 239, 131, 0.16);
+  --shadow-lg: 0 14px 42px -18px rgba(0, 10, 24, 0.7);
+  --pop-shadow: 0 26px 60px -16px rgba(0, 10, 24, 0.85), 0 2px 10px -2px rgba(0, 10, 24, 0.5);
+  --scrim: rgba(4, 11, 22, 0.72);
+  --grid-dot: rgba(120, 195, 255, 0.08);
 
   /* Footer semantic tokens (WCAG >= 4.5:1 on #081629) */
   --footer-bg: #081629;
-  --footer-border: #2c5684;
-  --footer-ink: #f0f7ff;
-  --footer-ink-2: #c9e0f7;
+  --footer-border: #284f7b;
+  --footer-ink: #ecf6ff;
+  --footer-ink-2: #cfe3f8;
   --footer-muted: #9ec0e6;
-  --footer-accent: #7fd4ff;
+  --footer-accent: #d6ef83;
 
   /* Shared workspace & panel tokens */
   --bg: var(--paper);
@@ -33,17 +43,18 @@
   --border: var(--line);
   --text: var(--ink);
   --text-2: var(--ink-2);
-  --accent: var(--blue);
-  --accent-hover: #89d4ff;
-  --accent-soft: rgba(103, 199, 255, 0.15);
-  --on-accent: #0b1c34;
-  --focus-ring: var(--blue);
-  --danger: #ff9494;
-  --danger-soft: rgba(255, 148, 148, 0.14);
-  --success: #6de0a1;
-  --success-soft: rgba(109, 224, 161, 0.14);
+  --accent: #d6ef83;
+  --accent-hover: #e3f79b;
+  --accent-soft: rgba(214, 239, 131, 0.15);
+  --on-accent: #0f2014;
+  --focus-ring: #7ae5aa;
+  --danger: #ff9894;
+  --danger-soft: rgba(255, 152, 148, 0.16);
+  --on-danger: #0b1c34;
+  --success: #7ae5aa;
+  --success-soft: rgba(122, 229, 170, 0.16);
   --warning: #f7c76e;
-  --warning-soft: rgba(247, 199, 110, 0.14);
+  --warning-soft: rgba(247, 199, 110, 0.16);
   --toast-bg: #ecf6ff;
   --toast-text: #0b1c34;
 }

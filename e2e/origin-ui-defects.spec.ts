@@ -282,12 +282,12 @@ test.describe('Defect D: Empty studios, single-tool studio, and WIP availability
       await expect(emptyStudios).toHaveCount(0);
 
       // Populated studio (security) remains functional (redact-helper + Batch 1 security tools)
-      await expect(page.locator('[data-origin-studio-list="security"] button')).toHaveCount(4);
+      await expect(page.locator('[data-origin-studio-list="security"] button.row, [data-origin-studio-list="security"] button.deck-card')).toHaveCount(4);
 
       // Multi-tool studios (documents, images, design) remain populated
-      expect(await page.locator('[data-origin-studio-list="documents"] button').count()).toBeGreaterThan(1);
-      expect(await page.locator('[data-origin-studio-list="images"] button').count()).toBe(7);
-      expect(await page.locator('[data-origin-studio-list="design"] button').count()).toBe(7);
+      expect(await page.locator('[data-origin-studio-list="documents"] button.row, [data-origin-studio-list="documents"] button.deck-card').count()).toBeGreaterThan(1);
+      expect(await page.locator('[data-origin-studio-list="images"] button.row, [data-origin-studio-list="images"] button.deck-card').count()).toBe(7);
+      expect(await page.locator('[data-origin-studio-list="design"] button.row, [data-origin-studio-list="design"] button.deck-card').count()).toBe(7);
     }
 
     // Search filters matching working tools cleanly

@@ -1,10 +1,11 @@
 import { initLanguageSwitcher, onLocaleChange, t, translateDocument, type MessageKey } from '../i18n';
 import { getToolDesc, getToolName } from '../i18n/tool-i18n';
 import { TOOL_FORMATS_BY_ID } from '../tools/categories';
-import { getToolById } from '../tools/registry';
+import { getToolById, TOOLS } from '../tools/registry';
 import type { Tool } from '../tools/types';
-import { escapeHtml, extOf, formatBytes } from '../utils/format';
-import { readRecentToolIds, recordRecentToolId } from '../utils/storage';
+import { escapeHtml, extOf, formatBytes, inspectFileFormat } from '../utils/format';
+import { readFavourites, readRecentToolIds, recordRecentToolId, toggleFavouriteTool } from '../utils/storage';
+import { closeActivePopover, createAnchoredPopover, createWorkbenchModal } from '../workbench/overlays';
 
 export type OriginStudioId = 'documents' | 'images' | 'writing' | 'data' | 'design' | 'security';
 export type OriginTheme = 'light' | 'dark' | 'blueprint';
@@ -25,11 +26,6 @@ export const ORIGIN_STUDIOS: OriginStudioDef[] = [
   { id: 'security', nameKey: 'origin.studio.security.name', taglineKey: 'origin.studio.security.tagline' }
 ];
 
-/**
- * Catalogue: 57 entries = 38 Origin demo entries + 19 supplementary real tools.
- * - `tool` entries run a real registered tool (7 mapped demo + 19 supplementary = 26 tools).
- * - `wip` entries are the remaining 31 demo entries: disabled, no run, no fake functionality.
- */
 export interface OriginCatalogueEntry {
   kind: 'tool' | 'wip';
   studio: OriginStudioId;
@@ -44,22 +40,20 @@ const REAL = (toolId: string, studio: OriginStudioId, io: string, tags: string[]
 });
 
 export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
-  // Documents — mapped demo tools
+  // Documents
   REAL('merge-pdfs', 'documents', 'pdf ×n>pdf', ['pdf', 'combine', 'join']),
   REAL('split-pdf', 'documents', 'pdf>pdf', ['pdf', 'extract', 'pages']),
   REAL('rotate-delete-pages', 'documents', 'pdf>pdf', ['pdf', 'orientation']),
   REAL('images-to-pdf', 'documents', 'png jpg>pdf', ['pdf', 'jpg', 'png']),
   REAL('remove-pdf-metadata', 'documents', 'pdf>pdf', ['pdf', 'info', 'edit']),
-  // Documents — supplementary real tools
   REAL('extract-pages', 'documents', 'pdf>pdf', ['pdf', 'extract', 'pages']),
   REAL('reorder-pages', 'documents', 'pdf>pdf', ['pdf', 'order']),
   REAL('pdf-to-text', 'documents', 'pdf>txt', ['pdf', 'text', 'extract']),
   REAL('submission-pack', 'documents', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
-  // Documents — WIP demo entries
   REAL('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
   REAL('pdf-organizer', 'documents', 'pdf>pdf', ['pdf', 'pages', 'organize', 'rotate', 'reorder']),
   REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
-  // Images — Batch 3 tools
+  // Images
   REAL('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
   REAL('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
   REAL('img-compress', 'images', 'image>webp', ['image', 'optimize', 'webp']),
@@ -67,10 +61,9 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('img-crop', 'images', 'image>png', ['image', 'ratio', 'crop']),
   REAL('img-palette', 'images', 'image>hex', ['image', 'colors', 'hex']),
   REAL('svg-raster', 'images', 'svg>png', ['svg', 'png', 'vector']),
-  // Writing — mapped demo tools
+  // Writing
   REAL('count-words', 'writing', 'text>stats', ['text', 'words', 'reading']),
   REAL('text-diff', 'writing', 'text ×2>patch', ['diff', 'compare', 'changes']),
-  // Writing — supplementary real tools
   REAL('clean-text', 'writing', 'text>text', ['text', 'clean', 'trim']),
   REAL('limit-checker', 'writing', 'text pdf>check', ['words', 'pages', 'limit']),
   REAL('readability', 'writing', 'text>score', ['text', 'english', 'readability']),
@@ -90,15 +83,13 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('credit-author-generator', 'writing', 'none>credittable', ['credit', 'authors', 'contributions', 'taxonomy']),
   REAL('author-affiliation-formatter', 'writing', 'text>authors', ['authors', 'affiliations', 'orcid', 'latex', 'apa']),
   REAL('double-blind-anonymizer', 'writing', 'text>masked', ['anonymize', 'blind', 'review', 'mask', 'pii']),
-  // Writing — Batch 2 tools
   REAL('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake', 'uppercase', 'lowercase', 'title']),
   REAL('md-preview', 'writing', 'md>html', ['markdown', 'md', 'preview', 'write']),
   REAL('line-tools', 'writing', 'text>text', ['lines', 'sort', 'unique', 'dedupe', 'trim']),
-  // Data — supplementary real tools
+  // Data
   REAL('bibtex-cleaner', 'data', 'bib>bib', ['bib', 'references', 'clean']),
   REAL('bibliography-converter', 'data', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
   REAL('application-tracker', 'data', 'csv json>log', ['applications', 'tracking']),
-  // Data — Batch 3 tools + WIP entries
   REAL('json-format', 'data', 'json>json', ['json', 'lint', 'pretty', 'minify', 'validate']),
   REAL('csv-json', 'data', 'csv<>json', ['csv', 'json', 'table', 'tsv']),
   REAL('yaml-json', 'data', 'yaml<>json', ['yaml', 'yml', 'json', 'config']),
@@ -110,7 +101,7 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('duplicate-citation-finder', 'data', 'bib txt>audit', ['bib', 'citations', 'duplicates', 'keys']),
   REAL('title-case-brace-fixer', 'data', 'bib>bib', ['bib', 'titlecase', 'braces', 'latex']),
   REAL('page-range-fixer', 'data', 'bib>bib', ['bib', 'pages', 'ranges', 'endash']),
-  // Design — Batch 4 tools
+  // Design
   REAL('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
   REAL('gradient-lab', 'design', 'none>css', ['css', 'gradient']),
   REAL('qr-studio', 'design', 'text>svg', ['qr', 'barcode', 'svg']),
@@ -118,12 +109,85 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
   REAL('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
   REAL('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
-  // Security — implemented tools
+  // Security
   REAL('redact-helper', 'security', 'text>masked', ['redact', 'privacy', 'mask']),
   REAL('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),
   REAL('hash-gen', 'security', 'any>sha', ['hash', 'checksum', 'sha256', 'sha512']),
   REAL('uuid-gen', 'security', 'none>uuid', ['uuid', 'id', 'generate'])
 ];
+
+export function getStudioForToolId(toolId: string): OriginStudioId {
+  return ORIGIN_CATALOGUE.find((e) => e.toolId === toolId)?.studio ?? 'documents';
+}
+
+export function getRelatedToolsFor(tool: Tool, limit = 5): Tool[] {
+  const studio = getStudioForToolId(tool.id);
+  const accepts = new Set(tool.accepts.map((a) => a.toLowerCase()));
+  const scored = TOOLS.filter((candidate) => candidate.id !== tool.id).map((candidate) => {
+    let score = 0;
+    if (getStudioForToolId(candidate.id) === studio) score += 3;
+    const overlap = candidate.accepts.filter((a) => accepts.has(a.toLowerCase())).length;
+    score += overlap * 2;
+    return { candidate, score };
+  });
+  return scored
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((item) => item.candidate);
+}
+
+/** Smart routing directly against the canonical TOOLS registry (never a stale hardcoded switch). */
+export function matchToolsForFiles(files: File[], limit = 6): Tool[] {
+  if (files.length === 0) return [];
+  const exts = files.map((f) => extOf(f.name).toLowerCase());
+  const priorityOrder = [
+    'pdf-organizer',
+    'merge-pdfs',
+    'split-pdf',
+    'extract-pages',
+    'pdf-to-text',
+    'remove-pdf-metadata',
+    'photo-studio',
+    'img-compress',
+    'img-resize',
+    'img-convert',
+    'images-to-pdf',
+    'svg-raster',
+    'bibtex-cleaner',
+    'bibliography-converter',
+    'json-format',
+    'csv-json',
+    'yaml-json',
+    'clean-text',
+    'count-words',
+    'text-diff',
+    'line-tools',
+    'md-preview',
+    'redact-helper',
+    'hash-gen'
+  ];
+  const matching = TOOLS.filter((tool) => {
+    if (tool.accepts.length === 0) return false;
+    const acc = tool.accepts.map((a) => a.toLowerCase());
+    if (files.length > 1 && tool.needs > 1) {
+      return files.every((f) => acc.includes(extOf(f.name).toLowerCase()));
+    }
+    return exts.some((e) => acc.includes(e));
+  });
+  return matching
+    .sort((a, b) => {
+      const aMulti = files.length > 1 && a.needs > 1 ? -100 : 0;
+      const bMulti = files.length > 1 && b.needs > 1 ? -100 : 0;
+      if (aMulti !== bMulti) return aMulti - bMulti;
+      const ai = priorityOrder.indexOf(a.id);
+      const bi = priorityOrder.indexOf(b.id);
+      const ar = ai === -1 ? 999 : ai;
+      const br = bi === -1 ? 999 : bi;
+      return ar - br;
+    })
+    .slice(0, limit);
+}
 
 function catalogueEntryLabel(entry: OriginCatalogueEntry): { name: string; desc: string } {
   if (entry.kind === 'tool' && entry.toolId) {
@@ -138,18 +202,9 @@ function catalogueEntryLabel(entry: OriginCatalogueEntry): { name: string; desc:
   };
 }
 
-const SPECIMEN_TOOL_IDS = [
-  'merge-pdfs',
-  'split-pdf',
-  'rotate-delete-pages',
-  'images-to-pdf',
-  'remove-pdf-metadata',
-  'count-words',
-  'text-diff'
-] as const;
-
 const RECENT_TOOLS_KEY = 'textpolish-recent-tools';
 const ORIGIN_THEME_KEY = 'origin-spatial-theme';
+const QUICK_CHIP_EXTS = ['PDF', 'JPG', 'PNG', 'CSV', 'JSON', 'TXT', 'BIB'];
 
 export interface OriginDashboardOptions {
   onLaunchTool?: (toolId: string, files: File[]) => void;
@@ -159,7 +214,11 @@ export interface OriginDashboardOptions {
   onFilesCleared?: () => void;
   /** Check whether selected files satisfy the target tool's requirements. */
   isToolCompatible?: (toolId: string, files: File[]) => boolean;
-  /** When mounted inside the legacy workspace, let the host own Ctrl/Cmd+K and `/`. */
+  /** Open the host Command Palette (Ctrl/⌘+K). */
+  onOpenPalette?: () => void;
+  /** Open the host Keyboard Shortcuts modal (?). */
+  onOpenShortcuts?: () => void;
+  /** When mounted inside the legacy workspace, let the host own Ctrl/⌘+K and `/`. */
   disableGlobalShortcuts?: boolean;
 }
 
@@ -171,6 +230,10 @@ export interface OriginDashboardController {
   showStagedFile: (file: File) => void;
   /** Show an accessible empty/incompatible-file prompt for a selected tool. */
   showToolPrompt: (tool: Tool, incompatibleFiles?: File[]) => void;
+  /** Set studio filter and scroll to index (used by deep links). */
+  focusStudio: (studio: OriginStudioId | 'all') => void;
+  /** Focus search input and optionally pre-fill query (used by deep links). */
+  focusSearch: (query?: string) => void;
 }
 
 function tr(key: string, vars?: Record<string, string | number>): string {
@@ -200,31 +263,11 @@ function readOriginTheme(): OriginTheme {
   } catch {
     // Ignore storage errors.
   }
-  // First-run fallback only: map the legacy resolved theme onto an Origin theme.
-  // Origin theme changes never write the legacy preference (and vice versa).
   const legacy = document.documentElement.dataset.theme;
   if (legacy === 'dark' || legacy === 'midnight' || legacy === 'high-contrast') return 'dark';
   if (legacy === 'blueprint') return 'blueprint';
   if (legacy === 'light' || legacy === 'paper') return 'light';
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function optionsForFile(file: File): string[] {
-  const ext = extOf(file.name);
-  if (ext === '.pdf') {
-    return ['merge-pdfs', 'split-pdf', 'extract-pages', 'rotate-delete-pages', 'pdf-to-text', 'remove-pdf-metadata'];
-  }
-  if (ext === '.jpg' || ext === '.jpeg' || ext === '.png') return ['images-to-pdf'];
-  if (ext === '.bib') return ['bibtex-cleaner', 'bibliography-converter', 'citation-formatter', 'reference-sorter'];
-  if (ext === '.ris') return ['bibliography-converter'];
-  if (ext === '.tex') return ['latex-escaper'];
-  if (ext === '.tsv') return ['latex-table-generator'];
-  if (ext === '.json') return ['bibliography-converter', 'application-tracker', 'template-studio'];
-  if (ext === '.csv') return ['latex-table-generator', 'application-tracker', 'submission-pack'];
-  if (ext === '.txt' || ext === '.md' || ext === '.docx') {
-    return ['count-words', 'clean-text', 'limit-checker', 'readability', 'text-diff', 'redact-helper'];
-  }
-  return ['count-words', 'text-diff', 'redact-helper'];
 }
 
 function ioForTool(tool: Tool): string {
@@ -235,17 +278,17 @@ function ioForTool(tool: Tool): string {
 export function initOriginDashboard(root: HTMLElement, options: OriginDashboardOptions = {}): OriginDashboardController {
   const state = {
     view: 'index' as OriginView,
-    specimen: 0,
+    studioFilter: 'all' as OriginStudioId | 'all',
     openToolId: null as string | null,
     pendingToolId: null as string | null,
     incompatibleFiles: [] as File[],
     selectedFiles: [] as File[],
     zoom: 1,
     recentCleared: false,
-    wipOpen: false
+    wipOpen: false,
+    inspectSeq: 0
   };
 
-  // Global Origin handlers (drag/drop/paste/keys) must stay inert in Classic mode.
   const originShellActive = (): boolean => document.body.classList.contains('origin-shell-active');
 
   root.innerHTML = `
@@ -253,33 +296,67 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       <div class="curtain" data-origin-curtain aria-hidden="true"><div><b data-i18n="origin.curtain.title"></b><span data-i18n="origin.curtain.sub"></span></div></div>
 
       <header class="top">
-        <a href="#" class="brand" data-origin-brand><i class="mark" aria-hidden="true"></i><span>Origin</span></a>
+        <a href="#" class="brand" data-origin-brand aria-label="Origin">
+          <span class="brand-symbol" aria-hidden="true"><span></span></span>
+          <span>origin</span>
+        </a>
+        <nav class="origin-nav" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
+          <a href="#origin-index" data-origin-nav-tools data-i18n="origin.nav.tools"></a>
+          <a href="#how-it-works" data-i18n="origin.nav.howItWorks"></a>
+        </nav>
         <div class="top-r">
+          <button type="button" class="search-trigger" data-origin-palette-trigger data-i18n-aria-label="origin.search.trigger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <span data-i18n="origin.search.trigger"></span>
+            <kbd>⌘ K</kbd>
+          </button>
           <div class="theme-switch" role="group" data-i18n-aria-label="origin.theme.group">
             <button type="button" data-set-theme="light" data-i18n="theme.light"></button>
             <button type="button" data-set-theme="dark" data-i18n="theme.dark"></button>
             <button type="button" data-set-theme="blueprint" data-i18n="origin.theme.blueprint"></button>
           </div>
           <select data-lang-select class="net origin-lang-select" data-i18n-aria-label="app.language" aria-label="Language"></select>
+          <button type="button" class="local-badge" data-origin-local-pill>
+            <span class="status-dot" aria-hidden="true"></span>
+            <span data-i18n="origin.local.badge"></span>
+          </button>
         </div>
       </header>
 
       <main class="origin-main">
-        <section class="hero">
-          <div class="hero-copy"><h1 data-i18n="origin.hero.title"></h1></div>
-          <div class="drop" data-origin-drop>
-            <i class="marks a" aria-hidden="true"></i><i class="marks b" aria-hidden="true"></i>
+        <section class="hero" aria-labelledby="origin-hero-title">
+          <div class="hero-copy">
+            <div class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span><span data-i18n="origin.hero.eyebrow"></span></div>
+            <h1 id="origin-hero-title" data-i18n="origin.hero.title"></h1>
+            <p class="hero-sub" data-i18n="origin.hero.sub"></p>
+            <div class="hero-actions">
+              <a href="#origin-index" class="btn-spatial btn-spatial-primary hero-explore" data-origin-explore>
+                <span data-i18n="origin.hero.explore"></span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <button type="button" class="hero-choose-link" data-origin-hero-choose>
+                <span data-i18n="origin.hero.chooseFile"></span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 15v4h14v-4"/></svg>
+              </button>
+            </div>
+            <div class="hero-facts">
+              <div><strong data-origin-total-tools>${TOOLS.length}</strong><span data-i18n="origin.hero.factTools"></span></div>
+              <div><strong>0</strong><span data-i18n="origin.hero.factUploads"></span></div>
+              <div><strong>100%</strong><span data-i18n="origin.hero.factLocal"></span></div>
+            </div>
+          </div>
+          <div class="drop hero-drop-card" data-origin-drop>
             <div data-origin-drop-in></div>
             <input type="file" data-origin-file-input hidden multiple>
           </div>
         </section>
 
+        <section class="pinned-bar" data-origin-pinned hidden>
+          <span class="ribbon-label" data-i18n="origin.pinned.label"></span>
+          <div class="ribbon-chips" data-origin-pinned-chips></div>
+        </section>
+
         <section id="origin-index" data-i18n-aria-label="origin.index.aria" aria-label="Origin tools">
-          <div class="find">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input data-origin-search type="search" autocomplete="off" data-i18n-placeholder="origin.search.placeholder" data-i18n-aria-label="origin.search.label">
-            <kbd>/</kbd>
-          </div>
           <div class="recent" data-origin-recent hidden>
             <span data-i18n="nav.recent"></span>
             <span data-origin-recent-chips style="display:contents"></span>
@@ -299,14 +376,42 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
               </div>
             </div>
           </div>
+
+          <div class="find">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input data-origin-search type="search" autocomplete="off" data-i18n-placeholder="origin.search.placeholder" data-i18n-aria-label="origin.search.label">
+            <kbd>/</kbd>
+          </div>
+
           <div class="index-toolbar">
-            <span class="index-count"><strong data-origin-visible-count>0</strong> <span data-i18n="origin.index.instruments"></span></span>
-            <div class="view-switch" role="group" data-i18n-aria-label="origin.view.group">
-              <button type="button" data-origin-view="index" class="active" aria-pressed="true" data-i18n="origin.view.index"></button>
-              <button type="button" data-origin-view="deck" aria-pressed="false" data-i18n="origin.view.deck"></button>
+            <div class="studio-filters" role="group" data-i18n-aria-label="origin.filter.aria" data-origin-studio-filters></div>
+            <div class="index-toolbar-end">
+              <span class="index-count"><strong data-origin-visible-count>0</strong> <span data-i18n="origin.index.instruments"></span></span>
+              <div class="view-switch" role="group" data-i18n-aria-label="origin.view.group">
+                <button type="button" data-origin-view="index" class="active" aria-pressed="true" data-i18n="origin.view.index"></button>
+                <button type="button" data-origin-view="deck" aria-pressed="false" data-i18n="origin.view.grid"></button>
+              </div>
             </div>
           </div>
+
           <div data-origin-groups></div>
+        </section>
+
+        <section class="principles" id="how-it-works" aria-labelledby="principles-title">
+          <div class="principles-intro">
+            <div class="hero-eyebrow" data-i18n="origin.principles.eyebrow"></div>
+            <h2 id="principles-title" data-i18n="origin.principles.title"></h2>
+            <p data-i18n="origin.principles.body"></p>
+            <button type="button" class="hero-choose-link" data-origin-open-privacy>
+              <span data-i18n="origin.principles.readPrivacy"></span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div class="principle-list">
+            <article><span class="principle-number">01</span><div><h3 data-i18n="origin.principles.p1Title"></h3><p data-i18n="origin.principles.p1Body"></p></div></article>
+            <article><span class="principle-number">02</span><div><h3 data-i18n="origin.principles.p2Title"></h3><p data-i18n="origin.principles.p2Body"></p></div></article>
+            <article><span class="principle-number">03</span><div><h3 data-i18n="origin.principles.p3Title"></h3><p data-i18n="origin.principles.p3Body"></p></div></article>
+          </div>
         </section>
       </main>
 
@@ -314,7 +419,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         <div class="footer-inner">
           <div class="footer-main">
             <div class="footer-brand">
-              <a href="#" class="brand" data-origin-brand><i class="mark" aria-hidden="true"></i><span>Origin</span><span class="footer-brand-sub" data-i18n="origin.footer.byTextPolish"></span></a>
+              <a href="#" class="brand" data-origin-brand><span class="brand-symbol" aria-hidden="true"><span></span></span><span>origin</span><span class="footer-brand-sub" data-i18n="origin.footer.byTextPolish"></span></a>
               <p data-i18n="origin.footer.tagline"></p>
               <div class="footer-privacy-pill">
                 <span class="footer-status-dot" aria-hidden="true"></span>
@@ -323,23 +428,23 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
             </div>
             <div class="footer-col">
               <h3 data-i18n="origin.footer.explore"></h3>
-              <a href="#origin-index" data-i18n="origin.footer.allInstruments"></a>
-              <a href="#origin-index" data-origin-footer-tag="pdf" data-i18n="origin.footer.pdfTools"></a>
-              <a href="#origin-index" data-origin-footer-tag="image" data-i18n="origin.footer.imageTools"></a>
-              <a href="#origin-index" data-origin-footer-tag="text" data-i18n="origin.footer.writingTools"></a>
+              <a href="#origin-index" data-origin-footer-all data-i18n="origin.footer.allInstruments"></a>
+              <a href="#origin-index" data-origin-footer-studio="documents" data-i18n="origin.footer.pdfTools"></a>
+              <a href="#origin-index" data-origin-footer-studio="images" data-i18n="origin.footer.imageTools"></a>
+              <a href="#origin-index" data-origin-footer-studio="writing" data-i18n="origin.footer.writingTools"></a>
             </div>
             <div class="footer-col">
               <h3 data-i18n="origin.footer.resources"></h3>
-              <button type="button" data-origin-soon="origin.footer.shortcuts" data-i18n="origin.footer.shortcuts"></button>
-              <button type="button" data-origin-soon="origin.footer.offlineGuide" data-i18n="origin.footer.offlineGuide"></button>
-              <button type="button" data-origin-soon="origin.footer.privacyNotes" data-i18n="origin.footer.privacyNotes"></button>
-              <button type="button" data-origin-soon="origin.footer.releaseNotes" data-i18n="origin.footer.releaseNotes"></button>
+              <button type="button" data-origin-footer-action="shortcuts" data-i18n="origin.footer.shortcuts"></button>
+              <button type="button" data-origin-footer-action="offline" data-i18n="origin.footer.offlineGuide"></button>
+              <button type="button" data-origin-footer-action="privacy" data-i18n="origin.footer.privacyNotes"></button>
+              <a href="./changelog.html" data-i18n="origin.footer.releaseNotes"></a>
             </div>
             <div class="footer-col">
               <h3 data-i18n="origin.footer.contribute"></h3>
               <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.source"></a>
               <a href="https://github.com/sai-wq-win/TextPolish/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.reportBug"></a>
-              <button type="button" data-origin-soon="origin.footer.suggest" data-i18n="origin.footer.suggest"></button>
+              <a href="https://github.com/sai-wq-win/TextPolish/issues/new?labels=enhancement" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.suggest"></a>
               <span class="footer-version" data-origin-footer-version data-i18n-aria-label="origin.footer.versionAria"></span>
             </div>
           </div>
@@ -395,10 +500,12 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   const fileInput = el<HTMLInputElement>(root, '[data-origin-file-input]');
   const searchInput = el<HTMLInputElement>(root, '[data-origin-search]');
   const groupsEl = el<HTMLElement>(root, '[data-origin-groups]');
+  const filtersEl = el<HTMLElement>(root, '[data-origin-studio-filters]');
   const sheet = el<HTMLElement>(root, '[data-origin-sheet]');
   const previewEl = el<HTMLElement>(root, '[data-origin-preview]');
   const controlsEl = el<HTMLElement>(root, '[data-origin-controls]');
   const gridEl = el<HTMLElement>(root, '[data-origin-grid]');
+  const localPillBtn = el<HTMLButtonElement>(root, '[data-origin-local-pill]');
 
   let toastTimer: number | undefined;
   function showToast(message: string): void {
@@ -411,7 +518,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   }
 
   function applyTheme(theme: OriginTheme, save = true): void {
-    // Scoped to data-origin-theme so the legacy data-theme preference is preserved.
     document.documentElement.dataset.originTheme = theme;
     root.dataset.originTheme = theme;
     if (save) {
@@ -423,7 +529,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       btn.setAttribute('aria-pressed', String(on));
     });
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#13141b' : theme === 'blueprint' ? '#0b1c34' : '#edece6';
+    if (meta) meta.content = theme === 'dark' ? '#151714' : theme === 'blueprint' ? '#0b1c34' : '#f7f7f2';
   }
 
   function scrollToIndex(): void {
@@ -431,9 +537,188 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     el<HTMLElement>(root, '#origin-index')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
 
+  function openPrivacyModal(): void {
+    const body = document.createElement('div');
+    body.className = 'ed-privacy-modal-body';
+    const p = document.createElement('p');
+    p.textContent = tr('origin.privacy.body');
+    const ul = document.createElement('ul');
+    for (const key of ['origin.privacy.p1', 'origin.privacy.p2', 'origin.privacy.p3', 'origin.privacy.p4']) {
+      const li = document.createElement('li');
+      li.textContent = tr(key);
+      ul.appendChild(li);
+    }
+    const small = document.createElement('p');
+    small.className = 'ed-privacy-small';
+    small.textContent = tr('origin.privacy.small');
+    body.append(p, ul, small);
+
+    const foot = document.createElement('div');
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'btn-spatial btn-spatial-primary';
+    okBtn.textContent = tr('origin.privacy.gotIt');
+    foot.appendChild(okBtn);
+
+    const modal = createWorkbenchModal({
+      eyebrow: tr('origin.privacy.eyebrow'),
+      title: tr('origin.privacy.title'),
+      body,
+      footer: foot,
+      size: 'sm',
+      onClose: () => modal.destroy()
+    });
+    okBtn.addEventListener('click', () => modal.close());
+    modal.open();
+  }
+
+  function openOfflineGuideModal(): void {
+    const body = document.createElement('div');
+    body.className = 'ed-privacy-modal-body';
+    const p = document.createElement('p');
+    p.textContent = tr('origin.offline.body');
+    const ol = document.createElement('ol');
+    for (const key of ['origin.offline.step1', 'origin.offline.step2', 'origin.offline.step3']) {
+      const li = document.createElement('li');
+      li.textContent = tr(key);
+      ol.appendChild(li);
+    }
+    body.append(p, ol);
+
+    const foot = document.createElement('div');
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.className = 'btn-spatial btn-spatial-primary';
+    okBtn.textContent = tr('origin.privacy.gotIt');
+    foot.appendChild(okBtn);
+
+    const modal = createWorkbenchModal({
+      eyebrow: tr('origin.local.title'),
+      title: tr('origin.offline.title'),
+      body,
+      footer: foot,
+      size: 'sm',
+      onClose: () => modal.destroy()
+    });
+    okBtn.addEventListener('click', () => modal.close());
+    modal.open();
+  }
+
+  // Local-first privacy proof popover on header pill
+  if (localPillBtn) {
+    const popBody = document.createElement('div');
+    popBody.className = 'ed-local-proof';
+    const popTitle = document.createElement('strong');
+    const popList = document.createElement('ul');
+    const popLink = document.createElement('button');
+    popLink.type = 'button';
+    popLink.className = 'hero-choose-link ed-local-proof-link';
+
+    const syncLocalProof = () => {
+      popTitle.textContent = tr('origin.local.title');
+      popList.innerHTML = '';
+      const offlineReady = Boolean('serviceWorker' in navigator && navigator.serviceWorker.controller);
+      for (const text of [
+        tr('origin.local.bytes'),
+        tr('origin.local.csp'),
+        offlineReady ? tr('origin.local.offlineReady') : tr('origin.local.offlineChecking')
+      ]) {
+        const li = document.createElement('li');
+        li.textContent = text;
+        popList.appendChild(li);
+      }
+      popLink.textContent = `${tr('origin.local.readPrivacy')} ↗`;
+    };
+
+    popBody.append(popTitle, popList, popLink);
+    const localPop = createAnchoredPopover({
+      id: 'origin-local-proof-popover',
+      trigger: localPillBtn,
+      content: popBody,
+      align: 'end',
+      onOpen: syncLocalProof
+    });
+    popLink.addEventListener('click', () => {
+      localPop.close(false);
+      openPrivacyModal();
+    });
+  }
+
+  function renderStudioFilters(): void {
+    if (!filtersEl) return;
+    filtersEl.innerHTML = '';
+    const realEntries = ORIGIN_CATALOGUE.filter((e) => e.kind === 'tool');
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = `studio-pill${state.studioFilter === 'all' ? ' active' : ''}`;
+    allBtn.dataset.originFilterStudio = 'all';
+    allBtn.setAttribute('aria-pressed', String(state.studioFilter === 'all'));
+    allBtn.innerHTML = `${escapeHtml(tr('origin.filter.all'))} <span>${realEntries.length}</span>`;
+    allBtn.addEventListener('click', () => {
+      state.studioFilter = 'all';
+      renderStudioFilters();
+      renderGroups();
+    });
+    filtersEl.appendChild(allBtn);
+
+    ORIGIN_STUDIOS.forEach((studio) => {
+      const count = realEntries.filter((e) => e.studio === studio.id).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `studio-pill${state.studioFilter === studio.id ? ' active' : ''}`;
+      btn.dataset.originFilterStudio = studio.id;
+      btn.setAttribute('aria-pressed', String(state.studioFilter === studio.id));
+      btn.innerHTML = `${escapeHtml(tr(studio.nameKey))} <span>${count}</span>`;
+      btn.addEventListener('click', () => {
+        state.studioFilter = studio.id;
+        renderStudioFilters();
+        renderGroups();
+      });
+      filtersEl.appendChild(btn);
+    });
+  }
+
+  function renderPinned(): void {
+    const ribbon = el<HTMLElement>(root, '[data-origin-pinned]');
+    const chips = el<HTMLElement>(root, '[data-origin-pinned-chips]');
+    if (!ribbon || !chips) return;
+    const favIds = readFavourites().filter((id) => getToolById(id));
+    ribbon.hidden = favIds.length === 0;
+    chips.innerHTML = '';
+    favIds.forEach((id) => {
+      const tool = getToolById(id);
+      if (!tool) return;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip chip-pinned';
+      chip.textContent = `★ ${getToolName(tool.id, tool.name)}`;
+      chip.addEventListener('click', () => launchTool(tool.id, state.selectedFiles));
+      chips.appendChild(chip);
+    });
+  }
+
+  function createStarButton(toolId: string, toolName: string): HTMLButtonElement {
+    const isFav = readFavourites().includes(toolId);
+    const star = document.createElement('button');
+    star.type = 'button';
+    star.className = `star-btn${isFav ? ' is-fav' : ''}`;
+    star.dataset.originFavToggle = toolId;
+    star.setAttribute('aria-pressed', String(isFav));
+    star.setAttribute('aria-label', isFav ? tr('origin.fav.remove', { tool: toolName }) : tr('origin.fav.add', { tool: toolName }));
+    star.textContent = isFav ? '★' : '☆';
+    star.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFavouriteTool(toolId);
+      renderPinned();
+      renderGroups();
+    });
+    return star;
+  }
+
   function renderGroups(): void {
     if (!groupsEl) return;
     const q = (searchInput?.value ?? '').trim().toLocaleLowerCase();
+    const favSet = new Set(readFavourites());
     let visibleCount = 0;
 
     const matches = (entry: OriginCatalogueEntry): boolean => {
@@ -451,7 +736,11 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       const { name, desc } = catalogueEntryLabel(entry);
       const isWip = entry.kind === 'wip';
       const tool = entry.toolId ? getToolById(entry.toolId) : undefined;
+
       if (state.view === 'deck') {
+        const cardWrap = document.createElement('div');
+        cardWrap.className = 'deck-card-wrap';
+
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'deck-card';
@@ -469,33 +758,44 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
           badge.textContent = tr('origin.wip.label');
           top.appendChild(badge);
         } else {
-          const arrow = document.createElement('span');
-          arrow.className = 'deck-arrow';
-          arrow.setAttribute('aria-hidden', 'true');
-          arrow.textContent = '↗';
-          top.appendChild(arrow);
+          const catBadge = document.createElement('span');
+          catBadge.className = 'deck-cat-chip';
+          const studioMeta = ORIGIN_STUDIOS.find((s) => s.id === entry.studio);
+          catBadge.textContent = studioMeta ? tr(studioMeta.nameKey) : entry.studio;
+          top.appendChild(catBadge);
         }
         const b = document.createElement('b');
         b.textContent = name;
         const small = document.createElement('small');
         small.textContent = isWip ? `${desc} ${tr('origin.wip.note')}` : desc;
-        const tags = document.createElement('span');
-        tags.className = 'deck-tags';
+        const foot = document.createElement('span');
+        foot.className = 'deck-card-foot';
         const ioTag = document.createElement('i');
+        ioTag.className = 'deck-io';
         ioTag.textContent = entry.io;
-        tags.appendChild(ioTag);
-        if (isWip) {
-          const wipTag = document.createElement('i');
-          wipTag.textContent = tr('origin.wip.label');
-          tags.appendChild(wipTag);
-        }
-        card.append(top, b, small, tags);
+        const arrow = document.createElement('span');
+        arrow.className = 'deck-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '↗';
+        foot.append(ioTag, arrow);
+
+        card.append(top, b, small, foot);
         card.addEventListener('click', () => {
           if (!isWip && entry.toolId) launchTool(entry.toolId, state.selectedFiles);
         });
-        return card;
+        cardWrap.appendChild(card);
+
+        if (!isWip && entry.toolId) {
+          const star = createStarButton(entry.toolId, name);
+          star.classList.add('deck-star-btn');
+          if (favSet.has(entry.toolId)) star.classList.add('is-fav');
+          cardWrap.appendChild(star);
+        }
+        return cardWrap;
       }
+
       const li = document.createElement('li');
+      li.className = 'row-item';
       const row = document.createElement('button');
       row.type = 'button';
       row.className = 'row';
@@ -519,11 +819,18 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         if (!isWip && entry.toolId) launchTool(entry.toolId, state.selectedFiles);
       });
       li.appendChild(row);
+      if (!isWip && entry.toolId) {
+        li.appendChild(createStarButton(entry.toolId, name));
+      }
       return li;
     };
 
     groupsEl.innerHTML = '';
-    ORIGIN_STUDIOS.forEach((studio) => {
+    const activeStudios = state.studioFilter === 'all'
+      ? ORIGIN_STUDIOS
+      : ORIGIN_STUDIOS.filter((s) => s.id === state.studioFilter);
+
+    activeStudios.forEach((studio) => {
       const entries = ORIGIN_CATALOGUE.filter(
         (e) => e.kind === 'tool' && e.studio === studio.id && matches(e)
       );
@@ -554,14 +861,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         section.innerHTML = `<div class="deck-group-head"><h2></h2><span>${headNum} / ${String(ORIGIN_STUDIOS.length).padStart(2, '0')} · ${escapeHtml(countLabel)}</span></div>`;
         const h2 = section.querySelector('h2');
         if (h2) h2.textContent = tr(studio.nameKey);
-        if (entries.length) {
-          section.appendChild(list);
-        } else {
-          const note = document.createElement('div');
-          note.className = 'studio-empty-note';
-          note.innerHTML = `<span class="wip-badge">${escapeHtml(tr('origin.wip.label'))}</span><span>${escapeHtml(tr('origin.studio.comingLater'))}</span>`;
-          section.appendChild(note);
-        }
+        section.appendChild(list);
       } else {
         section.className = 'grp';
         section.innerHTML = `<div class="grp-h"><h2></h2><p></p><span class="studio-count-badge"></span></div>`;
@@ -571,80 +871,26 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         if (h2) h2.textContent = tr(studio.nameKey);
         if (p) p.textContent = entries.length ? tr(studio.taglineKey) : tr('origin.studio.comingLater');
         if (badge) badge.textContent = countLabel;
-        if (entries.length) {
-          section.appendChild(list);
-        } else {
-          const note = document.createElement('div');
-          note.className = 'studio-empty-note';
-          note.innerHTML = `<span class="wip-badge">${escapeHtml(tr('origin.wip.label'))}</span><span>${escapeHtml(tr('origin.studio.comingLater'))}</span>`;
-          section.appendChild(note);
-        }
+        section.appendChild(list);
       }
       groupsEl.appendChild(section);
     });
 
-    // Work in Progress: all 31 unfinished demo entries, collapsed by default.
-    // Kept in catalogue data (ORIGIN_CATALOGUE), rendered only here, always disabled.
+    // Render WIP section ONLY when unfinished items exist (currently 0 of 68 tools).
     const wipEntries = ORIGIN_CATALOGUE.filter((e) => e.kind === 'wip');
-    const wipSection = document.createElement('section');
-    wipSection.className = 'origin-wip';
-    wipSection.dataset.originWipSection = '';
-
-    const wipToggle = document.createElement('button');
-    wipToggle.type = 'button';
-    wipToggle.className = 'wip-toggle';
-    wipToggle.dataset.originWipToggle = '';
-    wipToggle.setAttribute('aria-expanded', String(state.wipOpen));
-    wipToggle.setAttribute('aria-controls', 'origin-wip-list');
-    wipToggle.setAttribute('aria-label', tr('origin.wip.sectionAria'));
-
-    const wipTitle = document.createElement('span');
-    wipTitle.className = 'wip-toggle-title';
-    wipTitle.textContent = tr('origin.wip.sectionTitle');
-    const wipCount = document.createElement('span');
-    wipCount.className = 'wip-toggle-count';
-    wipCount.textContent = tr('origin.wip.countLabel', { count: wipEntries.length });
-    const wipAction = document.createElement('span');
-    wipAction.className = 'wip-toggle-action';
-    wipAction.textContent = state.wipOpen ? tr('origin.wip.hide') : tr('origin.wip.show');
-    const wipChevron = document.createElement('span');
-    wipChevron.className = 'wip-chevron';
-    wipChevron.setAttribute('aria-hidden', 'true');
-    wipChevron.textContent = state.wipOpen ? '▾' : '▸';
-    wipToggle.append(wipTitle, wipCount, wipAction, wipChevron);
-    wipToggle.addEventListener('click', () => {
-      state.wipOpen = !state.wipOpen;
-      renderGroups();
-      el<HTMLButtonElement>(root, '[data-origin-wip-toggle]')?.focus({ preventScroll: true });
-    });
-
-    const wipListWrap = document.createElement('div');
-    wipListWrap.id = 'origin-wip-list';
-    wipListWrap.className = 'origin-wip-list';
-    wipListWrap.dataset.originWipList = '';
-    wipListWrap.hidden = !state.wipOpen;
-    wipListWrap.setAttribute('role', 'region');
-    wipListWrap.setAttribute('aria-label', tr('origin.wip.sectionAria'));
-
-    ORIGIN_STUDIOS.forEach((studio) => {
-      const studioWip = wipEntries.filter((e) => e.studio === studio.id);
-      if (!studioWip.length) return;
-      const sub = document.createElement('div');
-      sub.className = state.view === 'deck' ? 'deck-group' : 'grp';
-      const heading = document.createElement(state.view === 'deck' ? 'h3' : 'h3');
-      heading.className = state.view === 'deck' ? 'wip-subhead' : 'wip-subhead';
-      heading.textContent = tr(studio.nameKey);
-      const list = document.createElement(state.view === 'deck' ? 'div' : 'ul');
-      if (state.view === 'deck') list.className = 'deck-grid';
-      else list.className = 'rows';
-      list.dataset.originWipStudioList = studio.id;
-      studioWip.forEach((entry) => list.appendChild(entryElement(entry)));
-      sub.append(heading, list);
-      wipListWrap.appendChild(sub);
-    });
-
-    wipSection.append(wipToggle, wipListWrap);
-    groupsEl.appendChild(wipSection);
+    if (wipEntries.length > 0) {
+      const wipSection = document.createElement('section');
+      wipSection.className = 'origin-wip';
+      wipSection.dataset.originWipSection = '';
+      const wipToggle = document.createElement('button');
+      wipToggle.type = 'button';
+      wipToggle.className = 'wip-toggle';
+      wipToggle.dataset.originWipToggle = '';
+      wipToggle.setAttribute('aria-expanded', String(state.wipOpen));
+      wipToggle.textContent = `${tr('origin.wip.sectionTitle')} (${wipEntries.length})`;
+      wipSection.appendChild(wipToggle);
+      groupsEl.appendChild(wipSection);
+    }
 
     if (!visibleCount) {
       const empty = document.createElement('p');
@@ -678,6 +924,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       count.textContent = String(n);
       btn.appendChild(count);
       btn.addEventListener('click', () => {
+        state.studioFilter = 'all';
+        renderStudioFilters();
         if (searchInput) searchInput.value = tag;
         renderGroups();
         scrollToIndex();
@@ -705,74 +953,60 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     });
   }
 
+  /** Stacked-paper Smart Drop Card (calm editorial default state). */
   function updateSpecimen(): void {
     if (!dropIn) return;
-    const toolId = SPECIMEN_TOOL_IDS[state.specimen % SPECIMEN_TOOL_IDS.length];
-    const tool = getToolById(toolId);
-    if (!tool) return;
+    const chipHtml = QUICK_CHIP_EXTS.map(
+      (ext) => `<button type="button" data-origin-quick-ext="${ext}">${ext}</button>`
+    ).join('');
 
     dropIn.innerHTML = `
-      <div class="drop-kicker"><span>${escapeHtml(tr('origin.specimen.kicker'))}</span><span data-origin-specimen-code></span></div>
-      <div class="specimen-stage" data-origin-stage role="button" tabindex="0" data-i18n-aria-label="origin.specimen.openAria">
-        <div class="specimen-grid"></div><div class="specimen-ring"></div><div class="specimen-shadow"></div>
-        <div class="specimen-cube" data-origin-cube>
-          <div class="cube-face cube-front" data-origin-specimen-icon></div>
-          <div class="cube-face cube-back"></div><div class="cube-face cube-right"></div><div class="cube-face cube-left"></div><div class="cube-face cube-top"></div><div class="cube-face cube-bottom"></div>
+      <div class="drop-kicker"><span>${escapeHtml(tr('origin.hero.quickStart'))}</span><span>01 / 01</span></div>
+      <div class="drop-stage-card" data-origin-stage role="button" tabindex="0" data-i18n-aria-label="origin.hero.dropTitle">
+        <div class="paper-stack" aria-hidden="true">
+          <div class="paper-sheet sheet-back"></div>
+          <div class="paper-sheet sheet-front">
+            <svg viewBox="0 0 48 48" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M28 7H14a3 3 0 0 0-3 3v28a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V16Z"/><path d="M28 7v9h9M18 25h12M18 31h8"/></svg>
+          </div>
+          <span class="drop-plus">+</span>
         </div>
-        <span class="axis-label">${escapeHtml(tr('origin.specimen.axis'))}</span>
+        <h2 class="drop-card-title" data-origin-specimen-title>${escapeHtml(tr('origin.hero.dropTitle'))}</h2>
+        <p class="drop-card-sub">${escapeHtml(tr('origin.hero.dropSub'))}</p>
       </div>
-      <div class="specimen-caption">
-        <div><b data-origin-specimen-title></b><small data-origin-specimen-desc></small></div>
-        <div class="specimen-actions">
-          <button type="button" data-origin-prev aria-label="${escapeHtml(tr('origin.specimen.prevAria'))}">←</button>
-          <button type="button" class="btn-spatial btn-spatial-primary" data-origin-launch>${escapeHtml(tr('origin.specimen.launch'))}</button>
-          <button type="button" data-origin-next aria-label="${escapeHtml(tr('origin.specimen.nextAria'))}">→</button>
-        </div>
+      <div class="drop-format-chips">${chipHtml}</div>
+      <div class="drop-card-foot">
+        <span class="drop-lock-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          ${escapeHtml(tr('origin.hero.staysLocal'))}
+        </span>
+        <span class="drop-foot-arrow" aria-hidden="true">↗</span>
       </div>
-      <button type="button" class="drop-file-link" data-origin-choose><span>${escapeHtml(tr('origin.drop.chooseFile'))}</span><span aria-hidden="true">＋</span></button>
     `;
 
-    const code = el<HTMLElement>(root, '[data-origin-specimen-code]');
-    const title = el<HTMLElement>(root, '[data-origin-specimen-title]');
-    const desc = el<HTMLElement>(root, '[data-origin-specimen-desc]');
-    const icon = el<HTMLElement>(root, '[data-origin-specimen-icon]');
     const stage = el<HTMLElement>(root, '[data-origin-stage]');
-    if (code) code.textContent = `ORG—${String((state.specimen % SPECIMEN_TOOL_IDS.length) + 1).padStart(3, '0')}`;
-    if (title) title.textContent = getToolName(tool.id, tool.name);
-    if (desc) desc.textContent = getToolDesc(tool.id, tool.desc);
-    if (icon) icon.innerHTML = iconSvg(tool.icon, 38);
     translateDocument(stage ?? root);
 
-    el<HTMLButtonElement>(root, '[data-origin-launch]')?.addEventListener('click', () => launchTool(tool.id, state.selectedFiles));
-    el<HTMLButtonElement>(root, '[data-origin-prev]')?.addEventListener('click', () => {
-      state.specimen = (state.specimen - 1 + SPECIMEN_TOOL_IDS.length) % SPECIMEN_TOOL_IDS.length;
-      updateSpecimen();
-    });
-    el<HTMLButtonElement>(root, '[data-origin-next]')?.addEventListener('click', () => {
-      state.specimen = (state.specimen + 1) % SPECIMEN_TOOL_IDS.length;
-      updateSpecimen();
-    });
-    el<HTMLButtonElement>(root, '[data-origin-choose]')?.addEventListener('click', () => fileInput?.click());
     if (stage) {
-      stage.addEventListener('click', () => launchTool(tool.id, state.selectedFiles));
+      stage.addEventListener('click', () => fileInput?.click());
       stage.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          launchTool(tool.id, state.selectedFiles);
+          fileInput?.click();
         }
       });
-      stage.addEventListener('pointermove', (event) => {
-        const rect = stage.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        stage.style.setProperty('--ry', `${x * 34}deg`);
-        stage.style.setProperty('--rx', `${-y * 26}deg`);
-      });
-      stage.addEventListener('pointerleave', () => {
-        stage.style.setProperty('--ry', '-22deg');
-        stage.style.setProperty('--rx', '-13deg');
-      });
     }
+
+    els<HTMLButtonElement>(dropIn, '[data-origin-quick-ext]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const ext = (btn.dataset.originQuickExt ?? '').toLowerCase();
+        state.studioFilter = 'all';
+        renderStudioFilters();
+        if (searchInput) searchInput.value = ext === 'jpg' || ext === 'png' ? 'image' : ext;
+        renderGroups();
+        scrollToIndex();
+      });
+    });
   }
 
   function renderToolEmptyState(tool: Tool, incompatible: File[] = []): void {
@@ -781,22 +1015,19 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     state.incompatibleFiles = incompatible;
     const toolName = getToolName(tool.id, tool.name);
     const formats = (TOOL_FORMATS_BY_ID[tool.id] ?? tool.accepts.map((ext) => ext.replace('.', '').toUpperCase())).join(', ');
-    const minFilesNote =
-      tool.needs > 1 ? ` ${tr('origin.empty.minFiles', { count: tool.needs })}` : '';
+    const minFilesNote = tool.needs > 1 ? ` ${tr('origin.empty.minFiles', { count: tool.needs })}` : '';
 
     dropIn.innerHTML = '';
     const kicker = document.createElement('div');
     kicker.className = 'drop-kicker';
-    const kLeft = document.createElement('span');
-    kLeft.textContent = tr('origin.empty.kicker');
-    const kRight = document.createElement('span');
-    kRight.textContent = ioForTool(tool);
-    kicker.append(kLeft, kRight);
+    kicker.innerHTML = `<span>${escapeHtml(tr('origin.empty.kicker'))}</span><span>${escapeHtml(ioForTool(tool))}</span>`;
 
     const heading = document.createElement('h2');
+    heading.className = 'drop-card-title';
     heading.textContent = toolName;
 
     const prompt = document.createElement('p');
+    prompt.className = 'drop-card-sub';
     prompt.textContent = tr('origin.empty.prompt', { name: toolName });
 
     const formatsEl = document.createElement('p');
@@ -852,6 +1083,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       state.selectedFiles = [];
       state.pendingToolId = null;
       state.incompatibleFiles = [];
+      state.inspectSeq++;
       if (hadFiles && opts.notifyHost !== false) {
         options.onFilesCleared?.();
       }
@@ -861,7 +1093,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
     const accepted = opts.notifyHost === false ? files : (options.onFileSelected?.(files) ?? files);
     if (accepted.length === 0) {
-      // Host validation refused/skipped everything (reason already toasted there).
       state.selectedFiles = [];
       if (state.pendingToolId) {
         const pendingTool = getToolById(state.pendingToolId);
@@ -898,17 +1129,22 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
     dropIn.innerHTML = '';
     const heading = document.createElement('h2');
+    heading.className = 'drop-card-title';
     heading.textContent = accepted.length > 1 ? `${file.name} +${accepted.length - 1}` : file.name;
-    heading.title = accepted.map(f => f.name).join('\n');
+    heading.title = accepted.map((f) => f.name).join('\n');
 
     const sub = document.createElement('p');
+    sub.className = 'drop-card-sub';
     sub.textContent = `${formatBytes(totalSize)} · ${tr('origin.drop.whatToDo')}`;
+
+    const mismatchNotice = document.createElement('p');
+    mismatchNotice.className = 'origin-empty-incompatible';
+    mismatchNotice.setAttribute('role', 'status');
+    mismatchNotice.hidden = true;
 
     const picks = document.createElement('div');
     picks.className = 'picks';
-    optionsForFile(file).forEach((toolId) => {
-      const tool = getToolById(toolId);
-      if (!tool) return;
+    matchToolsForFiles(accepted, 5).forEach((tool) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'pick';
@@ -932,8 +1168,24 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     reset.textContent = tr('origin.drop.chooseDifferent');
     reset.addEventListener('click', () => renderDrop(null));
 
-    dropIn.append(heading, sub, picks, reset);
+    dropIn.append(heading, sub, mismatchNotice, picks, reset);
     picks.querySelector<HTMLButtonElement>('button')?.focus();
+
+    // Asynchronous magic-byte verification (never blocks UI or leaks bytes)
+    const seq = ++state.inspectSeq;
+    void inspectFileFormat(file).then((info) => {
+      if (seq !== state.inspectSeq || !mismatchNotice.isConnected) return;
+      if (info.mismatch && info.detected && info.expected) {
+        mismatchNotice.textContent = tr('origin.drop.magicMismatch', {
+          file: file.name,
+          detected: info.detected.toUpperCase(),
+          expected: info.expected
+        });
+        mismatchNotice.hidden = false;
+      }
+    }).catch(() => {
+      // Ignore sniff errors on unreadable files
+    });
   }
 
   function openStudioShell(tool: Tool, file: File | null): void {
@@ -985,6 +1237,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   }
 
   function launchTool(toolId: string, files: File[]): void {
+    closeActivePopover();
     const tool = getToolById(toolId);
     if (!tool) return;
     state.recentCleared = false;
@@ -1021,6 +1274,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     translateDocument(root);
     syncFooterVersion();
     applyTheme(readOriginTheme(), false);
+    renderStudioFilters();
+    renderPinned();
     renderGroups();
     renderRecent();
     renderFooterTags();
@@ -1040,11 +1295,13 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     if (fileMeta && !state.openToolId) fileMeta.textContent = tr('origin.workspace.noFile');
   }
 
-  // Initial render + locale wiring.
+  // Initial render + locale wiring
   initLanguageSwitcher(root);
   applyTheme(readOriginTheme());
   translateDocument(root);
   syncFooterVersion();
+  renderStudioFilters();
+  renderPinned();
   renderGroups();
   renderRecent();
   renderFooterTags();
@@ -1062,6 +1319,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     brand.addEventListener('click', (event) => {
       event.preventDefault();
       closeTool();
+      state.studioFilter = 'all';
+      renderStudioFilters();
       if (searchInput) searchInput.value = '';
       renderDrop(null);
       renderGroups();
@@ -1069,6 +1328,18 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
   });
+
+  el<HTMLButtonElement>(root, '[data-origin-palette-trigger]')?.addEventListener('click', () => {
+    if (options.onOpenPalette) {
+      options.onOpenPalette();
+    } else {
+      scrollToIndex();
+      window.setTimeout(() => searchInput?.focus(), 30);
+    }
+  });
+
+  el<HTMLButtonElement>(root, '[data-origin-hero-choose]')?.addEventListener('click', () => fileInput?.click());
+  el<HTMLButtonElement>(root, '[data-origin-open-privacy]')?.addEventListener('click', openPrivacyModal);
 
   fileInput?.addEventListener('change', () => {
     const files = Array.from(fileInput.files ?? []);
@@ -1079,11 +1350,11 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   searchInput?.addEventListener('input', () => renderGroups());
   searchInput?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
-      const first = el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled])');
-      (first as HTMLElement | null)?.click();
+      const first = el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)');
+      first?.click();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled])')?.focus();
+      el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)')?.focus();
     } else if (event.key === 'Escape') {
       searchInput.value = '';
       renderGroups();
@@ -1101,6 +1372,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     });
   });
 
+  // Clear Recent anchored confirmation popover (PR #38 preserved verbatim)
   const clearRecentBtn = el<HTMLButtonElement>(root, '[data-origin-clear-recent]');
   const clearPopover = el<HTMLElement>(root, '[data-origin-clear-popover]');
   const clearCancelBtn = el<HTMLButtonElement>(root, '[data-origin-clear-cancel]');
@@ -1119,16 +1391,10 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     const rect = clearPopover.getBoundingClientRect();
     const pad = 12;
     let shiftX = 0;
-    if (rect.left < pad) {
-      shiftX = pad - rect.left;
-    } else if (rect.right > window.innerWidth - pad) {
-      shiftX = window.innerWidth - pad - rect.right;
-    }
-    if (shiftX !== 0) {
-      clearPopover.style.setProperty('--popover-shift-x', `${Math.round(shiftX)}px`);
-    } else {
-      clearPopover.style.removeProperty('--popover-shift-x');
-    }
+    if (rect.left < pad) shiftX = pad - rect.left;
+    else if (rect.right > window.innerWidth - pad) shiftX = window.innerWidth - pad - rect.right;
+    if (shiftX !== 0) clearPopover.style.setProperty('--popover-shift-x', `${Math.round(shiftX)}px`);
+    else clearPopover.style.removeProperty('--popover-shift-x');
   }
 
   function closeClearPopover(restoreFocus = false): void {
@@ -1158,6 +1424,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
   function openClearPopover(): void {
     if (!clearPopover) return;
+    closeActivePopover();
     clearPopoverOpen = true;
     window.clearTimeout(clearPopoverTimer);
     window.cancelAnimationFrame(clearPopoverRaf);
@@ -1229,6 +1496,36 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     }
   });
 
+  // Footer real navigation/modals
+  el<HTMLElement>(root, '[data-origin-footer-all]')?.addEventListener('click', () => {
+    state.studioFilter = 'all';
+    if (searchInput) searchInput.value = '';
+    renderStudioFilters();
+    renderGroups();
+  });
+  els<HTMLElement>(root, '[data-origin-footer-studio]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const studio = link.dataset.originFooterStudio as OriginStudioId | undefined;
+      if (studio) {
+        state.studioFilter = studio;
+        if (searchInput) searchInput.value = '';
+        renderStudioFilters();
+        renderGroups();
+      }
+    });
+  });
+  els<HTMLButtonElement>(root, '[data-origin-footer-action]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.originFooterAction;
+      if (action === 'privacy') openPrivacyModal();
+      else if (action === 'offline') openOfflineGuideModal();
+      else if (action === 'shortcuts') {
+        if (options.onOpenShortcuts) options.onOpenShortcuts();
+        else showToast('Ctrl/⌘ K · / · Esc');
+      }
+    });
+  });
+
   el<HTMLButtonElement>(root, '[data-origin-back]')?.addEventListener('click', closeTool);
 
   els<HTMLButtonElement>(root, '[data-origin-tab]').forEach((btn) => {
@@ -1277,27 +1574,13 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     });
   });
 
-  els<HTMLElement>(root, '[data-origin-soon]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = (btn as HTMLElement).dataset.originSoon;
-      showToast(`${key ? tr(key) : ''} — ${tr('origin.footer.comingSoon')}`);
-    });
-  });
-
-  els<HTMLElement>(root, '[data-origin-footer-tag]').forEach((link) => {
-    link.addEventListener('click', () => {
-      const tag = (link as HTMLElement).dataset.originFooterTag;
-      if (tag && searchInput) {
-        searchInput.value = tag;
-        renderGroups();
-      }
-    });
-  });
-
   function externalWorkspaceOpen(): boolean {
     const panel = document.getElementById('panel');
     if (panel && !panel.hidden) return true;
     if (document.querySelector('.wb-overlay')) return true;
+    if (document.querySelector('.ed-modal-backdrop:not([hidden])')) return true;
+    if (document.querySelector('#palette-backdrop:not([hidden])')) return true;
+    if (document.querySelector('#shortcuts-backdrop:not([hidden])')) return true;
     return false;
   }
 
@@ -1332,7 +1615,6 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   dropBox?.addEventListener('pointerenter', () => dropBox.classList.add('over'));
   dropBox?.addEventListener('pointerleave', () => dropBox.classList.remove('over'));
 
-  // Paste a file or text anywhere that is not a text field (reference behaviour).
   window.addEventListener('paste', (event) => {
     if (!originShellActive() || state.openToolId || externalWorkspaceOpen()) return;
     const active = document.activeElement as HTMLElement | null;
@@ -1355,10 +1637,9 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     }
   });
 
-  // Arrow-key navigation through catalogue rows/cards (reference behaviour).
   groupsEl?.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const focusable = els<HTMLElement>(groupsEl, '[data-origin-studio-list] button:not([disabled])');
+    const focusable = els<HTMLElement>(groupsEl, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)');
     const index = focusable.indexOf(document.activeElement as HTMLElement);
     if (index < 0) return;
     event.preventDefault();
@@ -1371,7 +1652,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     if (!originShellActive() || externalWorkspaceOpen()) return;
     if (event.key === 'Escape' && clearPopoverOpen && clearPopover && !clearPopover.hidden) {
       event.preventDefault();
-      event.stopPropagation();
+      eStop(event);
       closeClearPopover(true);
       return;
     }
@@ -1380,9 +1661,13 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     if (options.disableGlobalShortcuts && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      if (state.openToolId) closeTool();
-      scrollToIndex();
-      window.setTimeout(() => searchInput?.focus(), 30);
+      if (options.onOpenPalette) {
+        options.onOpenPalette();
+      } else {
+        if (state.openToolId) closeTool();
+        scrollToIndex();
+        window.setTimeout(() => searchInput?.focus(), 30);
+      }
     } else if (event.key === '/' && !typing && !state.openToolId) {
       event.preventDefault();
       scrollToIndex();
@@ -1393,8 +1678,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         state.pendingToolId = null;
         state.incompatibleFiles = [];
         renderDrop(state.selectedFiles.length ? state.selectedFiles : null, { notifyHost: false });
-      }
-      else if (state.selectedFiles.length) renderDrop(null);
+      } else if (state.selectedFiles.length) renderDrop(null);
     }
   });
 
@@ -1403,6 +1687,22 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     closeTool,
     refresh,
     showStagedFile: (file: File) => renderDrop([file], { notifyHost: false }),
-    showToolPrompt: (tool: Tool, incompatibleFiles: File[] = []) => renderToolEmptyState(tool, incompatibleFiles)
+    showToolPrompt: (tool: Tool, incompatibleFiles: File[] = []) => renderToolEmptyState(tool, incompatibleFiles),
+    focusStudio: (studio: OriginStudioId | 'all') => {
+      state.studioFilter = studio;
+      renderStudioFilters();
+      renderGroups();
+      scrollToIndex();
+    },
+    focusSearch: (query?: string) => {
+      if (typeof query === 'string' && searchInput) searchInput.value = query;
+      renderGroups();
+      scrollToIndex();
+      window.setTimeout(() => searchInput?.focus(), 30);
+    }
   };
+}
+
+function eStop(event: KeyboardEvent): void {
+  event.stopPropagation();
 }

@@ -19,10 +19,10 @@ test.describe('Batch 3: Core Data Utilities (json-format, csv-json, base64-tool,
     await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
 
     const dataStudio = page.locator('[data-origin-studio-list="data"]');
-    await expect(dataStudio.getByRole('button', { name: /JSON Formatter/i })).toBeVisible();
-    await expect(dataStudio.getByRole('button', { name: /CSV <-> JSON/i })).toBeVisible();
-    await expect(dataStudio.getByRole('button', { name: /Base64/i })).toBeVisible();
-    await expect(dataStudio.getByRole('button', { name: /Unix Timestamp/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /JSON Formatter/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /CSV <-> JSON/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /Base64/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /Unix Timestamp/i })).toBeVisible();
 
     await page.locator('[data-origin-search]').fill('json formatter');
     await page.getByRole('button', { name: /JSON Formatter/i }).and(page.locator('button.row')).click();

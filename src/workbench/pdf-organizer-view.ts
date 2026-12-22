@@ -10,6 +10,7 @@ import {
   createWorkbenchHeader
 } from './shell';
 import { createWorkspaceOnboarding, type WorkspaceOnboardingHandle } from './onboarding';
+import { createAnchoredPopover, type AnchoredPopoverHandle } from './overlays';
 import {
   OrganizerHistory,
   createInitialOrganizerState,
@@ -63,6 +64,86 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   let thumbObserver: IntersectionObserver | null = null;
   let shortcutsDialog: HTMLElement | null = null;
   let emptyOnboarding: WorkspaceOnboardingHandle | null = null;
+  let floatingPageBar: AnchoredPopoverHandle | null = null;
+  const floatingBarTrigger = document.createElement('span');
+  floatingBarTrigger.className = 'sr-only';
+  floatingBarTrigger.setAttribute('aria-hidden', 'true');
+  container.appendChild(floatingBarTrigger);
+  const floatingBarContent = document.createElement('div');
+  floatingBarContent.className = 'wb-floating-page-bar';
+  floatingBarContent.setAttribute('role', 'toolbar');
+  floatingBarContent.setAttribute('aria-label', t('wb.pageBar.label'));
+
+  let activeFloatingPageId: string | null = null;
+
+  function openFloatingPageBar(pageId: string, pageIndex: number, frameEl: HTMLElement): void {
+    activeFloatingPageId = pageId;
+    floatingBarContent.innerHTML = '';
+
+    const tag = document.createElement('span');
+    tag.className = 'wb-fpb-tag';
+    tag.textContent = t('wb.pageLabel', { num: pageIndex + 1 });
+    floatingBarContent.appendChild(tag);
+
+    const makeBtn = (label: string, icon: string, danger: boolean, onClick: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `wb-fpb-btn${danger ? ' is-danger' : ''}`;
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      b.textContent = icon;
+      b.addEventListener('click', e => {
+        e.stopPropagation();
+        onClick();
+      });
+      return b;
+    };
+
+    floatingBarContent.append(
+      makeBtn(t('wb.rotateLeft'), '⟲', false, () => {
+        const next = rotateSelectedPages(history.current, new Set([pageId]), -90);
+        if (next) applyState(next, t('wb.rotatedPages', { count: 1 }));
+      }),
+      makeBtn(t('wb.rotateRight'), '⟳', false, () => {
+        const next = rotateSelectedPages(history.current, new Set([pageId]), 90);
+        if (next) applyState(next, t('wb.rotatedPages', { count: 1 }));
+      }),
+      makeBtn(t('wb.duplicate'), '⧉', false, () => {
+        const res = duplicateSelectedPages(history.current, new Set([pageId]));
+        if (res.next) applyState(res.next, t('wb.duplicatedPages', { count: res.newIds.length }));
+      }),
+      makeBtn(t('wb.insertBlank'), '＋', false, () => {
+        const res = insertBlankPageAfter(history.current, pageIndex);
+        if (res.next) applyState(res.next, t('wb.insertedBlank'), res.newPage?.id);
+      }),
+      makeBtn(t('wb.delete'), '✕', true, () => {
+        floatingPageBar?.close(false);
+        handleDeleteSelection();
+      })
+    );
+
+    if (!floatingPageBar) {
+      floatingPageBar = createAnchoredPopover({
+        id: 'wb-floating-page-bar',
+        trigger: floatingBarTrigger,
+        content: floatingBarContent,
+        role: 'dialog',
+        placement: 'top',
+        align: 'center',
+        gap: 10,
+        className: 'wb-floating-page-popover',
+        bindTrigger: false,
+        getAnchorRect: () => {
+          const target = activeFloatingPageId
+            ? canvasArea.querySelector<HTMLElement>(`.wb-canvas-frame[data-page-id="${activeFloatingPageId}"]`)
+            : null;
+          return (target ?? frameEl).getBoundingClientRect();
+        },
+        getBoundsRect: () => canvasArea.getBoundingClientRect()
+      });
+    }
+    floatingPageBar.open();
+  }
   let openMenuName: string | null = null;
   let exportInProgress = false;
 
@@ -1147,6 +1228,7 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
 
       frame.addEventListener('click', e => {
         selectSingleOrRange(idx, e);
+        openFloatingPageBar(page.id, idx, frame);
       });
 
       const caption = document.createElement('div');
@@ -1473,6 +1555,8 @@ export async function mountPdfOrganizerWorkbench(host: WorkbenchHostContext): Pr
   return {
     destroy() {
       destroyed = true;
+      floatingPageBar?.destroy();
+      floatingPageBar = null;
       resetObservers();
       window.removeEventListener('resize', onResize);
       container.removeEventListener('click', onDocClick);

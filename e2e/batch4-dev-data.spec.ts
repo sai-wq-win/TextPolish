@@ -19,10 +19,10 @@ test.describe('Batch 4: Developer & Data Inspection Utilities (yaml-json, url-pa
     await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
 
     const dataStudio = page.locator('[data-origin-studio-list="data"]');
-    await expect(dataStudio.getByRole('button', { name: /YAML <-> JSON/i })).toBeVisible();
-    await expect(dataStudio.getByRole('button', { name: /URL Parser/i })).toBeVisible();
-    await expect(dataStudio.getByRole('button', { name: /Regex Tester/i })).toBeVisible();
-    await expect(dataStudio.getByRole('button', { name: /JWT Decoder/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /YAML <-> JSON/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /URL Parser/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /Regex Tester/i })).toBeVisible();
+    await expect(dataStudio.locator('button.row').filter({ hasText: /JWT Decoder/i })).toBeVisible();
 
     await page.locator('[data-origin-search]').fill('yaml');
     await page.getByRole('button', { name: /YAML <-> JSON/i }).and(page.locator('button.row')).click();

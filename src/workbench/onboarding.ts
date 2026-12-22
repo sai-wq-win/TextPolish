@@ -152,6 +152,11 @@ export function createWorkspaceOnboarding(opts: WorkspaceOnboardingOptions): Wor
 
   dropZone.append(dropLabel, actions);
 
+  const pasteHint = document.createElement('span');
+  pasteHint.className = 'wb-onboarding-paste-hint';
+  pasteHint.textContent = t('wb.onboarding.pasteHint');
+  dropZone.appendChild(pasteHint);
+
   // Accepted formats pill list
   const formatsRow = document.createElement('div');
   formatsRow.className = 'wb-onboarding-formats';
