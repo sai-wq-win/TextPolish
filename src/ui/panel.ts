@@ -2,17 +2,30 @@ import { GITHUB_ISSUES_URL } from '../config/support';
 import { t } from '../i18n';
 import { getOptionChoiceLabel, getOptionLabel, getOptionPlaceholder, getToolName } from '../i18n/tool-i18n';
 import { createPreviewWorkspace } from '../preview/viewers';
-import { TOOL_FORMATS_BY_ID } from '../tools/categories';
+import { getCategoryForToolId, TOOL_FORMATS_BY_ID } from '../tools/categories';
+import { TOOLS } from '../tools/registry';
 import type { Tool, ToolResult } from '../tools/types';
-import { downloadBlob, escapeHtml, extOf } from '../utils/format';
+import { downloadBlob, escapeHtml, extOf, formatBytes } from '../utils/format';
 import { FieldValidationError } from '../utils/pdf-utils';
+import { isFavouriteTool, toggleFavouriteTool } from '../utils/storage';
 import { createWorkspaceOnboarding } from '../workbench/onboarding';
+import {
+  closeActivePopover,
+  createAnchoredPopover,
+  createInWorkspaceDropOverlay,
+  type AnchoredPopoverHandle
+} from '../workbench/overlays';
 import { trapModalFocus } from './focus-trap';
 
 export interface PanelController {
   openForTool(tool: Tool, files: File[], opts?: { incompatibleFiles?: File[] }): Promise<void>;
   close(): void;
   isOpen(): boolean;
+}
+
+export interface PanelCallbacks {
+  onSwitchTool?: (tool: Tool, files: File[]) => void;
+  onFavouriteChanged?: () => void;
 }
 
 const STAGEABLE_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.bib']);
@@ -24,7 +37,8 @@ function buildReportUrl(toolName: string): string {
 
 export function initResultPanel(
   onExported: (tool: Tool, files: File[]) => void,
-  onStageOutput?: (file: File, tool: Tool) => void
+  onStageOutput?: (file: File, tool: Tool) => void,
+  callbacks: PanelCallbacks = {}
 ): PanelController {
   const backdrop = document.getElementById('panel-backdrop') as HTMLElement;
   const panel = document.getElementById('panel') as HTMLElement;
@@ -56,6 +70,481 @@ export function initResultPanel(
   let rejectPendingAbort: (() => void) | null = null;
   let lastFocused: HTMLElement | null = null;
   let runSeq = 0;
+  let activePopoverHandles: AnchoredPopoverHandle[] = [];
+
+  // Editorial panel header controls (created dynamically to keep index.html DOM contracts intact)
+  const panelHead = panel.querySelector<HTMLElement>('.panel-head');
+  const panelHeadTitle = panel.querySelector<HTMLElement>('.panel-head-title');
+  const panelFoot = panel.querySelector<HTMLElement>('.panel-foot');
+
+  const headerActions = document.createElement('div');
+  headerActions.className = 'ed-panel-head-actions';
+
+  const favBtn = document.createElement('button');
+  favBtn.type = 'button';
+  favBtn.className = 'wb-btn wb-btn-icon ed-panel-fav-btn';
+  favBtn.dataset.panelFav = '';
+  favBtn.textContent = '☆';
+
+  const relatedBtn = document.createElement('button');
+  relatedBtn.type = 'button';
+  relatedBtn.className = 'wb-btn ed-panel-pill-btn';
+  relatedBtn.dataset.panelRelated = '';
+  relatedBtn.textContent = t('wb.related.button');
+
+  const fileMgrBtn = document.createElement('button');
+  fileMgrBtn.type = 'button';
+  fileMgrBtn.className = 'wb-btn ed-panel-file-pill';
+  fileMgrBtn.dataset.panelFileMgr = '';
+  fileMgrBtn.hidden = true;
+
+  const fileMgrInput = document.createElement('input');
+  fileMgrInput.type = 'file';
+  fileMgrInput.hidden = true;
+  let fileMgrMode: 'add' | 'replace' = 'add';
+  panel.appendChild(fileMgrInput);
+
+  if (panelHead && panelHeadTitle) {
+    headerActions.append(relatedBtn, fileMgrBtn, favBtn);
+    panelHead.insertBefore(headerActions, closeBtn);
+  }
+
+  // Split Export caret button (keeps #export-btn behavior 100% unchanged for existing E2E specs)
+  const exportMenuBtn = document.createElement('button');
+  exportMenuBtn.type = 'button';
+  exportMenuBtn.className = 'btn-secondary ed-export-caret';
+  exportMenuBtn.dataset.panelExportOptions = '';
+  exportMenuBtn.setAttribute('aria-label', t('wb.export.options'));
+  exportMenuBtn.textContent = '▾';
+  exportMenuBtn.disabled = true;
+  if (panelFoot && exportBtn.nextSibling) {
+    panelFoot.insertBefore(exportMenuBtn, exportBtn.nextSibling);
+  } else if (panelFoot) {
+    panelFoot.appendChild(exportMenuBtn);
+  }
+
+  // Post-export "Continue with..." chaining bar (shown when user exports via "Export & keep open")
+  const continueBar = document.createElement('div');
+  continueBar.className = 'ed-continue-bar';
+  continueBar.dataset.panelContinueBar = '';
+  continueBar.hidden = true;
+  if (panelFoot?.parentElement) {
+    panelFoot.parentElement.insertBefore(continueBar, panelFoot);
+  }
+
+  function syncFavButton(): void {
+    if (!activeTool) return;
+    const isFav = isFavouriteTool(activeTool.id);
+    const localized = getToolName(activeTool.id, activeTool.name);
+    favBtn.textContent = isFav ? '★' : '☆';
+    favBtn.classList.toggle('is-fav', isFav);
+    favBtn.setAttribute('aria-pressed', String(isFav));
+    favBtn.setAttribute(
+      'aria-label',
+      isFav ? t('origin.fav.remove', { tool: localized }) : t('origin.fav.add', { tool: localized })
+    );
+  }
+
+  function syncFileMgrPill(): void {
+    if (!activeTool || activeTool.needs === 0) {
+      fileMgrBtn.hidden = true;
+      return;
+    }
+    fileMgrBtn.hidden = false;
+    fileMgrBtn.textContent =
+      activeFiles.length === 0
+        ? t('wb.files.manage', { count: 0 })
+        : activeFiles.length === 1
+          ? `${activeFiles[0].name} ▾`
+          : `${activeFiles[0].name} +${activeFiles.length - 1} ▾`;
+  }
+
+  function getCompatibleToolsForFiles(files: File[]): Tool[] {
+    if (files.length === 0) return [];
+    const exts = new Set(files.map(f => extOf(f.name).toLowerCase()));
+    return TOOLS.filter(candidate => {
+      if (activeTool && candidate.id === activeTool.id) return false;
+      if (candidate.accepts.length === 0) return false;
+      return candidate.accepts.some(a => exts.has(a.toLowerCase()));
+    }).slice(0, 6);
+  }
+
+  function getRelatedTools(tool: Tool): Tool[] {
+    const cat = getCategoryForToolId(tool.id).id;
+    const acc = new Set(tool.accepts.map(a => a.toLowerCase()));
+    return TOOLS.filter(c => c.id !== tool.id)
+      .map(c => ({
+        c,
+        score:
+          (getCategoryForToolId(c.id).id === cat ? 3 : 0) +
+          c.accepts.filter(a => acc.has(a.toLowerCase())).length * 2
+      }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map(x => x.c);
+  }
+
+  function showContinueBar(output: { name: string; blob: Blob }, tool: Tool): void {
+    const outExt = extOf(output.name).toLowerCase();
+    const nextTools = TOOLS.filter(c => {
+      if (c.id === tool.id || c.accepts.length === 0) return false;
+      return c.accepts.some(a => a.toLowerCase() === outExt);
+    }).slice(0, 3);
+    if (nextTools.length === 0) {
+      continueBar.hidden = true;
+      return;
+    }
+    const stagedFile = new File([output.blob], output.name, {
+      type: output.blob.type || 'application/octet-stream'
+    });
+    continueBar.innerHTML = '';
+    const lbl = document.createElement('span');
+    lbl.className = 'ed-continue-label';
+    lbl.textContent = t('wb.continue.label');
+    continueBar.appendChild(lbl);
+    for (const nextTool of nextTools) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ed-continue-chip';
+      btn.textContent = `${getToolName(nextTool.id, nextTool.name)} →`;
+      btn.addEventListener('click', () => {
+        continueBar.hidden = true;
+        if (callbacks.onSwitchTool) {
+          callbacks.onSwitchTool(nextTool, [stagedFile]);
+        } else {
+          onStageOutput?.(stagedFile, tool);
+          close();
+        }
+      });
+      continueBar.appendChild(btn);
+    }
+    continueBar.hidden = false;
+  }
+
+  favBtn.addEventListener('click', () => {
+    if (!activeTool) return;
+    toggleFavouriteTool(activeTool.id);
+    syncFavButton();
+    callbacks.onFavouriteChanged?.();
+  });
+
+  // Related Tools popover
+  const relatedContent = document.createElement('div');
+  relatedContent.className = 'ed-popover-list';
+  const relatedPopover = createAnchoredPopover({
+    id: 'panel-related-popover',
+    trigger: relatedBtn,
+    content: relatedContent,
+    align: 'end',
+    onOpen: () => {
+      relatedContent.innerHTML = '';
+      const heading = document.createElement('div');
+      heading.className = 'ed-popover-title';
+      heading.textContent = t('wb.related.title');
+      relatedContent.appendChild(heading);
+      if (!activeTool) return;
+      const list = getRelatedTools(activeTool);
+      if (list.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'ed-popover-empty';
+        empty.textContent = t('wb.related.empty');
+        relatedContent.appendChild(empty);
+        return;
+      }
+      for (const nextTool of list) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ed-popover-item';
+        const b = document.createElement('b');
+        b.textContent = getToolName(nextTool.id, nextTool.name);
+        const s = document.createElement('small');
+        s.textContent = (TOOL_FORMATS_BY_ID[nextTool.id] ?? []).slice(0, 3).join(' · ');
+        btn.append(b, s);
+        btn.addEventListener('click', () => {
+          relatedPopover.close(false);
+          const acceptsLower = nextTool.accepts.map(a => a.toLowerCase());
+          const compat =
+            acceptsLower.length === 0
+              ? activeFiles
+              : activeFiles.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
+          if (callbacks.onSwitchTool) callbacks.onSwitchTool(nextTool, compat);
+        });
+        relatedContent.appendChild(btn);
+      }
+    }
+  });
+  activePopoverHandles.push(relatedPopover);
+
+  // Active File Manager popover
+  const fileMgrContent = document.createElement('div');
+  fileMgrContent.className = 'ed-popover-list ed-file-mgr';
+  const renderFileMgrContent = () => {
+    fileMgrContent.innerHTML = '';
+    const heading = document.createElement('div');
+    heading.className = 'ed-popover-title';
+    heading.textContent = t('wb.files.title');
+    fileMgrContent.appendChild(heading);
+
+    if (activeFiles.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'ed-popover-empty';
+      empty.textContent = t('wb.files.empty');
+      fileMgrContent.appendChild(empty);
+    } else {
+      activeFiles.forEach((f, idx) => {
+        const row = document.createElement('div');
+        row.className = 'ed-file-mgr-row';
+        const meta = document.createElement('span');
+        meta.className = 'ed-file-mgr-name';
+        meta.textContent = `${f.name}`;
+        meta.title = `${f.name} (${formatBytes(f.size)})`;
+        const btns = document.createElement('span');
+        btns.className = 'ed-file-mgr-btns';
+        if (activeTool?.allowReorder && activeFiles.length > 1) {
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.className = 'ed-mini-btn';
+          up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.setAttribute('aria-label', t('panel.moveUp', { name: f.name }));
+          up.addEventListener('click', () => {
+            if (idx === 0) return;
+            const copy = [...activeFiles];
+            [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+            activeFiles = copy;
+            renderReorderList();
+            syncFileMgrPill();
+            renderFileMgrContent();
+            void executeTool();
+          });
+          const dn = document.createElement('button');
+          dn.type = 'button';
+          dn.className = 'ed-mini-btn';
+          dn.textContent = '↓';
+          dn.disabled = idx === activeFiles.length - 1;
+          dn.setAttribute('aria-label', t('panel.moveDown', { name: f.name }));
+          dn.addEventListener('click', () => {
+            if (idx >= activeFiles.length - 1) return;
+            const copy = [...activeFiles];
+            [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+            activeFiles = copy;
+            renderReorderList();
+            syncFileMgrPill();
+            renderFileMgrContent();
+            void executeTool();
+          });
+          btns.append(up, dn);
+        }
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'ed-mini-btn ed-mini-danger';
+        rm.textContent = '×';
+        rm.setAttribute('aria-label', t('wb.files.remove', { name: f.name }));
+        rm.addEventListener('click', () => {
+          activeFiles = activeFiles.filter((_, i) => i !== idx);
+          syncFileMgrPill();
+          renderFileMgrContent();
+          if (activeTool && activeTool.needs > 0 && !activeTool.allowEmptyFiles && activeFiles.length < activeTool.needs) {
+            fileMgrPopover.close(false);
+            renderPanelOnboarding(activeTool);
+          } else if (activeTool) {
+            buildOptionsUI(activeTool);
+            void executeTool();
+          }
+        });
+        btns.appendChild(rm);
+        row.append(meta, btns);
+        fileMgrContent.appendChild(row);
+      });
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'ed-file-mgr-actions';
+    if (activeTool && activeTool.needs !== 1) {
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'wb-btn wb-btn-primary';
+      addBtn.textContent = t('wb.files.add');
+      addBtn.addEventListener('click', () => {
+        fileMgrMode = 'add';
+        fileMgrInput.multiple = true;
+        if (activeTool?.accepts.length) fileMgrInput.accept = activeTool.accepts.join(',');
+        fileMgrInput.click();
+      });
+      actions.appendChild(addBtn);
+    }
+    const replaceBtn = document.createElement('button');
+    replaceBtn.type = 'button';
+    replaceBtn.className = 'wb-btn';
+    replaceBtn.textContent = t('wb.files.replace');
+    replaceBtn.addEventListener('click', () => {
+      fileMgrMode = 'replace';
+      fileMgrInput.multiple = Boolean(activeTool && activeTool.needs !== 1);
+      if (activeTool?.accepts.length) fileMgrInput.accept = activeTool.accepts.join(',');
+      fileMgrInput.click();
+    });
+    actions.appendChild(replaceBtn);
+    if (activeFiles.length > 0) {
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'wb-btn ed-btn-danger-ghost';
+      clr.textContent = t('wb.files.clearAll');
+      clr.addEventListener('click', () => {
+        activeFiles = [];
+        syncFileMgrPill();
+        fileMgrPopover.close(false);
+        if (activeTool && activeTool.needs > 0 && !activeTool.allowEmptyFiles) {
+          renderPanelOnboarding(activeTool);
+        } else if (activeTool) {
+          buildOptionsUI(activeTool);
+          void executeTool();
+        }
+      });
+      actions.appendChild(clr);
+    }
+    fileMgrContent.appendChild(actions);
+  };
+
+  const fileMgrPopover = createAnchoredPopover({
+    id: 'panel-file-mgr-popover',
+    trigger: fileMgrBtn,
+    content: fileMgrContent,
+    align: 'end',
+    onOpen: renderFileMgrContent
+  });
+  activePopoverHandles.push(fileMgrPopover);
+
+  fileMgrInput.addEventListener('change', () => {
+    if (!activeTool) return;
+    const picked = Array.from(fileMgrInput.files ?? []);
+    fileMgrInput.value = '';
+    if (picked.length === 0) return;
+    const acceptsLower = activeTool.accepts.map(a => a.toLowerCase());
+    const valid =
+      acceptsLower.length === 0
+        ? picked
+        : picked.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
+    if (valid.length === 0) return;
+    if (fileMgrMode === 'replace' || activeTool.needs === 1) {
+      activeFiles = activeTool.needs === 1 ? [valid[0]] : valid;
+    } else {
+      const merged = [...activeFiles, ...valid];
+      const seen = new Set<string>();
+      activeFiles = merged.filter(f => {
+        const key = `${f.name}:${f.size}:${f.lastModified}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+    syncFileMgrPill();
+    fileMgrPopover.close(false);
+    buildOptionsUI(activeTool);
+    void executeTool();
+  });
+
+  // Smart Export popover
+  const exportPopContent = document.createElement('div');
+  exportPopContent.className = 'ed-export-pop';
+  const exportPop = createAnchoredPopover({
+    id: 'panel-export-popover',
+    trigger: exportMenuBtn,
+    content: exportPopContent,
+    placement: 'top',
+    align: 'start',
+    onOpen: () => {
+      exportPopContent.innerHTML = '';
+      if (!activeTool || !activeResult || activeResult.outputs.length === 0) return;
+      const out = activeResult.outputs[0];
+      const lbl = document.createElement('label');
+      lbl.className = 'ed-export-label';
+      lbl.textContent = t('wb.export.filename');
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'input';
+      nameInput.value = out.name;
+      lbl.appendChild(nameInput);
+
+      const sizeLine = document.createElement('div');
+      sizeLine.className = 'ed-export-meta';
+      sizeLine.textContent = `${t('wb.export.size')}: ${formatBytes(out.blob.size)}`;
+
+      const row = document.createElement('div');
+      row.className = 'ed-export-actions';
+      const keepBtn = document.createElement('button');
+      keepBtn.type = 'button';
+      keepBtn.className = 'wb-btn wb-btn-primary';
+      keepBtn.textContent = t('wb.export.keepOpen');
+      keepBtn.addEventListener('click', () => {
+        if (!activeTool || !activeResult) return;
+        const customName = nameInput.value.trim() || out.name;
+        activeResult.outputs.forEach((o, i) => {
+          downloadBlob(i === 0 ? customName : o.name, o.blob);
+        });
+        onExported(activeTool, activeFiles);
+        exportPop.close(false);
+        exportPop.el.hidden = true;
+        showContinueBar({ name: customName, blob: out.blob }, activeTool);
+      });
+
+      const copySum = document.createElement('button');
+      copySum.type = 'button';
+      copySum.className = 'wb-btn';
+      copySum.textContent = t('wb.export.copySummary');
+      copySum.addEventListener('click', async () => {
+        if (!activeResult) return;
+        try {
+          await navigator.clipboard.writeText(activeResult.summary);
+          copySum.textContent = t('panel.copied');
+        } catch {
+          summaryEl.textContent = t('panel.copyFailed');
+        }
+      });
+
+      row.append(keepBtn, copySum);
+      exportPopContent.append(lbl, sizeLine, row);
+    }
+  });
+  activePopoverHandles.push(exportPop);
+
+  // Scoped in-workspace drag-and-drop overlay inside #panel
+  const panelDropOverlay = createInWorkspaceDropOverlay({
+    target: panel,
+    getTool: () => activeTool,
+    hasActiveFiles: () =>
+      Boolean(
+        activeTool &&
+          !panel.hidden &&
+          !(activeTool.needs > 0 && !activeTool.allowEmptyFiles && activeFiles.length < activeTool.needs)
+      ),
+    onAddFiles: files => {
+      if (!activeTool) return;
+      const merged = [...activeFiles, ...files];
+      const seen = new Set<string>();
+      activeFiles = merged.filter(f => {
+        const key = `${f.name}:${f.size}:${f.lastModified}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      syncFileMgrPill();
+      buildOptionsUI(activeTool);
+      void executeTool();
+    },
+    onReplaceFiles: files => {
+      if (!activeTool) return;
+      activeFiles = activeTool.needs === 1 ? [files[0]] : files;
+      syncFileMgrPill();
+      buildOptionsUI(activeTool);
+      void executeTool();
+    },
+    getCompatibleTools: getCompatibleToolsForFiles,
+    onJumpToTool: (nextTool, files) => {
+      callbacks.onSwitchTool?.(nextTool, files);
+    }
+  });
+  void panelDropOverlay;
 
   function renderCopyItems(items?: string[]): void {
     if (!copyItemsEl) return;
@@ -150,6 +639,7 @@ export function initResultPanel(
     errorEl.textContent = '';
     previewWorkspace.showLoading();
     exportBtn.disabled = true;
+    exportMenuBtn.disabled = true;
     if (stageBtn) {
       stageBtn.hidden = true;
       stageBtn.disabled = true;
@@ -358,6 +848,7 @@ export function initResultPanel(
     previewWorkspace.showLoading();
     renderCopyItems(undefined);
     exportBtn.disabled = true;
+    exportMenuBtn.disabled = true;
     if (copyBtn) copyBtn.disabled = true;
     if (stageBtn) stageBtn.hidden = true;
     activeResult = null;
@@ -384,6 +875,7 @@ export function initResultPanel(
       });
       if (mySeq !== runSeq || controller.signal.aborted) return;
       exportBtn.disabled = result.outputs.length === 0;
+      exportMenuBtn.disabled = result.outputs.length === 0;
       renderCopyItems(result.copyableItems && result.copyableItems.length > 1 ? result.copyableItems : undefined);
       updateActionButtons();
       updateStageButton();
@@ -392,6 +884,7 @@ export function initResultPanel(
       activeResult = null;
       renderCopyItems(undefined);
       exportBtn.disabled = true;
+      exportMenuBtn.disabled = true;
       updateActionButtons();
       updateStageButton();
 
@@ -413,6 +906,7 @@ export function initResultPanel(
     } finally {
       if (mySeq === runSeq && activeResult) {
         exportBtn.disabled = activeResult.outputs.length === 0;
+        exportMenuBtn.disabled = activeResult.outputs.length === 0;
         updateActionButtons();
         updateStageButton();
       }
@@ -474,6 +968,7 @@ export function initResultPanel(
     errorEl.textContent = '';
     summaryEl.textContent = t('panel.cleared');
     exportBtn.disabled = true;
+    exportMenuBtn.disabled = true;
     if (copyBtn) copyBtn.disabled = true;
   });
 
@@ -486,6 +981,8 @@ export function initResultPanel(
   });
 
   function close(): void {
+    closeActivePopover();
+    continueBar.hidden = true;
     window.cancelAnimationFrame(openRaf);
     openRaf = 0;
     activeController?.abort();
@@ -524,7 +1021,9 @@ export function initResultPanel(
 
   function renderPanelOnboarding(tool: Tool, incompatibleFiles: File[] = []): void {
     activeResult = null;
+    continueBar.hidden = true;
     exportBtn.disabled = true;
+    exportMenuBtn.disabled = true;
     optionsWrap.hidden = true;
     renderCopyItems(undefined);
     if (copyBtn) {
@@ -607,6 +1106,7 @@ export function initResultPanel(
         if (copyBtn) copyBtn.hidden = false;
         if (regenerateBtn) regenerateBtn.hidden = !tool.allowRegenerate;
         if (clearBtn) clearBtn.hidden = !tool.allowClear;
+        syncFileMgrPill();
         buildOptionsUI(tool);
         void executeTool();
       }
@@ -622,8 +1122,11 @@ export function initResultPanel(
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       activeTool = tool;
       activeFiles = [...files];
+      continueBar.hidden = true;
       const localizedName = getToolName(tool.id, tool.name);
       titleEl.textContent = localizedName;
+      syncFavButton();
+      syncFileMgrPill();
       if (reportBtn) {
         reportBtn.href = buildReportUrl(tool.name);
         reportBtn.target = '_blank';

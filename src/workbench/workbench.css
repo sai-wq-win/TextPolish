@@ -28,7 +28,7 @@
 
   /* Primary button contrast */
   --wb-primary-bg: var(--wb-cat);
-  --wb-primary-ink: #ffffff;
+  --wb-primary-ink: var(--on-accent, #ffffff);
 
   /* 24px 6% ink canvas grid */
   --wb-grid-size: 24px;
@@ -91,11 +91,11 @@
    Category Colour Identity (data-cat)
    ========================================================================== */
 .wb-overlay[data-cat='documents-pdfs'] {
-  --wb-cat: #2244aa;
+  --wb-cat: var(--accent, #2d5932);
 }
 [data-origin-theme='dark'] .wb-overlay[data-cat='documents-pdfs'],
 [data-origin-theme='blueprint'] .wb-overlay[data-cat='documents-pdfs'] {
-  --wb-cat: #86b3ff;
+  --wb-cat: var(--accent, #d1eb7b);
 }
 
 .wb-overlay[data-cat='writing'] {

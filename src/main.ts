@@ -473,6 +473,7 @@ function updateHomeImportNote(): void {
 }
 
 function renderDashboardHome(recentRuns: RecentItem[] = latestRecentRuns): void {
+  if (document.body.classList.contains('origin-shell-active')) return;
   latestRecentRuns = recentRuns;
   const eligibleRuns = recentRuns
     .filter(item => item.toolId !== undefined && Boolean(getToolById(item.toolId)))
@@ -740,6 +741,9 @@ function renderWorkflowBar(): void {
 /* ===== RESULT PANEL & TOOL RUNNER ===== */
 /** Set once Origin mounts; staged panel outputs are mirrored into its drop zone. */
 let syncStagedFileToOrigin: ((file: File) => void) | null = null;
+let originRefresh: (() => void) | null = null;
+let originFocusStudio: ((studio: 'documents' | 'images' | 'writing' | 'data' | 'design' | 'security' | 'all') => void) | null = null;
+let originOpenTool: ((toolId: string) => void) | null = null;
 
 const panel = initResultPanel(
   (tool, files) => {
@@ -763,6 +767,21 @@ const panel = initResultPanel(
     renderAllFileState();
     syncStagedFileToOrigin?.(file);
     showToast(t('files.stagedFromExport', { name: file.name }));
+  },
+  {
+    onSwitchTool: (nextTool, files) => {
+      if (files.length > 0) {
+        selectedIds.clear();
+        seedOriginFiles(files);
+      }
+      panel.close();
+      window.setTimeout(() => {
+        void runToolById(nextTool.id, { allowWorkspaceOnboarding: true });
+      }, 190);
+    },
+    onFavouriteChanged: () => {
+      originRefresh?.();
+    }
   }
 );
 
@@ -1342,6 +1361,7 @@ function renderToolsResults(): void {
 }
 
 function renderTools(): void {
+  if (document.body.classList.contains('origin-shell-active')) return;
   syncWorkbenchControls();
   renderToolsResults();
 }
@@ -1398,6 +1418,18 @@ function applyLocationHash(): void {
   if (wsMatch) {
     const normalized = normalizeAudienceId(wsMatch[1]);
     if (normalized) {
+      if (document.body.classList.contains('origin-shell-active') && originFocusStudio) {
+        const studioMap: Record<string, 'documents' | 'images' | 'writing' | 'data' | 'design' | 'security' | 'all'> = {
+          writers: 'writing',
+          researchers: 'data',
+          students: 'writing',
+          professionals: 'documents',
+          analysts: 'data',
+          business: 'documents'
+        };
+        originFocusStudio(studioMap[normalized] ?? 'all');
+        return;
+      }
       openWorkspaceView(normalized);
       return;
     }
@@ -1420,6 +1452,12 @@ function applyLocationHash(): void {
   if (!match) return;
   const tool = getToolById(match[1]);
   if (!tool) return;
+
+  if (document.body.classList.contains('origin-shell-active') && originOpenTool) {
+    showToast(t('tools.preselected', { name: getToolName(tool.id, tool.name) }));
+    originOpenTool(tool.id);
+    return;
+  }
 
   highlightedToolId = tool.id;
   setView('tools');
@@ -1738,6 +1776,8 @@ const originRootEl = document.getElementById('origin-root');
 if (originRootEl) {
   const originController = initOriginDashboard(originRootEl, {
     disableGlobalShortcuts: true,
+    onOpenPalette: () => palette.open(),
+    onOpenShortcuts: () => openShortcutsDialog(),
     onFileSelected: files => seedOriginFiles(files),
     onFilesCleared: () => {
       selectedIds.clear();
@@ -1755,6 +1795,11 @@ if (originRootEl) {
     }
   });
   syncStagedFileToOrigin = file => originController.showStagedFile(file);
+  originRefresh = () => originController.refresh();
+  originFocusStudio = studio => originController.focusStudio(studio);
+  originOpenTool = toolId => {
+    void runToolById(toolId, { allowWorkspaceOnboarding: true });
+  };
   applyShellMode('origin', { persist: false });
 }
 

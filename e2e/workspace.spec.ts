@@ -21,8 +21,8 @@ test('Origin is the root experience with six studios and working search', async 
   const heroSearch = page.locator('[data-origin-search]');
   await heroSearch.fill('BibTeX');
   await expect(page.locator('[data-origin-studio-list="data"]')).toContainText('BibTeX cleaner');
-  await expect(page.locator('[data-origin-wip-section]')).toBeVisible();
-  await expect(page.locator('[data-origin-wip-toggle]')).toHaveAttribute('aria-expanded', 'false');
+  // All 68 registered tools are implemented; the empty WIP drawer is hidden.
+  await expect(page.locator('[data-origin-wip-section]')).toHaveCount(0);
   await expect(page.locator('[data-origin-shell-toggle], #origin-shell-toggle')).toHaveCount(0);
   await expect(page.locator('.origin-app footer.site-footer')).toBeVisible();
 });
