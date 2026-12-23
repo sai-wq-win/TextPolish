@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import { hasBacktrackingRisk } from '../utils/regex-exec';
 import type { Tool } from './types';
+import { UserInputError, createAbortError } from '../utils/pdf-utils';
 
 interface AnonymizationRule {
   pattern: RegExp;
@@ -394,7 +395,7 @@ export const doubleBlindAnonymizerTool: Tool = {
 
   async run(files, opts) {
     if (opts.signal?.aborted) {
-      throw new Error('Operation cancelled');
+      throw createAbortError();
     }
 
     const maskNames = opts.values.maskNames !== false;
@@ -412,7 +413,7 @@ export const doubleBlindAnonymizerTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
-      if (opts.signal?.aborted) throw new Error('Operation cancelled');
+      if (opts.signal?.aborted) throw createAbortError();
       rawParts.push(await readTextFromFile(file, opts.onProgress, opts.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -421,7 +422,7 @@ export const doubleBlindAnonymizerTool: Tool = {
 
     const combined = rawParts.join('\n\n');
     if (!combined.trim()) {
-      throw new Error(t('err.anonNoText'));
+      throw new UserInputError(t('err.anonNoText'));
     }
 
     const activeRules = DEFAULT_RULES.filter(r => {

@@ -7,7 +7,7 @@ import {
   parseSvgDimensions,
   sanitizeSvgMarkup
 } from '../utils/image-processing';
-import { throwIfAborted } from '../utils/pdf-utils';
+import { throwIfAborted, UserInputError } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 export const svgRasterTool: Tool = {
@@ -47,10 +47,10 @@ export const svgRasterTool: Tool = {
   async run(files, options) {
     throwIfAborted(options.signal);
     const file = files[0];
-    if (!file) throw new Error('Select an SVG file to rasterize.');
-    if (file.size === 0) throw new Error(`"${file.name}" is empty (0 bytes).`);
+    if (!file) throw new UserInputError('Select an SVG file to rasterize.');
+    if (file.size === 0) throw new UserInputError(`"${file.name}" is empty (0 bytes).`);
     if (file.size > MAX_SVG_BYTES) {
-      throw new Error(`"${file.name}" exceeds the 10 MB SVG size limit.`);
+      throw new UserInputError(`"${file.name}" exceeds the 10 MB SVG size limit.`);
     }
 
     const scale = Math.max(1, Math.min(4, Number(options.values.scale ?? 2) || 2));

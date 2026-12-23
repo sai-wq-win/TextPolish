@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError, createAbortError } from '../utils/pdf-utils';
 
 interface AuthorAffiliation {
   name: string;
@@ -197,7 +198,7 @@ export const authorAffiliationFormatterTool: Tool = {
   async run(files, options) {
     // Check for cancellation early
     if (options.signal?.aborted) {
-      throw new Error('Operation cancelled');
+      throw createAbortError();
     }
 
     const outputStyle = String(options.values.outputStyle ?? 'standard');
@@ -210,7 +211,7 @@ export const authorAffiliationFormatterTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -219,7 +220,7 @@ export const authorAffiliationFormatterTool: Tool = {
 
     const combined = rawParts.join('\n');
     if (!combined.trim()) {
-      throw new Error(t('err.affNoAuthorData'));
+      throw new UserInputError(t('err.affNoAuthorData'));
     }
 
     let authors: AuthorAffiliation[] = [];
@@ -232,7 +233,7 @@ export const authorAffiliationFormatterTool: Tool = {
         const parsed = JSON.parse(trimmed);
         if (Array.isArray(parsed)) {
           for (const a of parsed) {
-            if (options.signal?.aborted) throw new Error('Operation cancelled');
+            if (options.signal?.aborted) throw createAbortError();
             const name = String(a.name ?? '').trim();
             if (!name) continue;
             const affs: string[] = Array.isArray(a.affiliations) ? a.affiliations.map(String) : (a.affiliation ? [String(a.affiliation)] : []);
@@ -271,7 +272,7 @@ export const authorAffiliationFormatterTool: Tool = {
 
       // First pass: collect affiliation definitions
       for (const line of lines) {
-        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        if (options.signal?.aborted) throw createAbortError();
         // Affiliation definition lines start with ^, [, or ( followed by a number
         // Format: ^1 Department... or [1] Department... or (1) Department...
         if (line.match(/^[\^\[\(]\d/)) {
@@ -289,7 +290,7 @@ export const authorAffiliationFormatterTool: Tool = {
 
       // Second pass: parse author lines with resolved affiliations
       for (const line of authorLines) {
-        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        if (options.signal?.aborted) throw createAbortError();
         const parsed = parseAuthorLine(line, affiliationList);
         if (parsed) authors.push(parsed);
       }

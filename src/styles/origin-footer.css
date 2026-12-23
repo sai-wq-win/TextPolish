@@ -1,0 +1,1567 @@
+/* Origin Review System & Companion Bot
+ * Ported faithfully from the final winning cascade of origin_premium_motion_upgraded.html.
+ * Scoped under .origin-app so existing workspace styles and unrelated pages stay untouched.
+ * Review System Only — no donation, payment, UPI, QR, or support-panel styles. */
+
+/* Scoped reference overrides where --shadow-lg, --grid-dot, or dark --focus-ring differ */
+:root[data-origin-theme="light"] .origin-app .fx-dock-section,
+:root[data-origin-theme="light"] .origin-app .origin-bot {
+  --shadow-sm: 0 1px 2px rgba(29, 33, 28, 0.05);
+  --shadow-lg: 0 1px 2px rgba(29, 33, 28, 0.05), 0 16px 40px -22px rgba(29, 33, 28, 0.22);
+  --grid-dot: rgba(29, 33, 28, 0.065);
+  --focus-ring: #2d5932;
+}
+
+:root[data-origin-theme="dark"] .origin-app .fx-dock-section,
+:root[data-origin-theme="dark"] .origin-app .origin-bot {
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.32), 0 18px 44px -18px rgba(0, 0, 0, 0.72);
+  --grid-dot: rgba(242, 243, 235, 0.05);
+  --focus-ring: #d1eb7b;
+}
+
+:root[data-origin-theme="blueprint"] .origin-app .fx-dock-section,
+:root[data-origin-theme="blueprint"] .origin-app .origin-bot {
+  --shadow-sm: 0 1px 2px rgba(2, 10, 24, 0.45);
+  --shadow-lg: 0 2px 6px rgba(2, 10, 24, 0.42), 0 18px 46px -18px rgba(0, 10, 24, 0.78);
+  --grid-dot: rgba(135, 202, 255, 0.095);
+  --focus-ring: #7ae5aa;
+}
+
+.origin-app .fx-dock-section {
+  position: relative;
+  margin-bottom: 44px;
+  padding-bottom: 38px;
+  border-bottom: 1px solid var(--footer-border);
+}
+
+.origin-app .fx-dock-section :focus-visible,
+.origin-app .origin-bot :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   COMPACT COLLAPSIBLE DOCK BAR (Closed by Default)
+   ========================================================================== */
+.origin-app .fx-dock-bar {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--footer-border);
+  background:
+    radial-gradient(520px circle at 8% 0%, color-mix(in srgb, var(--footer-accent) 9%, transparent), transparent 62%),
+    radial-gradient(420px circle at 96% 110%, var(--star-glow), transparent 58%),
+    var(--review-card-bg);
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 18px 50px -34px rgba(0, 0, 0, 0.34);
+  transition:
+    border-color 0.4s var(--fx-expo),
+    box-shadow 0.45s var(--fx-expo),
+    transform 0.45s var(--fx-soft-spring);
+}
+
+.origin-app .fx-dock-bar::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 20%, var(--specular) 48%, transparent 72%);
+  transform: translateX(-75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.origin-app .fx-dock-bar:hover,
+.origin-app .fx-dock-bar.is-open {
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 2px 4px rgba(0, 0, 0, 0.05),
+    0 24px 60px -34px rgba(0, 0, 0, 0.4);
+}
+
+.origin-app .fx-dock-bar:hover {
+  transform: translateY(-1px);
+}
+
+.origin-app .fx-dock-bar:hover::before {
+  animation: fxDockSheen 1.15s var(--fx-expo);
+}
+
+@keyframes fxDockSheen {
+  0% { transform: translateX(-75%); opacity: 0; }
+  22% { opacity: 0.7; }
+  100% { transform: translateX(75%); opacity: 0; }
+}
+
+.origin-app .fx-dock-copy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.origin-app .fx-dock-orb {
+  position: relative;
+  overflow: visible;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 35% 28%, var(--specular), transparent 46%),
+    var(--face-bg);
+  display: grid;
+  place-items: center;
+  color: var(--star-active);
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 8px 22px -12px color-mix(in srgb, var(--star-active) 55%, transparent);
+  transition: transform 0.3s var(--ease-spring), border-color 0.2s;
+}
+
+.origin-app .fx-dock-orb::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, transparent 0 68%, var(--star-active) 82%, transparent 96%);
+  opacity: 0;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 0);
+  transition: opacity 0.35s var(--ease);
+}
+
+.origin-app .fx-dock-bar:hover .fx-dock-orb {
+  transform: rotate(12deg) scale(1.06);
+  border-color: var(--footer-accent);
+}
+
+.origin-app .fx-dock-bar:hover .fx-dock-orb::before,
+.origin-app .fx-dock-bar.is-open .fx-dock-orb::before {
+  opacity: 0.9;
+  animation: fxOrbit 4.5s linear infinite;
+}
+
+.origin-app .fx-dock-orb svg {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes fxOrbit {
+  to { transform: rotate(360deg); }
+}
+
+.origin-app .fx-dock-copy strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--footer-ink);
+}
+
+.origin-app .fx-dock-copy span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--footer-muted);
+}
+
+.origin-app .fx-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.origin-app .fx-dock-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--footer-ink);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--specular), 0 2px 4px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 0.35s var(--fx-spring),
+    border-color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+
+.origin-app .fx-dock-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 28%, rgba(255, 255, 255, 0.3) 49%, transparent 70%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.origin-app .fx-dock-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--footer-ink);
+  box-shadow: inset 0 1px 0 var(--specular), 0 10px 22px -12px rgba(0, 0, 0, 0.4);
+}
+
+.origin-app .fx-dock-btn:hover:not(:disabled)::after {
+  animation: fxButtonSheen 0.9s var(--fx-expo);
+}
+
+.origin-app .fx-dock-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.origin-app .fx-dock-btn[aria-expanded="true"] {
+  border-color: var(--footer-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--footer-accent) 18%, transparent);
+}
+
+@keyframes fxButtonSheen {
+  to { transform: translateX(130%); }
+}
+
+.origin-app .fx-dock-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: 500 12px var(--mono);
+  color: var(--footer-muted);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.origin-app .fx-dock-collapse:hover {
+  color: var(--footer-ink);
+  background: var(--surface-2);
+}
+
+/* ==========================================================================
+   SMOOTH GRID-ROW ACCORDION TRAY
+   ========================================================================== */
+.origin-app .fx-collapse-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(0);
+  will-change: grid-template-rows, transform, opacity;
+  transition:
+    grid-template-rows 0.72s var(--fx-expo),
+    opacity 0.42s var(--ease),
+    transform 0.68s var(--fx-soft-spring),
+    margin-top 0.55s var(--fx-expo),
+    filter 0.5s var(--ease);
+}
+
+.origin-app .fx-collapse-shell.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  margin-top: 26px;
+}
+
+.origin-app .fx-collapse-inner {
+  overflow: hidden;
+  padding: 4px 2px 14px;
+}
+
+.origin-app .fx-tray-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.origin-app .fx-intro-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.origin-app .fx-intro {
+  max-width: 420px;
+}
+
+.origin-app .fx-collapse-shell.is-open .fx-intro > * {
+  animation: fxIntroRise 0.78s var(--fx-expo) both;
+}
+
+.origin-app .fx-collapse-shell.is-open .fx-intro > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.origin-app .fx-collapse-shell.is-open .fx-intro > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.origin-app .fx-collapse-shell.is-open .fx-pledge-strip {
+  animation: fxIntroRise 0.78s 0.17s var(--fx-expo) both;
+}
+
+@keyframes fxIntroRise {
+  from { opacity: 0; transform: translateY(16px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+.origin-app .fx-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--footer-accent);
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.origin-app .fx-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.origin-app .fx-intro h2 {
+  font-family: var(--display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  font-size: clamp(30px, 3.6vw, 44px);
+  margin: 10px 0 12px;
+  color: var(--footer-ink);
+  text-wrap: balance;
+}
+
+.origin-app .fx-intro h2 em {
+  font-style: italic;
+  color: var(--footer-accent);
+}
+
+.origin-app .fx-intro p {
+  margin: 0;
+  color: var(--footer-ink-2);
+  font-size: 14.5px;
+  line-height: 1.62;
+  max-width: 38ch;
+}
+
+.origin-app .fx-pledge-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.origin-app .fx-pledge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--footer-border);
+  background: color-mix(in srgb, var(--review-card-bg) 72%, transparent);
+  font: 500 11px var(--mono);
+  color: var(--footer-muted);
+}
+
+/* ==========================================================================
+   REVIEW CARD (Final Winning Cascade)
+   ========================================================================== */
+.origin-app .fx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.origin-app .fx-card {
+  --mx: 50%;
+  --my: 0%;
+  --mood-accent: var(--footer-accent);
+  position: relative;
+  isolation: isolate;
+  transform-origin: 50% 0;
+  border-radius: 26px;
+  padding: 30px;
+  min-width: 0;
+  border: 1px solid var(--footer-border);
+  background:
+    radial-gradient(620px circle at 100% 0%, color-mix(in srgb, var(--mood-accent) 8%, transparent), transparent 58%),
+    radial-gradient(420px circle at 0% 100%, var(--star-glow), transparent 62%),
+    var(--review-card-bg);
+  box-shadow: inset 0 1px 0 var(--specular), var(--shadow-lg);
+  scroll-margin-top: 90px;
+  overflow: hidden;
+  transition:
+    border-color 0.45s var(--ease),
+    box-shadow 0.5s var(--ease),
+    background-color 0.35s var(--ease);
+}
+
+.origin-app .fx-card.is-entering {
+  animation: fxCardMaterialize 0.86s var(--fx-soft-spring) backwards;
+}
+
+@keyframes fxCardMaterialize {
+  0% { opacity: 0; transform: translateY(22px) scale(0.965); filter: blur(7px); clip-path: inset(0 0 16% 0 round 26px); }
+  58% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); clip-path: inset(0 0 0 0 round 26px); }
+}
+
+.origin-app .fx-card.is-entering .fx-head,
+.origin-app .fx-card.is-entering .fx-stars-dock,
+.origin-app .fx-card.is-entering .fx-types,
+.origin-app .fx-card.is-entering .fx-field,
+.origin-app .fx-card.is-entering .fx-meta-row,
+.origin-app .fx-card.is-entering .fx-actions,
+.origin-app .fx-card.is-entering .fx-github-row {
+  animation: fxContentRise 0.68s var(--fx-expo) both;
+}
+
+.origin-app .fx-card.is-entering .fx-head { animation-delay: 0.08s; }
+.origin-app .fx-card.is-entering .fx-stars-dock { animation-delay: 0.13s; }
+.origin-app .fx-card.is-entering .fx-types { animation-delay: 0.18s; }
+.origin-app .fx-card.is-entering .fx-field { animation-delay: 0.23s; }
+.origin-app .fx-card.is-entering .fx-meta-row { animation-delay: 0.27s; }
+.origin-app .fx-card.is-entering .fx-actions { animation-delay: 0.31s; }
+.origin-app .fx-card.is-entering .fx-github-row { animation-delay: 0.35s; }
+
+@keyframes fxContentRise {
+  from { opacity: 0; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.origin-app .fx-card.is-spotlit {
+  border-color: var(--footer-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--footer-accent) 22%, transparent), var(--shadow-lg);
+}
+
+.origin-app .fx-card[data-mood="low"] { --mood-accent: var(--danger); }
+.origin-app .fx-card[data-mood="mid"] { --mood-accent: var(--warning); }
+.origin-app .fx-card[data-mood="high"] { --mood-accent: var(--green); }
+.origin-app .fx-card[data-mood="love"] { --mood-accent: var(--star-active); }
+
+.origin-app .fx-card-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(155deg, black 0%, transparent 52%);
+  -webkit-mask-image: linear-gradient(155deg, black 0%, transparent 52%);
+}
+
+/* Pointer-Following Ambient Glow */
+.origin-app .fx-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(460px circle at var(--mx) var(--my), var(--star-glow), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.38s var(--ease);
+}
+
+.origin-app .fx-card:hover::before {
+  opacity: 1;
+}
+
+/* Pointer-Following Luminous Border Rim */
+.origin-app .fx-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(280px circle at var(--mx) var(--my), var(--rim-glow), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.32s var(--ease);
+}
+
+.origin-app .fx-card:hover::after {
+  opacity: 1;
+}
+
+/* Mood-Reactive Top Edge Bar */
+.origin-app .fx-mood-bar {
+  position: absolute;
+  inset-inline: 28px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: var(--mood-accent);
+  opacity: 0;
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--mood-accent) 55%, transparent);
+  transition:
+    opacity 0.4s var(--ease),
+    background-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+
+.origin-app .fx-card[data-mood]:not([data-mood="neutral"]) .fx-mood-bar {
+  opacity: 0.95;
+}
+
+.origin-app .fx-card h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 27px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 8px 0 4px;
+  color: var(--footer-ink);
+}
+
+.origin-app .fx-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--footer-ink-2);
+}
+
+.origin-app .fx-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+/* ==========================================================================
+   CURSOR-TRACKING EXPRESSIVE FACE MEDALLION
+   ========================================================================== */
+.origin-app .fx-face-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 36% 28%, var(--specular), transparent 48%),
+    var(--face-bg);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 12px 28px -16px color-mix(in srgb, var(--mood-accent) 70%, transparent);
+  transition:
+    border-color 0.28s var(--ease),
+    box-shadow 0.28s var(--ease),
+    transform 0.3s var(--ease-spring);
+}
+
+.origin-app .fx-face-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--mood-accent) 34%, transparent);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.35s var(--ease), transform 0.55s var(--fx-spring);
+}
+
+.origin-app .fx-face-wrap.is-active {
+  border-color: color-mix(in srgb, var(--mood-accent) 55%, var(--line));
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 0 0 5px color-mix(in srgb, var(--mood-accent) 14%, transparent);
+}
+
+.origin-app .fx-face-wrap.is-active::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.origin-app .fx-face {
+  width: 68px;
+  height: 68px;
+  color: var(--footer-ink);
+  overflow: visible;
+}
+
+.origin-app .fx-face .halo {
+  fill: var(--star-glow);
+  transition: fill 0.5s var(--ease);
+}
+
+.origin-app .fx-face.is-ecstatic .halo {
+  fill: color-mix(in srgb, var(--star-glow) 72%, var(--accent-lime));
+}
+
+.origin-app .fx-face .cheek {
+  fill: var(--face-blush);
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+}
+
+.origin-app .fx-face.is-happy .cheek {
+  opacity: 1;
+}
+
+.origin-app .fx-face .sclera {
+  fill: var(--face-sclera);
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.origin-app .fx-face .eyes-group {
+  transition: transform 0.08s linear;
+}
+
+.origin-app .fx-face .eyes-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.origin-app .fx-face.is-blinking .eyes-blink {
+  animation: fxEyeBlink 0.16s ease-in-out;
+}
+
+@keyframes fxEyeBlink {
+  50% { transform: scaleY(0.12); }
+}
+
+.origin-app .fx-face .brow {
+  transition: transform 0.28s var(--ease-spring);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.origin-app .fx-face .tear {
+  fill: var(--face-tear);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.26s var(--ease), transform 0.32s var(--ease);
+}
+
+.origin-app .fx-face.is-sad .tear {
+  opacity: 0.92;
+  transform: translateY(3px);
+  animation: fxTearDrop 1.6s ease-in-out infinite;
+}
+
+@keyframes fxTearDrop {
+  0%, 100% { transform: translateY(1px); opacity: 0.9; }
+  50% { transform: translateY(4px); opacity: 0.65; }
+}
+
+.origin-app .fx-face .spark {
+  fill: var(--star-active);
+  opacity: 0;
+  transform: scale(0.5);
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 5px var(--star-active));
+  transition: opacity 0.25s, transform 0.35s var(--ease-spring);
+}
+
+.origin-app .fx-face.is-ecstatic .spark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.origin-app .fx-face-wrap.is-bounce {
+  animation: fxBounce 0.45s var(--ease-spring);
+}
+
+@keyframes fxBounce {
+  40% { transform: scale(1.1) rotate(-5deg); }
+}
+
+/* ==========================================================================
+   RECESSED 5-STAR RATING DOCK (Second fxPop Winning Cascade)
+   ========================================================================== */
+.origin-app .fx-stars-dock {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0 14px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--review-card-bg) 78%, white 4%), var(--paper));
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    inset 0 -1px 0 color-mix(in srgb, var(--line) 55%, transparent),
+    0 8px 22px -20px rgba(0, 0, 0, 0.42);
+}
+
+.origin-app .fx-stars-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(260px circle at 18% 50%, var(--star-glow), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.origin-app .fx-stars-dock:has(.fx-star.on)::before {
+  opacity: 0.8;
+}
+
+.origin-app .fx-stars-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.origin-app .fx-star {
+  position: relative;
+  isolation: isolate;
+  width: 48px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--star-idle);
+  cursor: pointer;
+  transition: color 0.18s, transform 0.26s var(--ease-spring), background-color 0.18s;
+}
+
+.origin-app .fx-star::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--star-glow), transparent 70%);
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 0.28s var(--ease), transform 0.45s var(--fx-spring);
+}
+
+.origin-app .fx-star:hover::before,
+.origin-app .fx-star.on::before {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.origin-app .fx-star svg.glyph {
+  width: 29px;
+  height: 29px;
+  fill: currentColor;
+  transform-origin: 50% 55%;
+  transition: transform 0.42s var(--fx-spring), filter 0.3s var(--ease), color 0.2s var(--ease);
+}
+
+.origin-app .fx-star svg.rays {
+  position: absolute;
+  inset: -6px;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.origin-app .fx-star:hover {
+  transform: translateY(-3px) scale(1.09);
+  background: var(--star-glow);
+}
+
+.origin-app .fx-star:hover svg.glyph {
+  transform: translateY(-2px) scale(1.1) rotate(-3deg);
+}
+
+.origin-app .fx-star:active svg.glyph {
+  transform: scale(0.86);
+}
+
+.origin-app .fx-star.on {
+  color: var(--star-active);
+  transition-delay: calc(var(--i) * 28ms);
+}
+
+.origin-app .fx-star.on svg.glyph {
+  filter: drop-shadow(0 5px 9px var(--star-glow));
+}
+
+.origin-app .fx-star.pop svg.glyph {
+  animation: fxPop 0.46s var(--ease-spring);
+}
+
+.origin-app .fx-star.pop svg.rays {
+  animation: fxRays 0.52s var(--ease-out);
+}
+
+/* Second (winning) fxPop definition from reference */
+@keyframes fxPop {
+  0% { transform: scale(1); }
+  22% { transform: scale(0.7, 0.62) rotate(-10deg); }
+  55% { transform: scale(1.34) rotate(7deg); }
+  76% { transform: scale(0.94) rotate(-3deg); }
+  100% { transform: none; }
+}
+
+@keyframes fxRays {
+  0% { opacity: 0.95; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+.origin-app .fx-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 2px solid var(--star-active);
+  pointer-events: none;
+}
+
+.origin-app .fx-rating-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.origin-app .fx-rating-pill {
+  position: relative;
+  overflow: hidden;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--review-card-raised), var(--review-card-bg));
+  box-shadow: inset 0 1px 0 var(--specular);
+  font: 500 11.5px var(--mono);
+  color: var(--footer-muted);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.origin-app .fx-rating-pill.is-lit {
+  color: var(--footer-ink);
+  border-color: color-mix(in srgb, var(--mood-accent) 45%, var(--line));
+}
+
+.origin-app .fx-rating-pill.is-lit::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--mood-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood-accent) 15%, transparent);
+  vertical-align: 1px;
+}
+
+.origin-app .fx-clear-rating {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--footer-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.origin-app .fx-clear-rating:hover {
+  color: var(--footer-ink);
+}
+
+/* ==========================================================================
+   TOPIC CHIPS, TEXTAREA, METER, ALERTS & ACTIONS
+   ========================================================================== */
+.origin-app .fx-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 14px 0;
+}
+
+.origin-app .fx-type {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--footer-ink-2);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--specular) 55%, transparent);
+  transition: all 0.18s var(--ease);
+}
+
+.origin-app .fx-type:hover {
+  border-color: var(--border-strong);
+  color: var(--footer-ink);
+  transform: translateY(-1px);
+}
+
+.origin-app .fx-type[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 16px -12px rgba(0, 0, 0, 0.55);
+}
+
+.origin-app .fx-type[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: fxButtonSheen 0.72s var(--fx-expo);
+  pointer-events: none;
+}
+
+.origin-app .fx-field {
+  position: relative;
+}
+
+.origin-app .fx-textarea {
+  display: block;
+  width: 100%;
+  min-height: 128px;
+  resize: vertical;
+  padding: 15px 16px 36px;
+  border-radius: 15px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--review-card-bg) 55%, transparent), var(--paper));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.035);
+  color: var(--footer-ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.6;
+  transition: border-color 0.25s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease);
+}
+
+.origin-app .fx-textarea:focus {
+  outline: none;
+  border-color: var(--footer-accent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--footer-accent) 13%, transparent),
+    0 10px 28px -24px color-mix(in srgb, var(--footer-accent) 70%, transparent);
+}
+
+.origin-app .fx-textarea::placeholder {
+  color: var(--footer-muted);
+}
+
+.origin-app .fx-meter {
+  position: absolute;
+  inset-inline-end: 12px;
+  bottom: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 11px var(--mono);
+  color: var(--footer-muted);
+  pointer-events: none;
+}
+
+.origin-app .fx-meter.near {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.origin-app .fx-meter svg {
+  transform: rotate(-90deg);
+}
+
+.origin-app .fx-meter .ring-track {
+  stroke: var(--line);
+}
+
+.origin-app .fx-meter .ring-fill {
+  stroke: var(--footer-accent);
+  transition: stroke-dashoffset 0.16s var(--ease), stroke 0.16s;
+}
+
+.origin-app .fx-meter.near .ring-fill {
+  stroke: var(--warning);
+}
+
+.origin-app .fx-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--footer-muted);
+}
+
+.origin-app .fx-meta-row label {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.origin-app .fx-meta-row input {
+  accent-color: var(--green);
+}
+
+.origin-app .fx-alert {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  animation: fxUp 0.25s var(--ease) both;
+}
+
+.origin-app .fx-alert.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.origin-app .fx-alert.warn {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+@keyframes fxUp {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.origin-app .fx-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.origin-app .fx-btn {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--blue) 90%, white), var(--blue));
+  color: var(--on-accent);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 10px 24px -16px color-mix(in srgb, var(--blue) 85%, transparent);
+  transition:
+    transform 0.38s var(--fx-spring),
+    box-shadow 0.35s var(--ease),
+    opacity 0.25s var(--ease),
+    filter 0.25s var(--ease);
+}
+
+.origin-app .fx-btn::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(180px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.25), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.origin-app .fx-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.34) 50%, transparent 65%);
+  pointer-events: none;
+}
+
+.origin-app .fx-btn:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+.origin-app .fx-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: saturate(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 16px 30px -16px rgba(0, 0, 0, 0.5);
+}
+
+.origin-app .fx-btn:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 0.72s var(--ease);
+}
+
+.origin-app .fx-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.975);
+}
+
+.origin-app .fx-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.origin-app .fx-text-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--footer-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.origin-app .fx-text-btn:hover {
+  color: var(--footer-ink);
+}
+
+.origin-app .fx-ghost {
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--footer-ink);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition:
+    transform 0.35s var(--fx-spring),
+    border-color 0.25s var(--ease),
+    background 0.25s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+
+.origin-app .fx-ghost:hover {
+  transform: translateY(-1px);
+  border-color: var(--footer-accent);
+  background: color-mix(in srgb, var(--footer-accent) 8%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 16px -14px rgba(0, 0, 0, 0.4);
+}
+
+.origin-app .fx-ghost:active {
+  transform: scale(0.97);
+}
+
+/* Optional public GitHub issue row */
+.origin-app .fx-github-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--footer-muted);
+}
+
+.origin-app .fx-github-link {
+  color: var(--footer-ink-2);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.origin-app .fx-github-link:hover {
+  color: var(--footer-accent);
+}
+
+/* ==========================================================================
+   DONE STATE & SEAL
+   ========================================================================== */
+.origin-app .fx-done {
+  position: relative;
+  text-align: center;
+  padding: 40px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  animation: fxDoneIn 0.75s var(--fx-soft-spring) both;
+}
+
+@keyframes fxDoneIn {
+  from { opacity: 0; transform: scale(0.94); filter: blur(4px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+.origin-app .fx-done:not([hidden]) > :not(.fx-seal) {
+  animation: fxUp 0.5s var(--ease-out) 0.35s both;
+}
+
+.origin-app .fx-done:not([hidden]) > p {
+  animation-delay: 0.45s;
+}
+
+.origin-app .fx-done:not([hidden]) > button {
+  animation-delay: 0.55s;
+}
+
+.origin-app .fx-seal {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  color: var(--green);
+  filter: drop-shadow(0 10px 20px color-mix(in srgb, var(--green) 23%, transparent));
+}
+
+.origin-app .fx-seal::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  z-index: -1;
+  animation: fxSealBloom 0.8s 0.25s var(--fx-spring) both;
+}
+
+@keyframes fxSealBloom {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.origin-app .fx-seal circle {
+  stroke-dasharray: 252;
+  animation: fxDraw252 0.7s var(--ease-out) both;
+}
+
+.origin-app .fx-seal path {
+  stroke-dasharray: 60;
+  animation: fxDraw60 0.5s 0.4s var(--ease-out) both;
+}
+
+@keyframes fxDraw252 {
+  from { stroke-dashoffset: 252; }
+}
+
+@keyframes fxDraw60 {
+  from { stroke-dashoffset: 60; }
+}
+
+.origin-app .fx-done p {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--footer-ink-2);
+  font-size: 13.5px;
+}
+
+/* ==========================================================================
+   DUAL PARTICLE LAYERS (Canvas + 16 DOM Squares)
+   ========================================================================== */
+.origin-app .fx-bit {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 5;
+  animation: fxFly 0.92s var(--ease-out) forwards;
+}
+
+@keyframes fxFly {
+  to { transform: translate(var(--dx), var(--dy)) rotate(320deg); opacity: 0; }
+}
+
+.origin-app .fx-particle-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ==========================================================================
+   AUTOMATIC POST-TASK COMPANION BOT POPUP
+   ========================================================================== */
+.origin-app .origin-bot {
+  position: fixed;
+  inset-inline-end: 24px;
+  bottom: 24px;
+  z-index: 240;
+  width: min(364px, calc(100vw - 24px));
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--specular), var(--pop-shadow);
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.96);
+  transition: opacity 0.24s var(--ease), transform 0.3s var(--ease-spring), visibility 0.24s;
+}
+
+.origin-app .origin-bot.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.origin-app .bot-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.origin-app .bot-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--green-soft);
+  border: 1px solid color-mix(in srgb, var(--green) 32%, transparent);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.origin-app .origin-bot.is-error .bot-avatar {
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+}
+
+.origin-app .bot-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.origin-app .bot-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.origin-app .bot-body {
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.origin-app .bot-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.origin-app .bot-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.origin-app .bot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.origin-app .bot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+}
+
+.origin-app .bot-btn:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.origin-app .bot-btn.is-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--on-accent);
+}
+
+.origin-app .bot-btn.is-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger, #fff);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (980px and 600px from reference)
+   ========================================================================== */
+@media (max-width: 980px) {
+  .origin-app .fx-tray-layout,
+  .origin-app .fx-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .origin-app .fx-card.is-entering {
+    animation-duration: 0.72s;
+  }
+}
+
+@media (max-width: 600px) {
+  .origin-app .fx-dock-bar {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .origin-app .fx-dock-copy {
+    align-items: flex-start;
+  }
+
+  .origin-app .fx-dock-actions {
+    width: 100%;
+  }
+
+  .origin-app .fx-dock-btn {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 11px;
+  }
+
+  .origin-app .fx-dock-collapse {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .origin-app .fx-collapse-shell.is-open {
+    margin-top: 18px;
+  }
+
+  .origin-app .fx-collapse-inner {
+    padding-inline: 0;
+  }
+
+  .origin-app .fx-card {
+    padding: 22px 16px;
+    border-radius: 21px;
+  }
+
+  .origin-app .fx-face-wrap {
+    width: 60px;
+    height: 60px;
+  }
+
+  .origin-app .fx-face {
+    width: 52px;
+    height: 52px;
+  }
+
+  .origin-app .fx-star {
+    width: 42px;
+    height: 44px;
+  }
+
+  .origin-app .fx-stars-dock {
+    padding-inline: 7px;
+  }
+
+  .origin-app .fx-stars-row {
+    gap: 0;
+  }
+
+  .origin-app .origin-bot {
+    inset-inline-end: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (hover: none) {
+  .origin-app .fx-dock-bar:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .origin-app .fx-dock-section,
+  .origin-app .fx-dock-section *,
+  .origin-app .fx-dock-section *::before,
+  .origin-app .fx-dock-section *::after,
+  .origin-app .origin-bot,
+  .origin-app .origin-bot * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .origin-app .fx-particle-canvas {
+    display: none !important;
+  }
+}

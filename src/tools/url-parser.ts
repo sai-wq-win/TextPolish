@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 export type UrlParserMode =
   | 'parse'
@@ -30,19 +31,19 @@ function isAbsoluteUrl(raw: string): boolean {
 export function parseUrlDetails(rawUrl: string, baseUrl = ''): ParsedUrlReport {
   const trimmed = rawUrl.trim();
   if (!trimmed) {
-    throw new Error(t('err.urlNoInput'));
+    throw new UserInputError(t('err.urlNoInput'));
   }
 
   const trimmedBase = baseUrl.trim();
   if (!isAbsoluteUrl(trimmed) && !trimmedBase) {
-    throw new Error(t('err.urlBaseRequired'));
+    throw new UserInputError(t('err.urlBaseRequired'));
   }
 
   let parsed: URL;
   try {
     parsed = trimmedBase ? new URL(trimmed, trimmedBase) : new URL(trimmed);
   } catch {
-    throw new Error(t('err.urlInvalid'));
+    throw new UserInputError(t('err.urlInvalid'));
   }
 
   const queryParams: Array<{ key: string; value: string }> = [];
@@ -73,7 +74,7 @@ export function parseUrlDetails(rawUrl: string, baseUrl = ''): ParsedUrlReport {
 
 export function transformUrlString(input: string, mode: Exclude<UrlParserMode, 'parse'>): string {
   if (!input.length) {
-    throw new Error(t('err.urlNoInput'));
+    throw new UserInputError(t('err.urlNoInput'));
   }
   try {
     switch (mode) {
@@ -87,7 +88,7 @@ export function transformUrlString(input: string, mode: Exclude<UrlParserMode, '
         return decodeURI(input);
     }
   } catch {
-    throw new Error(t('err.urlMalformedEncoding'));
+    throw new UserInputError(t('err.urlMalformedEncoding'));
   }
 }
 

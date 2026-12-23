@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 export interface DecodedJwt {
   header: Record<string, unknown>;
@@ -27,13 +28,13 @@ const B64_LOOKUP = (() => {
 
 export function decodeBase64UrlToUtf8(segment: string): string {
   if (!segment || !/^[A-Za-z0-9_-]+$/.test(segment)) {
-    throw new Error(t('err.jwtInvalidBase64'));
+    throw new UserInputError(t('err.jwtInvalidBase64'));
   }
 
   let b64 = segment.replace(/-/g, '+').replace(/_/g, '/');
   const mod = b64.length % 4;
   if (mod === 1) {
-    throw new Error(t('err.jwtInvalidBase64'));
+    throw new UserInputError(t('err.jwtInvalidBase64'));
   }
   if (mod === 2) b64 += '==';
   else if (mod === 3) b64 += '=';
@@ -60,7 +61,7 @@ export function decodeBase64UrlToUtf8(segment: string): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    throw new Error(t('err.jwtInvalidUtf8'));
+    throw new UserInputError(t('err.jwtInvalidUtf8'));
   }
 }
 
@@ -69,10 +70,10 @@ function parseJsonObjectSegment(rawJson: string, part: 'header' | 'payload'): Re
   try {
     parsed = JSON.parse(rawJson);
   } catch {
-    throw new Error(t('err.jwtInvalidJson', { part }));
+    throw new UserInputError(t('err.jwtInvalidJson', { part }));
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error(t('err.jwtInvalidJson', { part }));
+    throw new UserInputError(t('err.jwtInvalidJson', { part }));
   }
   return parsed as Record<string, unknown>;
 }
@@ -88,12 +89,12 @@ function formatNumericClaimDate(val: unknown): string | undefined {
 export function decodeJwtToken(token: string, nowMs = Date.now()): DecodedJwt {
   const cleaned = token.trim();
   if (!cleaned) {
-    throw new Error(t('err.jwtNoInput'));
+    throw new UserInputError(t('err.jwtNoInput'));
   }
 
   const segments = cleaned.split('.');
   if (segments.length !== 3 || !segments[0] || !segments[1]) {
-    throw new Error(t('err.jwtInvalidSegments'));
+    throw new UserInputError(t('err.jwtInvalidSegments'));
   }
 
   const headerJson = decodeBase64UrlToUtf8(segments[0]);

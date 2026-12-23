@@ -6,7 +6,7 @@ import { getCategoryForToolId, TOOL_FORMATS_BY_ID } from '../tools/categories';
 import { TOOLS } from '../tools/registry';
 import type { Tool, ToolResult } from '../tools/types';
 import { downloadBlob, escapeHtml, extOf, formatBytes } from '../utils/format';
-import { FieldValidationError } from '../utils/pdf-utils';
+import { FieldValidationError, isExpectedToolError } from '../utils/pdf-utils';
 import { isFavouriteTool, toggleFavouriteTool } from '../utils/storage';
 import { createWorkspaceOnboarding } from '../workbench/onboarding';
 import {
@@ -26,6 +26,10 @@ export interface PanelController {
 export interface PanelCallbacks {
   onSwitchTool?: (tool: Tool, files: File[]) => void;
   onFavouriteChanged?: () => void;
+  /** Fired only for genuine, non-validation, non-cancelled runtime tool errors. */
+  onError?: (tool: Tool, message: string) => void;
+  /** Fired synchronously when the panel starts closing (after removing .open). */
+  onClosed?: () => void;
 }
 
 const STAGEABLE_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.bib']);
@@ -913,12 +917,17 @@ export function initResultPanel(
           errorEl.hidden = false;
         }
         previewWorkspace.showError(t('panel.validationErrorPrefix', { message: err.message }));
+      } else if (err instanceof Error && err.name === 'AbortError') {
+        summaryEl.textContent = t('err.cancelled');
       } else {
         const message = err instanceof Error ? err.message : t('panel.failed');
         summaryEl.textContent = t('panel.failed');
         errorEl.textContent = message;
         errorEl.hidden = false;
         previewWorkspace.showError(message);
+        if (!isExpectedToolError(err)) {
+          callbacks.onError?.(activeTool, message);
+        }
       }
     } finally {
       if (mySeq === runSeq && activeResult) {
@@ -932,11 +941,13 @@ export function initResultPanel(
 
   exportBtn.addEventListener('click', () => {
     if (!activeTool || !activeResult || activeResult.outputs.length === 0) return;
+    const exportedTool = activeTool;
+    const exportedFiles = activeFiles;
     for (const out of activeResult.outputs) {
       downloadBlob(out.name, out.blob);
     }
-    onExported(activeTool, activeFiles);
-    close();
+    close(false);
+    onExported(exportedTool, exportedFiles);
   });
 
   copyBtn?.addEventListener('click', async () => {
@@ -997,7 +1008,7 @@ export function initResultPanel(
     close();
   });
 
-  function close(): void {
+  function close(notifyClosed = true): void {
     closeActivePopover();
     continueBar.hidden = true;
     window.cancelAnimationFrame(openRaf);
@@ -1017,6 +1028,7 @@ export function initResultPanel(
     if (lastFocused?.isConnected) {
       lastFocused.focus();
     }
+    if (notifyClosed) callbacks.onClosed?.();
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       previewWorkspace.reset();
@@ -1030,8 +1042,8 @@ export function initResultPanel(
     }, 170);
   }
 
-  closeBtn.addEventListener('click', close);
-  backdrop.addEventListener('click', close);
+  closeBtn.addEventListener('click', () => close());
+  backdrop.addEventListener('click', () => close());
   panel.addEventListener('keydown', e => {
     if (!panel.hidden) trapModalFocus(panel, e);
   });

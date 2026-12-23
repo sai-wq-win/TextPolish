@@ -5,6 +5,7 @@ import {
   parseBibTeXFile,
 } from '../utils/bibtex-parser';
 import type { Tool } from './types';
+import { UserInputError, createAbortError } from '../utils/pdf-utils';
 
 function isEscapedAt(input: string, index: number): boolean {
   let backslashes = 0;
@@ -336,7 +337,7 @@ export const titleCaseBraceFixerTool: Tool = {
 
   async run(files, options) {
     if (options.signal?.aborted) {
-      throw new Error('Operation cancelled');
+      throw createAbortError();
     }
 
     const protectBraces = options.values.protectBraces !== false;
@@ -349,7 +350,7 @@ export const titleCaseBraceFixerTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -358,13 +359,13 @@ export const titleCaseBraceFixerTool: Tool = {
 
     const combined = rawParts.join('\n\n');
     if (!combined.trim()) {
-      throw new Error(t('err.noBibEntries'));
+      throw new UserInputError(t('err.noBibEntries'));
     }
 
     const file = parseBibTeXFile(combined);
     const entries = file.entries;
     if (entries.length === 0) {
-      throw new Error(t('err.noBibEntries'));
+      throw new UserInputError(t('err.noBibEntries'));
     }
 
     const changes: Array<{ key: string; field: string; original: string; fixed: string }> = [];
@@ -373,14 +374,14 @@ export const titleCaseBraceFixerTool: Tool = {
     let titlesChanged = 0;
 
     const modifiedEntries = entries.map(entry => {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       
       let modifiedEntry = entry;
       // Only transform title by default; journal/booktitle only if transformJournal is enabled
       const fieldsToCheck = ['title', ...(transformJournal ? ['booktitle', 'journal'] : [])];
 
       for (const fieldName of fieldsToCheck) {
-        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        if (options.signal?.aborted) throw createAbortError();
         
         if (!modifiedEntry.fields.has(fieldName)) continue;
 

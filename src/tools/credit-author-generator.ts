@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import type { Tool } from './types';
+import { UserInputError, createAbortError } from '../utils/pdf-utils';
 
 const CRediT_ROLES = [
   { id: 'conceptualization', label: 'Conceptualization', desc: 'Ideas; formulation or evolution of overarching research goals and aims' },
@@ -70,11 +71,11 @@ function generateCreditJson(authors: Array<{ name: string; roles: string[] }>): 
 function parseAuthorCount(value: string): number {
   const num = Number(value);
   if (isNaN(num) || !isFinite(num)) {
-    throw new Error(t('err.creditInvalidAuthorCount'));
+    throw new UserInputError(t('err.creditInvalidAuthorCount'));
   }
   const intVal = Math.floor(num);
   if (intVal < 1 || intVal > 20) {
-    throw new Error(t('err.creditAuthorCountRange'));
+    throw new UserInputError(t('err.creditAuthorCountRange'));
   }
   return intVal;
 }
@@ -121,7 +122,7 @@ export const creditAuthorGeneratorTool: Tool = {
 
   async run(_files, options) {
     if (options.signal?.aborted) {
-      throw new Error(t('err.cancelled'));
+      throw createAbortError();
     }
 
     const authorCount = parseAuthorCount(String(options.values.creditAuthorCount ?? '2'));
@@ -136,15 +137,15 @@ export const creditAuthorGeneratorTool: Tool = {
       try {
         parsed = JSON.parse(authorsJson);
       } catch (e) {
-        throw new Error(t('err.creditInvalidJson', { detail: e instanceof Error ? e.message : 'Parse error' }));
+        throw new UserInputError(t('err.creditInvalidJson', { detail: e instanceof Error ? e.message : 'Parse error' }));
       }
       if (!Array.isArray(parsed)) {
-        throw new Error(t('err.creditNotArray'));
+        throw new UserInputError(t('err.creditNotArray'));
       }
       for (const a of parsed) {
         const name = String(a.name ?? '').trim();
         if (!name) {
-          throw new Error(t('err.creditEmptyName'));
+          throw new UserInputError(t('err.creditEmptyName'));
         }
         const roles = Array.isArray(a.roles) 
           ? a.roles.map(String).filter((r: string) => CRediT_ROLES.some(cr => cr.id === r))

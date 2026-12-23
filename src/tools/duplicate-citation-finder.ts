@@ -8,6 +8,7 @@ import {
 } from '../utils/bibtex-parser';
 import { normalizeDoi } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError, createAbortError } from '../utils/pdf-utils';
 
 function checkPageRangeWarnings(pages: string): string[] {
   const warnings: string[] = [];
@@ -98,7 +99,7 @@ export const duplicateCitationFinderTool: Tool = {
 
   async run(files, options) {
     if (options.signal?.aborted) {
-      throw new Error('Operation cancelled');
+      throw createAbortError();
     }
 
     const checkByDoi = options.values.checkByDoi !== false;
@@ -109,7 +110,7 @@ export const duplicateCitationFinderTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -118,20 +119,20 @@ export const duplicateCitationFinderTool: Tool = {
 
     const combined = rawParts.join('\n\n');
     if (!combined.trim()) {
-      throw new Error(t('err.noBibEntries'));
+      throw new UserInputError(t('err.noBibEntries'));
     }
 
     const file = parseBibTeXFile(combined);
     const parsed = file.entries;
     if (parsed.length === 0) {
-      throw new Error(t('err.noBibEntries'));
+      throw new UserInputError(t('err.noBibEntries'));
     }
 
     const duplicateGroups: Array<{ primary: BibEntry; duplicates: Array<{ entry: BibEntry; reason: string }> }> = [];
     const uniqueEntries: BibEntry[] = [];
 
     for (const entry of parsed) {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       
       let matchedGroup: typeof duplicateGroups[0] | null = null;
       let matchReason: string | null = null;

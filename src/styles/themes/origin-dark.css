@@ -57,4 +57,23 @@
   --warning-soft: rgba(242, 188, 100, 0.14);
   --toast-bg: #f2f3eb;
   --toast-text: #151714;
+
+  /* Review system tokens (from reference design) */
+  --star-idle: #4a5142;
+  --star-active: #f2c14e;
+  --star-glow: rgba(242, 193, 78, 0.22);
+  --rim-glow: rgba(209, 235, 123, 0.36);
+  --review-card-bg: #191c17;
+  --review-card-raised: #22261e;
+  --specular: rgba(255, 255, 255, 0.08);
+  --face-bg: #22261e;
+  --face-sclera: #f2f3eb;
+  --face-pupil: #1d211c;
+  --face-blush: rgba(240, 134, 122, 0.38);
+  --face-tear: #7cc4fa;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fx-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --fx-spring: cubic-bezier(0.2, 1.42, 0.35, 1);
+  --fx-soft-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
 }

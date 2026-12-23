@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 export type CsvJsonDirection = 'csv-to-json' | 'json-to-csv';
 
@@ -64,12 +65,12 @@ export function parseCsvStrict(text: string, delimiter: string): CsvParseResult 
         i++;
         continue;
       }
-      throw new Error(t('err.csvInvalidQuotes', { row: rowNumber }));
+      throw new UserInputError(t('err.csvInvalidQuotes', { row: rowNumber }));
     }
 
     if (ch === '"') {
       if (fieldStarted) {
-        throw new Error(t('err.csvInvalidQuotes', { row: rowNumber }));
+        throw new UserInputError(t('err.csvInvalidQuotes', { row: rowNumber }));
       }
       inQuotes = true;
       fieldStarted = true;
@@ -102,7 +103,7 @@ export function parseCsvStrict(text: string, delimiter: string): CsvParseResult 
   }
 
   if (inQuotes) {
-    throw new Error(t('err.csvInvalidQuotes', { row: rowNumber }));
+    throw new UserInputError(t('err.csvInvalidQuotes', { row: rowNumber }));
   }
 
   if (fieldStarted || row.length > 0) {
@@ -136,12 +137,12 @@ export function csvToJson(
   opts: { delimiter: string; hasHeader: boolean }
 ): { json: string; recordCount: number; unevenRows: number } {
   if (!csvText.trim()) {
-    throw new Error(t('err.csvJsonNoInput'));
+    throw new UserInputError(t('err.csvJsonNoInput'));
   }
 
   const { rows } = parseCsvStrict(csvText, opts.delimiter);
   if (rows.length === 0) {
-    throw new Error(t('err.csvJsonNoInput'));
+    throw new UserInputError(t('err.csvJsonNoInput'));
   }
 
   let headers: string[];
@@ -208,25 +209,25 @@ export function jsonToCsv(
   opts: { delimiter: string }
 ): { csv: string; recordCount: number; columnCount: number } {
   if (!jsonText.trim()) {
-    throw new Error(t('err.csvJsonNoInput'));
+    throw new UserInputError(t('err.csvJsonNoInput'));
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
   } catch (err) {
-    throw new Error(
+    throw new UserInputError(
       t('err.jsonInvalid', { detail: err instanceof Error ? err.message : String(err) })
     );
   }
 
   if (!Array.isArray(parsed)) {
-    throw new Error(t('err.csvJsonShape'));
+    throw new UserInputError(t('err.csvJsonShape'));
   }
 
   for (const item of parsed) {
     if (item === null || typeof item !== 'object' || Array.isArray(item)) {
-      throw new Error(t('err.csvJsonShape'));
+      throw new UserInputError(t('err.csvJsonShape'));
     }
   }
 

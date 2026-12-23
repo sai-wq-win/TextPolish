@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 export type TimeEpochMode = 'epoch-to-date' | 'date-to-epoch' | 'now';
 export type TimeEpochUnit = 'seconds' | 'milliseconds';
@@ -17,11 +18,11 @@ export interface TimeConversionResult {
 
 function formatTimeResult(ms: number): TimeConversionResult {
   if (!Number.isFinite(ms) || ms < -MAX_DATE_MS || ms > MAX_DATE_MS) {
-    throw new Error(t('err.timeOutOfRange'));
+    throw new UserInputError(t('err.timeOutOfRange'));
   }
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) {
-    throw new Error(t('err.timeInvalidDate'));
+    throw new UserInputError(t('err.timeInvalidDate'));
   }
 
   let localStr: string;
@@ -56,12 +57,12 @@ function formatTimeResult(ms: number): TimeConversionResult {
 export function convertEpochToDate(raw: string, unit: TimeEpochUnit): TimeConversionResult {
   const trimmed = raw.trim();
   if (!trimmed || !/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(trimmed)) {
-    throw new Error(t('err.timeInvalidEpoch'));
+    throw new UserInputError(t('err.timeInvalidEpoch'));
   }
 
   const num = Number(trimmed);
   if (!Number.isFinite(num)) {
-    throw new Error(t('err.timeOutOfRange'));
+    throw new UserInputError(t('err.timeOutOfRange'));
   }
 
   const ms = unit === 'seconds' ? Math.round(num * 1000) : Math.round(num);
@@ -75,7 +76,7 @@ export function convertEpochToDate(raw: string, unit: TimeEpochUnit): TimeConver
 export function convertDateToEpoch(raw: string): TimeConversionResult {
   const trimmed = raw.trim();
   if (!trimmed) {
-    throw new Error(t('err.timeInvalidDate'));
+    throw new UserInputError(t('err.timeInvalidDate'));
   }
 
   // Reject impossible calendar dates in ISO-like YYYY-MM-DD prefixes before Date.parse
@@ -85,7 +86,7 @@ export function convertDateToEpoch(raw: string): TimeConversionResult {
     const month = Number(isoDatePrefix[2]);
     const day = Number(isoDatePrefix[3]);
     if (month < 1 || month > 12 || day < 1 || day > 31) {
-      throw new Error(t('err.timeInvalidDate'));
+      throw new UserInputError(t('err.timeInvalidDate'));
     }
     const probe = new Date(Date.UTC(year, month - 1, day));
     if (
@@ -93,13 +94,13 @@ export function convertDateToEpoch(raw: string): TimeConversionResult {
       probe.getUTCMonth() !== month - 1 ||
       probe.getUTCDate() !== day
     ) {
-      throw new Error(t('err.timeInvalidDate'));
+      throw new UserInputError(t('err.timeInvalidDate'));
     }
   }
 
   const ms = Date.parse(trimmed);
   if (!Number.isFinite(ms)) {
-    throw new Error(t('err.timeInvalidDate'));
+    throw new UserInputError(t('err.timeInvalidDate'));
   }
   return formatTimeResult(ms);
 }
@@ -160,7 +161,7 @@ export const timeEpochTool: Tool = {
         source = textInput;
       }
       if (!source.trim()) {
-        throw new Error(t('err.timeNoInput'));
+        throw new UserInputError(t('err.timeNoInput'));
       }
       res = mode === 'epoch-to-date' ? convertEpochToDate(source, unit) : convertDateToEpoch(source);
     }
