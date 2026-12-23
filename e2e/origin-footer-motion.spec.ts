@@ -358,6 +358,43 @@ test.describe('Origin review system & motion', () => {
     // Existing draft & topic are preserved untouched — zero auto-inserted text
     await expect(page.locator('#fxText')).toHaveValue('My existing draft');
     await expect(page.locator('[data-fx-type="rough"]')).toHaveAttribute('aria-pressed', 'true');
+
+    // sessionStorage holds only the minimal '1' flag (no tool names, text, or file data)
+    const sessionValue = await page.evaluate(() => sessionStorage.getItem('origin-bot-shown'));
+    expect(sessionValue).toBe('1');
+
+    // Reload within the same browser session -> exporting again must NOT show the bot a second time
+    await page.reload();
+    await page.locator('[data-origin-search]').fill('uuid');
+    await page.locator('[data-origin-studio-list] button:not([disabled]):not(.star-btn)').first().click();
+    await expect(page.locator('#panel')).toBeVisible();
+    await expect(page.locator('#export-btn')).toBeEnabled({ timeout: 15_000 });
+    await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
+    await page.waitForTimeout(550);
+    await expect(page.locator('#originBot')).not.toHaveClass(/is-open/);
+  });
+
+  test('companion bot can appear again in a fresh browser session', async ({ browser }) => {
+    const firstCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const firstPage = await firstCtx.newPage();
+    await firstPage.goto('app/');
+    await firstPage.locator('[data-origin-search]').fill('uuid');
+    await firstPage.locator('[data-origin-studio-list] button:not([disabled]):not(.star-btn)').first().click();
+    await expect(firstPage.locator('#export-btn')).toBeEnabled({ timeout: 15_000 });
+    await Promise.all([firstPage.waitForEvent('download'), firstPage.locator('#export-btn').click()]);
+    await expect(firstPage.locator('#originBot')).toHaveClass(/is-open/, { timeout: 3000 });
+    await firstCtx.close();
+
+    // New browser context = new sessionStorage -> bot appears once again
+    const secondCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const secondPage = await secondCtx.newPage();
+    await secondPage.goto('app/');
+    await secondPage.locator('[data-origin-search]').fill('uuid');
+    await secondPage.locator('[data-origin-studio-list] button:not([disabled]):not(.star-btn)').first().click();
+    await expect(secondPage.locator('#export-btn')).toBeEnabled({ timeout: 15_000 });
+    await Promise.all([secondPage.waitForEvent('download'), secondPage.locator('#export-btn').click()]);
+    await expect(secondPage.locator('#originBot')).toHaveClass(/is-open/, { timeout: 3000 });
+    await secondCtx.close();
   });
 
   test('all 7 locales render cleanly at 390px without horizontal overflow', async ({ page }) => {

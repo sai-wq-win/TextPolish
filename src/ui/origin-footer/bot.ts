@@ -10,6 +10,24 @@ import type { FeedbackTopic } from './review';
 
 export type BotKind = 'success' | 'error';
 
+export const BOT_SESSION_KEY = 'origin-bot-shown';
+
+export function readBotShownSession(): boolean {
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(BOT_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markBotShownSession(): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(BOT_SESSION_KEY, '1');
+  } catch {
+    // Fall back to in-memory flag when sessionStorage is blocked or unavailable.
+  }
+}
+
 export interface CompanionBotOptions {
   onOpenReview: (topic: FeedbackTopic) => void;
   hasBlockingModal?: () => boolean;
@@ -76,7 +94,7 @@ export function createCompanionBot(options: CompanionBotOptions): CompanionBotCo
 
   const hasModal = options.hasBlockingModal ?? defaultHasBlockingModal;
 
-  let shownThisSession = false;
+  let shownThisSession = readBotShownSession();
   let open = false;
   let activeKind: BotKind = 'success';
   let activeToolName = '';
@@ -139,6 +157,7 @@ export function createCompanionBot(options: CompanionBotOptions): CompanionBotCo
     if (destroyed || shownThisSession) return;
     if (hasModal()) return;
     shownThisSession = true;
+    markBotShownSession();
     open = true;
     activeKind = kind;
     activeToolName = toolName;

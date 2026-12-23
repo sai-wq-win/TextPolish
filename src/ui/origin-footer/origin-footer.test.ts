@@ -6,6 +6,7 @@ import { pageRangeFixerTool } from '../../tools/page-range-fixer';
 import { regexLabTool } from '../../tools/regex-lab';
 import { yamlJsonTool } from '../../tools/yaml-json';
 import { createAbortError, FieldValidationError, isExpectedToolError, UserInputError } from '../../utils/pdf-utils';
+import { BOT_SESSION_KEY, markBotShownSession, readBotShownSession } from './bot';
 import { RATING_SPECS, createFaceController } from './face';
 import {
   buildGitHubIssueUrl,
@@ -156,6 +157,37 @@ describe('Origin review system pure logic', () => {
     await expect(
       regexLabTool.run([], { values: { pattern: 'abc', flags: 'g', textInput: 'abc' } })
     ).rejects.toSatisfy((err: unknown) => err instanceof Error && !isExpectedToolError(err));
+  });
+
+  it('persists companion-bot shown flag in sessionStorage without sensitive data and handles blocked storage', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('sessionStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      }
+    });
+
+    expect(BOT_SESSION_KEY).toBe('origin-bot-shown');
+    expect(readBotShownSession()).toBe(false);
+    markBotShownSession();
+    expect(store.size).toBe(1);
+    expect(store.get(BOT_SESSION_KEY)).toBe('1');
+    expect(readBotShownSession()).toBe(true);
+
+    // Blocked / throwing sessionStorage must never throw
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+      setItem: () => {
+        throw new Error('SecurityError');
+      }
+    });
+    expect(() => markBotShownSession()).not.toThrow();
+    expect(readBotShownSession()).toBe(false);
+
+    vi.unstubAllGlobals();
   });
 });
 
