@@ -56,12 +56,19 @@ function renderToolPage(tool: ToolMeta): string {
   <meta name="description" content="${esc(tool.metaDescription)}" />
   <link rel="canonical" href="${esc(canonical)}" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Origin" />
   <meta property="og:title" content="${esc(tool.name)} — Origin" />
   <meta property="og:description" content="${esc(tool.metaDescription)}" />
   <meta property="og:url" content="${esc(canonical)}" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="${esc(`${SITE_ORIGIN}/og-image.png`)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Origin — Your work. Your control. No compromises." />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(tool.name)} — Origin" />
   <meta name="twitter:description" content="${esc(tool.metaDescription)}" />
+  <meta name="twitter:image" content="${esc(`${SITE_ORIGIN}/og-image.png`)}" />
+  <meta name="twitter:image:alt" content="Origin — Your work. Your control. No compromises." />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <script type="application/ld+json">${safeJsonLd(faqJsonLd)}</script>
 </head>
