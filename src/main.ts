@@ -11,6 +11,7 @@ import './styles/themes/origin-light.css';
 import './styles/themes/origin-dark.css';
 import './styles/themes/origin-blueprint.css';
 import './styles/origin-layout.css';
+import './styles/origin-footer.css';
 
 import {
   formatRelativeTime,
@@ -744,6 +745,9 @@ let syncStagedFileToOrigin: ((file: File) => void) | null = null;
 let originRefresh: (() => void) | null = null;
 let originFocusStudio: ((studio: 'documents' | 'images' | 'writing' | 'data' | 'design' | 'security' | 'all') => void) | null = null;
 let originOpenTool: ((toolId: string) => void) | null = null;
+let originNotifyTaskSuccess: ((toolName: string) => void) | null = null;
+let originNotifyTaskError: ((toolName: string) => void) | null = null;
+let originNotifyModalClosed: (() => void) | null = null;
 
 const panel = initResultPanel(
   (tool, files) => {
@@ -753,7 +757,9 @@ const panel = initResultPanel(
       renderWorkflowBar();
     }
     renderTools();
-    showToast(t('panel.exported', { name: getToolName(tool.id, tool.name) }));
+    const name = getToolName(tool.id, tool.name);
+    showToast(t('panel.exported', { name }));
+    originNotifyTaskSuccess?.(name);
   },
   (file, tool) => {
     const entry: FileEntry = { id: nextFileId++, file };
@@ -781,6 +787,12 @@ const panel = initResultPanel(
     },
     onFavouriteChanged: () => {
       originRefresh?.();
+    },
+    onError: tool => {
+      originNotifyTaskError?.(getToolName(tool.id, tool.name));
+    },
+    onClosed: () => {
+      originNotifyModalClosed?.();
     }
   }
 );
@@ -808,7 +820,9 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
             downloadBlob(output.name, output.blob);
             void addRecentItem(tool, selected);
             renderTools();
-            showToast(t('panel.exported', { name: getToolName(tool.id, tool.name) }));
+            const name = getToolName(tool.id, tool.name);
+            showToast(t('panel.exported', { name }));
+            originNotifyTaskSuccess?.(name);
           },
           onStageOutput: file => {
             const entry: FileEntry = { id: nextFileId++, file };
@@ -833,8 +847,12 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
           },
           onClose: resolve
         }).catch(err => {
-          const msg = err instanceof Error ? err.message : t('panel.failed');
-          showToast(msg);
+          const isAbort = err instanceof Error && err.name === 'AbortError';
+          if (!isAbort) {
+            const msg = err instanceof Error ? err.message : t('panel.failed');
+            showToast(msg);
+            originNotifyTaskError?.(getToolName(tool.id, tool.name));
+          }
           resolve();
         });
       });
@@ -1812,6 +1830,9 @@ if (originRootEl) {
   originOpenTool = toolId => {
     void runToolById(toolId, { allowWorkspaceOnboarding: true });
   };
+  originNotifyTaskSuccess = toolName => originController.notifyTaskSuccess(toolName);
+  originNotifyTaskError = toolName => originController.notifyTaskError(toolName);
+  originNotifyModalClosed = () => originController.notifyModalClosed();
   applyShellMode('origin', { persist: false });
 }
 

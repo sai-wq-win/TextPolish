@@ -6,6 +6,7 @@ import type { Tool } from '../tools/types';
 import { escapeHtml, extOf, formatBytes, inspectFileFormat } from '../utils/format';
 import { readFavourites, readRecentToolIds, recordRecentToolId, toggleFavouriteTool } from '../utils/storage';
 import { closeActivePopover, createAnchoredPopover, createWorkbenchModal } from '../workbench/overlays';
+import { initOriginReviewSystem, type OriginReviewSystemController } from './origin-footer';
 
 export type OriginStudioId = 'documents' | 'images' | 'writing' | 'data' | 'design' | 'security';
 export type OriginTheme = 'light' | 'dark' | 'blueprint';
@@ -234,6 +235,14 @@ export interface OriginDashboardController {
   focusStudio: (studio: OriginStudioId | 'all') => void;
   /** Focus search input and optionally pre-fill query (used by deep links). */
   focusSearch: (query?: string) => void;
+  /** Notify the post-task companion bot of a completed local download. */
+  notifyTaskSuccess: (toolName: string) => void;
+  /** Notify the post-task companion bot of a genuine runtime failure. */
+  notifyTaskError: (toolName: string) => void;
+  /** Flush a pending error-bot check-in once a blocking tool modal closes. */
+  notifyModalClosed: () => void;
+  /** Tear down review system listeners, timers, observers, and canvases. */
+  destroy: () => void;
 }
 
 function tr(key: string, vars?: Record<string, string | number>): string {
@@ -303,6 +312,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         <nav class="origin-nav" data-i18n-aria-label="nav.mainAria" aria-label="Main navigation">
           <a href="#origin-index" data-origin-nav-tools data-i18n="origin.nav.tools"></a>
           <a href="#how-it-works" data-i18n="origin.nav.howItWorks"></a>
+          <a href="#footer-feedback-desk" data-origin-nav-feedback data-i18n="origin.nav.feedback"></a>
         </nav>
         <div class="top-r">
           <button type="button" class="search-trigger" data-origin-palette-trigger data-i18n-aria-label="origin.search.trigger">
@@ -443,8 +453,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
             <div class="footer-col">
               <h3 data-i18n="origin.footer.contribute"></h3>
               <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.source"></a>
-              <a href="https://github.com/sai-wq-win/TextPolish/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.reportBug"></a>
-              <a href="https://github.com/sai-wq-win/TextPolish/issues/new?labels=enhancement" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.suggest"></a>
+              <button type="button" data-origin-footer-review="bug" data-i18n="origin.footer.reportBug"></button>
+              <button type="button" data-origin-footer-review="missing" data-i18n="origin.footer.suggest"></button>
               <span class="footer-version" data-origin-footer-version data-i18n-aria-label="origin.footer.versionAria"></span>
             </div>
           </div>
@@ -506,6 +516,26 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   const controlsEl = el<HTMLElement>(root, '[data-origin-controls]');
   const gridEl = el<HTMLElement>(root, '[data-origin-grid]');
   const localPillBtn = el<HTMLButtonElement>(root, '[data-origin-local-pill]');
+  const originAppEl = el<HTMLElement>(root, '.origin-app')!;
+  const footerInnerEl = el<HTMLElement>(root, '.site-footer .footer-inner')!;
+  const footerMainEl = el<HTMLElement>(root, '.site-footer .footer-main');
+
+  const reviewSystem: OriginReviewSystemController = initOriginReviewSystem({
+    footerInner: footerInnerEl,
+    insertBefore: footerMainEl,
+    botMount: originAppEl,
+    getTheme: () => document.documentElement.dataset.originTheme || readOriginTheme(),
+    hasBlockingModal: () => {
+      if (state.openToolId) return true;
+      const panel = document.getElementById('panel');
+      if (panel && !panel.hidden && panel.classList.contains('open')) return true;
+      if (document.querySelector('.wb-overlay')) return true;
+      if (document.querySelector('.ed-modal-backdrop:not([hidden])')) return true;
+      if (document.querySelector('#palette-backdrop:not([hidden])')) return true;
+      if (document.querySelector('#shortcuts-backdrop:not([hidden])')) return true;
+      return false;
+    }
+  });
 
   let toastTimer: number | undefined;
   function showToast(message: string): void {
@@ -1293,6 +1323,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     if (meta && !state.openToolId) meta.textContent = tr('origin.workspace.ready');
     const fileMeta = el<HTMLElement>(root, '[data-origin-file-meta]');
     if (fileMeta && !state.openToolId) fileMeta.textContent = tr('origin.workspace.noFile');
+    reviewSystem.refreshLocale();
   }
 
   // Initial render + locale wiring
@@ -1340,6 +1371,16 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
   el<HTMLButtonElement>(root, '[data-origin-hero-choose]')?.addEventListener('click', () => fileInput?.click());
   el<HTMLButtonElement>(root, '[data-origin-open-privacy]')?.addEventListener('click', openPrivacyModal);
+  el<HTMLAnchorElement>(root, '[data-origin-nav-feedback]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    reviewSystem.openReview();
+  });
+  els<HTMLButtonElement>(root, '[data-origin-footer-review]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const topic = btn.dataset.originFooterReview === 'missing' ? 'missing' : 'bug';
+      reviewSystem.openReview(topic);
+    });
+  });
 
   fileInput?.addEventListener('change', () => {
     const files = Array.from(fileInput.files ?? []);
@@ -1674,6 +1715,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       window.setTimeout(() => searchInput?.focus(), 30);
     } else if (event.key === 'Escape') {
       if (state.openToolId) closeTool();
+      else if (reviewSystem.handleEscape()) return;
       else if (state.pendingToolId) {
         state.pendingToolId = null;
         state.incompatibleFiles = [];
@@ -1699,7 +1741,11 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       renderGroups();
       scrollToIndex();
       window.setTimeout(() => searchInput?.focus(), 30);
-    }
+    },
+    notifyTaskSuccess: (toolName: string) => reviewSystem.notifyTaskSuccess(toolName),
+    notifyTaskError: (toolName: string) => reviewSystem.notifyTaskError(toolName),
+    notifyModalClosed: () => reviewSystem.notifyModalClosed(),
+    destroy: () => reviewSystem.destroy()
   };
 }
 

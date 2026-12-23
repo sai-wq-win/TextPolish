@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { uint8ToBlob } from '../utils/format';
-import { loadPdfLib, loadPdfSafely, throwIfAborted, yieldToUI } from '../utils/pdf-utils';
+import { loadPdfLib, loadPdfSafely, throwIfAborted, UserInputError, yieldToUI } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 /** Check if a string contains only WinAnsi-encodable characters (ASCII + Latin-1 supplement) */
@@ -19,11 +19,11 @@ function validateFiniteNumber(value: unknown, fieldName: 'Opacity' | 'FontSize' 
   const num = Number(value);
   if (!Number.isFinite(num)) {
     const key = `err.watermark${fieldName}NonFinite` as const;
-    throw new Error(t(key));
+    throw new UserInputError(t(key));
   }
   if (num < min || num > max) {
     const key = `err.watermark${fieldName}Range` as const;
-    throw new Error(t(key));
+    throw new UserInputError(t(key));
   }
   return num;
 }
@@ -107,12 +107,12 @@ export const pdfWatermarkTool: Tool = {
 
     // Only validate emptiness if user explicitly provided a value (even empty string)
     if (watermarkTextRaw !== undefined && watermarkTextRaw !== null && watermarkText === '') {
-      throw new Error(t('err.watermarkNoText'));
+      throw new UserInputError(t('err.watermarkNoText'));
     }
 
     // Validate watermark text is WinAnsi encodable (HelveticaBold limitation)
     if (!isWinAnsiEncodable(watermarkText)) {
-      throw new Error(t('err.watermarkUnsupportedChars'));
+      throw new UserInputError(t('err.watermarkUnsupportedChars'));
     }
 
     // Validate numeric options with finite checks
@@ -132,7 +132,7 @@ export const pdfWatermarkTool: Tool = {
     const pageCount = src.getPageCount();
 
     if (pageCount === 0) {
-      throw new Error(t('err.pdfZeroPages', { name: file.name }));
+      throw new UserInputError(t('err.pdfZeroPages', { name: file.name }));
     }
 
     // Determine which pages to watermark (0-based indices)

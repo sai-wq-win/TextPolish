@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 export type Base64Mode = 'encode' | 'decode';
 
@@ -50,20 +51,20 @@ export function decodeBase64ToUtf8(raw: string): string {
   if (!cleaned) return '';
 
   if (cleaned.length % 4 !== 0) {
-    throw new Error(t('err.base64Invalid'));
+    throw new UserInputError(t('err.base64Invalid'));
   }
 
   const paddingMatch = /=+$/.exec(cleaned);
   const padLen = paddingMatch ? paddingMatch[0].length : 0;
   if (padLen > 2) {
-    throw new Error(t('err.base64Invalid'));
+    throw new UserInputError(t('err.base64Invalid'));
   }
 
   const dataLen = cleaned.length - padLen;
   for (let i = 0; i < dataLen; i++) {
     const code = cleaned.charCodeAt(i);
     if (code >= 128 || B64_LOOKUP[code] === -1) {
-      throw new Error(t('err.base64Invalid'));
+      throw new UserInputError(t('err.base64Invalid'));
     }
   }
 
@@ -71,12 +72,12 @@ export function decodeBase64ToUtf8(raw: string): string {
   if (padLen === 1) {
     const lastChar = B64_LOOKUP[cleaned.charCodeAt(dataLen - 1)];
     if ((lastChar & 0x03) !== 0) {
-      throw new Error(t('err.base64Invalid'));
+      throw new UserInputError(t('err.base64Invalid'));
     }
   } else if (padLen === 2) {
     const lastChar = B64_LOOKUP[cleaned.charCodeAt(dataLen - 1)];
     if ((lastChar & 0x0f) !== 0) {
-      throw new Error(t('err.base64Invalid'));
+      throw new UserInputError(t('err.base64Invalid'));
     }
   }
 
@@ -101,7 +102,7 @@ export function decodeBase64ToUtf8(raw: string): string {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
-    throw new Error(t('err.base64InvalidUtf8'));
+    throw new UserInputError(t('err.base64InvalidUtf8'));
   }
 }
 
@@ -146,7 +147,7 @@ export const base64Tool: Tool = {
     }
 
     if (!source.length) {
-      throw new Error(t('err.base64NoInput'));
+      throw new UserInputError(t('err.base64NoInput'));
     }
 
     const result = mode === 'encode' ? encodeUtf8ToBase64(source) : decodeBase64ToUtf8(source);

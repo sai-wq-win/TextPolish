@@ -11,6 +11,21 @@ export class FieldValidationError extends Error {
   }
 }
 
+/** Explicit classification for expected user-input failures (not runtime bugs). */
+export class UserInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UserInputError';
+  }
+}
+
+/** True for cancellation, field validation, and explicitly typed user-input errors. */
+export function isExpectedToolError(err: unknown): boolean {
+  if (err instanceof FieldValidationError || err instanceof UserInputError) return true;
+  if (err instanceof Error && err.name === 'AbortError') return true;
+  return false;
+}
+
 export function createAbortError(): Error {
   const error = new Error('Cancelled');
   error.name = 'AbortError';

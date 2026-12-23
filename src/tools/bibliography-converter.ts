@@ -10,6 +10,7 @@ import {
 } from '../utils/bibtex-parser';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 // Re-export types and utilities for testing
 export type { BibEntry };
@@ -271,7 +272,7 @@ function denormalizeCslItem(item: Record<string, unknown>): CslItem {
 /** Validates a CSL-JSON item has minimum required structure */
 function validateCslItem(item: unknown, index: number): CslItem {
   if (!item || typeof item !== 'object') {
-    throw new Error(`CSL-JSON item at index ${index} is not a valid object`);
+    throw new UserInputError(`CSL-JSON item at index ${index} is not a valid object`);
   }
   
   const obj = item as Record<string, unknown>;
@@ -281,13 +282,13 @@ function validateCslItem(item: unknown, index: number): CslItem {
   const hasId = typeof obj.id === 'string' && obj.id.trim().length > 0;
   
   if (!hasTitle && !hasId) {
-    throw new Error(`CSL-JSON item at index ${index} missing required field: must have 'title' or 'id'`);
+    throw new UserInputError(`CSL-JSON item at index ${index} missing required field: must have 'title' or 'id'`);
   }
   
   // Validate author structure if present
   if (obj.author !== undefined) {
     if (!Array.isArray(obj.author)) {
-      throw new Error(`CSL-JSON item at index ${index}: 'author' must be an array`);
+      throw new UserInputError(`CSL-JSON item at index ${index}: 'author' must be an array`);
     }
     for (let i = 0; i < obj.author.length; i++) {
       const author = obj.author[i];
@@ -296,10 +297,10 @@ function validateCslItem(item: unknown, index: number): CslItem {
         const hasGiven = typeof (author as any).given === 'string';
         const hasLiteral = typeof (author as any).literal === 'string';
         if (!hasFamily && !hasGiven && !hasLiteral) {
-          throw new Error(`CSL-JSON item at index ${index}, author[${i}]: must have 'family', 'given', or 'literal'`);
+          throw new UserInputError(`CSL-JSON item at index ${index}, author[${i}]: must have 'family', 'given', or 'literal'`);
         }
       } else if (author !== null && author !== undefined) {
-        throw new Error(`CSL-JSON item at index ${index}, author[${i}]: must be an object or null`);
+        throw new UserInputError(`CSL-JSON item at index ${index}, author[${i}]: must be an object or null`);
       }
     }
   }
@@ -307,7 +308,7 @@ function validateCslItem(item: unknown, index: number): CslItem {
   // Validate editor structure if present
   if (obj.editor !== undefined) {
     if (!Array.isArray(obj.editor)) {
-      throw new Error(`CSL-JSON item at index ${index}: 'editor' must be an array`);
+      throw new UserInputError(`CSL-JSON item at index ${index}: 'editor' must be an array`);
     }
     for (let i = 0; i < obj.editor.length; i++) {
       const editor = obj.editor[i];
@@ -316,10 +317,10 @@ function validateCslItem(item: unknown, index: number): CslItem {
         const hasGiven = typeof (editor as any).given === 'string';
         const hasLiteral = typeof (editor as any).literal === 'string';
         if (!hasFamily && !hasGiven && !hasLiteral) {
-          throw new Error(`CSL-JSON item at index ${index}, editor[${i}]: must have 'family', 'given', or 'literal'`);
+          throw new UserInputError(`CSL-JSON item at index ${index}, editor[${i}]: must have 'family', 'given', or 'literal'`);
         }
       } else if (editor !== null && editor !== undefined) {
-        throw new Error(`CSL-JSON item at index ${index}, editor[${i}]: must be an object or null`);
+        throw new UserInputError(`CSL-JSON item at index ${index}, editor[${i}]: must be an object or null`);
       }
     }
   }
@@ -327,16 +328,16 @@ function validateCslItem(item: unknown, index: number): CslItem {
   // Validate issued structure if present
   if (obj.issued !== undefined) {
     if (typeof obj.issued !== 'object' || obj.issued === null) {
-      throw new Error(`CSL-JSON item at index ${index}: 'issued' must be an object`);
+      throw new UserInputError(`CSL-JSON item at index ${index}: 'issued' must be an object`);
     }
     const issued = obj.issued as Record<string, unknown>;
     if (issued['date-parts'] !== undefined) {
       if (!Array.isArray(issued['date-parts'])) {
-        throw new Error(`CSL-JSON item at index ${index}: 'issued.date-parts' must be an array`);
+        throw new UserInputError(`CSL-JSON item at index ${index}: 'issued.date-parts' must be an array`);
       }
       for (const parts of issued['date-parts']) {
         if (!Array.isArray(parts) || !parts.every(p => typeof p === 'number')) {
-          throw new Error(`CSL-JSON item at index ${index}: 'issued.date-parts' must contain arrays of numbers`);
+          throw new UserInputError(`CSL-JSON item at index ${index}: 'issued.date-parts' must contain arrays of numbers`);
         }
       }
     }
@@ -344,22 +345,22 @@ function validateCslItem(item: unknown, index: number): CslItem {
   
   // Validate container-title if present
   if (obj['container-title'] !== undefined && typeof obj['container-title'] !== 'string') {
-    throw new Error(`CSL-JSON item at index ${index}: 'container-title' must be a string`);
+    throw new UserInputError(`CSL-JSON item at index ${index}: 'container-title' must be a string`);
   }
   
   // Validate publisher-place if present
   if (obj['publisher-place'] !== undefined && typeof obj['publisher-place'] !== 'string') {
-    throw new Error(`CSL-JSON item at index ${index}: 'publisher-place' must be a string`);
+    throw new UserInputError(`CSL-JSON item at index ${index}: 'publisher-place' must be a string`);
   }
   
   // Validate DOI if present
   if (obj.DOI !== undefined && typeof obj.DOI !== 'string') {
-    throw new Error(`CSL-JSON item at index ${index}: 'DOI' must be a string`);
+    throw new UserInputError(`CSL-JSON item at index ${index}: 'DOI' must be a string`);
   }
   
   // Validate URL if present
   if (obj.URL !== undefined && typeof obj.URL !== 'string') {
-    throw new Error(`CSL-JSON item at index ${index}: 'URL' must be a string`);
+    throw new UserInputError(`CSL-JSON item at index ${index}: 'URL' must be a string`);
   }
   
   // Validate keyword if present
@@ -369,11 +370,11 @@ function validateCslItem(item: unknown, index: number): CslItem {
     } else if (Array.isArray(obj.keyword)) {
       for (const kw of obj.keyword) {
         if (typeof kw !== 'string') {
-          throw new Error(`CSL-JSON item at index ${index}: 'keyword' array must contain only strings`);
+          throw new UserInputError(`CSL-JSON item at index ${index}: 'keyword' array must contain only strings`);
         }
       }
     } else {
-      throw new Error(`CSL-JSON item at index ${index}: 'keyword' must be a string or array`);
+      throw new UserInputError(`CSL-JSON item at index ${index}: 'keyword' must be a string or array`);
     }
   }
   
@@ -387,7 +388,7 @@ function parseCslJson(rawInput: string): CslItem[] {
   
   // Validate top-level structure
   if (!Array.isArray(parsed) && !(parsed && typeof parsed === 'object')) {
-    throw new Error('CSL-JSON root must be an array or object');
+    throw new UserInputError('CSL-JSON root must be an array or object');
   }
   
   const items = Array.isArray(parsed) ? parsed : [parsed];
@@ -892,7 +893,7 @@ export const bibliographyConverterTool: Tool = {
     const pastedInput = String(options.values.pastedInput ?? '').trim();
 
     if (inputFormat === outputFormat) {
-      throw new Error(t('err.bibConvUnsupported', { inputFormat, outputFormat }));
+      throw new UserInputError(t('err.bibConvUnsupported', { inputFormat, outputFormat }));
     }
 
     // Collect input data
@@ -904,7 +905,7 @@ export const bibliographyConverterTool: Tool = {
 
     const combinedInput = inputParts.join('\n\n').trim();
     if (!combinedInput) {
-      throw new Error(t('err.bibConvNoInput'));
+      throw new UserInputError(t('err.bibConvNoInput'));
     }
 
     let cslItems: CslItem[] = [];
@@ -941,7 +942,7 @@ export const bibliographyConverterTool: Tool = {
         case 'csljson': {
           cslItems = parseCslJson(combinedInput);
           if (cslItems.length === 0) {
-            throw new Error(t('err.bibConvParse', { format: 'CSL-JSON', message: 'No valid items found' }));
+            throw new UserInputError(t('err.bibConvParse', { format: 'CSL-JSON', message: 'No valid items found' }));
           }
           bibEntries = cslItems.map(convertCslToBibEntry);
           if (reportLoss) {
@@ -1052,7 +1053,7 @@ export const bibliographyConverterTool: Tool = {
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') throw error;
       if (error instanceof SyntaxError) {
-        throw new Error(t('err.bibConvParse', { format: getFormatLabel(inputFormat, 'input'), message: error.message }));
+        throw new UserInputError(t('err.bibConvParse', { format: getFormatLabel(inputFormat, 'input'), message: error.message }));
       }
       throw error;
     }

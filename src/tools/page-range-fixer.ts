@@ -5,6 +5,7 @@ import {
   parseBibTeXFile,
 } from '../utils/bibtex-parser';
 import type { Tool } from './types';
+import { UserInputError, createAbortError } from '../utils/pdf-utils';
 
 const PAGE_RANGE_FIELDS = ['pages', 'page', 'pagerange'];
 
@@ -191,7 +192,7 @@ export const pageRangeFixerTool: Tool = {
 
   async run(files, options) {
     if (options.signal?.aborted) {
-      throw new Error('Operation cancelled');
+      throw createAbortError();
     }
 
     const hyphenToEndash = options.values.hyphenToEndash !== false;
@@ -203,7 +204,7 @@ export const pageRangeFixerTool: Tool = {
 
     const rawParts: string[] = [];
     for (const file of files) {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       rawParts.push(await readTextFromFile(file, options.onProgress, options.signal));
     }
     if (files.length === 0 && textInput.trim().length > 0) {
@@ -212,13 +213,13 @@ export const pageRangeFixerTool: Tool = {
 
     const combined = rawParts.join('\n\n');
     if (!combined.trim()) {
-      throw new Error(t('err.noBibEntries'));
+      throw new UserInputError(t('err.noBibEntries'));
     }
 
     const file = parseBibTeXFile(combined);
     const entries = file.entries;
     if (entries.length === 0) {
-      throw new Error(t('err.noBibEntries'));
+      throw new UserInputError(t('err.noBibEntries'));
     }
 
     const changes: Array<{ key: string; original: string; fixed: string; warnings: string[] }> = [];
@@ -235,14 +236,14 @@ export const pageRangeFixerTool: Tool = {
     };
 
     const modifiedEntries = entries.map(entry => {
-      if (options.signal?.aborted) throw new Error('Operation cancelled');
+      if (options.signal?.aborted) throw createAbortError();
       
       let modifiedEntry = entry;
       const entryChanges: Array<{ field: string; original: string; fixed: string; warnings: string[] }> = [];
 
       // Process page-range fields
       for (const fieldName of PAGE_RANGE_FIELDS) {
-        if (options.signal?.aborted) throw new Error('Operation cancelled');
+        if (options.signal?.aborted) throw createAbortError();
         if (!modifiedEntry.fields.has(fieldName)) continue;
 
         entriesWithPages++;

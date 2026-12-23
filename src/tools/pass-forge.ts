@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { FieldValidationError } from '../utils/pdf-utils';
+import { FieldValidationError, UserInputError } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
@@ -95,12 +95,12 @@ export function generatePasswords(opts: PasswordGenOptions): string[] {
   }
 
   if (pools.length === 0) {
-    throw new Error(t('err.passForgeNoCharset'));
+    throw new UserInputError(t('err.passForgeNoCharset'));
   }
 
   const combined = Array.from(new Set(pools.join(''))).join('');
   if (!combined) {
-    throw new Error(t('err.passForgeNoCharset'));
+    throw new UserInputError(t('err.passForgeNoCharset'));
   }
 
   const results: string[] = [];

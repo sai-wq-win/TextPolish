@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 export type YamlJsonDirection = 'yaml-to-json' | 'json-to-yaml';
 
@@ -74,13 +75,13 @@ function checkUnsupportedYamlToken(token: string, lineNum: number): void {
   if (!trimmed) return;
   if (trimmed.startsWith("'") || trimmed.startsWith('"')) return;
   if (/^&[A-Za-z0-9_-]+/.test(trimmed) || /\s&[A-Za-z0-9_-]+/.test(trimmed)) {
-    throw new Error(t('err.yamlUnsupported', { feature: `anchors (&) at line ${lineNum}` }));
+    throw new UserInputError(t('err.yamlUnsupported', { feature: `anchors (&) at line ${lineNum}` }));
   }
   if (/^\*[A-Za-z0-9_-]+/.test(trimmed)) {
-    throw new Error(t('err.yamlUnsupported', { feature: `aliases (*) at line ${lineNum}` }));
+    throw new UserInputError(t('err.yamlUnsupported', { feature: `aliases (*) at line ${lineNum}` }));
   }
   if (/^![^\s]*/.test(trimmed)) {
-    throw new Error(t('err.yamlUnsupported', { feature: `custom tags (!) at line ${lineNum}` }));
+    throw new UserInputError(t('err.yamlUnsupported', { feature: `custom tags (!) at line ${lineNum}` }));
   }
 }
 
@@ -97,7 +98,7 @@ function parseFlowCollection(raw: string, lineNum: number): unknown {
 
   function parseVal(): unknown {
     skipWs();
-    if (i >= trimmed.length) throw new Error(t('err.yamlSyntax', { line: lineNum }));
+    if (i >= trimmed.length) throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
     const ch = trimmed[i];
     if (ch === '[') {
       i++;
@@ -123,9 +124,9 @@ function parseFlowCollection(raw: string, lineNum: number): unknown {
           i++;
           return arr;
         }
-        throw new Error(t('err.yamlSyntax', { line: lineNum }));
+        throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
       }
-      throw new Error(t('err.yamlSyntax', { line: lineNum }));
+      throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
     }
     if (ch === '{') {
       i++;
@@ -146,7 +147,7 @@ function parseFlowCollection(raw: string, lineNum: number): unknown {
           key = trimmed.slice(start, i).trim();
         }
         skipWs();
-        if (trimmed[i] !== ':') throw new Error(t('err.yamlSyntax', { line: lineNum }));
+        if (trimmed[i] !== ':') throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
         i++;
         const val = parseVal();
         setSafeProperty(obj, key, val);
@@ -164,9 +165,9 @@ function parseFlowCollection(raw: string, lineNum: number): unknown {
           i++;
           return obj;
         }
-        throw new Error(t('err.yamlSyntax', { line: lineNum }));
+        throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
       }
-      throw new Error(t('err.yamlSyntax', { line: lineNum }));
+      throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
     }
     if (ch === '"' || ch === "'") {
       return parseFlowString();
@@ -200,12 +201,12 @@ function parseFlowCollection(raw: string, lineNum: number): unknown {
       }
       i++;
     }
-    throw new Error(t('err.yamlSyntax', { line: lineNum }));
+    throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
   }
 
   const res = parseVal();
   skipWs();
-  if (i !== trimmed.length) throw new Error(t('err.yamlSyntax', { line: lineNum }));
+  if (i !== trimmed.length) throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
   return res;
 }
 
@@ -220,7 +221,7 @@ function parseScalar(raw: string, lineNum: number): unknown {
     return parseQuotedString(trimmed);
   }
   if (trimmed.startsWith('"') || trimmed.startsWith("'")) {
-    throw new Error(t('err.yamlSyntax', { line: lineNum }));
+    throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
   }
   if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
     return parseFlowCollection(trimmed, lineNum);
@@ -262,11 +263,11 @@ function splitKeyValue(content: string, lineNum: number): { key: string; rest: s
     } else if (ch === ':' && !inSingle && !inDouble) {
       if (i + 1 === content.length || /\s/.test(content[i + 1])) {
         const rawKey = content.slice(0, i).trim();
-        if (!rawKey) throw new Error(t('err.yamlSyntax', { line: lineNum }));
+        if (!rawKey) throw new UserInputError(t('err.yamlSyntax', { line: lineNum }));
         checkUnsupportedYamlToken(rawKey, lineNum);
         const key = parseQuotedString(rawKey);
         if (key === '<<') {
-          throw new Error(t('err.yamlUnsupported', { feature: `merge key (<<) at line ${lineNum}` }));
+          throw new UserInputError(t('err.yamlUnsupported', { feature: `merge key (<<) at line ${lineNum}` }));
         }
         return { key, rest: content.slice(i + 1).trim() };
       }
@@ -288,7 +289,7 @@ interface YamlLine {
  */
 export function parseYamlSubset(yamlText: string): unknown {
   if (!yamlText.trim()) {
-    throw new Error(t('err.yamlJsonNoInput'));
+    throw new UserInputError(t('err.yamlJsonNoInput'));
   }
 
   const rawLines = yamlText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
@@ -301,7 +302,7 @@ export function parseYamlSubset(yamlText: string): unknown {
     const leadMatch = /^([ \t]*)/.exec(raw);
     const lead = leadMatch ? leadMatch[1] : '';
     if (lead.includes('\t')) {
-      throw new Error(t('err.yamlTabIndent', { line: lineNum }));
+      throw new UserInputError(t('err.yamlTabIndent', { line: lineNum }));
     }
     const stripped = stripYamlComment(raw);
     const trimmed = stripped.trim();
@@ -309,7 +310,7 @@ export function parseYamlSubset(yamlText: string): unknown {
 
     if (trimmed === '---') {
       if (seenDocStart || lines.length > 0) {
-        throw new Error(t('err.yamlUnsupported', { feature: `multi-document stream (---) at line ${lineNum}` }));
+        throw new UserInputError(t('err.yamlUnsupported', { feature: `multi-document stream (---) at line ${lineNum}` }));
       }
       seenDocStart = true;
       continue;
@@ -318,7 +319,7 @@ export function parseYamlSubset(yamlText: string): unknown {
       for (let rem = idx + 1; rem < rawLines.length; rem++) {
         const remStripped = stripYamlComment(rawLines[rem]).trim();
         if (remStripped) {
-          throw new Error(t('err.yamlTrailingAfterEnd', { line: rem + 1 }));
+          throw new UserInputError(t('err.yamlTrailingAfterEnd', { line: rem + 1 }));
         }
       }
       break;
@@ -333,7 +334,7 @@ export function parseYamlSubset(yamlText: string): unknown {
   }
 
   if (lines.length === 0) {
-    throw new Error(t('err.yamlJsonNoInput'));
+    throw new UserInputError(t('err.yamlJsonNoInput'));
   }
 
   let cursor = 0;
@@ -355,7 +356,7 @@ export function parseYamlSubset(yamlText: string): unknown {
   function parseBlockScalar(header: string, parentIndent: number, headerLineNum: number): string {
     const parsedHeader = parseBlockScalarHeader(header);
     if (!parsedHeader) {
-      throw new Error(t('err.yamlSyntax', { line: headerLineNum }));
+      throw new UserInputError(t('err.yamlSyntax', { line: headerLineNum }));
     }
     const { style, chomp, explicitIndent } = parsedHeader;
 
@@ -369,7 +370,7 @@ export function parseYamlSubset(yamlText: string): unknown {
       const leadMatch = /^([ \t]*)/.exec(rl);
       const lead = leadMatch ? leadMatch[1] : '';
       if (lead.includes('\t')) {
-        throw new Error(t('err.yamlTabIndent', { line: r + 1 }));
+        throw new UserInputError(t('err.yamlTabIndent', { line: r + 1 }));
       }
       const leadLen = lead.length;
       if (!rl.trim()) {
@@ -438,7 +439,7 @@ export function parseYamlSubset(yamlText: string): unknown {
       const cur = lines[cursor];
       if (cur.indent < seqIndent) break;
       if (cur.indent > seqIndent) {
-        throw new Error(t('err.yamlSyntax', { line: cur.lineNum }));
+        throw new UserInputError(t('err.yamlSyntax', { line: cur.lineNum }));
       }
       if (!(cur.content === '-' || cur.content.startsWith('- '))) break;
 
@@ -508,13 +509,13 @@ export function parseYamlSubset(yamlText: string): unknown {
       const cur = lines[cursor];
       if (cur.indent < mapIndent) break;
       if (cur.indent > mapIndent) {
-        throw new Error(t('err.yamlSyntax', { line: cur.lineNum }));
+        throw new UserInputError(t('err.yamlSyntax', { line: cur.lineNum }));
       }
       if (cur.content === '-' || cur.content.startsWith('- ')) break;
 
       const kv = splitKeyValue(cur.content, cur.lineNum);
       if (!kv) {
-        throw new Error(t('err.yamlSyntax', { line: cur.lineNum }));
+        throw new UserInputError(t('err.yamlSyntax', { line: cur.lineNum }));
       }
       const keyLineNum = cur.lineNum;
       cursor++;
@@ -541,7 +542,7 @@ export function parseYamlSubset(yamlText: string): unknown {
 
   const root = parseNode(0);
   if (cursor < lines.length) {
-    throw new Error(t('err.yamlSyntax', { line: lines[cursor].lineNum }));
+    throw new UserInputError(t('err.yamlSyntax', { line: lines[cursor].lineNum }));
   }
   return root;
 }
@@ -622,7 +623,7 @@ export function stringifyToYaml(value: unknown, indent = 0): string {
 
 export function convertYamlAndJson(source: string, direction: YamlJsonDirection): string {
   if (!source.trim()) {
-    throw new Error(t('err.yamlJsonNoInput'));
+    throw new UserInputError(t('err.yamlJsonNoInput'));
   }
 
   if (direction === 'yaml-to-json') {
@@ -634,7 +635,7 @@ export function convertYamlAndJson(source: string, direction: YamlJsonDirection)
   try {
     parsed = JSON.parse(source);
   } catch (err) {
-    throw new Error(
+    throw new UserInputError(
       t('err.jsonInvalid', { detail: err instanceof Error ? err.message : String(err) })
     );
   }

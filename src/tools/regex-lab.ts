@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { escapeHtml, readTextFromFile } from '../utils/format';
-import { createAbortError, throwIfAborted } from '../utils/pdf-utils';
+import { createAbortError, throwIfAborted, UserInputError } from '../utils/pdf-utils';
 import {
   hasBacktrackingRisk,
   MAX_REGEX_INPUT_CHARS,
@@ -53,16 +53,16 @@ export async function runRegexInWorker(
   throwIfAborted(opts.signal);
 
   if (!pattern) {
-    throw new Error(t('err.regexNoPattern'));
+    throw new UserInputError(t('err.regexNoPattern'));
   }
   if (input.length > MAX_REGEX_INPUT_CHARS) {
-    throw new Error(t('err.regexInputTooLong', { max: MAX_REGEX_INPUT_CHARS }));
+    throw new UserInputError(t('err.regexInputTooLong', { max: MAX_REGEX_INPUT_CHARS }));
   }
 
   try {
     new RegExp(pattern, flags);
   } catch (err) {
-    throw new Error(
+    throw new UserInputError(
       t('err.regexInvalid', { detail: err instanceof Error ? err.message : String(err) })
     );
   }

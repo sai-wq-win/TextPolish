@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { readTextFromFile } from '../utils/format';
 import type { Tool } from './types';
+import { UserInputError } from '../utils/pdf-utils';
 
 interface ParsedTable {
   headers: string[];
@@ -169,7 +170,7 @@ function parseTable(text: string, options: ParseOptions): ParsedTable {
   
   // If there's only one row and one column, and the delimiter isn't actually present, it's likely not a table
   if (maxCols === 1 && allRows.length === 1 && !delimiterActuallyPresent) {
-    throw new Error(t('err.latexTableEmpty'));
+    throw new UserInputError(t('err.latexTableEmpty'));
   }
 
   if (options.hasHeader && allRows.length > 0) {
@@ -235,19 +236,19 @@ function generateLatexTable(parsed: ParsedTable, options: {
     // Custom alignment with potential vertical separators (e.g., "l|c|r")
     // Validate: only l, c, r, | allowed
     if (!/^[lcr|]+$/.test(normalizedAlign)) {
-      throw new Error(t('err.latexTableInvalidAlignment'));
+      throw new UserInputError(t('err.latexTableInvalidAlignment'));
     }
     // Count alignment characters (excluding |)
     const alignmentChars = normalizedAlign.split('').filter(c => c !== '|');
     if (alignmentChars.length !== colCount) {
-      throw new Error(t('err.latexTableAlignmentCount', { expected: colCount, actual: alignmentChars.length }));
+      throw new UserInputError(t('err.latexTableAlignmentCount', { expected: colCount, actual: alignmentChars.length }));
     }
     colSpec = normalizedAlign;
   } else if (isExpandedColSpec) {
     // Already expanded column spec (e.g., 'll', 'cc', 'rr', 'lcr')
     // Validate length matches column count
     if (normalizedAlign.length !== colCount) {
-      throw new Error(t('err.latexTableAlignmentCount', { expected: colCount, actual: normalizedAlign.length }));
+      throw new UserInputError(t('err.latexTableAlignmentCount', { expected: colCount, actual: normalizedAlign.length }));
     }
     colSpec = normalizedAlign;
   } else if (normalizedAlign) {
@@ -510,7 +511,7 @@ export const latexTableGeneratorTool: Tool = {
     let combinedInput = inputParts.join('\n\n').trim();
 
     if (!combinedInput) {
-      throw new Error(t('err.latexTableNoInput'));
+      throw new UserInputError(t('err.latexTableNoInput'));
     }
 
     let parsed: ParsedTable;
@@ -527,7 +528,7 @@ export const latexTableGeneratorTool: Tool = {
     }
 
     if (parsed.headers.length === 0 && parsed.rows.length === 0) {
-      throw new Error(t('err.latexTableEmpty'));
+      throw new UserInputError(t('err.latexTableEmpty'));
     }
 
     // Build alignment string for generator
@@ -536,12 +537,12 @@ export const latexTableGeneratorTool: Tool = {
       // Parse custom alignment preserving vertical separators, validate characters
       const validAlignChars = /^[lcr|]+$/i;
       if (!validAlignChars.test(customAlignment)) {
-        throw new Error(t('err.latexTableInvalidAlignment'));
+        throw new UserInputError(t('err.latexTableInvalidAlignment'));
       }
       // Validate column count matches
       const alignmentChars = customAlignment.split('').filter(c => c !== '|');
       if (alignmentChars.length !== parsed.headers.length) {
-        throw new Error(t('err.latexTableAlignmentCount', { expected: parsed.headers.length, actual: alignmentChars.length }));
+        throw new UserInputError(t('err.latexTableAlignmentCount', { expected: parsed.headers.length, actual: alignmentChars.length }));
       }
       alignmentForGenerator = customAlignment.toLowerCase();  // Pass normalized custom alignment to generator
     } else {
