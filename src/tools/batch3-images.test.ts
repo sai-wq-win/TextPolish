@@ -101,15 +101,10 @@ describe('Batch 3: Image processing helpers & validation', () => {
     expect(swatches[1].percentage).toBe(25);
   });
 
-  it('sanitizes SVG markup by stripping scripts, event handlers, foreignObject, and external links', () => {
+  it('fails closed in Node when browser DOMParser is unavailable for SVG sanitization', () => {
     const dirty =
-      '<svg width="120" height="80" onload="alert(1)"><script>alert(1)</script><foreignObject><div>x</div></foreignObject><a href="https://evil.com"><rect width="10" height="10" onclick="evil()"/></a></svg>';
-    const clean = sanitizeSvgMarkup(dirty);
-    expect(clean).not.toMatch(/<script/i);
-    expect(clean).not.toMatch(/foreignObject/i);
-    expect(clean).not.toMatch(/onload|onclick/i);
-    expect(clean).not.toMatch(/https:\/\/evil\.com/i);
-    expect(parseSvgDimensions(clean)).toEqual({ width: 120, height: 80 });
+      '<svg width="120" height="80" onload="alert(1)"><script>alert(1)</script><rect width="10" height="10"/></svg>';
+    expect(() => sanitizeSvgMarkup(dirty)).toThrow(/DOMParser/i);
   });
 
   it('parses SVG viewBox dimensions when width/height attributes are absent', () => {

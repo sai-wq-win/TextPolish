@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Origin Privacy Policy
+    url: https://sai-wq-win.github.io/TextPolish/privacy.html
+    about: How Origin processes files locally in your browser and handles storage and hosting.
+  - name: Origin Repository
+    url: https://github.com/sai-wq-win/TextPolish
+    about: Browse source code, documentation, and releases.

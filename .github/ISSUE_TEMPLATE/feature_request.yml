@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest an improvement or new local-first tool for Origin.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Origin is a free, fully client-side workspace with no backend, no analytics, and no paid APIs.
+        Proposals must work locally in the browser.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow are you trying to complete?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the expected behavior and inputs/outputs.
+    validations:
+      required: true
+  - type: dropdown
+    id: studio
+    attributes:
+      label: Relevant studio
+      options:
+        - Documents / PDF
+        - Images
+        - Writing / Text
+        - Data
+        - Design
+        - Security
+        - Dashboard / Navigation / General
+    validations:
+      required: false
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Client-side compatibility
+      options:
+        - label: Can run 100% locally in the browser without a backend or external API
+        - label: Does not require external CDNs, remote fonts, or tracking

@@ -45,7 +45,7 @@ function renderJsonTreeNode(key: string | null, value: unknown, depth = 0): HTML
     if (entries.length > limit) {
       const more = document.createElement('div');
       more.className = 'wb-tree-node wb-tree-val';
-      more.textContent = `… ${entries.length - limit} more items`;
+      more.textContent = t('wb.data.moreItems', { count: entries.length - limit });
       row.appendChild(more);
     }
     return row;
@@ -336,7 +336,7 @@ export async function mountDataWorkbench(
   inputHead.className = 'wb-pane-head';
   const inputTitle = document.createElement('h3');
   inputTitle.className = 'wb-pane-title';
-  inputTitle.textContent = 'Source input';
+  inputTitle.textContent = t('wb.data.sourceInput');
   const inputMeta = document.createElement('span');
   inputMeta.className = 'wb-pane-meta';
   inputHead.append(inputTitle, inputMeta);
@@ -344,11 +344,11 @@ export async function mountDataWorkbench(
   const textarea = document.createElement('textarea');
   textarea.className = 'wb-editor-textarea';
   textarea.dataset.wbDataInput = '';
-  textarea.setAttribute('aria-label', 'Source data input');
+  textarea.setAttribute('aria-label', t('wb.data.sourceAria'));
   textarea.placeholder =
     mode === 'csv-json'
-      ? 'Paste CSV rows or JSON array, or open a .csv / .json file…'
-      : 'Paste JSON or open a .json file to validate and inspect…';
+      ? t('wb.data.csvPlaceholder')
+      : t('wb.data.jsonPlaceholder');
   inputPane.append(inputHead, textarea);
 
   // Right: Table/Tree/Code Canvas
@@ -358,7 +358,7 @@ export async function mountDataWorkbench(
   resultHead.className = 'wb-pane-head';
   const resultTitle = document.createElement('h3');
   resultTitle.className = 'wb-pane-title';
-  resultTitle.textContent = mode === 'csv-json' ? 'Table & output' : 'Tree & output';
+  resultTitle.textContent = mode === 'csv-json' ? t('wb.data.tableOutput') : t('wb.data.treeOutput');
   const resultMeta = document.createElement('span');
   resultMeta.className = 'wb-pane-meta';
   resultHead.append(resultTitle, resultMeta);
@@ -374,13 +374,13 @@ export async function mountDataWorkbench(
   // Right Contextual Panel
   const inspectorPanel = document.createElement('aside');
   inspectorPanel.className = 'wb-inspector-panel';
-  inspectorPanel.setAttribute('aria-label', 'Inspector');
+  inspectorPanel.setAttribute('aria-label', t('wb.data.inspector'));
   inspectorPanel.dataset.wbInspector = '';
 
   const inspHead = document.createElement('div');
   inspHead.className = 'wb-panel-header';
   const inspTitle = document.createElement('span');
-  inspTitle.textContent = 'Inspector';
+  inspTitle.textContent = t('wb.data.inspector');
   const inspClose = document.createElement('button');
   inspClose.type = 'button';
   inspClose.className = 'wb-drawer-close';
@@ -411,13 +411,13 @@ export async function mountDataWorkbench(
     summaryDl.append(dt, dd);
   };
   if (mode === 'csv-json') {
-    addSumRow('Records', stat1Val);
-    addSumRow('Columns / notes', stat2Val);
-    addSumRow('Output size', stat3Val);
+    addSumRow(t('wb.data.records'), stat1Val);
+    addSumRow(t('wb.data.columnsNotes'), stat2Val);
+    addSumRow(t('wb.data.outputSize'), stat3Val);
   } else {
-    addSumRow('Root type', stat1Val);
-    addSumRow('Indentation', stat2Val);
-    addSumRow('Output size', stat3Val);
+    addSumRow(t('wb.data.rootType'), stat1Val);
+    addSumRow(t('wb.data.indentation'), stat2Val);
+    addSumRow(t('wb.data.outputSize'), stat3Val);
   }
   summarySec.body.appendChild(summaryDl);
 
@@ -427,17 +427,17 @@ export async function mountDataWorkbench(
     delimField.className = 'wb-field';
     const delimLbl = document.createElement('label');
     delimLbl.className = 'wb-field-label';
-    delimLbl.textContent = 'Delimiter';
+    delimLbl.textContent = t('wb.data.delimiter');
     delimLbl.htmlFor = 'wb-csv-delim';
     const delimSel = document.createElement('select');
     delimSel.id = 'wb-csv-delim';
     delimSel.className = 'wb-select';
     delimSel.dataset.wbCsvDelim = '';
     for (const [val, lbl] of [
-      [',', 'Comma (,)'],
-      [';', 'Semicolon (;)'],
-      ['\t', 'Tab (\\t)'],
-      ['|', 'Pipe (|)']
+      [',', t('wb.data.delimComma')],
+      [';', t('wb.data.delimSemicolon')],
+      ['\t', t('wb.data.delimTab')],
+      ['|', t('wb.data.delimPipe')]
     ] as const) {
       const o = document.createElement('option');
       o.value = val;
@@ -467,16 +467,16 @@ export async function mountDataWorkbench(
     indentField.className = 'wb-field';
     const indentLbl = document.createElement('label');
     indentLbl.className = 'wb-field-label';
-    indentLbl.textContent = 'Indentation';
+    indentLbl.textContent = t('wb.data.indentation');
     indentLbl.htmlFor = 'wb-json-indent';
     const indentSel = document.createElement('select');
     indentSel.id = 'wb-json-indent';
     indentSel.className = 'wb-select';
     indentSel.dataset.wbJsonIndent = '';
     for (const [val, lbl] of [
-      ['2', '2 spaces'],
-      ['4', '4 spaces'],
-      ['tab', 'Tab']
+      ['2', t('wb.data.indent2')],
+      ['4', t('wb.data.indent4')],
+      ['tab', t('wb.data.indentTab')]
     ] as const) {
       const o = document.createElement('option');
       o.value = val;
@@ -503,8 +503,8 @@ export async function mountDataWorkbench(
   // Two-level Quiet Status Area
   const statusHandle = createStatusBar({
     changes: t('wb.noChanges'),
-    pages: '0 items',
-    zoom: mode === 'csv-json' ? 'CSV → JSON' : 'Pretty'
+    pages: t('wb.data.statusItems', { count: 0 }),
+    zoom: mode === 'csv-json' ? 'CSV → JSON' : t('wb.data.pretty')
   });
 
   const fileInput = document.createElement('input');
@@ -571,17 +571,21 @@ export async function mountDataWorkbench(
       validationBanner.dataset.state = 'idle';
       validationBanner.textContent =
         mode === 'csv-json'
-          ? 'Paste CSV or JSON on the left, or click Sample to inspect table & output.'
-          : 'Paste JSON on the left, or click Sample to inspect tree & formatted output.';
-      resultBody.innerHTML = '<div class="wb-pane-empty">No data loaded yet.</div>';
-      resultMeta.textContent = '0 bytes';
+          ? t('wb.data.csvIdle')
+          : t('wb.data.jsonIdle');
+      resultBody.innerHTML = '';
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'wb-pane-empty';
+      emptyEl.textContent = t('wb.data.noDataLoaded');
+      resultBody.appendChild(emptyEl);
+      resultMeta.textContent = t('wb.data.zeroBytes');
       stat1Val.textContent = '—';
       stat2Val.textContent = '—';
       stat3Val.textContent = '0 B';
       copyBtn.disabled = true;
       exportBtn.disabled = true;
       clearBtn.disabled = true;
-      statusHandle.pagesEl.textContent = '0 items';
+      statusHandle.pagesEl.textContent = t('wb.data.statusItems', { count: 0 });
       return;
     }
 
@@ -594,11 +598,13 @@ export async function mountDataWorkbench(
           const res = csvToJson(sourceText, { delimiter, hasHeader });
           lastFormattedOutput = res.json;
           validationBanner.dataset.state = 'ok';
-          validationBanner.textContent = `Valid CSV · ${res.recordCount} record(s)${res.unevenRows > 0 ? ` · ${res.unevenRows} uneven row(s)` : ''}`;
+          validationBanner.textContent =
+            `${t('wb.data.validCsv', { records: res.recordCount })}${res.unevenRows > 0 ? t('wb.data.unevenRows', { count: res.unevenRows }) : ''}`;
           stat1Val.textContent = String(res.recordCount);
-          stat2Val.textContent = `${parsed.rows[0]?.length ?? 0} cols${res.unevenRows ? ` (${res.unevenRows} uneven)` : ''}`;
+          stat2Val.textContent =
+            `${t('wb.data.colsLabel', { count: parsed.rows[0]?.length ?? 0 })}${res.unevenRows ? t('wb.data.unevenSuffix', { count: res.unevenRows }) : ''}`;
           stat3Val.textContent = formatBytes(new TextEncoder().encode(res.json).byteLength);
-          statusHandle.pagesEl.textContent = `${res.recordCount} records`;
+          statusHandle.pagesEl.textContent = t('wb.data.statusRecords', { count: res.recordCount });
           statusHandle.zoomEl.textContent = 'CSV → JSON';
 
           if (resultView === 'structured') {
@@ -614,11 +620,11 @@ export async function mountDataWorkbench(
           const res = jsonToCsv(sourceText, { delimiter });
           lastFormattedOutput = res.csv;
           validationBanner.dataset.state = 'ok';
-          validationBanner.textContent = `Valid JSON · ${res.recordCount} row(s), ${res.columnCount} column(s)`;
+          validationBanner.textContent = t('wb.data.validJsonCsv', { rows: res.recordCount, cols: res.columnCount });
           stat1Val.textContent = String(res.recordCount);
-          stat2Val.textContent = `${res.columnCount} cols`;
+          stat2Val.textContent = t('wb.data.colsLabel', { count: res.columnCount });
           stat3Val.textContent = formatBytes(new TextEncoder().encode(res.csv).byteLength);
-          statusHandle.pagesEl.textContent = `${res.recordCount} rows`;
+          statusHandle.pagesEl.textContent = t('wb.data.statusRows', { count: res.recordCount });
           statusHandle.zoomEl.textContent = 'JSON → CSV';
 
           if (resultView === 'structured') {
@@ -635,9 +641,13 @@ export async function mountDataWorkbench(
         const res = formatJsonText(sourceText, jsonMode, jsonIndent);
         lastFormattedOutput = res.formatted;
         validationBanner.dataset.state = 'ok';
-        validationBanner.textContent = `Valid JSON · ${res.summaryType} · ${formatBytes(res.sizeBytes)}`;
+        validationBanner.textContent = t('wb.data.validJson', {
+          type: res.summaryType,
+          size: formatBytes(res.sizeBytes)
+        });
         stat1Val.textContent = res.summaryType;
-        stat2Val.textContent = jsonIndent === 'tab' ? 'Tab' : `${jsonIndent} spaces`;
+        stat2Val.textContent =
+          jsonIndent === 'tab' ? t('wb.data.indentTab') : jsonIndent === '4' ? t('wb.data.indent4') : t('wb.data.indent2');
         stat3Val.textContent = formatBytes(res.sizeBytes);
         statusHandle.pagesEl.textContent = res.summaryType;
         statusHandle.zoomEl.textContent = jsonMode;
@@ -663,19 +673,23 @@ export async function mountDataWorkbench(
     } catch (err) {
       lastFormattedOutput = '';
       validationBanner.dataset.state = 'error';
-      validationBanner.textContent = err instanceof Error ? err.message : 'Invalid input';
-      resultBody.innerHTML = '<div class="wb-pane-empty">Fix the syntax error above to inspect output.</div>';
-      resultMeta.textContent = 'Error';
+      validationBanner.textContent = err instanceof Error ? err.message : t('wb.data.invalidInput');
+      resultBody.innerHTML = '';
+      const errEmpty = document.createElement('div');
+      errEmpty.className = 'wb-pane-empty';
+      errEmpty.textContent = t('wb.data.fixSyntax');
+      resultBody.appendChild(errEmpty);
+      resultMeta.textContent = t('wb.data.errorLabel');
       copyBtn.disabled = true;
       exportBtn.disabled = true;
     }
 
-    statusHandle.changesEl.textContent = sourceText === lastSavedText ? t('wb.noChanges') : 'Modified';
+    statusHandle.changesEl.textContent = sourceText === lastSavedText ? t('wb.noChanges') : t('wb.common.modified');
     if (showExportNote && lastExportedBlob) {
       exportNoteBar.hidden = false;
       exportNoteBar.innerHTML = '';
       const msg = document.createElement('span');
-      msg.textContent = `Exported ${lastExportedName} (${formatBytes(lastExportedBlob.size)})`;
+      msg.textContent = t('wb.common.exportedFile', { name: lastExportedName, size: formatBytes(lastExportedBlob.size) });
       const acts = document.createElement('div');
       acts.className = 'wb-export-note-actions';
       if (host.onStageOutput) {
@@ -742,7 +756,7 @@ export async function mountDataWorkbench(
     lastSavedText = sourceText;
     host.setDirty(false);
     host.onExport({ name: outName, blob });
-    host.announce(`Exported ${outName}`);
+    host.announce(t('wb.common.exportedFile', { name: outName, size: formatBytes(blob.size) }));
     refreshResult();
   }
 

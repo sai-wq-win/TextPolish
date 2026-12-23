@@ -577,24 +577,319 @@ export function extractDominantColors(rgba: Uint8ClampedArray, count: number): P
   }));
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const XLINK_NS = 'http://www.w3.org/1999/xlink';
+const XMLNS_NS = 'http://www.w3.org/2000/xmlns/';
+const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+
+const SVG_SAFE_FRAGMENT_RE = /^#[A-Za-z_][A-Za-z0-9_.:-]*$/;
+
+const SVG_ALLOWED_ELEMENTS = new Set([
+  'svg',
+  'g',
+  'defs',
+  'symbol',
+  'title',
+  'desc',
+  'clippath',
+  'mask',
+  'pattern',
+  'marker',
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'text',
+  'tspan',
+  'lineargradient',
+  'radialgradient',
+  'stop',
+  'use'
+]);
+
+const SVG_CANONICAL_TAG_NAME: Record<string, string> = {
+  clippath: 'clipPath',
+  lineargradient: 'linearGradient',
+  radialgradient: 'radialGradient'
+};
+
+const SVG_COMMON_ATTRS = new Set([
+  'id',
+  'fill',
+  'fill-opacity',
+  'fill-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-opacity',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'opacity',
+  'color',
+  'transform',
+  'clip-path',
+  'clip-rule',
+  'mask',
+  'display',
+  'visibility',
+  'vector-effect',
+  'shape-rendering',
+  'style',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'font-style',
+  'letter-spacing',
+  'text-anchor',
+  'dominant-baseline'
+]);
+
+const SVG_ELEMENT_ATTRS: Record<string, Set<string>> = {
+  svg: new Set(['width', 'height', 'viewbox', 'preserveaspectratio', 'x', 'y', 'version']),
+  g: new Set([]),
+  defs: new Set([]),
+  symbol: new Set(['viewbox', 'preserveaspectratio', 'width', 'height', 'x', 'y', 'refx', 'refy']),
+  title: new Set([]),
+  desc: new Set([]),
+  clippath: new Set(['clippathunits', 'transform']),
+  mask: new Set(['maskunits', 'maskcontentunits', 'x', 'y', 'width', 'height']),
+  pattern: new Set(['patternunits', 'patterncontentunits', 'patterntransform', 'x', 'y', 'width', 'height', 'viewbox', 'preserveaspectratio', 'href']),
+  marker: new Set(['markerwidth', 'markerheight', 'refx', 'refy', 'orient', 'markerunits', 'viewbox', 'preserveaspectratio']),
+  path: new Set(['d', 'pathlength']),
+  circle: new Set(['cx', 'cy', 'r', 'pathlength']),
+  ellipse: new Set(['cx', 'cy', 'rx', 'ry', 'pathlength']),
+  rect: new Set(['x', 'y', 'width', 'height', 'rx', 'ry', 'pathlength']),
+  line: new Set(['x1', 'y1', 'x2', 'y2', 'pathlength']),
+  polyline: new Set(['points', 'pathlength']),
+  polygon: new Set(['points', 'pathlength']),
+  text: new Set(['x', 'y', 'dx', 'dy', 'textlength', 'lengthadjust']),
+  tspan: new Set(['x', 'y', 'dx', 'dy', 'textlength', 'lengthadjust']),
+  lineargradient: new Set(['x1', 'y1', 'x2', 'y2', 'gradientunits', 'gradienttransform', 'spreadmethod', 'href']),
+  radialgradient: new Set(['cx', 'cy', 'r', 'fx', 'fy', 'fr', 'gradientunits', 'gradienttransform', 'spreadmethod', 'href']),
+  stop: new Set(['offset', 'stop-color', 'stop-opacity']),
+  use: new Set(['x', 'y', 'width', 'height', 'href'])
+};
+
+const SVG_ATTR_CANONICAL_NAME: Record<string, string> = {
+  viewbox: 'viewBox',
+  preserveaspectratio: 'preserveAspectRatio',
+  refx: 'refX',
+  refy: 'refY',
+  clippathunits: 'clipPathUnits',
+  maskunits: 'maskUnits',
+  maskcontentunits: 'maskContentUnits',
+  patternunits: 'patternUnits',
+  patterncontentunits: 'patternContentUnits',
+  patterntransform: 'patternTransform',
+  markerwidth: 'markerWidth',
+  markerheight: 'markerHeight',
+  markerunits: 'markerUnits',
+  pathlength: 'pathLength',
+  textlength: 'textLength',
+  lengthadjust: 'lengthAdjust',
+  gradientunits: 'gradientUnits',
+  gradienttransform: 'gradientTransform',
+  spreadmethod: 'spreadMethod'
+};
+
+const SVG_ALLOWED_STYLE_PROPS = new Set([
+  'fill',
+  'fill-opacity',
+  'fill-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-opacity',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'opacity',
+  'color',
+  'stop-color',
+  'stop-opacity',
+  'display',
+  'visibility',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'font-style',
+  'letter-spacing',
+  'text-anchor',
+  'dominant-baseline',
+  'clip-path',
+  'clip-rule',
+  'mask'
+]);
+
+const SVG_URI_REF_ATTRS = new Set(['fill', 'stroke', 'clip-path', 'mask', 'marker-start', 'marker-mid', 'marker-end']);
+
+function stripControlAndTrim(value: string): string {
+  return value.replace(/[\u0000-\u0020\u007f]+/g, ' ').trim();
+}
+
+function isSafeCssUrlValue(rawValue: string): boolean {
+  const cleaned = stripControlAndTrim(rawValue);
+  if (/\\|expression\s*\(|@import|javascript:|vbscript:|data:|https?:|\/\//i.test(cleaned)) {
+    return false;
+  }
+  const urlRe = /url\(([^)]*)\)/gi;
+  let m: RegExpExecArray | null;
+  while ((m = urlRe.exec(cleaned)) !== null) {
+    const inner = m[1].trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    if (!SVG_SAFE_FRAGMENT_RE.test(inner)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function sanitizeSvgStyleAttr(rawStyle: string): string | null {
+  const cleaned = rawStyle.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (/\\|@import|expression\s*\(|javascript:|vbscript:|data:/i.test(cleaned)) {
+    return null;
+  }
+  const safeDecls: string[] = [];
+  for (const part of cleaned.split(';')) {
+    const colon = part.indexOf(':');
+    if (colon <= 0) continue;
+    const prop = part.slice(0, colon).trim().toLowerCase();
+    const val = part.slice(colon + 1).trim();
+    if (!SVG_ALLOWED_STYLE_PROPS.has(prop) || !val) continue;
+    if (!isSafeCssUrlValue(val)) continue;
+    safeDecls.push(`${prop}:${val}`);
+  }
+  return safeDecls.length > 0 ? safeDecls.join(';') : null;
+}
+
+function isSafeLocalHref(rawHref: string): boolean {
+  const compact = rawHref.replace(/[\u0000-\u0020\u007f]+/g, '').trim();
+  return SVG_SAFE_FRAGMENT_RE.test(compact);
+}
+
+/**
+ * Sanitize untrusted SVG markup using native XML DOMParser and an explicit
+ * element, attribute, namespace, URI, and CSS declaration allowlist.
+ * Fails closed if DOMParser/XMLSerializer are unavailable or parsing fails.
+ */
 export function sanitizeSvgMarkup(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed || !/<svg[\s>]/i.test(trimmed)) {
-    throw new Error('Input does not contain a valid <svg> element.');
+  if (!trimmed) {
+    throw new Error('SVG input is empty.');
   }
-  let clean = trimmed
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<script[^>]*\/\s*>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/<foreignObject[^>]*\/\s*>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(?:xlink:)?href\s*=\s*(?:"(?:javascript:|vbscript:|data:text\/html|https?:|\/\/)[^"]*"|'(?:javascript:|vbscript:|data:text\/html|https?:|\/\/)[^']*')/gi, '')
-    .replace(/url\(\s*(?:"|')?\s*(?:https?:|\/\/|javascript:|vbscript:)[^)]*\)/gi, 'none');
+  if (new TextEncoder().encode(trimmed).byteLength > MAX_SVG_BYTES) {
+    throw new Error('SVG markup exceeds the 10 MB safety limit.');
+  }
+  if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(trimmed)) {
+    throw new Error('SVG markup containing DOCTYPE or ENTITY declarations is not allowed.');
+  }
+  if (typeof DOMParser === 'undefined' || typeof XMLSerializer === 'undefined' || typeof document === 'undefined') {
+    throw new Error('SVG sanitization requires a browser XML parser (DOMParser).');
+  }
 
-  if (!/<svg[\s>]/i.test(clean)) {
+  const parser = new DOMParser();
+  const parsed = parser.parseFromString(trimmed, 'image/svg+xml');
+  if (
+    parsed.getElementsByTagName('parsererror').length > 0 ||
+    parsed.getElementsByTagNameNS('*', 'parsererror').length > 0
+  ) {
+    throw new Error('Malformed SVG XML could not be parsed safely.');
+  }
+
+  const srcRoot = parsed.documentElement;
+  if (!srcRoot || srcRoot.localName !== 'svg' || (srcRoot.namespaceURI !== SVG_NS && srcRoot.namespaceURI !== null)) {
+    throw new Error('Input does not contain a valid <svg> root element.');
+  }
+
+  const outDoc = document.implementation.createDocument(SVG_NS, 'svg', null);
+  const outRoot = outDoc.documentElement;
+
+  const copyAllowedAttrs = (src: Element, dst: Element, lowerTag: string): void => {
+    const specific = SVG_ELEMENT_ATTRS[lowerTag] ?? new Set<string>();
+    for (const attr of Array.from(src.attributes)) {
+      const ns = attr.namespaceURI;
+      const localLower = attr.localName.toLowerCase();
+
+      // Drop all event handler attributes and unknown namespaces
+      if (localLower.startsWith('on')) continue;
+      if (ns === XMLNS_NS) continue; // Root namespace handled by serializer
+      if (ns !== null && ns !== XLINK_NS && ns !== XML_NS) continue;
+
+      if (ns === XML_NS) {
+        if (localLower === 'space' && (attr.value === 'preserve' || attr.value === 'default')) {
+          dst.setAttributeNS(XML_NS, 'xml:space', attr.value);
+        }
+        continue;
+      }
+
+      if (ns === XLINK_NS) {
+        if (localLower === 'href' && specific.has('href') && isSafeLocalHref(attr.value)) {
+          dst.setAttributeNS(XLINK_NS, 'xlink:href', attr.value.replace(/[\u0000-\u0020\u007f]+/g, '').trim());
+        }
+        continue;
+      }
+
+      if (!SVG_COMMON_ATTRS.has(localLower) && !specific.has(localLower)) continue;
+
+      if (localLower === 'href') {
+        if (isSafeLocalHref(attr.value)) {
+          dst.setAttribute('href', attr.value.replace(/[\u0000-\u0020\u007f]+/g, '').trim());
+        }
+        continue;
+      }
+
+      if (localLower === 'style') {
+        const safeStyle = sanitizeSvgStyleAttr(attr.value);
+        if (safeStyle) dst.setAttribute('style', safeStyle);
+        continue;
+      }
+
+      if (SVG_URI_REF_ATTRS.has(localLower) && !isSafeCssUrlValue(attr.value)) {
+        continue;
+      }
+
+      const canonicalName = SVG_ATTR_CANONICAL_NAME[localLower] ?? attr.localName;
+      dst.setAttribute(canonicalName, attr.value);
+    }
+  };
+
+  const sanitizeNode = (src: Element, dstParent: Element): void => {
+    for (const child of Array.from(src.childNodes)) {
+      if (child.nodeType === 3) {
+        // Text node (only meaningful inside text/tspan/title/desc)
+        const parentTag = dstParent.localName.toLowerCase();
+        if (parentTag === 'text' || parentTag === 'tspan' || parentTag === 'title' || parentTag === 'desc') {
+          dstParent.appendChild(outDoc.createTextNode(child.textContent ?? ''));
+        }
+        continue;
+      }
+      if (child.nodeType !== 1) continue; // Strip comments, PIs, CDATA
+      const el = child as Element;
+      const ns = el.namespaceURI;
+      if (ns !== SVG_NS && ns !== null) continue; // Drop foreign/HTML/MathML namespaces
+      const lowerTag = el.localName.toLowerCase();
+      if (!SVG_ALLOWED_ELEMENTS.has(lowerTag)) continue; // Drop entire disallowed subtree (script, foreignObject, image, style, a, etc.)
+      const canonicalTag = SVG_CANONICAL_TAG_NAME[lowerTag] ?? lowerTag;
+      const cleanEl = outDoc.createElementNS(SVG_NS, canonicalTag);
+      copyAllowedAttrs(el, cleanEl, lowerTag);
+      sanitizeNode(el, cleanEl);
+      dstParent.appendChild(cleanEl);
+    }
+  };
+
+  copyAllowedAttrs(srcRoot, outRoot, 'svg');
+  sanitizeNode(srcRoot, outRoot);
+
+  const serialized = new XMLSerializer().serializeToString(outDoc);
+  if (!serialized || !/<svg[\s>/]/i.test(serialized)) {
     throw new Error('SVG markup became empty after sanitization.');
   }
-  return clean;
+  return serialized;
 }
 
 export function parseSvgDimensions(svgMarkup: string): ImageDimensions {

@@ -5,6 +5,7 @@ import { TOOLS } from '../tools/registry';
 import { rotateDeletePagesTool } from '../tools/rotate-delete-pages';
 import { PREVIEW_ADAPTERS, getPreviewAdapter, resolveAdapterState } from './adapters';
 import { collectInspectableOutputs } from './zip-inspector';
+import { resolvePreviewHtmlDir } from './viewers';
 
 describe('Universal Live Preview System', () => {
   it('registers an explicit preview adapter for all 26 tools without exclusions', () => {
@@ -87,5 +88,17 @@ describe('Universal Live Preview System', () => {
     ];
     const choices = await collectInspectableOutputs(outputs);
     expect(choices.map(c => c.kind)).toEqual(['image', 'image', 'image', 'image']);
+  });
+
+  it('resolves dir="auto" for prose/RTL previews and dir="ltr" for code/diff tools', () => {
+    expect(resolvePreviewHtmlDir('md-preview')).toBe('auto');
+    expect(resolvePreviewHtmlDir('md-print')).toBe('auto');
+    expect(resolvePreviewHtmlDir('application-tracker')).toBe('auto');
+    expect(resolvePreviewHtmlDir('academic-formatter')).toBe('auto');
+    expect(resolvePreviewHtmlDir('text-diff')).toBe('ltr');
+    expect(resolvePreviewHtmlDir('regex-lab')).toBe('ltr');
+    expect(resolvePreviewHtmlDir('latex-escaper')).toBe('ltr');
+    expect(resolvePreviewHtmlDir('code-minify')).toBe('ltr');
+    expect(resolvePreviewHtmlDir('bibtex-cleaner')).toBe('ltr');
   });
 });

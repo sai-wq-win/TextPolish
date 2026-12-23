@@ -1,0 +1,102 @@
+name: Bug report
+description: Report a bug or unexpected behavior in Origin.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **Origin** (*Your work. Your control. No compromises.*).
+        Please do **not** attach confidential or private documents to public issues — use a small synthetic sample file instead.
+  - type: input
+    id: tool-id
+    attributes:
+      label: Affected tool ID or area
+      description: Examples: `pdf-organizer`, `json-format`, `svg-raster`, dashboard, themes, or offline mode.
+      placeholder: e.g. pdf-organizer
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Origin...
+        2. Select tool...
+        3. Provide synthetic input...
+        4. Observe...
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome / Chromium
+        - Edge
+        - Firefox
+        - Safari (macOS)
+        - Safari (iOS)
+        - Chrome (Android)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: e.g. Windows 11, macOS 15, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: locale
+    attributes:
+      label: Language / Locale
+      options:
+        - en (English)
+        - ja (Japanese)
+        - ko (Korean)
+        - zh-CN (Simplified Chinese)
+        - ar (Arabic / RTL)
+        - fr (French)
+        - es (Spanish)
+    validations:
+      required: false
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Light
+        - Dark
+        - Blueprint
+    validations:
+      required: false
+  - type: checkboxes
+    id: context
+    attributes:
+      label: Environment details
+      options:
+        - label: Happened while offline (Service Worker cached)
+        - label: Reproduced with a synthetic/sample file
+        - label: Browser DevTools console showed an error (paste below if safe)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors or extra notes
+      render: text
+    validations:
+      required: false
