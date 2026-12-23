@@ -188,11 +188,11 @@ export async function mountTextWorkbench(
   const textarea = document.createElement('textarea');
   textarea.className = 'wb-editor-textarea';
   textarea.dataset.wbTextInput = '';
-  textarea.setAttribute('aria-label', 'Input text');
+  textarea.setAttribute('aria-label', t('wb.text.inputAria'));
   textarea.placeholder =
     mode === 'clean-text'
-      ? 'Paste text or open a .txt, .md, or .docx file to clean…'
-      : 'Paste lines or open a text file to filter, deduplicate, and sort…';
+      ? t('wb.text.cleanPlaceholder')
+      : t('wb.text.linesPlaceholder');
   inputPane.append(inputHead, textarea);
 
   // Output pane
@@ -220,7 +220,7 @@ export async function mountTextWorkbench(
   // Right Contextual Options Panel
   const inspectorPanel = document.createElement('aside');
   inspectorPanel.className = 'wb-inspector-panel';
-  inspectorPanel.setAttribute('aria-label', 'Options');
+  inspectorPanel.setAttribute('aria-label', t('wb.common.options'));
   inspectorPanel.dataset.wbInspector = '';
 
   const inspHead = document.createElement('div');
@@ -268,15 +268,15 @@ export async function mountTextWorkbench(
     fmtField.className = 'wb-field';
     const fmtLabel = document.createElement('label');
     fmtLabel.className = 'wb-field-label';
-    fmtLabel.textContent = 'Export format';
+    fmtLabel.textContent = t('wb.text.exportFormat');
     fmtLabel.htmlFor = 'wb-clean-format';
     const fmtSelect = document.createElement('select');
     fmtSelect.id = 'wb-clean-format';
     fmtSelect.className = 'wb-select';
     fmtSelect.dataset.wbCleanFormat = '';
     for (const [val, lbl] of [
-      ['txt', 'Plain text (.txt)'],
-      ['md', 'Markdown (.md)']
+      ['txt', t('wb.text.formatPlain')],
+      ['md', t('wb.text.formatMarkdown')]
     ] as const) {
       const opt = document.createElement('option');
       opt.value = val;
@@ -291,7 +291,7 @@ export async function mountTextWorkbench(
 
     const liveSw = createSwitch({
       label: t('wb.text.livePreview'),
-      description: 'Update output as you type',
+      description: t('wb.text.livePreviewDesc'),
       checked: livePreview,
       dataAttr: 'data-wb-live-preview',
       onChange: val => {
@@ -347,16 +347,16 @@ export async function mountTextWorkbench(
     dedupField.className = 'wb-field';
     const dedupLbl = document.createElement('label');
     dedupLbl.className = 'wb-field-label';
-    dedupLbl.textContent = 'Remove duplicate lines';
+    dedupLbl.textContent = t('wb.text.dedupLabel');
     dedupLbl.htmlFor = 'wb-opt-dedup';
     const dedupSel = document.createElement('select');
     dedupSel.id = 'wb-opt-dedup';
     dedupSel.className = 'wb-select';
     dedupSel.dataset.wbOptDedup = '';
     for (const [val, lbl] of [
-      ['none', 'Keep all lines'],
-      ['exact', 'Exact match'],
-      ['insensitive', 'Case-insensitive']
+      ['none', t('wb.text.dedupNone')],
+      ['exact', t('wb.text.dedupExact')],
+      ['insensitive', t('wb.text.dedupInsensitive')]
     ] as const) {
       const o = document.createElement('option');
       o.value = val;
@@ -373,16 +373,16 @@ export async function mountTextWorkbench(
     sortField.className = 'wb-field';
     const sortLbl = document.createElement('label');
     sortLbl.className = 'wb-field-label';
-    sortLbl.textContent = 'Sort order';
+    sortLbl.textContent = t('wb.text.sortLabel');
     sortLbl.htmlFor = 'wb-opt-sort';
     const sortSel = document.createElement('select');
     sortSel.id = 'wb-opt-sort';
     sortSel.className = 'wb-select';
     sortSel.dataset.wbOptSort = '';
     for (const [val, lbl] of [
-      ['none', 'Original order'],
-      ['asc', 'Ascending (A -> Z)'],
-      ['desc', 'Descending (Z -> A)']
+      ['none', t('wb.text.sortNone')],
+      ['asc', t('wb.text.sortAsc')],
+      ['desc', t('wb.text.sortDesc')]
     ] as const) {
       const o = document.createElement('option');
       o.value = val;
@@ -399,7 +399,7 @@ export async function mountTextWorkbench(
     filterField.className = 'wb-field';
     const filterLbl = document.createElement('label');
     filterLbl.className = 'wb-field-label';
-    filterLbl.textContent = 'Filter containing';
+    filterLbl.textContent = t('wb.text.filterLabel');
     filterLbl.htmlFor = 'wb-opt-filter';
     const filterInput = document.createElement('input');
     filterInput.id = 'wb-opt-filter';
@@ -428,8 +428,8 @@ export async function mountTextWorkbench(
   // Two-level Quiet Status Area
   const statusHandle = createStatusBar({
     changes: t('wb.noChanges'),
-    pages: '0 lines',
-    zoom: mode === 'clean-text' ? '.txt' : 'Live'
+    pages: t('wb.text.statusLines', { count: 0 }),
+    zoom: mode === 'clean-text' ? '.txt' : t('wb.text.liveBadge')
   });
 
   // Hidden file input
@@ -472,9 +472,9 @@ export async function mountTextWorkbench(
     const { text: outText } = computeOutput();
     const outStats = countTextStats(outText);
 
-    inputMeta.textContent = `${inStats.lines} lines · ${inStats.words} words`;
-    outputMeta.textContent = `${outStats.lines} lines · ${outStats.words} words`;
-    outputPre.textContent = outText || (sourceText ? '' : 'Output preview appears here.');
+    inputMeta.textContent = t('wb.text.metaLinesWords', { lines: inStats.lines, words: inStats.words });
+    outputMeta.textContent = t('wb.text.metaLinesWords', { lines: outStats.lines, words: outStats.words });
+    outputPre.textContent = outText || (sourceText ? '' : t('wb.text.outputPlaceholder'));
 
     statLinesEl.textContent = `${inStats.lines} → ${outStats.lines}`;
     statWordsEl.textContent = `${inStats.words} → ${outStats.words}`;
@@ -489,16 +489,16 @@ export async function mountTextWorkbench(
     exportBtn.disabled = !hasInput;
 
     statusHandle.changesEl.textContent =
-      sourceText === lastSavedText ? t('wb.noChanges') : 'Modified';
-    statusHandle.selectionEl.textContent = `${inStats.words} words · ${inStats.chars} chars`;
-    statusHandle.pagesEl.textContent = `${outStats.lines} lines`;
+      sourceText === lastSavedText ? t('wb.noChanges') : t('wb.common.modified');
+    statusHandle.selectionEl.textContent = t('wb.text.statusWordsChars', { words: inStats.words, chars: inStats.chars });
+    statusHandle.pagesEl.textContent = t('wb.text.statusLines', { count: outStats.lines });
     statusHandle.zoomEl.textContent = mode === 'clean-text' ? `.${cleanFormat}` : lineOpts.sortOrder;
 
     if (showExportNote && lastExportedBlob) {
       exportNoteBar.hidden = false;
       exportNoteBar.innerHTML = '';
       const msg = document.createElement('span');
-      msg.textContent = `Exported ${lastExportedName} (${lastExportedBlob.size} B)`;
+      msg.textContent = t('wb.common.exportedFile', { name: lastExportedName, size: `${lastExportedBlob.size} B` });
       const acts = document.createElement('div');
       acts.className = 'wb-export-note-actions';
       if (host.onStageOutput) {
@@ -561,7 +561,7 @@ export async function mountTextWorkbench(
     lastSavedText = sourceText;
     host.setDirty(false);
     host.onExport({ name: outName, blob });
-    host.announce(`Exported ${outName}`);
+    host.announce(t('wb.common.exportedFile', { name: outName, size: `${blob.size} B` }));
     updateOutput();
   }
 

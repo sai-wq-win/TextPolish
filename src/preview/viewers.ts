@@ -8,6 +8,24 @@ import { openPdfPreviewDoc, type PdfPreviewHandle } from './pdf-renderer';
 import type { OutputArtifactChoice, PreviewMode, PreviewTab } from './types';
 import { collectInspectableOutputs } from './zip-inspector';
 
+const LTR_HTML_PREVIEW_TOOLS = new Set([
+  'text-diff',
+  'regex-lab',
+  'latex-escaper',
+  'latex-table-generator',
+  'code-minify',
+  'bibtex-cleaner',
+  'bibliography-converter',
+  'duplicate-citation-finder',
+  'title-case-brace-fixer',
+  'page-range-fixer'
+]);
+
+/** Resolve text direction for sanitized HTML previews: LTR for code/diff tools, auto for prose. */
+export function resolvePreviewHtmlDir(toolId: string): 'ltr' | 'auto' {
+  return LTR_HTML_PREVIEW_TOOLS.has(toolId) ? 'ltr' : 'auto';
+}
+
 export interface CleanupHandle {
   destroy(): void;
 }
@@ -1081,7 +1099,7 @@ export function createPreviewWorkspace(
 
       if (params.result) {
         if (params.result.previewHtml !== undefined) {
-          legacyPreviewEl.setAttribute('dir', 'ltr');
+          legacyPreviewEl.setAttribute('dir', resolvePreviewHtmlDir(params.toolId));
           legacyPreviewEl.innerHTML = sanitizePreviewHtml(params.result.previewHtml);
         } else {
           legacyPreviewEl.setAttribute('dir', 'auto');

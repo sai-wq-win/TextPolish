@@ -65,6 +65,7 @@ export function sanitizePreviewHtml(html: string): string {
     'cv-role',
     'studio-table-wrap',
     'studio-table',
+    'studio-badge',
     'diff-truncated'
   ]);
   const template = document.createElement('template');
