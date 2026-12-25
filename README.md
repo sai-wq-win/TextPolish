@@ -22,18 +22,18 @@
 ---
 
 <details>
-<summary><strong>Explore the six studios (68 tools)</strong></summary>
+<summary><strong>Explore the six studios (93 tools)</strong></summary>
 
 <br />
 
 | Studio | Tools | Focus |
 | --- | :---: | --- |
-| **Documents** | 12 | Merge, split, rotate, reorder, watermark, sanitize metadata, organize PDFs, and print Markdown |
-| **Images** | 7 | Adjust, resize, compress, convert, crop, extract palettes, and rasterize sanitized SVGs |
-| **Writing** | 24 | Word counts, text cleanup, diffs, citations, academic formatting, LaTeX, career studios, and Markdown |
-| **Data** | 14 | JSON, CSV, YAML, Base64, URL, Regex, JWT, timestamps, BibTeX/RIS conversion, and application tracking |
-| **Design** | 7 | WCAG contrast, CSS gradients, shadows, type scales, units, QR codes, and CSS/HTML minification |
-| **Security** | 4 | Pattern-based text redaction, password generation, SHA digests, and UUID v4 generation |
+| **Documents** | 14 | Merge, split, rotate, reorder, watermark, Bates numbering, compare, sanitize metadata, organize PDFs, and print Markdown |
+| **Images** | 10 | Adjust, resize, compress, convert, crop, rotate/flip, inspect/strip metadata, classical upscale, palettes, and SVG rasterization |
+| **Writing** | 27 | Word counts, text cleanup, diffs, citations, academic formatting, LaTeX, career studios, HTML/Markdown converters, and link extraction |
+| **Data** | 23 | JSON, JSONL, schema, query, deep merge, CSV profiler/extractor, XML, SQL, YAML, Base64, URL, Regex, JWT, binary diff, and BibTeX/RIS |
+| **Design** | 12 | WCAG contrast, color converter, color-blindness simulator, CSS animations, favicons, sprite sheets, gradients, shadows, type scales, units, QR codes, and minifier |
+| **Security** | 7 | AES-256-GCM file encryption, TOTP authenticator, password strength analyzer, pattern redaction, password/UUID generation, and SHA hashing |
 
 <br />
 
@@ -44,16 +44,16 @@
 *JSON Formatter & Validator workbench — live validation, tree view, undo/redo, and local export.*
 
 <details>
-<summary>Full tool directory (68 verified tools)</summary>
+<summary>Full tool directory (93 verified tools)</summary>
 
 <br />
 
-- **Documents (12):** Merge PDFs (`merge-pdfs`) · Split PDF (`split-pdf`) · Rotate & delete pages (`rotate-delete-pages`) · Images to PDF (`images-to-pdf`) · Remove PDF metadata (`remove-pdf-metadata`) · Extract pages (`extract-pages`) · Reorder pages (`reorder-pages`) · PDF to text (`pdf-to-text`) · Submission pack (`submission-pack`) · Watermark PDF (`pdf-watermark`) · PDF Page Organizer (`pdf-organizer`) · Markdown Print (`md-print`)
-- **Images (7):** Adjust Photo (`photo-studio`) · Resize Image (`img-resize`) · Compress Image (`img-compress`) · Convert Image (`img-convert`) · Crop to Ratio (`img-crop`) · Image Palette (`img-palette`) · SVG to PNG (`svg-raster`)
-- **Writing (24):** Count words (`count-words`) · Text diff (`text-diff`) · Clean text (`clean-text`) · Word & page limit checker (`limit-checker`) · Readability (English only) (`readability`) · Citation formatter (`citation-formatter`) · Reference list sorter (`reference-sorter`) · ATS resume analyzer (`ats-analyzer`) · Resume / CV studio (`resume-studio`) · Cover letter studio (`cover-letter-studio`) · Academic formatting studio (`academic-formatter`) · Citation & reference auditor (`reference-audit`) · Research structure checker (`research-audit`) · Template studio (`template-studio`) · LaTeX Table Generator (`latex-table-generator`) · LaTeX Escaper (`latex-escaper`) · Acronym Auditor (`acronym-auditor`) · Placeholder Text (`lorem-gen`) · CRediT Author Contribution Generator (`credit-author-generator`) · Author & Affiliation Formatter (`author-affiliation-formatter`) · Double-Blind Manuscript Anonymizer (`double-blind-anonymizer`) · Case Converter (`case-convert`) · Markdown Preview (`md-preview`) · Line Tools (`line-tools`)
-- **Data (14):** BibTeX cleaner (`bibtex-cleaner`) · Bibliography format converter (`bibliography-converter`) · Application tracker (`application-tracker`) · JSON Formatter & Validator (`json-format`) · CSV <-> JSON Converter (`csv-json`) · YAML <-> JSON Converter (`yaml-json`) · Base64 Encoder / Decoder (`base64-tool`) · URL Parser (`url-parser`) · Regex Tester (`regex-lab`) · JWT Decoder (`jwt-decode`) · Unix Timestamp Converter (`time-epoch`) · Duplicate Citation Finder (`duplicate-citation-finder`) · Title Case & Brace Fixer (`title-case-brace-fixer`) · Page Range & En-Dash Fixer (`page-range-fixer`)
-- **Design (7):** Contrast Checker (`color-studio`) · Gradient Builder (`gradient-lab`) · QR Code (`qr-studio`) · Shadow Builder (`shadow-lab`) · Type Scale (`type-scale`) · Unit Converter (`unit-calc`) · CSS / HTML Minifier (`code-minify`)
-- **Security (4):** Redact helper (`redact-helper`) · Password Generator (`pass-forge`) · Hash Generator (`hash-gen`) · UUID Generator (`uuid-gen`)
+- **Documents (14):** Merge PDFs (`merge-pdfs`) · Split PDF (`split-pdf`) · Rotate & delete pages (`rotate-delete-pages`) · Images to PDF (`images-to-pdf`) · Remove PDF metadata (`remove-pdf-metadata`) · Extract pages (`extract-pages`) · Reorder pages (`reorder-pages`) · PDF to text (`pdf-to-text`) · Submission pack (`submission-pack`) · Watermark PDF (`pdf-watermark`) · PDF Page Organizer (`pdf-organizer`) · Markdown Print (`md-print`) · PDF Comparison (`pdf-comparison`) · PDF Bates Numbering (`pdf-bates-numbering`)
+- **Images (10):** Adjust Photo (`photo-studio`) · Resize Image (`img-resize`) · Compress Image (`img-compress`) · Convert Image (`img-convert`) · Crop to Ratio (`img-crop`) · Image Palette (`img-palette`) · SVG to PNG (`svg-raster`) · Image Metadata Inspector (`image-metadata-inspector`) · Image Upscaler (classical, non-AI) (`image-upscaler`) · Image Rotate & Flip (`image-rotate-flip`)
+- **Writing (27):** Count words (`count-words`) · Text diff (`text-diff`) · Clean text (`clean-text`) · Word & page limit checker (`limit-checker`) · Readability (English only) (`readability`) · Citation formatter (`citation-formatter`) · Reference list sorter (`reference-sorter`) · ATS resume analyzer (`ats-analyzer`) · Resume / CV studio (`resume-studio`) · Cover letter studio (`cover-letter-studio`) · Academic formatting studio (`academic-formatter`) · Citation & reference auditor (`reference-audit`) · Research structure checker (`research-audit`) · Template studio (`template-studio`) · LaTeX Table Generator (`latex-table-generator`) · LaTeX Escaper (`latex-escaper`) · Acronym Auditor (`acronym-auditor`) · Placeholder Text (`lorem-gen`) · CRediT Author Contribution Generator (`credit-author-generator`) · Author & Affiliation Formatter (`author-affiliation-formatter`) · Double-Blind Manuscript Anonymizer (`double-blind-anonymizer`) · Case Converter (`case-convert`) · Markdown Preview (`md-preview`) · Line Tools (`line-tools`) · HTML to Markdown (`html-to-markdown`) · Markdown to Plain Text (`md-to-plain-text`) · Markdown Link Extractor (`markdown-link-extractor`)
+- **Data (23):** BibTeX cleaner (`bibtex-cleaner`) · Bibliography format converter (`bibliography-converter`) · Application tracker (`application-tracker`) · JSON Formatter & Validator (`json-format`) · CSV <-> JSON Converter (`csv-json`) · YAML <-> JSON Converter (`yaml-json`) · Base64 Encoder / Decoder (`base64-tool`) · URL Parser (`url-parser`) · Regex Tester (`regex-lab`) · JWT Decoder (`jwt-decode`) · Unix Timestamp Converter (`time-epoch`) · Duplicate Citation Finder (`duplicate-citation-finder`) · Title Case & Brace Fixer (`title-case-brace-fixer`) · Page Range & En-Dash Fixer (`page-range-fixer`) · XML Formatter & Validator (`xml-formatter`) · SQL Formatter (`sql-formatter`) · JSON Schema Generator (`json-schema-generator`) · CSV Data Profiler (`csv-profiler`) · JSON Query Extractor (`json-query`) · Binary Compare (`binary-compare`) · CSV Column Extractor (`csv-column-extractor`) · JSONL Converter (`jsonl-converter`) · JSON Deep Merge (`json-deep-merge`)
+- **Design (12):** Contrast Checker (`color-studio`) · Gradient Builder (`gradient-lab`) · QR Code (`qr-studio`) · Shadow Builder (`shadow-lab`) · Type Scale (`type-scale`) · Unit Converter (`unit-calc`) · CSS / HTML Minifier (`code-minify`) · CSS Animation Generator (`css-animation-generator`) · Favicon Generator (`favicon-generator`) · Sprite Sheet Generator (`sprite-sheet-generator`) · Color Blindness Simulator (`color-blindness-simulator`) · Color Converter (`color-converter`)
+- **Security (7):** Redact helper (`redact-helper`) · Password Generator (`pass-forge`) · Hash Generator (`hash-gen`) · UUID Generator (`uuid-gen`) · Password Strength Analyzer (`password-strength-analyzer`) · TOTP Authenticator (`totp-generator`) · AES File Encrypt/Decrypt (`aes-file-encrypt`)
 
 See [docs/TOOL-GUIDE.md](./docs/TOOL-GUIDE.md) for workspace details and tool behavior notes.
 
@@ -160,7 +160,7 @@ $env:VITE_BASE='/TextPolish/'; npm.cmd run build
 
 <br />
 
-- **Build & runtime:** Vite 7 + TypeScript 5.7 static multi-page app (68 generated tool pages plus the Origin workspace).
+- **Build & runtime:** Vite 7 + TypeScript 5.7 static multi-page app (93 generated tool pages plus the Origin workspace).
 - **Client-side libraries:** `pdf-lib`, `pdfjs-dist` (with local CMap chunks), `mammoth`, `citeproc`, and `fflate`.
 - **Offline / PWA:** Service Worker (`public/sw.js`) using immutable generation caches, `textpolish-meta` metadata, and a read-only `fetch` handler after initial load. See [docs/SW-LIFECYCLE.md](./docs/SW-LIFECYCLE.md).
 - **Local persistence:** Preferences, pinned tools, recent tool IDs, custom templates, and Application Tracker entries stay in `localStorage`; recent activity entries (tool ID, file names, timestamp — never file contents) use IndexedDB `textpolish-db` v1.

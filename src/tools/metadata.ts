@@ -1710,6 +1710,606 @@ export const TOOL_METADATA: ToolMeta[] = [
       { q: 'Are bookmarks or form fields preserved?', a: 'No. Like Merge PDFs and Extract pages, page-level content and rotations are preserved while document-level bookmarks, form fields, and tags are not carried over.' }
     ],
     relatedIds: ['merge-pdfs', 'rotate-and-delete-pdf-pages', 'reorder-pdf-pages']
+  },
+  {
+    id: 'password-strength-analyzer',
+    slug: 'password-strength-analyzer',
+    name: 'Password Strength Analyzer',
+    audience: 'professionals',
+    audiences: ['professionals', 'business', 'writers', 'students'],
+    shortDesc: 'Analyze password strength locally using entropy, length, diversity, and pattern checks.',
+    metaDescription: 'Evaluate password strength locally in your browser with entropy, length, diversity, and common-password checks. Nothing is uploaded.',
+    explanation: [
+      'Password Strength Analyzer scores a password using entropy, length, character diversity, and pattern checks entirely on your device.',
+      'It checks for uppercase, lowercase, digits, symbols, and common-password patterns without sending your password anywhere.',
+      'Use it to vet a password before adopting it, with no network request and no storage.'
+    ],
+    steps: [
+      'Type (or paste) a password into the input field.',
+      'Open Password Strength Analyzer and review the entropy score and checks.',
+      'Adjust the password until it meets your strength requirements.'
+    ],
+    faqs: [
+      { q: 'Is my password sent to a server?', a: 'No. Everything is analysed in your browser tab with connect-src set to none.' },
+      { q: 'Does it store my password?', a: 'No. Nothing is written to disk or sent over the network.' }
+    ],
+    relatedIds: ['pass-forge', 'hash-gen', 'redact-helper']
+  },
+  {
+    id: 'html-to-markdown',
+    slug: 'html-to-markdown',
+    name: 'HTML to Markdown Converter',
+    audience: 'writers',
+    audiences: ['writers', 'analysts', 'professionals'],
+    shortDesc: 'Convert HTML to clean Markdown using safe DOM parsing with no script execution.',
+    metaDescription: 'Convert HTML to clean Markdown locally in your browser using safe DOM parsing, with no script execution.',
+    explanation: [
+      'HTML to Markdown Converter turns HTML into Markdown using the browser DOM parser, with script tags stripped for safety.',
+      'You can preserve code blocks and choose how the conversion behaves.',
+      'All conversion runs locally; no HTML is uploaded.'
+    ],
+    steps: [
+      'Paste HTML into the input field or load an HTML file.',
+      'Choose conversion options such as preserving code blocks.',
+      'Click Convert and copy or export the Markdown output.'
+    ],
+    faqs: [
+      { q: 'Is JavaScript in the HTML executed?', a: 'No. Script tags are stripped before parsing for safety.' },
+      { q: 'Which input formats are accepted?', a: 'HTML (.html, .htm) and plain text.' }
+    ],
+    relatedIds: ['md-to-plain-text', 'markdown-link-extractor', 'clean-text']
+  },
+  {
+    id: 'xml-formatter',
+    slug: 'xml-formatter',
+    name: 'XML Formatter & Validator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Format, minify, and validate XML with line/column error reporting and XXE protection.',
+    metaDescription: 'Format, minify, and validate XML locally in your browser with line/column error reporting and XXE protection.',
+    explanation: [
+      'XML Formatter & Validator pretty-prints or minifies XML and reports errors with line and column numbers.',
+      'It uses a local parser with XXE protection so external entity declarations are not resolved.',
+      'Validation errors are surfaced clearly before you export.'
+    ],
+    steps: [
+      'Paste XML or load an XML file.',
+      'Choose Format, Minify, or Validate only and set indentation.',
+      'Review the output and any error report, then export.'
+    ],
+    faqs: [
+      { q: 'Are external entities resolved?', a: 'No. XXE processing is disabled for local safety.' },
+      { q: 'Which formats are accepted?', a: 'XML (.xml) and plain text.' }
+    ],
+    relatedIds: ['json-format', 'json-schema-generator', 'sql-formatter']
+  },
+  {
+    id: 'sql-formatter',
+    slug: 'sql-formatter',
+    name: 'SQL Formatter',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'students'],
+    shortDesc: 'Format SQL with configurable indent and casing while preserving statement semantics.',
+    metaDescription: 'Format SQL locally in your browser with configurable indentation and keyword casing.',
+    explanation: [
+      'SQL Formatter reformats SQL with your choice of dialect, indentation, and keyword casing.',
+      'It preserves statement semantics while normalizing whitespace and case.',
+      'All formatting runs locally; no SQL is uploaded.'
+    ],
+    steps: [
+      'Paste SQL or load a .sql file.',
+      'Select dialect, indentation, and keyword casing.',
+      'Click Format and copy or export the result.'
+    ],
+    faqs: [
+      { q: 'Which SQL dialects are supported?', a: 'ANSI SQL, PostgreSQL, MySQL, and SQLite.' },
+      { q: 'Does it run queries?', a: 'No. It only formats; it never connects to a database.' }
+    ],
+    relatedIds: ['json-format', 'csv-json', 'xml-formatter']
+  },
+  {
+    id: 'json-schema-generator',
+    slug: 'json-schema-generator',
+    name: 'JSON Schema Generator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Infer JSON Schema from sample JSON with nested objects, arrays, and nullable handling.',
+    metaDescription: 'Infer JSON Schema from sample JSON locally in your browser, handling nested objects, arrays, and nullable types.',
+    explanation: [
+      'JSON Schema Generator inspects sample JSON and infers a JSON Schema (draft-07 style).',
+      'It detects nested objects, arrays, nullability, and additional-property tolerance.',
+      'All inference runs locally; no JSON leaves your browser.'
+    ],
+    steps: [
+      'Paste sample JSON or load a .json file.',
+      'Choose whether to allow additional properties and treat values as nullable.',
+      'Copy or export the generated schema.'
+    ],
+    faqs: [
+      { q: 'Which JSON Schema draft is produced?', a: 'A draft-07-compatible schema inferred from your sample.' },
+      { q: 'Can I validate against it?', a: 'The tool generates the schema; pair it with your own validator for checking instances.' }
+    ],
+    relatedIds: ['json-format', 'json-query', 'json-deep-merge']
+  },
+  {
+    id: 'csv-profiler',
+    slug: 'csv-profiler',
+    name: 'CSV Data Profiler',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'students', 'business'],
+    shortDesc: 'Profile CSV files with streaming parsing, column stats, missing values, and outlier detection.',
+    metaDescription: 'Profile CSV files locally in your browser with streaming parsing, column statistics, missing values, and outlier detection.',
+    explanation: [
+      'CSV Data Profiler reads CSV in streaming chunks and reports column types, missing values, min/max, and outliers.',
+      'You can set the delimiter and whether the first row is a header.',
+      'Large files are processed in chunks to keep memory usage low.'
+    ],
+    steps: [
+      'Load a .csv file and choose the delimiter and header setting.',
+      'Review the per-column statistics and outlier summary.',
+      'Export the profiling report as text.'
+    ],
+    faqs: [
+      { q: 'Are large CSV files streamed?', a: 'Yes. Rows are processed in chunks to avoid loading everything into memory at once.' },
+      { q: 'Which delimiters are supported?', a: 'Comma, tab, semicolon, and pipe.' }
+    ],
+    relatedIds: ['csv-column-extractor', 'csv-json', 'jsonl-converter']
+  },
+  {
+    id: 'css-animation-generator',
+    slug: 'css-animation-generator',
+    name: 'CSS Animation Generator',
+    audience: 'business',
+    audiences: ['business', 'professionals', 'writers'],
+    shortDesc: 'Generate CSS keyframe animations with live preview and export.',
+    metaDescription: 'Generate CSS keyframe animations locally in your browser with presets, duration, easing, and repeat controls.',
+    explanation: [
+      'CSS Animation Generator builds @keyframes rules from presets (fade, slide, bounce, pulse, spin, custom).',
+      'You set duration, easing, repeat count, and animation name, then copy the CSS.',
+      'Everything is generated locally with no network calls.'
+    ],
+    steps: [
+      'Pick a preset animation or choose Custom.',
+      'Set duration, easing, repeat count, and name.',
+      'Copy the generated CSS or export it as a file.'
+    ],
+    faqs: [
+      { q: 'Can I preview the animation?', a: 'Yes. A live preview box shows the animation as you adjust options.' },
+      { q: 'What output is produced?', a: 'CSS containing @keyframes and a sample class using the animation.' }
+    ],
+    relatedIds: ['color-studio', 'gradient-lab', 'type-scale']
+  },
+  {
+    id: 'favicon-generator',
+    slug: 'favicon-generator',
+    name: 'Favicon Generator',
+    audience: 'business',
+    audiences: ['business', 'professionals', 'writers'],
+    shortDesc: 'Generate multi-size favicons from an image with HTML head snippet and ZIP export.',
+    metaDescription: 'Generate multi-size favicons (ICO, PNG, SVG) from an image locally in your browser with an HTML head snippet and ZIP export.',
+    explanation: [
+      'Favicon Generator creates favicon sets in multiple sizes from one source image.',
+      'It exports ICO, PNG, and SVG variants plus an HTML <head> snippet, bundled in a ZIP.',
+      'All canvas and ZIP work happens locally.'
+    ],
+    steps: [
+      'Load an image (PNG, JPG, WebP, GIF, BMP, or SVG).',
+      'Choose sizes and output formats.',
+      'Click Generate and download the ZIP package.'
+    ],
+    faqs: [
+      { q: 'Which source image formats are accepted?', a: 'PNG, JPEG, WebP, GIF, BMP, and SVG.' },
+      { q: 'Is the image uploaded?', a: 'No. It is processed on canvas in your browser only.' }
+    ],
+    relatedIds: ['img-resize', 'img-convert', 'image-metadata-inspector']
+  },
+  {
+    id: 'image-metadata-inspector',
+    slug: 'image-metadata-inspector',
+    name: 'Image Metadata Inspector',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Inspect image dimensions, format, EXIF, and color info; strip metadata locally.',
+    metaDescription: 'Inspect image dimensions, format, EXIF, and color info locally in your browser, with optional metadata stripping on export.',
+    explanation: [
+      'Image Metadata Inspector reads dimensions, format, and EXIF data from an image file.',
+      'You can choose to strip metadata when exporting a cleaned copy.',
+      'All inspection runs locally; no image is uploaded.'
+    ],
+    steps: [
+      'Load an image file.',
+      'Review dimensions, format, EXIF, and colour information.',
+      'Optionally strip metadata and export the cleaned image.'
+    ],
+    faqs: [
+      { q: 'Which image formats are supported?', a: 'PNG, JPEG, WebP, GIF, BMP, and SVG.' },
+      { q: 'Is EXIF data sent anywhere?', a: 'No. It is read locally in your browser only.' }
+    ],
+    relatedIds: ['img-resize', 'img-convert', 'favicon-generator']
+  },
+  {
+    id: 'image-upscaler',
+    slug: 'image-upscaler',
+    name: 'Image Upscaler',
+    audience: 'business',
+    audiences: ['business', 'analysts', 'professionals'],
+    shortDesc: 'Upscale images using classical Lanczos/Bicubic interpolation (not AI).',
+    metaDescription: 'Upscale images locally in your browser using Lanczos, Bicubic, or Bilinear interpolation (no AI models).',
+    explanation: [
+      'Image Upscaler enlarges images using classical interpolation (Lanczos, Bicubic, Bilinear) on an offscreen canvas.',
+      'Choose a scale factor of 2×, 3×, or 4× and the interpolation method.',
+      'No AI models are downloaded; everything runs locally.'
+    ],
+    steps: [
+      'Load an image and choose scale factor and method.',
+      'Preview the upscaled result on the canvas.',
+      'Export the upscaled image as PNG.'
+    ],
+    faqs: [
+      { q: 'Does it download AI models?', a: 'No. It uses classical interpolation only, fully local.' },
+      { q: 'What is the maximum image size?', a: 'Large images are capped to keep the canvas responsive.' }
+    ],
+    relatedIds: ['img-resize', 'image-metadata-inspector', 'image-rotate-flip']
+  },
+  {
+    id: 'json-query',
+    slug: 'json-query',
+    name: 'JSON Query Extractor',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Extract values from JSON using dot-notation paths, with preview and export.',
+    metaDescription: 'Extract values from JSON using dot-notation paths locally in your browser, with preview and export.',
+    explanation: [
+      'JSON Query Extractor walks JSON using dot-notation paths such as users.0.name or settings.theme.',
+      'You can supply a default value for missing paths and preview the result.',
+      'All querying runs locally; no JSON is uploaded.'
+    ],
+    steps: [
+      'Paste JSON or load a .json file.',
+      'Enter a dot-notation path and an optional default value.',
+      'Copy or export the extracted value.'
+    ],
+    faqs: [
+      { q: 'Which path syntax is used?', a: 'Dot-notation paths, with numeric indices for array access.' },
+      { q: 'What happens if the path is missing?', a: 'It returns your default value (or reports that the path was not found).' }
+    ],
+    relatedIds: ['json-schema-generator', 'json-deep-merge', 'json-format']
+  },
+  {
+    id: 'totp-generator',
+    slug: 'totp-generator',
+    name: 'TOTP Authenticator',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'business'],
+    shortDesc: 'Generate time-based one-time passwords (RFC 6238) locally with secret key entry.',
+    metaDescription: 'Generate time-based one-time passwords (TOTP, RFC 6238) locally in your browser from a base32 secret key.',
+    explanation: [
+      'TOTP Authenticator computes 6- or 8-digit codes from a base32 secret using HMAC-SHA1 via Web Crypto.',
+      'It shows the current code and time remaining until expiry.',
+      'The secret never leaves your browser.'
+    ],
+    steps: [
+      'Enter your base32 secret key from your authenticator app.',
+      'Choose code length (6 or 8 digits) and time step (default 30s).',
+      'Copy the current code before it expires.'
+    ],
+    faqs: [
+      { q: 'Which algorithm is used?', a: 'HMAC-SHA1 via the Web Crypto API, per RFC 6238.' },
+      { q: 'Is my secret key uploaded?', a: 'No. It stays in your browser tab.' }
+    ],
+    relatedIds: ['hash-gen', 'pass-forge', 'uuid-gen']
+  },
+  {
+    id: 'color-blindness-simulator',
+    slug: 'color-blindness-simulator',
+    name: 'Color Blindness Simulator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Simulate protanopia, deuteranopia, and tritanopia on an uploaded image with before/after preview.',
+    metaDescription: 'Simulate colour-blindness (protanopia, deuteranopia, tritanopia) on an image locally in your browser with before/after preview.',
+    explanation: [
+      'Color Blindness Simulator applies protanopia, deuteranopia, or tritanopia filters to an uploaded image.',
+      'You see the original and simulated versions side by side for comparison.',
+      'All pixel manipulation runs on an offscreen canvas locally.'
+    ],
+    steps: [
+      'Load an image (PNG, JPEG, WebP, GIF, BMP).',
+      'Choose a colour-blindness type to simulate.',
+      'Compare before/after and export the simulated image.'
+    ],
+    faqs: [
+      { q: 'Which simulation types are supported?', a: 'Protanopia (red-blind), deuteranopia (green-blind), and tritanopia (blue-blind).' },
+      { q: 'Is the image uploaded?', a: 'No. It is processed on canvas in your browser only.' }
+    ],
+    relatedIds: ['color-converter', 'color-studio', 'image-metadata-inspector']
+  },
+  {
+    id: 'binary-compare',
+    slug: 'binary-compare',
+    name: 'Binary File Comparator',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Compare two binary files byte-for-byte using chunked reads, reporting size delta, first differing offset, and a capped hex/ASCII mismatch table.',
+    metaDescription: 'Compare two binary files byte-for-byte locally in your browser using chunked reads.',
+    explanation: [
+      'Binary File Comparator reads two files in chunks and reports size delta, first differing offset, and a capped hex/ASCII mismatch table.',
+      'Chunked reads keep memory low even for large files.',
+      'No file content is uploaded.'
+    ],
+    steps: [
+      'Select exactly two files to compare.',
+      'Set chunk size and maximum differences to display.',
+      'Review the size delta, first differing offset, and mismatch table.'
+    ],
+    faqs: [
+      { q: 'Are large files loaded fully into memory?', a: 'No. Files are read in chunks to keep memory usage low.' },
+      { q: 'What file types are accepted?', a: 'Any file type (*).' }
+    ],
+    relatedIds: ['text-diff', 'csv-column-extractor', 'aes-file-encrypt']
+  },
+  {
+    id: 'csv-column-extractor',
+    slug: 'csv-column-extractor',
+    name: 'CSV Column Extractor',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'students', 'business'],
+    shortDesc: 'Extract, reorder, and rename CSV columns with RFC 4180 parsing; export as clean CSV or JSON.',
+    metaDescription: 'Extract, reorder, and rename CSV columns locally in your browser with RFC 4180 parsing.',
+    explanation: [
+      'CSV Column Extractor lets you pick, reorder, and rename columns from CSV or TSV input.',
+      'It parses per RFC 4180 and exports as clean CSV or JSON.',
+      'You can provide CSV text directly or load a file.'
+    ],
+    steps: [
+      'Load a .csv file or paste CSV text.',
+      'Choose delimiter, header setting, and columns to extract.',
+      'Set column order and renames, then export as CSV or JSON.'
+    ],
+    faqs: [
+      { q: 'Which delimiter is auto-detected?', a: 'Comma, tab, semicolon, and pipe are supported; choose the matching one.' },
+      { q: 'Can I rename columns?', a: 'Yes. Supply renames as JSON or old=new lines.' }
+    ],
+    relatedIds: ['csv-profiler', 'csv-json', 'jsonl-converter']
+  },
+  {
+    id: 'aes-file-encrypt',
+    slug: 'aes-file-encrypt',
+    name: 'AES File Encrypt / Decrypt',
+    audience: 'professionals',
+    audiences: ['professionals', 'analysts', 'business'],
+    shortDesc: 'Encrypt or decrypt files locally with AES-256-GCM (PBKDF2-SHA-256, 600k iterations). Nothing is uploaded.',
+    metaDescription: 'Encrypt or decrypt files locally in your browser with AES-256-GCM and PBKDF2-SHA-256.',
+    explanation: [
+      'AES File Encrypt / Decrypt encrypts or decrypts files with AES-256-GCM, deriving the key from your passphrase with PBKDF2-SHA-256 (600k iterations).',
+      'Files up to 50 MB are supported; nothing is uploaded.',
+      'Decryption requires the same passphrase used for encryption.'
+    ],
+    steps: [
+      'Load a file (or use text input) and choose Encrypt or Decrypt.',
+      'Enter a strong passphrase and PBKDF2 iteration count.',
+      'Click Run and download the result.'
+    ],
+    faqs: [
+      { q: 'Which cipher is used?', a: 'AES-256-GCM with PBKDF2-SHA-256 key derivation (600k iterations).' },
+      { q: 'Are files uploaded?', a: 'No. Encryption and decryption happen entirely in your browser.' }
+    ],
+    relatedIds: ['hash-gen', 'pass-forge', 'redact-helper']
+  },
+  {
+    id: 'image-rotate-flip',
+    slug: 'image-rotate-flip',
+    name: 'Image Rotate & Flip',
+    audience: 'business',
+    audiences: ['business', 'analysts', 'professionals'],
+    shortDesc: 'Rotate images by 90/180/270 degrees and flip horizontally/vertically using Canvas; export as PNG.',
+    metaDescription: 'Rotate images by 90, 180, or 270 degrees and flip horizontally or vertically using Canvas, then export as PNG.',
+    explanation: [
+      'Image Rotate & Flip rotates images by 90/180/270 degrees and flips them horizontally or vertically on a canvas.',
+      'You can combine rotation and flip, then export the result as PNG.',
+      'All canvas work runs locally.'
+    ],
+    steps: [
+      'Load an image (PNG, JPEG, WebP, GIF, BMP).',
+      'Choose rotation and flip options.',
+      'Export the transformed image as PNG.'
+    ],
+    faqs: [
+      { q: 'What is the maximum image size?', a: 'Images are capped at 4096 px to keep the canvas responsive.' },
+      { q: 'Is the image uploaded?', a: 'No. It is processed on canvas in your browser only.' }
+    ],
+    relatedIds: ['img-resize', 'image-upscaler', 'image-metadata-inspector']
+  },
+  {
+    id: 'json-deep-merge',
+    slug: 'json-deep-merge',
+    name: 'JSON Deep Merge',
+    audience: 'analysts',
+    audiences: ['analysts', 'business', 'professionals'],
+    shortDesc: 'Deep-merge two JSON documents with array strategies, conflict priority, key sorting, and prototype-pollution defense.',
+    metaDescription: 'Deep-merge two JSON documents locally in your browser with array strategies and conflict priority.',
+    explanation: [
+      'JSON Deep Merge merges two JSON objects deeply, with selectable array strategies (replace, concatenate, deduplicate).',
+      'Conflict priority can be left-wins or right-wins, and keys can be sorted alphabetically.',
+      'Prototype-pollution keys (e.g. __proto__) are blocked and depth is guarded.'
+    ],
+    steps: [
+      'Load or paste two JSON documents (left and right).',
+      'Choose array strategy, conflict priority, and indentation.',
+      'Copy or export the merged result.'
+    ],
+    faqs: [
+      { q: 'Are prototype-pollution keys blocked?', a: 'Yes. Keys such as __proto__ are rejected.' },
+      { q: 'Which array strategies are supported?', a: 'Replace, concatenate, and concatenate unique (dedupe).' }
+    ],
+    relatedIds: ['json-query', 'json-schema-generator', 'json-format']
+  },
+  {
+    id: 'jsonl-converter',
+    slug: 'jsonl-converter',
+    name: 'JSONL / NDJSON Converter',
+    audience: 'analysts',
+    audiences: ['analysts', 'business', 'professionals', 'students'],
+    shortDesc: 'Convert between JSON arrays and JSONL/NDJSON (one JSON value per line) with line-by-line validation.',
+    metaDescription: 'Convert between JSON arrays and JSONL/NDJSON locally in your browser with line-by-line validation.',
+    explanation: [
+      'JSONL / NDJSON Converter converts between JSON arrays and JSON Lines (one JSON value per line).',
+      'You can skip empty lines and ignore malformed lines (JSONL to array only).',
+      'Validation is line-by-line so large files stay responsive.'
+    ],
+    steps: [
+      'Paste JSON or JSONL, or load a .json/.jsonl file.',
+      'Choose the conversion direction and options.',
+      'Copy or export the converted result.'
+    ],
+    faqs: [
+      { q: 'What happens to malformed lines?', a: 'They are reported; for JSONL to array you can ignore them.' },
+      { q: 'Which file extensions are accepted?', a: '.json and .jsonl (and plain text).' }
+    ],
+    relatedIds: ['csv-column-extractor', 'csv-json', 'json-deep-merge']
+  },
+  {
+    id: 'md-to-plain-text',
+    slug: 'md-to-plain-text',
+    name: 'Markdown to Plain Text',
+    audience: 'writers',
+    audiences: ['writers', 'students', 'researchers'],
+    shortDesc: 'Strip Markdown formatting (headers, bold, lists, links, code, tables) to plain text; export as TXT.',
+    metaDescription: 'Strip Markdown formatting to plain text locally in your browser and export as TXT.',
+    explanation: [
+      'Markdown to Plain Text removes Markdown formatting (headers, bold, lists, links, code, tables) while keeping readable text.',
+      'You can choose whether to preserve paragraph line breaks.',
+      'Export the result as a .txt file.'
+    ],
+    steps: [
+      'Paste Markdown or load a .md file.',
+      'Choose whether to preserve paragraph line breaks.',
+      'Copy or export the plain text result.'
+    ],
+    faqs: [
+      { q: 'Are links removed?', a: 'Link text is kept; the URL is shown inline for reference links.' },
+      { q: 'Which formats are accepted?', a: '.md and plain text.' }
+    ],
+    relatedIds: ['html-to-markdown', 'markdown-link-extractor', 'clean-text']
+  },
+  {
+    id: 'markdown-link-extractor',
+    slug: 'markdown-link-extractor',
+    name: 'Markdown Link Extractor',
+    audience: 'writers',
+    audiences: ['writers', 'analysts', 'researchers'],
+    shortDesc: 'Extract inline, reference, and autolinks from Markdown; filter by type, flag suspicious schemes, export as URL list, Markdown, CSV, or JSON.',
+    metaDescription: 'Extract links from Markdown locally in your browser, with filtering, suspicious-scheme flagging, and multiple export formats.',
+    explanation: [
+      'Markdown Link Extractor finds inline, reference, and autolinks in Markdown documents.',
+      'You can filter by link type, include images/bare URLs, deduplicate, and flag suspicious schemes.',
+      'Export as plain URL list, Markdown list, CSV, or JSON.'
+    ],
+    steps: [
+      'Paste Markdown or load a .md file.',
+      'Choose link types, filters, and export format.',
+      'Copy or export the extracted link list.'
+    ],
+    faqs: [
+      { q: 'Are code-block links included?', a: 'Links inside code blocks are ignored.' },
+      { q: 'Which export formats are supported?', a: 'Plain URL list, Markdown list, CSV, and JSON.' }
+    ],
+    relatedIds: ['md-to-plain-text', 'html-to-markdown', 'clean-text']
+  },
+  {
+    id: 'pdf-bates-numbering',
+    slug: 'pdf-bates-numbering',
+    name: 'PDF Bates Numbering',
+    audience: 'students',
+    audiences: ['students', 'researchers', 'professionals', 'analysts', 'business'],
+    shortDesc: 'Stamp sequential Bates numbers on every page of a PDF with custom prefix, suffix, padding, position, and page range.',
+    metaDescription: 'Stamp sequential Bates numbers on every page of a PDF locally in your browser with custom prefix, suffix, padding, position, and page range.',
+    explanation: [
+      'PDF Bates Numbering stamps sequential Bates numbers (prefix + number + suffix) on every page of a PDF.',
+      'You control start number, padding digits, position, font size, margin, and page range.',
+      'All stamping runs locally using pdf-lib; nothing is uploaded.'
+    ],
+    steps: [
+      'Load a single PDF file.',
+      'Set prefix, suffix, start number, padding, position, font size, and page range.',
+      'Click Apply and download the stamped PDF.'
+    ],
+    faqs: [
+      { q: 'Is there a file size limit?', a: 'PDFs up to 50 MB are supported.' },
+      { q: 'Which library stamps the numbers?', a: 'pdf-lib, bundled locally.' }
+    ],
+    relatedIds: ['merge-pdfs', 'extract-pages', 'split-pdf']
+  },
+  {
+    id: 'color-converter',
+    slug: 'color-converter',
+    name: 'Color Converter',
+    audience: 'analysts',
+    audiences: ['analysts', 'professionals', 'business'],
+    shortDesc: 'Convert between HEX, RGB, HSL, HSV, HWB, CMYK, OKLCH, and OKLAB color spaces with WCAG contrast ratios.',
+    metaDescription: 'Convert between HEX, RGB, HSL, HSV, HWB, CMYK, OKLCH, and OKLAB colour spaces locally in your browser with WCAG contrast ratios.',
+    explanation: [
+      'Color Converter translates colours between HEX, RGB, HSL, HSV, HWB, CMYK, OKLCH, and OKLAB.',
+      'It computes WCAG contrast ratios against black and white.',
+      'All conversion runs locally; no colour data is uploaded.'
+    ],
+    steps: [
+      'Enter a colour in any supported space or pick one visually.',
+      'View conversions across all colour spaces and contrast ratios.',
+      'Copy your preferred representation.'
+    ],
+    faqs: [
+      { q: 'Which colour spaces are supported?', a: 'HEX, RGB, HSL, HSV, HWB, CMYK, OKLCH, and OKLAB.' },
+      { q: 'Is WCAG contrast included?', a: 'Yes. Contrast ratios against black and white are shown.' }
+    ],
+    relatedIds: ['color-studio', 'color-blindness-simulator', 'gradient-lab']
+  },
+  {
+    id: 'pdf-comparison',
+    slug: 'pdf-comparison',
+    name: 'PDF Comparison',
+    audience: 'students',
+    audiences: ['students', 'researchers', 'professionals', 'analysts', 'business'],
+    shortDesc: 'Compare two PDFs page by page and report added, removed, or modified pages.',
+    metaDescription: 'Compare two PDFs page by page locally in your browser and report added, removed, or modified pages.',
+    explanation: [
+      'PDF Comparison extracts text from two PDFs page by page and reports which pages were added, removed, or modified.',
+      'It uses a local PDF text engine (lazy-loaded worker) so no PDF leaves your browser.',
+      'Results include a per-page change table and a similarity percentage for modified pages.'
+    ],
+    steps: [
+      'Select exactly two PDF files.',
+      'Open PDF Comparison and choose a comparison mode.',
+      'Review the page-by-page changes and export the report.'
+    ],
+    faqs: [
+      { q: 'Is the PDF text extraction local?', a: 'Yes. The PDF worker runs in your browser tab.' },
+      { q: 'How many PDFs are compared?', a: 'Exactly two, page by page.' }
+    ],
+    relatedIds: ['pdf-bates-numbering', 'extract-pages', 'split-pdf']
+  },
+  {
+    id: 'sprite-sheet-generator',
+    slug: 'sprite-sheet-generator',
+    name: 'Sprite Sheet Generator',
+    audience: 'professionals',
+    audiences: ['professionals', 'business', 'analysts'],
+    shortDesc: 'Combine images into a sprite sheet with configurable grid, spacing, and CSS output.',
+    metaDescription: 'Combine images into a sprite sheet locally in your browser with configurable grid, spacing, and CSS output.',
+    explanation: [
+      'Sprite Sheet Generator combines multiple images into a single sprite sheet with a configurable grid.',
+      'You set columns, spacing, padding, and output format, and get CSS for using the sheet.',
+      'All canvas work runs locally; no images are uploaded.'
+    ],
+    steps: [
+      'Load the images you want to combine.',
+      'Set columns, spacing, padding, and output format.',
+      'Export the sprite sheet and CSS.'
+    ],
+    faqs: [
+      { q: 'Which image formats are accepted?', a: 'PNG, JPEG, WebP, GIF, BMP, and SVG.' },
+      { q: 'Are images uploaded?', a: 'No. They are composited on canvas in your browser only.' }
+    ],
+    relatedIds: ['image-metadata-inspector', 'image-upscaler', 'color-converter']
   }
 ];
 

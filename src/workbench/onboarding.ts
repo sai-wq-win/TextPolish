@@ -52,7 +52,7 @@ function formatListForTool(tool: Tool, accepts: string[]): string[] {
 }
 
 export function isFileAcceptedByTool(file: File, accepts: string[]): boolean {
-  if (!accepts || accepts.length === 0) return true;
+  if (!accepts || accepts.length === 0 || accepts.includes('*')) return true;
   const ext = extOf(file.name).toLowerCase();
   return accepts.some(a => a.toLowerCase() === ext);
 }

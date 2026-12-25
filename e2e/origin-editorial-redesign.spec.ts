@@ -92,7 +92,7 @@ test.describe('Final Origin Editorial Redesign & Universal Workbench', () => {
   test('renders 3 themes with WCAG AA contrast and captures visual screenshots', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('app/');
-    await expect(page.locator('[data-origin-total-tools]')).toHaveText('68');
+    await expect(page.locator('[data-origin-total-tools]')).toHaveText('93');
 
     for (const theme of ['light', 'dark', 'blueprint'] as const) {
       await page.locator(`[data-set-theme="${theme}"]`).click();
@@ -149,9 +149,9 @@ test.describe('Final Origin Editorial Redesign & Universal Workbench', () => {
 
     // Studio filter pills
     await page.locator('[data-origin-filter-studio="security"]').click();
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('4');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('7');
     await page.locator('[data-origin-filter-studio="all"]').click();
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // Deep link #tool=merge-pdfs opens directly in Origin workspace onboarding
     await page.goto('app/#tool=merge-pdfs');

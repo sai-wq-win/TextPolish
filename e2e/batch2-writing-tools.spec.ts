@@ -12,7 +12,7 @@ test.describe('Batch 2: Writing tools (case-convert, line-tools, md-preview, md-
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // 1. Case Converter
     await page.locator('[data-origin-search]').fill('case');

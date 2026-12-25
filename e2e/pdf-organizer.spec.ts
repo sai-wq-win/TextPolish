@@ -26,7 +26,7 @@ test.describe('Workbench: PDF Page Organizer (E1)', () => {
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // Home screen must NOT request workbench or pdf-lib/pdfjs chunks eagerly
     expect(requestedUrls.some(u => /workbench|host-|pdf-organizer-view|vendor-pdf/.test(u))).toBe(false);

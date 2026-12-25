@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { categoryOf, extOf } from '../utils/format';
 import { academicFormatterTool } from './academic-formatter';
 import { acronymAuditorTool } from './acronym-auditor';
+import { aesFileEncryptTool } from './aes-file-encrypt';
 import { atsAnalyzerTool } from './ats-analyzer';
 import { applicationTrackerTool } from './application-tracker';
 import { authorAffiliationFormatterTool } from './author-affiliation-formatter';
@@ -66,6 +67,30 @@ import { textDiffTool } from './text-diff';
 import { timeEpochTool } from './time-epoch';
 import { titleCaseBraceFixerTool } from './title-case-brace-fixer';
 import type { Tool } from './types';
+import { binaryCompareTool } from './binary-compare';
+import { colorBlindnessSimulatorTool } from './color-blindness-simulator';
+import { colorConverterTool } from './color-converter';
+import { cssAnimationGeneratorTool } from './css-animation-generator';
+import { csvColumnExtractorTool } from './csv-column-extractor';
+import { csvProfilerTool } from './csv-profiler';
+import { faviconGeneratorTool } from './favicon-generator';
+import { htmlToMarkdownTool } from './html-to-markdown';
+import { imageMetadataInspectorTool } from './image-metadata-inspector';
+import { imageRotateFlipTool } from './image-rotate-flip';
+import { imageUpscalerTool } from './image-upscaler';
+import { jsonDeepMergeTool } from './json-deep-merge';
+import { jsonQueryTool } from './json-query';
+import { jsonlConverterTool } from './jsonl-converter';
+import { markdownLinkExtractorTool } from './markdown-link-extractor';
+import { mdToPlainTextTool } from './md-to-plain-text';
+import { passwordStrengthAnalyzerTool } from './password-strength-analyzer';
+import { pdfBatesNumberingTool } from './pdf-bates-numbering';
+import { pdfComparisonTool } from './pdf-comparison';
+import { spriteSheetGeneratorTool } from './sprite-sheet-generator';
+import { sqlFormatterTool } from './sql-formatter';
+import { jsonSchemaGeneratorTool } from './json-schema-generator';
+import { totpGeneratorTool } from './totp-generator';
+import { xmlFormatterTool } from './xml-formatter';
 import { urlParserTool } from './url-parser';
 import { uuidGenTool } from './uuid-gen';
 import { yamlJsonTool } from './yaml-json';
@@ -139,7 +164,32 @@ const toolDefinitions: Tool[] = [
   typeScaleTool,
   unitCalcTool,
   codeMinifyTool,
-  pdfOrganizerTool
+  pdfOrganizerTool,
+  passwordStrengthAnalyzerTool,
+  htmlToMarkdownTool,
+  xmlFormatterTool,
+  sqlFormatterTool,
+  jsonSchemaGeneratorTool,
+  csvProfilerTool,
+  cssAnimationGeneratorTool,
+  faviconGeneratorTool,
+  imageMetadataInspectorTool,
+  imageUpscalerTool,
+  jsonQueryTool,
+  totpGeneratorTool,
+  colorBlindnessSimulatorTool,
+  colorConverterTool,
+  binaryCompareTool,
+  csvColumnExtractorTool,
+  aesFileEncryptTool,
+  imageRotateFlipTool,
+  jsonDeepMergeTool,
+  jsonlConverterTool,
+  mdToPlainTextTool,
+  markdownLinkExtractorTool,
+  pdfBatesNumberingTool,
+  pdfComparisonTool,
+  spriteSheetGeneratorTool
 ];
 
 export const TOOLS: Tool[] = toolDefinitions.map(tool => ({

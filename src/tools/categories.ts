@@ -29,7 +29,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Writing',
     shortLabel: 'Writing',
     description: 'Word counts, text cleanup, draft comparison, placeholder text, and English readability.',
-    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff', 'lorem-gen', 'case-convert', 'line-tools', 'md-preview', 'md-print']
+    toolIds: ['count-words', 'clean-text', 'readability', 'text-diff', 'lorem-gen', 'case-convert', 'line-tools', 'md-preview', 'md-print', 'html-to-markdown', 'md-to-plain-text', 'markdown-link-extractor']
   },
   {
     id: 'research-citations',
@@ -55,7 +55,9 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
       'reorder-pages',
       'pdf-to-text',
       'pdf-watermark',
-      'pdf-organizer'
+      'pdf-organizer',
+      'pdf-comparison',
+      'pdf-bates-numbering'
     ]
   },
   {
@@ -74,7 +76,7 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Utilities',
     shortLabel: 'Utilities',
     description: 'Image-to-PDF bundling, local pattern redaction, password generation, hashing, and UUID v4.',
-    toolIds: ['images-to-pdf', 'photo-studio', 'img-resize', 'img-compress', 'img-convert', 'img-crop', 'img-palette', 'svg-raster', 'color-studio', 'gradient-lab', 'qr-studio', 'shadow-lab', 'type-scale', 'unit-calc', 'code-minify', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode']
+    toolIds: ['images-to-pdf', 'photo-studio', 'img-resize', 'img-compress', 'img-convert', 'img-crop', 'img-palette', 'svg-raster', 'color-studio', 'gradient-lab', 'qr-studio', 'shadow-lab', 'type-scale', 'unit-calc', 'code-minify', 'redact-helper', 'pass-forge', 'hash-gen', 'uuid-gen', 'json-format', 'csv-json', 'base64-tool', 'time-epoch', 'yaml-json', 'url-parser', 'regex-lab', 'jwt-decode', 'password-strength-analyzer', 'xml-formatter', 'sql-formatter', 'json-schema-generator', 'csv-profiler', 'css-animation-generator', 'favicon-generator', 'image-metadata-inspector', 'image-upscaler', 'binary-compare', 'csv-column-extractor', 'aes-file-encrypt', 'image-rotate-flip', 'jsonl-converter', 'json-deep-merge', 'color-converter', 'sprite-sheet-generator', 'json-query', 'totp-generator', 'color-blindness-simulator']
   },
   {
     id: 'career-applications',
@@ -182,7 +184,32 @@ export const TOOL_FORMATS_BY_ID: Record<string, string[]> = {
   'shadow-lab': ['Local'],
   'type-scale': ['Local'],
   'unit-calc': ['Local'],
-  'code-minify': ['CSS', 'HTML', 'TXT']
+  'code-minify': ['CSS', 'HTML', 'TXT'],
+  'password-strength-analyzer': ['Local'],
+  'html-to-markdown': ['HTML', 'TXT'],
+  'xml-formatter': ['XML', 'TXT'],
+  'sql-formatter': ['SQL', 'TXT'],
+  'json-schema-generator': ['JSON', 'TXT'],
+  'csv-profiler': ['CSV', 'TSV', 'TXT'],
+  'css-animation-generator': ['Local'],
+  'favicon-generator': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP', 'SVG'],
+  'image-metadata-inspector': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP', 'SVG'],
+  'image-upscaler': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP'],
+  'pdf-comparison': ['PDF'],
+  'binary-compare': ['*'],
+  'csv-column-extractor': ['CSV', 'TSV', 'TXT'],
+  'aes-file-encrypt': ['*'],
+  'image-rotate-flip': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP'],
+  'md-to-plain-text': ['MD', 'TXT'],
+  'jsonl-converter': ['JSON', 'TXT'],
+  'json-deep-merge': ['JSON', 'TXT'],
+  'markdown-link-extractor': ['MD', 'TXT'],
+  'pdf-bates-numbering': ['PDF'],
+  'color-converter': ['Local'],
+  'sprite-sheet-generator': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP', 'SVG'],
+  'json-query': ['JSON', 'TXT'],
+  'totp-generator': ['Local'],
+  'color-blindness-simulator': ['PNG', 'JPG', 'WEBP', 'GIF', 'BMP', 'SVG']
 };
 
 export function getCategoryForToolId(toolId: string): ToolCategoryMeta {

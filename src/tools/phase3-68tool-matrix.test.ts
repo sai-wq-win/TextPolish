@@ -9,6 +9,8 @@ vi.mock('pdfjs-dist/build/pdf.worker.min.mjs?url', () => ({
 
 import { TOOLS } from './registry';
 import { ORIGIN_CATALOGUE, ORIGIN_STUDIOS } from '../ui/origin-dashboard';
+import { SUPPORTED_LOCALES } from '../i18n';
+import { getOptionChoiceLabel, getOptionLabel, getOptionPlaceholder } from '../i18n/tool-i18n';
 import type { Tool } from './types';
 
 function makePngFile(name = 'sample.png'): File {
@@ -36,16 +38,16 @@ function defaultValuesFor(tool: Tool): Record<string, string | boolean> {
   return values;
 }
 
-describe('Phase 3: Complete 68-Tool Registry & Catalogue Audit', () => {
-  it('registers exactly 68 unique tools mapped 1-to-1 into ORIGIN_CATALOGUE across 6 studios', () => {
-    expect(TOOLS).toHaveLength(68);
+describe('Phase 3: Complete 93-Tool Registry & Catalogue Audit', () => {
+  it('registers exactly 93 unique tools mapped 1-to-1 into ORIGIN_CATALOGUE across 6 studios', () => {
+    expect(TOOLS).toHaveLength(93);
     const regIds = new Set(TOOLS.map(t => t.id));
-    expect(regIds.size).toBe(68);
+    expect(regIds.size).toBe(93);
 
     const catReal = ORIGIN_CATALOGUE.filter(e => e.kind === 'tool');
-    expect(catReal).toHaveLength(68);
+    expect(catReal).toHaveLength(93);
     const catIds = new Set(catReal.map(e => e.toolId));
-    expect(catIds.size).toBe(68);
+    expect(catIds.size).toBe(93);
 
     for (const id of regIds) {
       expect(catIds.has(id), `Missing ${id} in ORIGIN_CATALOGUE`).toBe(true);
@@ -214,5 +216,40 @@ describe('Phase 3: Complete 68-Tool Registry & Catalogue Audit', () => {
     // Verify redactor masks email address
     const redRes = await byId.get('redact-helper')!.run([txtFile], { values: defaultValuesFor(byId.get('redact-helper')!) });
     expect(redRes.previewText).not.toContain('alice@example.com');
+  });
+
+  it('contract: every registered tool accepts[] entry is "*" or lowercase dot-prefixed extension', () => {
+    for (const tool of TOOLS) {
+      for (const entry of tool.accepts) {
+        expect(
+          entry === '*' || /^\.[a-z0-9]+$/.test(entry),
+          `${tool.id} has invalid accepts entry "${entry}"`
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('contract: option labels/placeholders/choices resolve via tool-i18n across all 6 non-English locales', () => {
+    const nonEn = SUPPORTED_LOCALES.filter(l => l.code !== 'en');
+    for (const tool of TOOLS) {
+      for (const field of tool.optionFields ?? []) {
+        for (const loc of nonEn) {
+          const label = getOptionLabel(field.key, field.label, loc.code, tool.id);
+          expect(label.trim().length, `${tool.id}.${field.key} label in ${loc.code}`).toBeGreaterThan(0);
+          expect(label, `${tool.id}.${field.key} leaked raw key in ${loc.code}`).not.toMatch(/^opt\./);
+          if ('placeholder' in field && field.placeholder) {
+            const ph = getOptionPlaceholder(field.key, field.placeholder, loc.code, tool.id);
+            expect(ph, `${tool.id}.${field.key} placeholder in ${loc.code}`).not.toMatch(/^opt\./);
+          }
+          if (field.type === 'select') {
+            for (const c of field.choices) {
+              const cl = getOptionChoiceLabel(field.key, c.value, c.label, loc.code, tool.id);
+              expect(cl.trim().length, `${tool.id}.${field.key}.${c.value} in ${loc.code}`).toBeGreaterThan(0);
+              expect(cl, `${tool.id}.${field.key}.${c.value} leaked raw key in ${loc.code}`).not.toMatch(/^opt\./);
+            }
+          }
+        }
+      }
+    }
   });
 });
