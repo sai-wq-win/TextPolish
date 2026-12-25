@@ -12,7 +12,7 @@ test.describe('Batch 4: Design tools', () => {
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // Also verify Work in Progress section is now empty (0 WIP instruments)
     await expect(page.locator('[data-origin-wip-count]')).toHaveCount(0);

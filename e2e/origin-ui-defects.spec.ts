@@ -281,13 +281,13 @@ test.describe('Defect D: Empty studios, single-tool studio, and WIP availability
       const emptyStudios = page.locator('[data-origin-studio-empty="true"]');
       await expect(emptyStudios).toHaveCount(0);
 
-      // Populated studio (security) remains functional (redact-helper + Batch 1 security tools)
-      await expect(page.locator('[data-origin-studio-list="security"] button.row, [data-origin-studio-list="security"] button.deck-card')).toHaveCount(4);
+      // Populated studio (security) remains functional (redact-helper + security tools)
+      await expect(page.locator('[data-origin-studio-list="security"] button.row, [data-origin-studio-list="security"] button.deck-card')).toHaveCount(7);
 
       // Multi-tool studios (documents, images, design) remain populated
       expect(await page.locator('[data-origin-studio-list="documents"] button.row, [data-origin-studio-list="documents"] button.deck-card').count()).toBeGreaterThan(1);
-      expect(await page.locator('[data-origin-studio-list="images"] button.row, [data-origin-studio-list="images"] button.deck-card').count()).toBe(7);
-      expect(await page.locator('[data-origin-studio-list="design"] button.row, [data-origin-studio-list="design"] button.deck-card').count()).toBe(7);
+      expect(await page.locator('[data-origin-studio-list="images"] button.row, [data-origin-studio-list="images"] button.deck-card').count()).toBe(10);
+      expect(await page.locator('[data-origin-studio-list="design"] button.row, [data-origin-studio-list="design"] button.deck-card').count()).toBe(12);
     }
 
     // Search filters matching working tools cleanly

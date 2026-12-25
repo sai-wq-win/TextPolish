@@ -12,7 +12,7 @@ test.describe('Batch 1: Security & Productivity tools (pass-forge, hash-gen, uui
     });
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // 1. Password Generator (pass-forge)
     await page.locator('[data-origin-search]').fill('password');

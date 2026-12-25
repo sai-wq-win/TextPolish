@@ -18,7 +18,7 @@ test.describe('PDF Watermark tool', () => {
 
     // 1. Discover PDF Watermark in Origin
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // 2. Stage a test PDF fixture FIRST (required for file-dependent tools)
     const pdfBase64 = await createTestPdfBase64(3);

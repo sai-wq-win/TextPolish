@@ -55,7 +55,7 @@ test.describe('Batch 3: Image tools', () => {
     const svgText = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="30"><rect width="60" height="30" fill="#2563eb"/></svg>';
 
     await page.goto('app/');
-    await expect(page.locator('[data-origin-visible-count]')).toHaveText('68');
+    await expect(page.locator('[data-origin-visible-count]')).toHaveText('93');
 
     // Helper to stage PNG and open a tool
     async function openWithFile(search: string, nameRegex: RegExp, fileName: string, mimeType: string, buffer: Buffer) {
