@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -263,8 +264,8 @@ export const pdfBatesNumberingTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length !== 1) {
       return {
-        summary: 'PDF Bates Numbering',
-        previewText: 'Select exactly one PDF file.',
+        summary: t('tool.pdf-bates-numbering.name'),
+        previewText: t('empty.pdfBates'),
         copyableItems: [],
         outputs: []
       };

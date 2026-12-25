@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import { inferImageMime } from './png-encode';
 import type { Tool } from './types';
@@ -170,8 +171,8 @@ export const imageRotateFlipTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length === 0) {
       return {
-        summary: 'Image Rotate & Flip',
-        previewText: 'Select an image file to rotate or flip.',
+        summary: t('tool.image-rotate-flip.name'),
+        previewText: t('empty.imageRotateFlip'),
         copyableItems: [],
         outputs: []
       };

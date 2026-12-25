@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -478,8 +479,8 @@ export const colorConverterTool: Tool = {
 
     if (!source.trim()) {
       return {
-        summary: 'Color Converter',
-        previewText: 'No color input provided.',
+        summary: t('tool.color-converter.name'),
+        previewText: t('empty.colorConverter'),
         copyableItems: [],
         outputs: [],
       };

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -145,7 +146,7 @@ export const binaryCompareTool: Tool = {
     if (files.length !== 2) {
       return {
         summary: 'Binary comparison failed',
-        previewText: 'Select exactly two files to compare.',
+        previewText: t('empty.binaryCompare'),
         copyableItems: [],
         outputs: []
       };

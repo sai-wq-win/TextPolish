@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import { inferImageMime, rgbaToPngBlob } from './png-encode';
 import type { Tool } from './types';
@@ -111,8 +112,8 @@ export const colorBlindnessSimulatorTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length === 0) {
       return {
-        summary: 'Color Blindness Simulator',
-        previewText: 'Select an image file to simulate color blindness.',
+        summary: t('tool.color-blindness-simulator.name'),
+        previewText: t('empty.colorBlindness'),
         copyableItems: [],
         outputs: []
       };

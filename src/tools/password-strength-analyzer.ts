@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -187,8 +188,8 @@ export const passwordStrengthAnalyzerTool: Tool = {
 
     if (password.length === 0) {
       return {
-        summary: 'Password Strength Analyzer',
-        previewText: 'Type a password to evaluate locally…',
+        summary: t('tool.password-strength-analyzer.name'),
+        previewText: t('empty.passwordStrength'),
         copyableItems: [],
         outputs: []
       };

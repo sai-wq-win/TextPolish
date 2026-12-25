@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import { BundledCMapReaderFactory, loadPdfJs } from '../utils/pdfjs-loader';
 import type { Tool } from './types';
@@ -111,8 +112,8 @@ export const pdfComparisonTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length < 2) {
       return {
-        summary: 'PDF Comparison',
-        previewText: 'Select two PDF files to compare.',
+        summary: t('tool.pdf-comparison.name'),
+        previewText: t('empty.pdfComparison'),
         copyableItems: [],
         outputs: []
       };

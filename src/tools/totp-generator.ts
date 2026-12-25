@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -151,8 +152,8 @@ export const totpGeneratorTool: Tool = {
 
     if (secret.trim().length === 0) {
       return {
-        summary: 'TOTP Authenticator',
-        previewText: 'Enter a base32 secret key to generate a code.',
+        summary: t('tool.totp-generator.name'),
+        previewText: t('empty.totpSecret'),
         copyableItems: [],
         outputs: []
       };

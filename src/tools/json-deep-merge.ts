@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -249,8 +250,8 @@ export const jsonDeepMergeTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length !== 2) {
       return {
-        summary: 'JSON deep merge',
-        previewText: 'Select exactly two JSON files.',
+        summary: t('tool.json-deep-merge.name'),
+        previewText: t('empty.jsonDeepMerge'),
         copyableItems: [],
         outputs: []
       };

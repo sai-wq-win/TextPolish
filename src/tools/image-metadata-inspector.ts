@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -172,8 +173,8 @@ export const imageMetadataInspectorTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length === 0) {
       return {
-        summary: 'Image Metadata Inspector',
-        previewText: 'Select an image file to inspect its metadata.',
+        summary: t('tool.image-metadata-inspector.name'),
+        previewText: t('empty.imageMetadata'),
         copyableItems: [],
         outputs: []
       };

@@ -2071,7 +2071,20 @@ export const en = {
   'sum.colorConverted': 'Converted color to {hex}.',
   'prog.hashing': 'Hashed {loaded} of {total} bytes',
   'err.colorInvalidInput': 'Unable to parse color: "{input}". Use HEX, RGB, HSL, HSV, HWB, CMYK, OKLCH, or OKLAB.',
-
+  'empty.passwordStrength': 'Type a password to evaluate locally…',
+  'empty.colorConverter': 'No color input provided.',
+  'empty.totpSecret': 'Enter a base32 secret key to generate a code.',
+  'empty.colorBlindness': 'Select an image file to simulate color blindness.',
+  'empty.imageMetadata': 'Select an image file to inspect its metadata.',
+  'empty.imageRotateFlip': 'Select an image file to rotate or flip.',
+  'empty.imageUpscaler': 'Select an image file to upscale.',
+  'empty.spriteSheet': 'Select two or more image files to combine into a sprite sheet.',
+  'empty.pdfComparison': 'Select two PDF files to compare.',
+  'empty.pdfBates': 'Select exactly one PDF file.',
+  'empty.binaryCompare': 'Select exactly two files to compare.',
+  'empty.jsonDeepMerge': 'Select exactly two JSON files.',
+  'empty.noInput': 'No input provided.',
+  'empty.noMarkdown': 'No Markdown input provided.',
 } as const;
 
 export type MessageKey = keyof typeof en;
