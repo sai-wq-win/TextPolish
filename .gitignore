@@ -7,3 +7,16 @@ test-results/
 *.local
 .env
 .env.*
+
+# Local design references, prototypes, prompts, audits & logs (never commit)
+design-reference/
+docs/project-history/
+artifacts/
+antigravity_prompt_*.md
+origin_pr_*_audit_findings_*.md
+origin_final_design_*.html
+origin-site.zip
+pr38-audit-bundle.txt
+build-output.txt
+test-output.txt
+typecheck-output.txt
