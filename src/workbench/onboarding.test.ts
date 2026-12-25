@@ -8,6 +8,9 @@ describe('workspace onboarding helpers', () => {
     expect(isFileAcceptedByTool(new File(['a'], 'refs.BIB'), ['.bib'])).toBe(true);
     expect(isFileAcceptedByTool(new File(['a'], 'notes.txt'), ['.pdf'])).toBe(false);
     expect(isFileAcceptedByTool(new File(['a'], 'anything.xyz'), [])).toBe(true);
+    expect(isFileAcceptedByTool(new File(['a'], 'secret.txt'), ['*'])).toBe(true);
+    expect(isFileAcceptedByTool(new File(['a'], 'payload.bin'), ['*'])).toBe(true);
+    expect(isFileAcceptedByTool(new File(['a'], 'noext'), ['*'])).toBe(true);
   });
 
   it('interpolates localized onboarding messages across all 7 locales', () => {

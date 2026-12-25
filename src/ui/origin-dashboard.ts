@@ -114,7 +114,33 @@ export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
   REAL('redact-helper', 'security', 'text>masked', ['redact', 'privacy', 'mask']),
   REAL('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),
   REAL('hash-gen', 'security', 'any>sha', ['hash', 'checksum', 'sha256', 'sha512']),
-  REAL('uuid-gen', 'security', 'none>uuid', ['uuid', 'id', 'generate'])
+  REAL('uuid-gen', 'security', 'none>uuid', ['uuid', 'id', 'generate']),
+  // --- Transplanted tools (25) ---
+  REAL('password-strength-analyzer', 'security', 'text>score', ['password', 'entropy', 'strength']),
+  REAL('aes-file-encrypt', 'security', 'any>encrypted', ['aes', 'encrypt', 'decrypt']),
+  REAL('html-to-markdown', 'writing', 'html>md', ['html', 'markdown', 'convert']),
+  REAL('md-to-plain-text', 'writing', 'md>txt', ['markdown', 'plain-text', 'strip']),
+  REAL('markdown-link-extractor', 'writing', 'md>links', ['markdown', 'links', 'extract']),
+  REAL('xml-formatter', 'data', 'xml>xml', ['xml', 'format', 'validate']),
+  REAL('sql-formatter', 'data', 'sql>sql', ['sql', 'format', 'dialect']),
+  REAL('json-schema-generator', 'data', 'json>schema', ['json', 'schema', 'infer']),
+  REAL('csv-profiler', 'data', 'csv>stats', ['csv', 'profile', 'streaming']),
+  REAL('binary-compare', 'data', 'bin ×2>delta', ['binary', 'compare', 'chunked']),
+  REAL('csv-column-extractor', 'data', 'csv>csv json', ['csv', 'columns', 'extract']),
+  REAL('jsonl-converter', 'data', 'json<>jsonl', ['jsonl', 'ndjson', 'convert']),
+  REAL('json-deep-merge', 'data', 'json ×2>json', ['json', 'merge', 'deep']),
+  REAL('css-animation-generator', 'design', 'none>css', ['css', 'animation', 'keyframes']),
+  REAL('favicon-generator', 'design', 'image>ico png svg', ['favicon', 'ico', 'png']),
+  REAL('color-converter', 'design', 'color>color', ['color', 'convert', 'contrast']),
+  REAL('image-metadata-inspector', 'images', 'image>info', ['image', 'metadata', 'exif']),
+  REAL('image-upscaler', 'images', 'image>image', ['upscale', 'image', 'lanczos']),
+  REAL('image-rotate-flip', 'images', 'image>png', ['rotate', 'flip', 'canvas']),
+  REAL('pdf-comparison', 'documents', 'pdf ×2>txt', ['pdf', 'comparison', 'diff']),
+  REAL('pdf-bates-numbering', 'documents', 'pdf>pdf', ['bates', 'numbering', 'stamp']),
+  REAL('sprite-sheet-generator', 'design', 'image>png sprite', ['sprite', 'sheet', 'grid']),
+  REAL('json-query', 'data', 'json>value', ['json', 'query', 'extract']),
+  REAL('totp-generator', 'security', 'none>code', ['totp', 'authenticator', '2fa']),
+  REAL('color-blindness-simulator', 'design', 'image>image', ['color-blindness', 'simulate', 'accessibility'])
 ];
 
 export function getStudioForToolId(toolId: string): OriginStudioId {

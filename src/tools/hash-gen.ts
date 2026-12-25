@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { formatBytes } from '../utils/format';
 import { throwIfAborted } from '../utils/pdf-utils';
+import { verifyChecksum, hashFileStreaming } from './hash-gen-verify';
 import type { Tool } from './types';
 
 export type HashAlgorithm = 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
@@ -66,6 +67,13 @@ export const hashGenTool: Tool = {
       label: 'Text to hash (optional if a local file is selected)',
       defaultValue: '',
       placeholder: 'Paste text here to compute its cryptographic digest locally...'
+    },
+    {
+      type: 'text',
+      key: 'expectedChecksum',
+      label: 'Expected checksum to verify against',
+      defaultValue: '',
+      placeholder: 'Paste the published checksum here…'
     }
   ],
 
@@ -76,7 +84,7 @@ export const hashGenTool: Tool = {
       : 'SHA-256') as HashAlgorithm;
     const textInput = String(options.values.textInput ?? '');
 
-    let data: ArrayBuffer | Uint8Array;
+    let hex: string;
     let sourceLabel: string;
 
     if (files.length > 0) {
@@ -84,20 +92,38 @@ export const hashGenTool: Tool = {
       if (file.size > MAX_HASH_FILE_BYTES) {
         throw new Error(t('err.hashFileTooLarge', { max: formatBytes(MAX_HASH_FILE_BYTES) }));
       }
-      const buffer = await file.arrayBuffer();
+      // Streamed hashing: SHA-256 streams in 2 MB chunks (no RAM spike); other algorithms load whole buffer
+      // (capped at 50 MB, matching existing production behaviour).
+      hex = await hashFileStreaming(file, algorithm, {
+        signal: options.signal,
+        onProgress: options.onProgress
+          ? (loaded, total) => options.onProgress!(t('prog.hashing', { loaded: String(loaded), total: String(total) }))
+          : undefined
+      });
       throwIfAborted(options.signal);
-      data = buffer;
       sourceLabel = `${file.name} (${formatBytes(file.size)})`;
     } else if (textInput.length > 0) {
       const encoded = new TextEncoder().encode(textInput);
-      data = encoded;
+      hex = await digestBytes(algorithm, encoded);
+      throwIfAborted(options.signal);
       sourceLabel = `${encoded.byteLength} bytes (UTF-8 text)`;
     } else {
       throw new Error(t('err.hashNoInput'));
     }
 
-    const hex = await digestBytes(algorithm, data);
-    throwIfAborted(options.signal);
+    // Optional checksum verification (non-breaking enhancement).
+    let verificationLine = '';
+    const expectedChecksum = String(options.values.expectedChecksum ?? '').trim();
+    if (expectedChecksum.length > 0) {
+      const result = verifyChecksum(hex, expectedChecksum, algorithm);
+      if (result.error && !result.normalized) {
+        verificationLine = t('prev.hashInvalid');
+      } else if (result.match) {
+        verificationLine = t('prev.hashMatch');
+      } else {
+        verificationLine = t('prev.hashMismatch');
+      }
+    }
 
     const lines = [
       t('prev.hashHeader'),
@@ -108,6 +134,9 @@ export const hashGenTool: Tool = {
       ''
     ];
 
+    if (verificationLine) {
+      lines.push(verificationLine);
+    }
     if (algorithm === 'SHA-1') {
       lines.push(t('prev.hashSha1Warning'));
     }

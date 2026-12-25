@@ -7,6 +7,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.2.0',
+    date: '2026-12-25',
+    summary: '25 new browser-local tools across all six studios (68 → 93) plus enhanced word counting and SHA-256 checksum verification.',
+    items: [
+      'Documents (+2): PDF Comparison (`pdf-comparison`, order-sensitive page diff using shared lazy-loaded `pdf.worker.min-*.mjs` and bundled CMaps) and PDF Bates Numbering (`pdf-bates-numbering`, 50 MB limit).',
+      'Images (+3): Image Metadata Inspector (`image-metadata-inspector`), Image Upscaler (`image-upscaler`, classical Lanczos/Bicubic/Bilinear resampling — not AI), and Image Rotate & Flip (`image-rotate-flip`).',
+      'Writing (+3): HTML to Markdown (`html-to-markdown`, safe DOM parsing with scriptable-URL blocking), Markdown to Plain Text (`md-to-plain-text`), and Markdown Link Extractor (`markdown-link-extractor`).',
+      'Data (+9): XML Formatter & Validator (`xml-formatter`, DOCTYPE/DTD rejected for XXE safety), SQL Formatter (`sql-formatter`), JSON Schema Generator (`json-schema-generator`), CSV Data Profiler (`csv-profiler`), JSON Query Extractor (`json-query`), Binary Compare (`binary-compare`), CSV Column Extractor (`csv-column-extractor`), JSONL Converter (`jsonl-converter`), and JSON Deep Merge (`json-deep-merge`).',
+      'Design (+5): CSS Animation Generator (`css-animation-generator`), Favicon Generator (`favicon-generator`), Sprite Sheet Generator (`sprite-sheet-generator`), Color Blindness Simulator (`color-blindness-simulator`), and Color Converter (`color-converter`).',
+      'Security (+3): Password Strength Analyzer (`password-strength-analyzer`), TOTP Authenticator (`totp-generator`, RFC 6238), and AES File Encrypt/Decrypt (`aes-file-encrypt`, AES-256-GCM with 600,000 PBKDF2-SHA-256 iterations, 50 MB limit).',
+      'Enhanced Count Words (`count-words`) with optional paragraph count, top repeated words, and `Intl.Segmenter` multilingual tokenization (defaults off, fully backwards compatible).',
+      'Enhanced Hash Generator (`hash-gen`) with streamed 2 MB-chunk SHA-256 file hashing (50 MB cap for other Web Crypto algorithms) and expected-checksum verification.',
+      'All processing remains 100% browser-local under strict CSP (`connect-src \'none\'`, `worker-src \'self\'`); added shared RFC-compliant PNG encoder (`png-encode.ts`) and scoped 7-locale option lookups in `tool-i18n.ts`.'
+    ]
+  },
+  {
     version: '2.1.0',
     date: '2026-12-06',
     summary: 'Audience and task discovery, guided workflows, 7 interface languages with Arabic RTL, and tool audit fixes.',

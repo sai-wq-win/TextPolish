@@ -373,7 +373,7 @@ export function initResultPanel(
       addBtn.addEventListener('click', () => {
         fileMgrMode = 'add';
         fileMgrInput.multiple = true;
-        if (activeTool?.accepts.length) fileMgrInput.accept = activeTool.accepts.join(',');
+        fileMgrInput.accept = activeTool?.accepts.length && !activeTool.accepts.includes('*') ? activeTool.accepts.join(',') : '';
         fileMgrInput.click();
       });
       actions.appendChild(addBtn);
@@ -385,7 +385,7 @@ export function initResultPanel(
     replaceBtn.addEventListener('click', () => {
       fileMgrMode = 'replace';
       fileMgrInput.multiple = Boolean(activeTool && activeTool.needs !== 1);
-      if (activeTool?.accepts.length) fileMgrInput.accept = activeTool.accepts.join(',');
+      fileMgrInput.accept = activeTool?.accepts.length && !activeTool.accepts.includes('*') ? activeTool.accepts.join(',') : '';
       fileMgrInput.click();
     });
     actions.appendChild(replaceBtn);
@@ -426,7 +426,7 @@ export function initResultPanel(
     if (picked.length === 0) return;
     const acceptsLower = activeTool.accepts.map(a => a.toLowerCase());
     const valid =
-      acceptsLower.length === 0
+      acceptsLower.length === 0 || acceptsLower.includes('*')
         ? picked
         : picked.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
     if (valid.length === 0) return;
@@ -724,7 +724,7 @@ export function initResultPanel(
 
     for (const field of fields) {
       optionValues[field.key] = field.defaultValue;
-      const fieldLabel = getOptionLabel(field.key, field.label);
+      const fieldLabel = getOptionLabel(field.key, field.label, undefined, tool.id);
 
       if (field.type === 'checkbox') {
         const label = document.createElement('label');
@@ -761,7 +761,7 @@ export function initResultPanel(
         for (const choice of field.choices) {
           const opt = document.createElement('option');
           opt.value = choice.value;
-          opt.textContent = getOptionChoiceLabel(field.key, choice.value, choice.label);
+          opt.textContent = getOptionChoiceLabel(field.key, choice.value, choice.label, undefined, tool.id);
           if (choice.value === field.defaultValue) opt.selected = true;
           select.appendChild(opt);
         }
@@ -776,7 +776,7 @@ export function initResultPanel(
         ta.className = 'textarea';
         ta.value = field.defaultValue;
         ta.dataset.fieldKey = field.key;
-        const ph = getOptionPlaceholder(field.key, field.placeholder);
+        const ph = getOptionPlaceholder(field.key, field.placeholder, undefined, tool.id);
         if (ph) ta.placeholder = ph;
         const syncTextarea = () => {
           if (optionValues[field.key] === ta.value) return;
@@ -794,7 +794,7 @@ export function initResultPanel(
         input.type = field.type;
         input.value = field.defaultValue;
         input.dataset.fieldKey = field.key;
-        const ph = getOptionPlaceholder(field.key, field.placeholder);
+        const ph = getOptionPlaceholder(field.key, field.placeholder, undefined, tool.id);
         if (ph) input.placeholder = ph;
         if (field.type === 'number' && typeof field.min === 'number') {
           input.min = String(field.min);
