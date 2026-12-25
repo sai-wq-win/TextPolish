@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -328,8 +329,8 @@ export const markdownLinkExtractorTool: Tool = {
 
     if (!source.trim()) {
       return {
-        summary: 'Markdown Link Extractor',
-        previewText: 'No Markdown input provided.',
+        summary: t('tool.markdown-link-extractor.name'),
+        previewText: t('empty.noMarkdown'),
         copyableItems: [],
         outputs: []
       };

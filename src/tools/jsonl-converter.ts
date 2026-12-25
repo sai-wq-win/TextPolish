@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -209,8 +210,8 @@ export const jsonlConverterTool: Tool = {
 
     if (!source.trim()) {
       return {
-        summary: 'JSONL converter',
-        previewText: 'No input provided.',
+        summary: t('tool.jsonl-converter.name'),
+        previewText: t('empty.noInput'),
         copyableItems: [],
         outputs: []
       };

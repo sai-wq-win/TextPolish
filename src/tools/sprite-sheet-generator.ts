@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import { zipSync } from 'fflate';
 import { encodeRgbaToPng, inferImageMime } from './png-encode';
@@ -90,8 +91,8 @@ export const spriteSheetGeneratorTool: Tool = {
     throwIfAborted(options.signal);
     if (files.length === 0) {
       return {
-        summary: 'Sprite Sheet Generator',
-        previewText: 'Select two or more image files to combine into a sprite sheet.',
+        summary: t('tool.sprite-sheet-generator.name'),
+        previewText: t('empty.spriteSheet'),
         copyableItems: [],
         outputs: []
       };

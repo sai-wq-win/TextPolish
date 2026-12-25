@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { throwIfAborted } from '../utils/pdf-utils';
 import type { Tool } from './types';
 
@@ -117,8 +118,8 @@ export const mdToPlainTextTool: Tool = {
 
     if (!source.trim()) {
       return {
-        summary: 'Markdown to Plain Text',
-        previewText: 'No Markdown input provided.',
+        summary: t('tool.md-to-plain-text.name'),
+        previewText: t('empty.noMarkdown'),
         copyableItems: [],
         outputs: []
       };
