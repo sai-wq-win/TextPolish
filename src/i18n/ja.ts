@@ -317,10 +317,10 @@ export const ja: TranslationDict = {
 
   'landing.support.title': 'オープンソースと支援',
   'landing.support.body':
-    'Origin は MIT ライセンスのもと独立して維持されている無料のオープンソースソフトウェアです。ソースコードの確認、バグ報告、改善提案を GitHub で受け付けています。',
+    'Origin は PolyForm Noncommercial License 1.0.0 のもと独立して維持されている無料ソフトウェアです。ソースコードの確認、バグ報告、非商用での改善提案を GitHub で受け付けています。',
   'landing.support.githubLink': 'GitHub リポジトリを見る',
-  'landing.support.donateNote': 'MIT ライセンスのもと GitHub で維持されている独立オープンソースプロジェクトです。',
-  'landing.footer.tagline': 'ローカルブラウザ文書ワークスペース · MIT オープンソース',
+  'landing.support.donateNote': 'PolyForm Noncommercial 1.0.0 のもと GitHub で維持されている独立プロジェクトです。',
+  'landing.footer.tagline': 'ローカルブラウザ文書ワークスペース · PolyForm Noncommercial 1.0.0',
 
   'workflow.label': 'ガイド付きワークフロー',
   'workflow.stepsCount': '{count} ステップ',
@@ -850,7 +850,7 @@ export const ja: TranslationDict = {
   'about.principle2': '誠実な仕様表示: 根拠のない AI 表記や隠れた OCR は行わず、容量超過やスキャン PDF には明確な警告を表示します。',
   'about.principle3': 'アクセシブルかつオフライン対応: キーボード操作、ハイコントラストを含む5つのテーマ、7言語、オフライン利用に対応しています。',
   'about.sourceTitle': 'ソースコードと支援',
-  'about.sourceP': 'Origin は GitHub で公開されている MIT ライセンスのオープンソースソフトウェアです。バグ報告や翻訳への貢献を歓迎します。',
+  'about.sourceP': 'Origin は PolyForm Noncommercial License 1.0.0 のもと GitHub で公開されているソフトウェアです。バグ報告、翻訳、非商用の貢献を歓迎します。サードパーティ製依存関係には各ライセンスが適用されます（THIRD-PARTY-NOTICES.md を参照）。',
 
   'privacy.title': 'プライバシーポリシー',
   'privacy.lead': 'Origin はすべての文書ツールをブラウザ内でローカル実行します。ファイルや文章、引用データがサーバーへ送信されることはありません。',
@@ -870,7 +870,7 @@ export const ja: TranslationDict = {
   'terms.ownershipP': 'Origin で開いたファイルは端末外に出ません。当プロジェクトが文書を受信・保存したり権利を主張したりすることはありません。',
   'terms.warrantyTitle': '無保証',
   'terms.warrantyP':
-    'Origin は MIT ライセンスのもと「現状のまま」無保証で提供されます。元ファイルのバックアップを保ち、提出前に書き出した PDF・引用・マスク結果・語数を必ずご自身で確認してください。',
+    'Origin は PolyForm Noncommercial License 1.0.0 のもと「現状のまま」無保証で提供されます。商用利用には別途書面による許可が必要です（NOTICE.md を参照）。サードパーティ製コンポーネントは各ライセンスに従います（THIRD-PARTY-NOTICES.md を参照）。元ファイルのバックアップを保ち、提出前に書き出した PDF・引用・マスク結果・語数を必ずご確認ください。',
   'terms.respTitle': '利用者の責任',
   'terms.respP': '処理するファイルの権利確認および出力結果の最終確認は利用者ご自身の責任で行ってください。',
 
@@ -1462,7 +1462,7 @@ export const ja: TranslationDict = {
   'origin.recent.confirmClear': '履歴を消去',
   'origin.footer.byTextPolish': 'TextPolish 製',
   'origin.footer.versionAria': 'アプリバージョン',
-  'origin.footer.versionLicense': 'v{version} · MIT ライセンス',
+  'origin.footer.versionLicense': 'v{version} · PolyForm 非商用ライセンス 1.0.0',
 
   // Origin エディトリアルデザイン・共通ワークベンチ
   'origin.nav.tools': 'ツール',

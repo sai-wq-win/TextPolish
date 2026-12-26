@@ -317,10 +317,10 @@ export const es: TranslationDict = {
 
   'landing.support.title': 'Código abierto y apoyo',
   'landing.support.body':
-    'Origin es software libre bajo licencia MIT mantenido de forma independiente. Puede revisar el código fuente, informar errores o proponer mejoras en GitHub.',
+    'Origin es software gratuito mantenido de forma independiente bajo PolyForm Noncommercial License 1.0.0. Puede revisar el código fuente, informar errores o proponer mejoras no comerciales en GitHub.',
   'landing.support.githubLink': 'Ver repositorio en GitHub',
-  'landing.support.donateNote': 'Proyecto de código abierto independiente bajo licencia MIT en GitHub.',
-  'landing.footer.tagline': 'Espacio local para documentos · Código abierto MIT',
+  'landing.support.donateNote': 'Proyecto independiente bajo PolyForm Noncommercial 1.0.0 en GitHub.',
+  'landing.footer.tagline': 'Espacio documental local · PolyForm Noncommercial 1.0.0',
 
   'workflow.label': 'Flujo guiado',
   'workflow.stepsCount': '{count} pasos',
@@ -848,7 +848,7 @@ export const es: TranslationDict = {
   'about.principle2': 'Límites claros: sin falsas promesas de IA ni OCR oculto, con avisos claros para archivos grandes o escaneados.',
   'about.principle3': 'Accesible y sin conexión: navegación por teclado, cinco temas incluido alto contraste, siete idiomas y modo sin conexión.',
   'about.sourceTitle': 'Código fuente y apoyo',
-  'about.sourceP': 'Origin es software libre bajo licencia MIT alojado en GitHub. Se agradecen informes de errores, traducciones y mejoras.',
+  'about.sourceP': 'Origin tiene código disponible bajo PolyForm Noncommercial License 1.0.0 y está alojado en GitHub. Se agradecen reportes de errores, traducciones y contribuciones no comerciales. Las dependencias de terceros conservan sus propias licencias (ver THIRD-PARTY-NOTICES.md).',
 
   'privacy.title': 'Política de privacidad',
   'privacy.lead': 'Origin ejecuta cada herramienta localmente en su navegador web. Sus archivos, textos y citas nunca se envían a ningún servidor.',
@@ -868,7 +868,7 @@ export const es: TranslationDict = {
   'terms.ownershipP': 'Los archivos que abre en Origin nunca salen de su dispositivo. Nunca recibimos, guardamos ni reclamamos derechos sobre ellos.',
   'terms.warrantyTitle': 'Sin garantía',
   'terms.warrantyP':
-    'Origin se entrega «tal cual» bajo la licencia MIT sin garantía de ningún tipo. Conserve copias de seguridad y verifique PDF, citas y recuentos antes de entregar.',
+    'Origin se ofrece "tal cual" bajo PolyForm Noncommercial License 1.0.0 sin garantía de ningún tipo. El uso comercial requiere permiso escrito separado (ver NOTICE.md); los componentes de terceros conservan sus propias licencias (ver THIRD-PARTY-NOTICES.md). Conserve copias de seguridad y verifique sus PDF, citas y recuentos antes de enviarlos.',
   'terms.respTitle': 'Responsabilidad',
   'terms.respP': 'Usted es responsable de contar con derechos sobre los archivos procesados y de revisar los resultados antes de compartirlos.',
 
@@ -1459,7 +1459,7 @@ export const es: TranslationDict = {
   'origin.recent.confirmClear': 'Borrar historial',
   'origin.footer.byTextPolish': 'por TextPolish',
   'origin.footer.versionAria': 'Versión de la aplicación',
-  'origin.footer.versionLicense': 'v{version} · Licencia MIT',
+  'origin.footer.versionLicense': 'v{version} · Licencia PolyForm Noncommercial 1.0.0',
 
   // Origin editorial y mesa de trabajo unificada
   'origin.nav.tools': 'Herramientas',

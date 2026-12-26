@@ -321,10 +321,10 @@ export const en = {
 
   'landing.support.title': 'Open source & support',
   'landing.support.body':
-    'Origin is free, MIT-licensed open-source software maintained independently. You can inspect the source code, report bugs, or suggest improvements on GitHub.',
+    'Origin is free, independently maintained software available under PolyForm Noncommercial License 1.0.0. You can inspect the source code, report bugs, or suggest noncommercial improvements on GitHub.',
   'landing.support.githubLink': 'View repository on GitHub',
-  'landing.support.donateNote': 'Independent open-source project under the MIT License.',
-  'landing.footer.tagline': 'Local browser document workspace · MIT Open Source',
+  'landing.support.donateNote': 'Independent project under PolyForm Noncommercial 1.0.0.',
+  'landing.footer.tagline': 'Local browser document workspace · PolyForm Noncommercial 1.0.0',
 
   // Guided workflows
   'workflow.label': 'Guided workflow',
@@ -863,7 +863,7 @@ export const en = {
   'about.principle2': 'Honest limits: no AI claims, no hidden OCR, and clear warnings for oversized or scanned files.',
   'about.principle3': 'Accessible and offline: keyboard navigable, five themes including high contrast, seven interface languages, and offline support.',
   'about.sourceTitle': 'Source code & support',
-  'about.sourceP': 'Origin is MIT-licensed open-source software hosted on GitHub. Bug reports, translations, and pull requests are welcome.',
+  'about.sourceP': 'Origin is source-available under PolyForm Noncommercial License 1.0.0 and hosted on GitHub. Bug reports, translations, and noncommercial contributions are welcome. Third-party dependencies keep their own licenses (see THIRD-PARTY-NOTICES.md).',
 
   'privacy.title': 'Privacy Policy',
   'privacy.lead': 'Origin runs every document tool locally inside your web browser. Your files, text, and citations are never transmitted to any server.',
@@ -883,7 +883,7 @@ export const en = {
   'terms.ownershipP': 'Files you open in Origin never leave your device. We never receive, store, or claim any rights over your documents.',
   'terms.warrantyTitle': 'No warranty',
   'terms.warrantyP':
-    'Origin is provided "as is" under the MIT License without warranty of any kind. Keep backups of your original files and verify exported PDFs, citations, redactions, and counts before submission.',
+    'Origin is provided "as is" under PolyForm Noncommercial License 1.0.0 without warranty of any kind. Commercial use requires separate written permission (see NOTICE.md); third-party components remain under their own licenses (see THIRD-PARTY-NOTICES.md). Keep backups of your original files and verify exported PDFs, citations, redactions, and counts before submission.',
   'terms.respTitle': 'Responsibility',
   'terms.respP':
     'You are responsible for ensuring you have the right to process the files you open and for reviewing automated outputs before sharing them.',
@@ -1486,7 +1486,7 @@ export const en = {
   'origin.recent.confirmClear': 'Clear history',
   'origin.footer.byTextPolish': 'by TextPolish',
   'origin.footer.versionAria': 'Application version',
-  'origin.footer.versionLicense': 'v{version} · MIT License',
+  'origin.footer.versionLicense': 'v{version} · PolyForm Noncommercial 1.0.0',
 
   // Final editorial Origin & universal workbench
   'origin.nav.tools': 'Tools',
