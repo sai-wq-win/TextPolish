@@ -187,7 +187,7 @@ $env:VITE_BASE='/TextPolish/'; npm.cmd run build
 
 <br />
 
-- **Is Origin free?** Yes. Origin is open source under the [MIT License](./LICENSE) and uses no paid APIs.
+- **Is Origin free?** Yes. Origin is free to use and source-available under [PolyForm Noncommercial License 1.0.0](./LICENSE) (see [NOTICE.md](./NOTICE.md) and [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)), with no paid APIs.
 - **Do my files get uploaded to an Origin server?** No. Origin has no file-processing backend; processing runs in your browser. Standard static asset requests are served by GitHub Pages.
 - **Does Origin require an account?** No. Open the app and start working immediately.
 - **Does Origin work offline?** Yes. After the Service Worker finishes installing on your first online visit, Origin continues loading and processing files offline.
@@ -197,6 +197,17 @@ $env:VITE_BASE='/TextPolish/'; npm.cmd run build
 
 ---
 
+## License
+
+This project is licensed under **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](./LICENSE)). See [`NOTICE.md`](./NOTICE.md) for details and [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) for third-party dependencies and bundled fonts.
+
+- **Free to use:** Anyone is welcome to use the live hosted app at <https://sai-wq-win.github.io/TextPolish/> for free.
+- **Open to learn & improve:** You may study, modify, and build better **noncommercial** projects from this code as long as you keep the license terms and the `Required Notice:` credit to `sai-wq-win` (<https://github.com/sai-wq-win/TextPolish>).
+- **No commercial repackaging:** Copying, repackaging, or rewriting this code (including with AI tools) to sell products, charge subscriptions, run ads, or monetize users without written permission is **not permitted**.
+- **Prior versions:** Commits published before this license switch remain under their original MIT license.
+
+---
+
 <p align="center">
-  <a href="./LICENSE">MIT License</a> · <a href="./changelog.html">Changelog</a> · <a href="https://github.com/sai-wq-win/TextPolish">github.com/sai-wq-win/TextPolish</a>
+  <a href="./LICENSE">PolyForm Noncommercial 1.0.0</a> · <a href="./NOTICE.md">Notice</a> · <a href="./THIRD-PARTY-NOTICES.md">Third-Party Notices</a> · <a href="./changelog.html">Changelog</a> · <a href="https://github.com/sai-wq-win/TextPolish">github.com/sai-wq-win/TextPolish</a>
 </p>

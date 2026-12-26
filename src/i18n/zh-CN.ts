@@ -316,10 +316,10 @@ export const zhCN: TranslationDict = {
 
   'landing.support.title': '开源与支持',
   'landing.support.body':
-    'Origin 是基于 MIT 协议独立维护的免费开源软件。欢迎在 GitHub 上查看源代码、报告问题或提出改进建议。',
+    'Origin 是基于 PolyForm Noncommercial License 1.0.0 协议独立维护的免费软件。欢迎在 GitHub 上查看源代码、报告问题或提出非商业改进建议。',
   'landing.support.githubLink': '查看 GitHub 仓库',
-  'landing.support.donateNote': '在 GitHub 上维护的 MIT 协议独立开源项目。',
-  'landing.footer.tagline': '纯本地浏览器文档工作区 · MIT 开源',
+  'landing.support.donateNote': '在 GitHub 上维护的 PolyForm Noncommercial 1.0.0 独立项目。',
+  'landing.footer.tagline': '纯本地浏览器文档工作区 · PolyForm Noncommercial 1.0.0',
 
   'workflow.label': '引导工作流',
   'workflow.stepsCount': '{count} 个步骤',
@@ -846,7 +846,7 @@ export const zhCN: TranslationDict = {
   'about.principle2': '如实说明限制：不虚构 AI 功能，不提供隐藏 OCR，并在文件过大或为扫描件时明确提示。',
   'about.principle3': '无障碍与离线可用：支持键盘导航、含高对比度在内的五种主题、七种界面语言以及离线运行。',
   'about.sourceTitle': '源代码与支持',
-  'about.sourceP': 'Origin 是托管在 GitHub 上的 MIT 开源软件，欢迎提交问题报告、翻译与改进。',
+  'about.sourceP': 'Origin 基于 PolyForm Noncommercial License 1.0.0 托管在 GitHub 上，欢迎提交问题报告、翻译与非商业改进。第三方依赖保留其各自协议（详见 THIRD-PARTY-NOTICES.md）。',
 
   'privacy.title': '隐私政策',
   'privacy.lead': 'Origin 在您的浏览器内部本地运行所有文档工具。您的文件、文本和引文绝不会传输到任何服务器。',
@@ -866,7 +866,7 @@ export const zhCN: TranslationDict = {
   'terms.ownershipP': '您在 Origin 中打开的文件绝不会离开您的设备。我们不会接收、存储或主张对您文档的任何权利。',
   'terms.warrantyTitle': '免责声明',
   'terms.warrantyP':
-    'Origin 按 MIT 协议“按现状”提供，不作任何担保。请妥善备份原始文件，并在正式提交前核对导出的 PDF、引文、遮蔽结果与计数。',
+    'Origin 按 PolyForm Noncommercial License 1.0.0 协议“按现状”提供，不作任何担保。商业用途需事先获得书面许可（详见 NOTICE.md）；第三方组件仍受其各自协议约束（详见 THIRD-PARTY-NOTICES.md）。请妥善备份原始文件，并在正式提交前核对导出的 PDF、引文、遮蔽结果与计数。',
   'terms.respTitle': '使用责任',
   'terms.respP': '您需自行确保对所处理的文件拥有合法权限，并在分享前复核自动处理结果。',
 
@@ -1457,7 +1457,7 @@ export const zhCN: TranslationDict = {
   'origin.recent.confirmClear': '清除记录',
   'origin.footer.byTextPolish': '由 TextPolish 提供',
   'origin.footer.versionAria': '应用版本',
-  'origin.footer.versionLicense': 'v{version} · MIT 许可证',
+  'origin.footer.versionLicense': 'v{version} · PolyForm 非商业许可证 1.0.0',
 
   // Origin 编辑风设计与统一工作台
   'origin.nav.tools': '工具',

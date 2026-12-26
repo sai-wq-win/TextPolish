@@ -316,10 +316,10 @@ export const ar: TranslationDict = {
 
   'landing.support.title': 'المصدر المفتوح والدعم',
   'landing.support.body':
-    'Origin برنامج مجاني ومفتوح المصدر برخصة MIT ويُطوّر بشكل مستقل. يمكنك مراجعة الشيفرة المصدرية أو الإبلاغ عن الأخطاء عبر GitHub.',
+    'Origin برنامج مجاني ومستقل متاح بموجب رخصة PolyForm غير التجارية 1.0.0. يمكنك مراجعة الشيفرة المصدرية أو الإبلاغ عن الأخطاء أو اقتراح تحسينات غير تجارية عبر GitHub.',
   'landing.support.githubLink': 'عرض المستودع على GitHub',
-  'landing.support.donateNote': 'مشروع مفتوح المصدر ومستقل برخصة MIT على GitHub.',
-  'landing.footer.tagline': 'مساحة عمل محلية للمستندات · مصدر مفتوح MIT',
+  'landing.support.donateNote': 'مشروع مستقل بموجب رخصة PolyForm غير التجارية 1.0.0 على GitHub.',
+  'landing.footer.tagline': 'مساحة عمل محلية للمستندات · PolyForm غير التجارية 1.0.0',
 
   'workflow.label': 'سير عمل موجّه',
   'workflow.stepsCount': '{count} خطوات',
@@ -846,7 +846,7 @@ export const ar: TranslationDict = {
   'about.principle2': 'حدود واضحة وصادقة: دون ادعاءات ذكاء اصطناعي أو OCR خفي، مع تنبيهات واضحة للملفات الكبيرة أو الممسوحة ضوئياً.',
   'about.principle3': 'متاح للجميع ويعمل دون اتصال: دعم لوحة المفاتيح، وخمسة مظاهر بينها التباين العالي، وسبع لغات، والعمل دون إنترنت.',
   'about.sourceTitle': 'الشيفرة المصدرية والدعم',
-  'about.sourceP': 'Origin برنامج مفتوح المصدر برخصة MIT ومستضاف على GitHub. نرحب بتقارير الأخطاء والترجمات والمساهمات.',
+  'about.sourceP': 'Origin متاح المصدر بموجب رخصة PolyForm غير التجارية 1.0.0 ومستضاف على GitHub. نرحب بتقارير الأخطاء والترجمات والمساهمات غير التجارية. تحتفظ المكتبات الخارجية بتراخيصها الخاصة (انظر THIRD-PARTY-NOTICES.md).',
 
   'privacy.title': 'سياسة الخصوصية',
   'privacy.lead': 'يشغّل Origin جميع أدوات المستندات محلياً داخل متصفحك. لا يتم إرسال ملفاتك أو نصوصك أو مراجعك إلى أي خادم.',
@@ -866,7 +866,7 @@ export const ar: TranslationDict = {
   'terms.ownershipP': 'لا تغادر الملفات التي تفتحها في Origin جهازك أبداً. نحن لا نستلم أو نخزن أو ندعي أي حقوق على مستنداتك.',
   'terms.warrantyTitle': 'دون ضمان',
   'terms.warrantyP':
-    'يُقدَّم Origin "كما هو" بموجب رخصة MIT دون أي ضمان. احتفظ دائماً بنسخ احتياطية وراجع ملفات PDF والاستشهادات والنتائج قبل التسليم.',
+    'يُقدَّم Origin "كما هو" بموجب رخصة PolyForm غير التجارية 1.0.0 دون أي ضمان. يتطلب الاستخدام التجاري إذناً كتابياً منفصلاً (انظر NOTICE.md)، وتبقى المكونات الخارجية خاضعة لتراخيصها الخاصة (انظر THIRD-PARTY-NOTICES.md). احتفظ بنسخ احتياطية وراجع ملفات PDF والاستشهادات والنتائج قبل التسليم.',
   'terms.respTitle': 'المسؤولية',
   'terms.respP': 'تقع على عاتقك مسؤولية امتلاك الحق في معالجة الملفات ومراجعة المخرجات الآلية قبل مشاركتها.',
 
@@ -1457,7 +1457,7 @@ export const ar: TranslationDict = {
   'origin.recent.confirmClear': 'مسح السجل',
   'origin.footer.byTextPolish': 'من TextPolish',
   'origin.footer.versionAria': 'إصدار التطبيق',
-  'origin.footer.versionLicense': 'v{version} · رخصة MIT',
+  'origin.footer.versionLicense': 'v{version} · PolyForm غير التجارية 1.0.0',
 
   // تصميم Origin التحريري ومنصة العمل الموحدة
   'origin.nav.tools': 'الأدوات',

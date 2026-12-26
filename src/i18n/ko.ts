@@ -317,10 +317,10 @@ export const ko: TranslationDict = {
 
   'landing.support.title': '오픈 소스 및 후원',
   'landing.support.body':
-    'Origin는 MIT 라이선스로 독립 유지되는 무료 오픈 소스 소프트웨어입니다. GitHub에서 소스를 확인하고 버그 제보나 개선 제안을 남길 수 있습니다.',
+    'Origin는 PolyForm Noncommercial License 1.0.0으로 독립 유지되는 무료 소프트웨어입니다. GitHub에서 소스를 확인하고 버그 제보나 비상업적 개선 제안을 남길 수 있습니다.',
   'landing.support.githubLink': 'GitHub 저장소 보기',
-  'landing.support.donateNote': 'GitHub에서 관리되는 MIT 라이선스 독립 오픈 소스 프로젝트입니다.',
-  'landing.footer.tagline': '로컬 브라우저 문서 작업 공간 · MIT 오픈 소스',
+  'landing.support.donateNote': 'GitHub에서 관리되는 PolyForm Noncommercial 1.0.0 독립 프로젝트입니다.',
+  'landing.footer.tagline': '로컬 브라우저 문서 작업 공간 · PolyForm Noncommercial 1.0.0',
 
   'workflow.label': '단계별 워크플로',
   'workflow.stepsCount': '{count}단계',
@@ -850,7 +850,7 @@ export const ko: TranslationDict = {
   'about.principle2': '정직한 한계 표시: 과장된 AI 주장이나 숨겨진 OCR 없이 용량 초과 및 스캔 PDF 경고를 명확히 알립니다.',
   'about.principle3': '접근성과 오프라인 지원: 키보드 탐색, 고대비를 포함한 5가지 테마, 7개 언어 및 오프라인 사용을 지원합니다.',
   'about.sourceTitle': '소스 코드 및 후원',
-  'about.sourceP': 'Origin는 GitHub에서 MIT 라이선스로 공개된 오픈 소스 소프트웨어입니다. 버그 제보, 번역 및 기여를 환영합니다.',
+  'about.sourceP': 'Origin는 GitHub에서 PolyForm Noncommercial License 1.0.0으로 공개된 소프트웨어입니다. 버그 제보, 번역 및 비상업적 기여를 환영합니다. 서드파티 의존성은 각자의 라이선스를 따릅니다(THIRD-PARTY-NOTICES.md 참조).',
 
   'privacy.title': '개인정보 처리방침',
   'privacy.lead': 'Origin는 모든 문서 도구를 웹 브라우저 내부에서 로컬로 실행합니다. 파일, 텍스트, 인용 데이터는 어떤 서버로도 전송되지 않습니다.',
@@ -870,7 +870,7 @@ export const ko: TranslationDict = {
   'terms.ownershipP': 'Origin에서 연 파일은 기기를 벗어나지 않습니다. 프로젝트는 사용자의 문서를 수신·저장하거나 권리를 주장하지 않습니다.',
   'terms.warrantyTitle': '무보증',
   'terms.warrantyP':
-    'Origin는 MIT 라이선스에 따라 어떤 보증도 없이 "있는 그대로" 제공됩니다. 원본 파일 백업을 유지하고 제출 전 내보낸 PDF, 인용, 가리기 결과 및 분량을 직접 확인하세요.',
+    'Origin는 PolyForm Noncommercial License 1.0.0에 따라 어떤 보증도 없이 "있는 그대로" 제공됩니다. 상업적 사용에는 별도의 서면 허가가 필요하며(NOTICE.md 참조), 서드파티 구성 요소는 각 라이선스를 따릅니다(THIRD-PARTY-NOTICES.md 참조). 원본 파일 백업을 유지하고 제출 전 내보낸 PDF, 인용, 가리기 결과 및 분량을 직접 확인하세요.',
   'terms.respTitle': '사용자 책임',
   'terms.respP': '처리하는 파일에 대한 권한 확인과 결과물 검토는 사용자의 책임입니다.',
 
@@ -1462,7 +1462,7 @@ export const ko: TranslationDict = {
   'origin.recent.confirmClear': '기록 지우기',
   'origin.footer.byTextPolish': 'TextPolish 제작',
   'origin.footer.versionAria': '애플리케이션 버전',
-  'origin.footer.versionLicense': 'v{version} · MIT 라이선스',
+  'origin.footer.versionLicense': 'v{version} · PolyForm 비상업적 라이선스 1.0.0',
 
   // Origin 에디토리얼 디자인 및 통합 워크벤치
   'origin.nav.tools': '도구',
